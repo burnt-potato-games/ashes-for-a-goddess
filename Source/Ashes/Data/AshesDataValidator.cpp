@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 12.11.2026, data report and checks for the CSV-imported DataTables (duplicate ids, missing references, empty required fields); DT_SceneRules and DT_Thresholds (Phase 7, 13.11.2026). Reviewed by Baha.
+// AI-assisted: Claude Code, 12.11.2026, data report and checks for the CSV-imported DataTables (duplicate ids, missing references, empty required fields); DT_SceneRules and DT_Thresholds (Phase 7, 13.11.2026); DT_Chapters (Phase 8, 14.11.2026). Reviewed by Baha.
 
 #include "AshesDataValidator.h"
 #include "Engine/DataTable.h"
@@ -103,6 +103,7 @@ namespace AshesData
 			{ TEXT("DT_Cutscenes"),     &FCutsceneLineRow::StaticStruct,  &FAshesDataTables::Cutscenes },
 				{ TEXT("DT_SceneRules"),    &FSceneRuleRow::StaticStruct,     &FAshesDataTables::SceneRules },
 				{ TEXT("DT_Thresholds"),    &FValueThresholdRow::StaticStruct, &FAshesDataTables::Thresholds },
+					{ TEXT("DT_Chapters"),      &FChapterRow::StaticStruct,       &FAshesDataTables::Chapters },
 		};
 		return Defs;
 	}
@@ -909,6 +910,94 @@ namespace
 			});
 		}
 
+		void CheckChapters()
+		{
+			const TCHAR* Table = TEXT("DT_Chapters");
+			TMap<int32, FString> RowOfChapter;
+			ForEachRow<FChapterRow>(T.Chapters, [&](const FString& Row, const FChapterRow& Chapter)
+			{
+				const bool bInRange = Chapter.Chapter >= 1 && Chapter.Chapter <= 7;
+				if (!bInRange)
+				{
+					Report.Error(Table, Row, FString::Printf(TEXT("Chapter %d is outside 1-7"), Chapter.Chapter));
+				}
+				if (!Row.Equals(FString::Printf(TEXT("Ch%d"), Chapter.Chapter), ESearchCase::IgnoreCase))
+				{
+					Report.Error(Table, Row, FString::Printf(TEXT("row name must be \"Ch%d\" (Ch + the Chapter number)"), Chapter.Chapter));
+				}
+				if (const FString* Other = RowOfChapter.Find(Chapter.Chapter))
+				{
+					Report.Error(Table, Row, FString::Printf(TEXT("Chapter %d is already used by row \"%s\""), Chapter.Chapter, **Other));
+				}
+				else
+				{
+					RowOfChapter.Add(Chapter.Chapter, Row);
+				}
+
+				if (IsBlank(Chapter.Title)) { Report.Error(Table, Row, TEXT("Title is empty")); }
+				if (Chapter.RequiredClues < 0) { Report.Error(Table, Row, FString::Printf(TEXT("RequiredClues %d must be 0 or above"), Chapter.RequiredClues)); }
+
+				if (T.Scenes)
+				{
+					for (const FName SceneId : AshesData::SplitIds(Chapter.KeyScenes))
+					{
+						if (!FindRow<FSceneCardRow>(T.Scenes, SceneId))
+						{
+							Report.Error(Table, Row, FString::Printf(TEXT("KeyScenes: scene \"%s\" is not in DT_Scenes"), *SceneId.ToString()));
+						}
+					}
+				}
+				if (!Chapter.DanceChart.IsNone() && T.DanceCharts && !FindRow<FDanceChartRow>(T.DanceCharts, Chapter.DanceChart))
+				{
+					Report.Error(Table, Row, FString::Printf(TEXT("DanceChart \"%s\" is not in DT_DanceCharts"), *Chapter.DanceChart.ToString()));
+				}
+
+				if (IsBlank(Chapter.Question)) { Report.Warning(Table, Row, TEXT("Question is empty")); }
+				if (IsBlank(Chapter.Do1) || IsBlank(Chapter.Do2)) { Report.Warning(Table, Row, TEXT("Do1 or Do2 is empty")); }
+				if (Chapter.Chapter >= 1 && Chapter.Chapter <= 6 && AshesData::SplitIds(Chapter.KeyScenes).Num() == 0)
+				{
+					Report.Warning(Table, Row, TEXT("KeyScenes is empty (Chapters 1-6 need a key scene)"));
+				}
+				if (!Chapter.Moon.IsNone())
+				{
+					static const TCHAR* Moons[] = { TEXT("Full"), TEXT("WaningHalf"), TEXT("Dark"), TEXT("WaxingHalf"), TEXT("AlmostFull") };
+					bool bKnown = false;
+					for (const TCHAR* Moon : Moons)
+					{
+						bKnown = bKnown || Chapter.Moon == FName(Moon);
+					}
+					if (!bKnown)
+					{
+						Report.Warning(Table, Row, FString::Printf(TEXT("Moon \"%s\" is not one of Full, WaningHalf, Dark, WaxingHalf, AlmostFull"), *Chapter.Moon.ToString()));
+					}
+				}
+				if (Chapter.Chapter >= 6 && Chapter.bCanBeCaught)
+				{
+					Report.Warning(Table, Row, TEXT("bCanBeCaught is true in Chapter 6 or 7 (they cannot be lost)"));
+				}
+				if (Chapter.Chapter >= 6 && Chapter.RequiredClues > 0)
+				{
+					Report.Warning(Table, Row, TEXT("RequiredClues is above 0 in Chapter 6 or 7"));
+				}
+			});
+
+			if (RowOfChapter.Num() > 0)
+			{
+				FString Missing;
+				for (int32 Number = 1; Number <= 7; ++Number)
+				{
+					if (!RowOfChapter.Contains(Number))
+					{
+						Missing += FString::Printf(TEXT("%s%d"), Missing.IsEmpty() ? TEXT("") : TEXT(", "), Number);
+					}
+				}
+				if (!Missing.IsEmpty())
+				{
+					Report.Info(Table, FString(), FString::Printf(TEXT("no row for chapter(s) %s"), *Missing));
+				}
+			}
+		}
+
 		void CheckCutscenes()
 		{
 			const TCHAR* Table = TEXT("DT_Cutscenes");
@@ -953,4 +1042,5 @@ void AshesData::Validate(const FAshesDataTables& Tables, FAshesDataReport& Repor
 	if (Checker.T.Cutscenes) { Checker.CheckCutscenes(); }
 	if (Checker.T.SceneRules) { Checker.CheckSceneRules(); }
 	if (Checker.T.Thresholds) { Checker.CheckThresholds(); }
+	if (Checker.T.Chapters) { Checker.CheckChapters(); }
 }

@@ -13,6 +13,7 @@
 #include "NPCBrainComponent.h"
 #include "OfflineLLMProvider.h"
 #include "ReplyStream.h"
+#include "AshesProgressSubsystem.h"
 #include "Engine/DataTable.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
@@ -96,6 +97,11 @@ bool USceneDirectorSubsystem::StartScene(AAshesNPC* Npc, AAshesCharacter* Sahra)
 		NpcBrain->RegisterComponent();
 	}
 	NpcBrain->InitFromCard(CharacterRowName, Card, LoadRows<FValueThresholdRow>(GThresholdsPath));
+	// The values are part of the game progress: restored after a level load or a checkpoint, saved with it (Phase 8)
+	if (UAshesProgressSubsystem* Progress = GetWorld()->GetGameInstance() ? GetWorld()->GetGameInstance()->GetSubsystem<UAshesProgressSubsystem>() : nullptr)
+	{
+		Progress->TrackBrain(NpcBrain);
+	}
 	NpcBrain->OnThresholdReached.AddUniqueDynamic(this, &USceneDirectorSubsystem::HandleThresholdReached);
 	Brain = NpcBrain;
 

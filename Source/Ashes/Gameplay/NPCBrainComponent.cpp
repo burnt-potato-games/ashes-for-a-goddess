@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 13.11.2026, NPC brain component: hidden relationship values, thresholds and route (Phase 7). Reviewed by <pending>.
+// AI-assisted: Claude Code, 13.11.2026, NPC brain component: hidden relationship values, thresholds and route (Phase 7); state export / import for saves (Phase 8, 14.11.2026). Reviewed by <pending>.
 
 #include "NPCBrainComponent.h"
 #include "PromptBuilder.h"
@@ -41,6 +41,13 @@ void UNPCBrainComponent::InitFromCard(FName InCharacterRow, const FCharacterCard
 			Unlocked.Add(Row.UnlockId);
 		}
 	}
+
+	if (bHasPendingState)
+	{
+		bHasPendingState = false;
+		ApplyState(PendingState);
+		PendingState = FAshesBrainState();
+	}
 }
 
 int32 UNPCBrainComponent::GetValue(FName Name) const
@@ -59,6 +66,7 @@ int32 UNPCBrainComponent::ApplyDelta(FName Name, int32 Delta)
 	}
 
 	const int32 Limited = FMath::Clamp(Delta, -Def->MaxDecrease, Def->MaxIncrease);
+	const int32 Old = *Current;
 	*Current = FMath::Clamp(*Current + Limited, 0, 100);
 	const int32 New = *Current;
 
@@ -82,6 +90,10 @@ int32 UNPCBrainComponent::ApplyDelta(FName Name, int32 Delta)
 	{
 		OnThresholdReached.Broadcast(Row->UnlockId, Row->HintLine);
 	}
+	if (New != Old || Reached.Num() > 0)
+	{
+		OnBrainChanged.Broadcast(this);
+	}
 	return New;
 }
 
@@ -103,4 +115,43 @@ void UNPCBrainComponent::LockRoute()
 {
 	LockedRoute = GetRoute();
 	bRouteLocked = true;
+	OnBrainChanged.Broadcast(this);
+}
+
+FAshesBrainState UNPCBrainComponent::ExportState() const
+{
+	FAshesBrainState State;
+	State.Values = Values;
+	State.Unlocked = Unlocked.Array();
+	State.bRouteLocked = bRouteLocked;
+	State.LockedRoute = LockedRoute;
+	return State;
+}
+
+void UNPCBrainComponent::ImportState(const FAshesBrainState& State)
+{
+	if (!bInitialized)
+	{
+		PendingState = State;
+		bHasPendingState = true;
+		return;
+	}
+	ApplyState(State);
+}
+
+void UNPCBrainComponent::ApplyState(const FAshesBrainState& State)
+{
+	// Only values the card defines; unknown names are ignored
+	for (const TPair<FName, int32>& Pair : State.Values)
+	{
+		if (int32* Current = Values.Find(Pair.Key))
+		{
+			*Current = FMath::Clamp(Pair.Value, 0, 100);
+		}
+	}
+	Unlocked.Empty();
+	Unlocked.Append(State.Unlocked);
+	bRouteLocked = State.bRouteLocked;
+	LockedRoute = State.LockedRoute;
+	OnBrainChanged.Broadcast(this);
 }

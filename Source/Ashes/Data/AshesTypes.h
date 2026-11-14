@@ -605,3 +605,77 @@ struct ASHES_API FValueThresholdRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Threshold")
 	bool bRomanceOnly = false;
 };
+
+// ---------------------------------------------------------------------------------------------
+// AI-assisted: Claude Code, 14.11.2026, Phase 8 rows: one row per chapter for the day / night flow (technical_design 2.2
+// FChapterRow / DT_Chapters, "derived, proposed"). Reviewed by <pending>.
+// ---------------------------------------------------------------------------------------------
+
+/** Phases of a chapter (technical_design 4.5b): card -> day -> night (dance) -> key scene -> in-engine ending */
+UENUM(BlueprintType)
+enum class EChapterPhase : uint8
+{
+	None,
+	ChapterCard,
+	Day,
+	Night,
+	KeyScene,
+	Ending,
+	/** Chapter 7 only: the ghost palace instead of day and night */
+	SpiritWalk,
+	/** After Chapter 7's ending (epilogue, credits) */
+	Finished
+};
+
+/** DT_Chapters: one row per chapter, row name "Ch1" ... "Ch7" */
+USTRUCT(BlueprintType)
+struct ASHES_API FChapterRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Chapter", meta=(ClampMin="1", ClampMax="7"))
+	int32 Chapter = 1;
+
+	/** Chapter card title (design.md names: 1 The Garden of Dusk ... 7 The Pyre) */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Chapter")
+	FString Title;
+
+	/** One line of verse on the chapter card */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Chapter", meta=(MultiLine=true))
+	FString Verse;
+
+	/** Goal line in the day: the chapter question (e.g. "Why does the other dancer carry a blade?") */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Chapter", meta=(MultiLine=true))
+	FString Question;
+
+	/** The two "do" objectives under the goal line */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Chapter")
+	FString Do1;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Chapter")
+	FString Do2;
+
+	/** Clues needed before nightfall opens by itself (3; 0 in Chapters 6 and 7) */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Chapter", meta=(ClampMin="0"))
+	int32 RequiredClues = 3;
+
+	/** Goal line at night; empty = "Perform in the Throne Hall" */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Chapter")
+	FString NightGoal;
+
+	/** DT_DanceCharts row of this night (empty in Chapter 7) */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Chapter")
+	FName DanceChart;
+
+	/** DT_Scenes rows of the key scene(s), ';' separated; the chapter ends when the last one is resolved */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Chapter")
+	FString KeyScenes;
+
+	/** Moon phase shown next to the goal line: Full, WaningHalf, Dark, WaxingHalf, AlmostFull (proposed) */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Chapter")
+	FName Moon;
+
+	/** Being caught restarts the chapter (Chapters 1-5); false = the chapter cannot be lost (Chapter 6) */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Chapter")
+	bool bCanBeCaught = true;
+};

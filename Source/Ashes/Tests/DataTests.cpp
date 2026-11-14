@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 12.11.2026, Automation tests for the CSV import and the data checks (Phase 4 data); DT_SceneRules and DT_Thresholds (Phase 7, 13.11.2026). Reviewed by Baha.
+// AI-assisted: Claude Code, 12.11.2026, Automation tests for the CSV import and the data checks (Phase 4 data); DT_SceneRules and DT_Thresholds (Phase 7, 13.11.2026); DT_Chapters (Phase 8, 14.11.2026). Reviewed by Baha.
 // Run: Session Frontend > Automation, filter "Ashes.Data" (or console: Automation RunTests Ashes.Data)
 
 #include "CoreMinimal.h"
@@ -17,6 +17,7 @@ namespace AshesDataTestData
 	const TCHAR* Offline = TEXT("DT_OfflineTrees");
 	const TCHAR* Rules = TEXT("DT_SceneRules");
 	const TCHAR* Thresholds = TEXT("DT_Thresholds");
+	const TCHAR* Chapters = TEXT("DT_Chapters");
 
 	UDataTable* MakeTable(UScriptStruct* RowStruct)
 	{
@@ -117,6 +118,19 @@ namespace AshesDataTestData
 		return Threshold;
 	}
 
+	FChapterRow MakeChapter(int32 Number)
+	{
+		FChapterRow Chapter;
+		Chapter.Chapter = Number;
+		Chapter.Title = TEXT("The Garden of Dusk");
+		Chapter.Question = TEXT("Why does the other dancer carry a blade?");
+		Chapter.Do1 = TEXT("Learn a patrol");
+		Chapter.Do2 = TEXT("Listen behind a lattice screen");
+		Chapter.RequiredClues = 3;
+		Chapter.KeyScenes = TEXT("Ch1_ZafirKeyScene");
+		return Chapter;
+	}
+
 	/** A small, correct data set: Zafir and Nura, one scene, one clue, one fallback line, a two-node tree, a rule and a threshold */
 	struct FSet
 	{
@@ -127,9 +141,11 @@ namespace AshesDataTestData
 		UDataTable* Offline = MakeTable(FOfflineNodeRow::StaticStruct());
 		UDataTable* SceneRules = MakeTable(FSceneRuleRow::StaticStruct());
 		UDataTable* Thresholds = MakeTable(FValueThresholdRow::StaticStruct());
+		UDataTable* Chapters = MakeTable(FChapterRow::StaticStruct());
 
 		FSet()
 		{
+			Chapters->AddRow(TEXT("Ch1"), MakeChapter(1));
 			SceneRules->AddRow(TEXT("rule_truce"), MakeRule(TEXT("Ch1_ZafirKeyScene"), TEXT("uneasy_truce")));
 			Thresholds->AddRow(TEXT("th_trust_40"), MakeThreshold());
 			Characters->AddRow(TEXT("Zafir"), MakeCard(TEXT("Zafir")));
@@ -151,6 +167,7 @@ namespace AshesDataTestData
 			Tables.OfflineTrees = Offline;
 			Tables.SceneRules = SceneRules;
 			Tables.Thresholds = Thresholds;
+			Tables.Chapters = Chapters;
 
 			FAshesDataReport Report;
 			AshesData::Validate(Tables, Report);
@@ -260,7 +277,7 @@ bool FAshesDataValidSet::RunTest(const FString& Parameters)
 	{
 		AddError(Report.ToText());
 	}
-	TestEqual(TEXT("row counts for the seven tables"), Report.RowCounts.Num(), 7);
+	TestEqual(TEXT("row counts for the eight tables"), Report.RowCounts.Num(), 8);
 	return true;
 }
 
@@ -513,3 +530,70 @@ bool FAshesDataPhase7Tables::RunTest(const FString& Parameters)
 }
 
 #endif // WITH_DEV_AUTOMATION_TESTS
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAshesDataChapterTable, "Ashes.Data.ChapterTable", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FAshesDataChapterTable::RunTest(const FString& Parameters)
+{
+	using namespace AshesDataTestData;
+	const EAshesDataSeverity Err = EAshesDataSeverity::Error;
+	const EAshesDataSeverity Warn = EAshesDataSeverity::Warning;
+	const EAshesDataSeverity Note = EAshesDataSeverity::Info;
+
+	FSet Set;
+	{
+		const FAshesDataReport Good = Set.Validate();
+		TestEqual(TEXT("valid set with one chapter row has no error"), Good.NumErrors(), 0);
+		TestTrue(TEXT("missing chapters are listed"), Good.Has(Note, Chapters, TEXT(""), TEXT("2, 3, 4, 5, 6, 7")));
+	}
+
+	UDataTable* Rows = Set.Chapters;
+	Rows->AddRow(TEXT("Wrong"), MakeChapter(2));
+	Rows->AddRow(TEXT("Ch9"), MakeChapter(9));
+	Rows->AddRow(TEXT("Ch1_again"), MakeChapter(1));
+
+	FChapterRow Chapter = MakeChapter(3);
+	Chapter.Title.Reset();
+	Chapter.RequiredClues = -1;
+	Chapter.KeyScenes = TEXT("Ch1_ZafirKeyScene; Ch3_Nowhere");
+	Chapter.DanceChart = TEXT("night_ghost");
+	Chapter.Question.Reset();
+	Chapter.Do1.Reset();
+	Chapter.Moon = TEXT("Purple");
+	Rows->AddRow(TEXT("Ch3"), Chapter);
+
+	Chapter = MakeChapter(4);
+	Chapter.KeyScenes.Reset();
+	Rows->AddRow(TEXT("Ch4"), Chapter);
+
+	Chapter = MakeChapter(6);
+	Chapter.bCanBeCaught = true;
+	Chapter.RequiredClues = 3;
+	Rows->AddRow(TEXT("Ch6"), Chapter);
+
+	// An empty DT_DanceCharts so the DanceChart reference is checked
+	FAshesDataTables Tables;
+	Tables.Characters = Set.Characters;
+	Tables.Scenes = Set.Scenes;
+	Tables.DanceCharts = MakeTable(FDanceChartRow::StaticStruct());
+	Tables.Chapters = Set.Chapters;
+	FAshesDataReport Report;
+	AshesData::Validate(Tables, Report);
+
+	TestTrue(TEXT("row name does not match Chapter"), Report.Has(Err, Chapters, TEXT("Wrong"), TEXT("row name must be")));
+	TestTrue(TEXT("Chapter outside 1-7"), Report.Has(Err, Chapters, TEXT("Ch9"), TEXT("outside 1-7")));
+	TestTrue(TEXT("same Chapter twice"), Report.Has(Err, Chapters, TEXT("Ch1_again"), TEXT("already used")) || Report.Has(Err, Chapters, TEXT("Ch1"), TEXT("already used")));
+	TestTrue(TEXT("Title empty"), Report.Has(Err, Chapters, TEXT("Ch3"), TEXT("Title is empty")));
+	TestTrue(TEXT("RequiredClues below 0"), Report.Has(Err, Chapters, TEXT("Ch3"), TEXT("RequiredClues -1")));
+	TestTrue(TEXT("KeyScenes entry not in DT_Scenes"), Report.Has(Err, Chapters, TEXT("Ch3"), TEXT("Ch3_Nowhere")));
+	TestFalse(TEXT("KeyScenes entry that exists is accepted"), Report.Has(Err, Chapters, TEXT("Ch3"), TEXT("\"Ch1_ZafirKeyScene\"")));
+	TestTrue(TEXT("DanceChart not in DT_DanceCharts"), Report.Has(Err, Chapters, TEXT("Ch3"), TEXT("night_ghost")));
+	TestTrue(TEXT("Question empty"), Report.Has(Warn, Chapters, TEXT("Ch3"), TEXT("Question is empty")));
+	TestTrue(TEXT("Do1 empty"), Report.Has(Warn, Chapters, TEXT("Ch3"), TEXT("Do1 or Do2")));
+	TestTrue(TEXT("unknown Moon"), Report.Has(Warn, Chapters, TEXT("Ch3"), TEXT("Moon \"Purple\"")));
+	TestTrue(TEXT("KeyScenes empty in Chapter 4"), Report.Has(Warn, Chapters, TEXT("Ch4"), TEXT("KeyScenes is empty")));
+	TestTrue(TEXT("Chapter 6 can be caught"), Report.Has(Warn, Chapters, TEXT("Ch6"), TEXT("bCanBeCaught")));
+	TestTrue(TEXT("Chapter 6 needs clues"), Report.Has(Warn, Chapters, TEXT("Ch6"), TEXT("RequiredClues is above 0")));
+	TestTrue(TEXT("missing chapters listed"), Report.Has(Note, Chapters, TEXT(""), TEXT("5, 7")));
+	TestFalse(TEXT("good chapter row has no error"), Report.Has(Err, Chapters, TEXT("Ch4"), TEXT("")));
+	return true;
+}

@@ -89,6 +89,12 @@ public:
 	UFUNCTION(BlueprintPure, Category="Conversation")
 	FString GetSpeakerName() const { return Card.DisplayName; }
 
+	/** DT_Scenes row of the open scene (the chapter flow checks whether it was the key scene) */
+	FName GetSceneRow() const { return SceneRowName; }
+
+	/** The character being talked to (null outside a scene); the chapter flow does not move or hide it mid-conversation */
+	AAshesNPC* GetCurrentNpc() const { return bActive ? CurrentNpc.Get() : nullptr; }
+
 	UPROPERTY(BlueprintAssignable, Category="Conversation")
 	FAshesLinePosted OnLinePosted;
 

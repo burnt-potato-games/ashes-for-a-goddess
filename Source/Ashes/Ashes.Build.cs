@@ -37,6 +37,7 @@ public class Ashes : ModuleRules
 			"Ashes/Core",
 			"Ashes/Data",
 			"Ashes/UI",
+			"Ashes/Flow",
 			"Ashes/Variant_Platforming",
 			"Ashes/Variant_Platforming/Animation",
 			"Ashes/Variant_Combat",

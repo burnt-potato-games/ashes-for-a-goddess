@@ -1,0 +1,8 @@
+﻿---,Chapter,Title,Verse,Question,Do1,Do2,RequiredClues,NightGoal,DanceChart,KeyScenes,Moon,bCanBeCaught
+Ch1,1,The Garden of Dusk,,Why does the other dancer carry a blade?,,,3,,,Ch1_ZafirKeyScene,,true
+Ch2,2,The Practice Room,,Why are the guards searching the dancers?,,,3,,,Ch2_ZafirRehearsal,,true
+Ch3,3,The Private Dance,,How does a dancer get a private audience with the king?,,,3,Dance for the king,,Ch3_VashirAudience;Ch3_ZafirFountain,,true
+Ch4,4,The King's Favor,,Who is Zafir writing to?,,,3,,,Ch4_ZafirKnife,,true
+Ch5,5,Rooftop of Smoke,,Who is watching me?,,,3,,,Ch5_ZafirRooftop,,true
+Ch6,6,The Trap,,Is everything ready?,,,0,Dance for the king,,Ch6_VashirTrap,,false
+Ch7,7,The Pyre,,,,,0,,,,,false
