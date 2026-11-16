@@ -59,3 +59,20 @@ apikey.txt
 # ---- Built-in AI (llama.cpp server + model, ~2.8 GB): downloaded by Tools/GetLocalLLM.ps1, never committed ----
 /ThirdParty/LLM/
 *.gguf
+
+.vs/
+
+# ---- Third-party level packs: kept local until the level is done; the pieces L_Palace uses get committed later (16.11.2026) ----
+/Content/Scene_Bazaar_Vol1/
+/Content/Egypt_Ruins_Environment/
+/Content/Scene_Banquet/
+/Content/LandscapeCollection/
+/Content/City_of_Brass_Enviroment/
+/Content/City_of_Brass_Props/
+/Content/Space_Creator/
+/Content/ROCKY_SAND_PACK/
+/Content/__ExternalActors__/Scene_Banquet/
+/Content/__ExternalActors__/Scene_Bazaar_Vol1/
+/Content/Ashes/Art/Environment/Chimney/
+/Content/Ashes/Art/Environment/Monopteros/
+/Content/Ashes/Art/Environment/OvalTemple/
