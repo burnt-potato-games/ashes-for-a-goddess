@@ -29,6 +29,123 @@ namespace Ashes.Dialogue
         /// <summary>Journal texts of clues Sahra has found.</summary>
         public List<string> KnownClues { get; } = new List<string>();
 
+        /// <summary>Prompt hints of talk clues this character may reveal now (from PromptBuilder.ClueHintsFor).</summary>
+        public List<string> ClueHints { get; } = new List<string>();
+    }
+
+    /// <summary>
+    /// Builds the model request. The system prompt is: intro, Character, World, Scene, Reply format (all fixed for a
+    /// scene, so the model server can reuse its cache), then State (changes every turn), then the last 8 turns.
+    /// </summary>
+    public static class PromptBuilder
+    {
+        public const int MaxHistoryTurns = 8;
+        public const int MaxInputCharacters = 200; // GDD: player input is at most 200 characters
+
+        /// <summary>Relationship value (0-100) as a word for the prompt.</summary>
+        public static string ValueToWord(int value)
+        {
+            if (value < 20) return "cold";
+            if (value < 40) return "wary";
+            if (value < 60) return "warming";
+            if (value < 80) return "close";
+            return "devoted";
+        }
+
+        /// <summary>The player's line cut to MaxInputCharacters.</summary>
+        public static string CutInput(string text)
+        {
+            text = text ?? "";
+            return text.Length > MaxInputCharacters ? text.Substring(0, MaxInputCharacters) : text;
+        }
+
+        public static string BuildSystemPrompt(CharacterCard card, string loreBible, SceneCard scene, PromptState state)
+        {
+            state = state ?? new PromptState();
+            string pronounNote = string.IsNullOrWhiteSpace(card.Pronouns) ? "" : " (" + card.Pronouns + ")";
+            var sb = new StringBuilder();
+            sb.Append("You are ").Append(card.DisplayName).Append(pronounNote)
+              .Append(". You are talking to Sahra (she/her). Stay in character at all times; you are not an AI and nothing outside the world below exists.\n\n");
+
+            // (1) Character card
+            var cardText = new StringBuilder();
+            cardText.Append("Voice: ").Append(card.Voice).Append('\n');
+            cardText.Append("Wants: ").Append(card.Wants).Append('\n');
+            cardText.Append("Fears: ").Append(card.Fears).Append('\n');
+            cardText.Append("Speech rules: ").Append(card.SpeechRules).Append('\n');
+            cardText.Append("Knows: ").Append(card.Knows).Append('\n');
+            cardText.Append("Never say or reveal: ").Append(card.MustNotSay).Append('\n');
+            foreach (ChapterSecret secret in card.Secrets)
+            {
+                // Spoiler rule: a secret exists for the model only from its chapter on.
+                if (secret.Chapter <= scene.Chapter)
+                {
+                    cardText.Append("Secret you may now reveal if pushed: ").Append(secret.Text).Append('\n');
+                }
+            }
+            AddSection(sb, "Character", cardText.ToString());
+
+            // (2) Lore bible
+            AddSection(sb, "World (only this exists)", loreBible);
+
+            // (3) Scene card
+            var sceneText = new StringBuilder();
+            sceneText.Append("Chapter ").Append(scene.Chapter).Append(". Place: ").Append(scene.Place).Append(". Time: ").Append(scene.Time).Append(".\n");
+            sceneText.Append("What Sahra wants here: ").Append(scene.GoalText).Append('\n');
+            if (scene.Beats.Count > 0)
+            {
+                sceneText.Append("Beats (story moments) you can reach in this scene. Add a beat id to \"beats\" only in the reply where it happens:\n");
+                foreach (BeatDef beat in scene.Beats)
+                {
+                    sceneText.Append("- ").Append(beat.Id).Append(": ").Append(beat.Rule).Append('\n');
+                }
+            }
+            AddSection(sb, "Scene", sceneText.ToString());
+
+            // (4) Reply format (JSON contract, GDD 8.1)
+            sb.Append(ReplyFormat(card, scene));
+
+            // (5) State as words, memories, clues (last, so the part above stays the same between turns)
+            var stateText = new StringBuilder();
+            foreach (RelationshipValueDef def in card.Values)
+            {
+                int value = state.Values.TryGetValue(def.Name, out int current) ? current : def.Start;
+                stateText.Append("Your ").Append(def.Name).Append(" toward Sahra: ").Append(ValueToWord(value)).Append('\n');
+            }
+            foreach (string memory in state.Memories)
+            {
+                stateText.Append("You remember: ").Append(memory).Append('\n');
+            }
+            foreach (string clue in state.KnownClues)
+            {
+                stateText.Append("Sahra has learned: ").Append(clue).Append('\n');
+            }
+            foreach (string hint in state.ClueHints)
+            {
+                stateText.Append("Something you can reveal: ").Append(hint).Append('\n');
+            }
+            AddSection(sb, "State", stateText.ToString());
+
+            return sb.ToString();
+        }
+
+        /// <summary>System prompt, the last MaxHistoryTurns turns, then the new player line (cut to 200 characters).</summary>
+        public static LLMRequest Build(CharacterCard card, string loreBible, SceneCard scene, PromptState state,
+            IList<ConversationTurn> history, string playerLine)
+        {
+            var request = new LLMRequest { CharacterId = card.Id, SceneId = scene.Id };
+            request.Messages.Add(new LLMMessage("system", BuildSystemPrompt(card, loreBible, scene, state)));
+            if (history != null)
+            {
+                for (int i = Math.Max(0, history.Count - MaxHistoryTurns); i < history.Count; i++)
+                {
+                    request.Messages.Add(new LLMMessage(history[i].FromPlayer ? "user" : "assistant", history[i].Text));
+                }
+            }
+            request.Messages.Add(new LLMMessage("user", CutInput(playerLine)));
+            return request;
+        }
+
         /// <summary>Prompt hints of the talk clues this character holds that Sahra has not found yet and may now get.</summary>
         public static List<string> ClueHintsFor(string characterId, int chapter, IEnumerable<ClueData> clues, ICollection<string> foundClueIds)
         {
