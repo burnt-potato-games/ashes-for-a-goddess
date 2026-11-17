@@ -37,11 +37,15 @@ namespace Ashes.EditorTools
                 AssetDatabase.SaveAssets();
             }
 
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            // In batch mode there is nobody to answer the save dialog (it returns false), so skip it there.
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
+                Debug.LogWarning("[Ashes Setup] Test scene not changed: the open scene was not saved.");
                 return;
             }
             Scene scene = EditorSceneManager.OpenScene(TestScenePath, OpenSceneMode.Single);
+            // Opening a scene unloads unused assets, which kills the reference loaded above: load it again.
+            settings = AssetDatabase.LoadAssetAtPath<AISettings>(SettingsPath);
             foreach (GameObject old in scene.GetRootGameObjects())
             {
                 if (old.name == "AI")
