@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, starts and stops the bundled llama-server (hidden, free port, killed on quit) and reports when it is ready (Phase 3). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, starts and stops the bundled llama-server (hidden, free port, killed on quit) and reports when it is ready (Phase 3; editor auto-fill and a clear error for a missing Settings reference, Phase 5 fix). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Diagnostics;
@@ -56,9 +56,30 @@ namespace Ashes.Dialogue
             DontDestroyOnLoad(gameObject);
         }
 
+#if UNITY_EDITOR
+        // The Test scene once lost its Settings reference, so the model never started and no message said why.
+        // In the editor an empty field is filled with the project's SO_AISettings.
+        private void OnValidate()
+        {
+            if (_settings == null)
+            {
+                string[] guids = UnityEditor.AssetDatabase.FindAssets("t:" + nameof(AISettings));
+                if (guids.Length > 0)
+                {
+                    _settings = UnityEditor.AssetDatabase.LoadAssetAtPath<AISettings>(UnityEditor.AssetDatabase.GUIDToAssetPath(guids[0]));
+                }
+            }
+        }
+#endif
+
         private void Start()
         {
-            if (_settings != null && _settings.AutoStartLocalModel && string.IsNullOrWhiteSpace(_settings.ExternalBaseUrl))
+            if (_settings == null)
+            {
+                Debug.LogError("[Ashes AI] LocalModelService has no Settings: drag Assets/_Project/Data/SO_AISettings into the AI object's Settings field and save the scene.");
+                return;
+            }
+            if (_settings.AutoStartLocalModel && string.IsNullOrWhiteSpace(_settings.ExternalBaseUrl))
             {
                 StartModel();
             }

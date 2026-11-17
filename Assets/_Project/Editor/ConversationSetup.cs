@@ -100,11 +100,11 @@ namespace Ashes.EditorTools
             TMP_Text thinking = Text("Thinking", screen, Vector2.zero, Vector2.zero, new Vector2(60, 280), new Vector2(1200, 325), 24, FontStyles.Italic, CoreText);
 
             // Portrait (right)
-            RectTransform portraitFrame = Panel("PortraitFrame", screen, new Vector2(1290, 260), new Vector2(1860, 930));
+            RectTransform portraitFrame = Panel("PortraitFrame", screen, new Vector2(1290, 260), new Vector2(1860, 880));
             Image portrait = Rect("Portrait", portraitFrame, Vector2.zero, Vector2.one, new Vector2(12, 12), new Vector2(-12, -12)).gameObject.AddComponent<Image>();
             portrait.color = CoreSecondary;
             portrait.preserveAspect = true;
-            TMP_Text nameText = Text("Name", screen, Vector2.zero, Vector2.zero, new Vector2(1290, 935), new Vector2(1860, 985), 32, FontStyles.Bold, CorePrimary);
+            TMP_Text nameText = Text("Name", screen, Vector2.zero, Vector2.zero, new Vector2(1290, 885), new Vector2(1860, 935), 32, FontStyles.Bold, CorePrimary);
             nameText.alignment = TextAlignmentOptions.Center;
             TMP_Text emotion = Text("Emotion", screen, Vector2.zero, Vector2.zero, new Vector2(1290, 205), new Vector2(1860, 255), 24, FontStyles.Italic, CoreText);
             emotion.alignment = TextAlignmentOptions.Center;
