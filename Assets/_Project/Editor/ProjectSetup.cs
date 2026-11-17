@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, one-click Phase 0 setup for the Unity remake: folders, packages, scenes, build list, editor settings. Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, one-click Phase 0 setup for the Unity remake: folders, packages, scenes, build list, editor settings (batch mode exits after packages). Reviewed by: pending.
 using System.Collections.Generic;
 using System.IO;
 using Ashes.Core;
@@ -196,6 +196,11 @@ namespace Ashes.EditorTools
                 Debug.LogError("[Ashes Setup] Package install failed: " + _packageRequest.Error.message);
             }
             _packageRequest = null;
+            if (Application.isBatchMode)
+            {
+                // Command-line runs end here, after the packages are in (no -quit needed).
+                EditorApplication.Exit(0);
+            }
         }
 
         private static string ScenePath(string name)
