@@ -3,30 +3,28 @@
 
 > *"Some gods brighten the sky when they are born; others, when they die."*
 
-**Author:** Burnt Potato Games (BPG): Merve Özal, Tuana Tuna, Tala Alsayed, Ebrar Baha Özüpek · **Version:** 1.4 (Markdown version of the midterm GDD dated 07.11.2026; 4-week schedule; "Court of Whispers" investigation concept added 09.11.2026; day/night loop, nightly dance and guard stealth added 10.11.2026; engine changed to Unreal Engine 5.8 and the AI model built into the game on 10.11.2026; 7-chapter story, living palace and spirit chapter added 11.11.2026; character, scene and clue data, turn limits, offline trees and the team of four added 12.11.2026) · **Date:** 12.11.2026
-**Genre:** Third-person narrative RPG and visual novel hybrid; dark fantasy romance · **Platform:** Windows PC, keyboard and mouse (Unreal packaged build) · **Engine:** Unreal Engine 5.8, C++ and Blueprints, 3D, Lumen · **Players:** Single player
+**Author:** Burnt Potato Games (BPG): Merve Özal, Tuana Tuna · **Version:** 1.5 (Markdown version of the midterm GDD dated 07.11.2026; 4-week schedule (09.11); "Court of Whispers" investigation concept added 09.11.2026; day/night loop, nightly dance and guard stealth added 10.11.2026; engine changed to Unreal Engine 5.8 and the AI model built into the game on 10.11.2026; 7-chapter story, living palace and spirit chapter added 11.11.2026; character, scene and clue data, turn limits and offline trees added 12.11.2026; engine changed back to Unity 6.3 LTS with HDRP, team of two and 6-week schedule to 19.12.2026 on 17.11.2026) · **Date:** 17.11.2026
+**Genre:** Third-person narrative RPG and visual novel hybrid; dark fantasy romance · **Platform:** Windows PC, keyboard and mouse (Unity Windows standalone build) · **Engine:** Unity 6.3 LTS (6000.3.27f2), C#, 3D, HDRP · **Players:** Single player
 
 | Field | Details |
 | :-- | :-- |
-| Course | Advanced Game Programming (midterm GDD in Week 8, final build in this 4-week plan) |
+| Course | Game Design Studio-III (midterm GDD in Week 8, final build Sat 19.12.2026) |
 | Target player | Players aged 16+ who enjoy story-driven and romance games; visual novel fans curious about AI characters |
 | Play time | About 45–60 minutes per playthrough (*proposed*, changed 11.11): 6 palace chapters of about 6–8 minutes (day investigation, night dance, key conversation), the Chapter 7 spirit walk (about 4 minutes) and the 2D Prologue and Epilogue. The midterm GDD said 12–15 minutes; the 10.11 plan said 25–30 minutes for 4 chapters |
 | Rating target | Teen: violence and death are shown; the romance is not explicit |
 
 | Member | Role | Owns |
 | :-- | :-- | :-- |
-| Merve Özal | Team Lead, Level Designer, Narrative Lead | Level (palace grey-box, rooms, spawn points, guard routes, hiding and eavesdrop spots, lighting), story and lines with Claude, data entry, tracker and board; wrote the code for Phases 0–5 (movement, interaction, built-in AI model, prompt builder, validator, conversation screen) |
-| Tuana Tuna | Lead Artist, UI Artist, Narrative Designer | Portraits, character looks, palace kit, UI style, 2D backgrounds; reviews the writing |
-| Tala Alsayed | Audio and VFX Designer | Music, dance songs, dance charts and animations, sound effects and mix, Niagara effects, cutscene sequences, credits, licenses, playtests |
-| Ebrar Baha Özüpek | Lead Programmer and Gameplay Systems | Gameplay code from Phase 7: Scene Director, offline trees, clues, guards, dance, cutscene player, the spirit chapter, packaging |
+| Merve Özal | Team Lead, Level Designer, Narrative Lead, Lead Programmer, Audio Designer | Level (palace grey-box, rooms, spawn points, guard routes, hiding and eavesdrop spots, lighting), story and lines with Claude, data entry, tracker and board; all gameplay code (movement, interaction, built-in AI model, prompt builder, validator, conversation screen, Scene Director, offline trees, clues, guards, dance, cutscene player, the spirit chapter, packaging); music, dance songs, sound effects and mix |
+| Tuana Tuna | Lead Artist, UI Artist, VFX Artist, Narrative Designer | Portraits, character looks, palace kit, UI style, 2D backgrounds; visual effects; dance charts and animations; cutscene sequences; credits, licenses, playtests; reviews the writing |
 
-> **Team update (12.11.2026).** Tala and Baha joined Merve and Tuana. The work is split by role (table above); `production_pipeline.md` and `Docs/workplan/index.html` list who owns each phase and each day's task.
+> **Team update (17.11.2026).** The team is Merve and Tuana. The work is split by role (table above); `production_pipeline.md` and `Docs/workplan/index.html` list who owns each phase and each day's task.
 
 > **Concept update (09.11.2026): "Court of Whispers".** The team chose to make the palace an **open palace** that the player explores freely, talking to **several NPCs to gather information (clues)**, with cutscenes as the story advances. On 10.11.2026 the team fixed the three active parts: **gather information (Rumor Journal)**, **avoid patrolling guards** and **dance every night** to keep Sahra's cover, in a **day / night loop** per chapter. New parts are marked **(new 09.11)**, **(new 10.11)**, **(new 11.11)** or **(new 12.11)**; numbers marked *proposed* are starting values for playtests, not from the midterm GDD.
 
 > **Story update (11.11.2026): 7 chapters and a living palace.** The story now spans one month, full moon to full moon, in **7 chapters, all played in 3D**: six palace chapters (each a day and a night ending in a free-talk key scene) and **Chapter 7, played as Sahra's spirit**. Only the Prologue and Epilogue are 2D. The palace is a **living palace**: about 10 ambient NPCs give one line each (barks), while the 8 real characters (Zafir, Vashir, Nura, Idris and 4 minor characters) must be found and hold full LLM conversations. Each chapter has a main quest and two "do" objectives, and ends in the engine, not in a cutscene. The full story, cards and lines are in the team's **Master Lore** document (Claude Doc), which is the single source for all game text.
 
-> **Engine note (changed 10.11.2026).** The midterm GDD planned Unity 6 LTS. On 10.11.2026 the teacher approved the switch to **Unreal Engine 5.8** (C++ and Blueprints). Every document in `Docs/` now uses Unreal terms. The earlier Unity skeleton is kept in Git as the tag `unity-skeleton`.
+> **Engine note (changed 17.11.2026).** The midterm GDD planned Unity 6 LTS. From 10.11 to 16.11.2026 the game was built in Unreal Engine 5.8; on 17.11.2026 the teacher asked us to build it in **Unity**, so it is remade in **Unity 6.3 LTS (6000.3.27f2) with HDRP and C#**. Every document in `Docs/` uses Unity terms again. The story, characters, AI conversation design and data stay the same; the Unreal version stays in Git history.
 
 ---
 
@@ -48,7 +46,7 @@
 An assassin disguised as a dancer sneaks into Sama'zar, the palace of a king who burns a village every year to save a dying sun. The player is Sahra, the sole survivor of the burned village of Tamra, who explores the palace in third person while guards watch and talks to the characters in her own words. Instead of picking from a list, the player types anything (or picks one of 3 suggested replies), and the characters answer in character, remember what was said and treat Sahra differently because of it. The palace is open and alive: each chapter poses a question, and the player roams the Garden of Dusk and the rooms around it, drawing answers out of dancers, guards, servants and priests. They gossip, lie, bargain and clam up, and every useful answer becomes a clue in Sahra's Rumor Journal. By day she gathers clues while avoiding patrolling guards, slipping into hiding spots and eavesdropping where the guards gossip. Every night she must dance in the court to keep her cover: a rhythm minigame where a fine performance wins the king's favor and overheard secrets, and a clumsy one draws suspicion. Enough clues open the chapter's key conversation with Zafir or Vashir. Over a month to the Festival of the Long Flame, a rival assassin becomes her ally and, if she lets him, more; the king she came to kill has been hunting her all along. She dies in the trap in Chapter 6, walks the ghostly palace as a spirit in Chapter 7 while Zafir confesses at her pyre, and rises from the sacred fire as the phoenix. The main story and ending are fixed, but how the romance develops and what the characters reveal depends on the player.
 
 ### Characters
-> Full game-format cards (voice, wants, fears, speech rules, knows, must not say, chapter secrets, emotions, values, spoiler keywords) are in the Master Lore document, tab "Character Cards", ready to enter into `DT_Characters`. Looks come from Tuana's character notes (same tab, "Looks and reference").
+> Full game-format cards (voice, wants, fears, speech rules, knows, must not say, chapter secrets, emotions, values, spoiler keywords) are in the Master Lore document, tab "Character Cards", ready to enter into `SO_Characters`. Looks come from Tuana's character notes (same tab, "Looks and reference").
 
 #### Sahra
 - **Role:** Player character. Sole survivor of the village Tamra, burned ten years ago at the Festival of the Long Flame; trained by the Lantern House, a capital dance house that secretly trains assassins; the desert's best assassin, disguised as a dancer. She does not know she is the phoenix.
@@ -95,7 +93,7 @@ An assassin disguised as a dancer sneaks into Sama'zar, the palace of a king who
 #### Palace Guards
 - **Role:** Enemies (**must have since 10.11**). 2–4 guards on fixed, timed patrol routes that the player can learn.
 - **Look:** The same licensed base model, recolored.
-- **Abilities:** View cone of 70° and 9 m; simple state machine Patrol → Notice (stops and looks while Suspicion rises) → back to Patrol; no chasing (simplified 10.11 for the 4-week scope); cannot see into hiding spots; pairs of guards stop at set points and talk (eavesdrop chances); raise Suspicion when Sahra runs in view, stays in a restricted room or is seen with a weapon. None in Chapter 7.
+- **Abilities:** View cone of 70° and 9 m; simple state machine Patrol → Notice (stops and looks while Suspicion rises) → back to Patrol; no chasing (simplified 10.11 to fit the schedule); cannot see into hiding spots; pairs of guards stop at set points and talk (eavesdrop chances); raise Suspicion when Sahra runs in view, stays in a restricted room or is seen with a weapon. None in Chapter 7.
 - **Personality / behaviour:** Predictable patrols; their talk at the stops is fixed lines (7 eavesdrops).
 
 ### Gameplay
@@ -191,7 +189,7 @@ Every AI feature has a fallback (fallback lines, offline dialogue trees for ever
 - A free day / night clock: night falls on a story trigger (enough clues or the player chooses "Go to perform"), not on a timer (*proposed*).
 - 3D levels for the pyre and the festival temple: the Crimson Zenith is a glow over the walls in Chapter 7 and a 2D image in the Epilogue.
 - Any 3D level other than the palace (one hub with five rooms); Chapter 7 reuses the palace with a ghost look.
-- Voice acting (text only); text-to-speech for Zafir is only a nice-to-have and is cut in the 4-week plan.
+- Voice acting (text only); text-to-speech for Zafir is only a nice-to-have and is cut from the plan.
 - A hosted (cloud) LLM API as the main AI: replaced on 10.11.2026 by the built-in local model (free, no key); an external OpenAI-compatible endpoint stays an optional setting.
 - A proxy server for an API key: not needed (no key).
 - Gamepad support (the GDD targets keyboard and mouse only).
@@ -227,15 +225,15 @@ Every AI feature has a fallback (fallback lines, offline dialogue trees for ever
 - **Elements:** Text speed, volume, AI mode (Online / Offline) and a status line: "AI: ready" (built-in model running), "AI: starting" or "AI: offline, pre-written dialogue". MISSING: video and control settings.
 
 ### Controls
-> Enhanced Input (Input Actions `IA_` and Mapping Contexts `IMC_`). Keyboard and mouse only.
+> Input System package: one Input Actions asset (`IA_Ashes`) with the action maps Player, UI, Conversation, Cutscene and Dance. Keyboard and mouse only.
 
 | Action | Keyboard / Mouse | Gamepad | Input Type | Notes |
 | :-- | :-- | :-- | :-- | :-- |
-| Move | W A S D | Not supported (keyboard and mouse only) | Value (Vector2) | Walk by default, 2.2 m/s (220 cm/s) |
+| Move | W A S D | Not supported (keyboard and mouse only) | Value (Vector2) | Walk by default, 2.2 m/s |
 | Look / Camera | Mouse | Not supported | Value (Vector2) | Orbits the third-person camera |
 | Jump | None | Not supported | None | The GDD has no jump |
 | Interact | E | Not supported | Button | Talk to or interact with a highlighted character or object |
-| Run | Shift (hold) | Not supported | Button | 4.5 m/s (450 cm/s); raises Suspicion near guards |
+| Run | Shift (hold) | Not supported | Button | 4.5 m/s; raises Suspicion near guards |
 | Say anything | Type + Enter | Not supported | Text input + Button | Max 200 characters; longer text is cut with a warning |
 | Pick suggested reply | 1 / 2 / 3 | Not supported | Button | Picks one of the 3 suggested replies instead of typing |
 | Rumor Journal | Tab | Not supported | Button | Opens the Rumor Journal: chapter question, clues, conversation log and memories |
@@ -246,17 +244,17 @@ Every AI feature has a fallback (fallback lines, offline dialogue trees for ever
 
 ### Camera
 - **View:** Third person (Spring Arm + Camera from the Third Person template).
-- **Behaviour:** The mouse orbits the camera around Sahra. During conversations the 3D scene stays visible behind the conversation UI. Spring Arm 350 cm, pitch −60° to +25°, camera collision on (Phase 1, `technical_design.md` section 3). MISSING: height offset and special camera zones (the Chapter 6 fall keeps the camera low with Sahra).
+- **Behaviour:** The mouse orbits the camera around Sahra. During conversations the 3D scene stays visible behind the conversation UI. Cinemachine third-person camera at 3.5 m, pitch −60° to +25°, camera collision on (Cinemachine Deoccluder) (Phase 1, `technical_design.md` section 3). MISSING: height offset and special camera zones (the Chapter 6 fall keeps the camera low with Sahra).
 
 ### Mechanics
 
 #### 1. Free Conversation
 - **Rule:** The player types a line or picks one of 3 suggestions; the prompt builder sends the character card, lore bible, scene card, state and the last 8 turns; the reply must be JSON and must pass the validator before the player sees it.
 - **Numbers:** Max input 200 characters; turn limit (decided 12.11) 11 (Zafir), 7 (Vashir), 5 at most (Nura, Idris, the 4 minor characters), 1 line (ambient NPCs); 3 suggested replies; reply 1–4 sentences, max 80 words; the reply is shown word by word as the model writes it, and the first words appear within 4 s (decided 13.11.2026); response timeout 6 s for the whole reply; typing indicator at least 0.4 s; portrait and gesture change within 1 s of the reply.
-- **Edge cases:** Longer input is cut with a warning. Timeout or model error: "hesitates" animation, then a pre-written fallback line (pick order: scene + beat + emotion → the clue the character holds → scene → any scene; never the same line twice in a row; 142 lines); values unchanged. Broken JSON: 1 silent retry, then fallback. Off-topic input: in-character reply ("A dancer who talks of 'phones'? The heat has got to you."). Spoiler leak: regenerate once, then fallback. Explicit or hateful content: the character refuses in character; after 3 times the scene closes politely. Jailbreak: in-character confused reply. Built-in model missing or too slow: offline mode with pre-written dialogue trees for every key scene and every side character (`DT_OfflineTrees`, written 12.11; every path reaches the scene's required beats). (GDD Figure 2 says "5 s timeout"; the GDD text says 6 s, and 6 s is used here.)
+- **Edge cases:** Longer input is cut with a warning. Timeout or model error: "hesitates" animation, then a pre-written fallback line (pick order: scene + beat + emotion → the clue the character holds → scene → any scene; never the same line twice in a row; 142 lines); values unchanged. Broken JSON: 1 silent retry, then fallback. Off-topic input: in-character reply ("A dancer who talks of 'phones'? The heat has got to you."). Spoiler leak: regenerate once, then fallback. Explicit or hateful content: the character refuses in character; after 3 times the scene closes politely. Jailbreak: in-character confused reply. Built-in model missing or too slow: offline mode with pre-written dialogue trees for every key scene and every side character (`SO_OfflineTrees`, written 12.11; every path reaches the scene's required beats). (GDD Figure 2 says "5 s timeout"; the GDD text says 6 s, and 6 s is used here.)
 
 #### 2. Relationship Values
-- **Rule:** Each value is 0–100 and hidden. The LLM suggests a delta every turn; our C++ code clamps it to the per-turn maximum and applies it.
+- **Rule:** Each value is 0–100 and hidden. The LLM suggests a delta every turn; our C# code clamps it to the per-turn maximum and applies it.
 - **Numbers:** Zafir Trust start 20, ±8 per turn (30: one true thing, Chapter 2; 50: admits he hunts Vashir and the letters are false, Chapter 4; 60 on the romance route: his village burned). Zafir Affection start 10, ±8 (moves tone from teasing to tender; 40: jealousy shows, Chapter 3; 60: rooftop confession, Chapter 5; decides the romance or comrade route). Vashir Favor start 30, ±6 (60: invites Sahra to dance for him alone, Chapter 3; below 60 the invitation still comes later through Nura). Vashir Suspicion start 10, +10 / −5 (100: guards seize Sahra, chapter restarts).
 - **Edge cases:** An impossible change (for example +50 Trust) is cut to the per-turn maximum. Values are clamped to 0–100 (MISSING: confirmation of the 0 and 100 bounds behaviour). On fallback lines, values do not change. Unknown emotion: portrait falls back to Neutral (Zafir) or Serene (Vashir).
 
@@ -367,67 +365,66 @@ Difficulty grows through more guards (1 in the garden → extra guards in Chapte
 ## 4. Development
 
 ### Abstract Classes
-> Unreal Engine 5.8: C++ base classes for the testable core, Blueprints for glue, UI and animation. Class names come from GDD Figure 6, translated to Unreal (full spec in `technical_design.md`).
+> Unity 6.3 LTS: plain C# classes and interfaces for the testable core, MonoBehaviours for scene glue, UI and animation, ScriptableObjects for data. Class names come from GDD Figure 6 (full spec in `technical_design.md`).
 
-| Class | Parent | Purpose |
+| Class | Type | Purpose |
 | :-- | :-- | :-- |
-| `ULLMProvider` | UObject (abstract, C++) | The only way game code reaches the LLM; implemented by the built-in-model provider and the offline provider |
-| `ULocalModelSubsystem` | UGameInstanceSubsystem (C++) | Starts and stops the bundled llama-server (hidden, free port, closes with the game) |
-| `AAshesGameMode` | AGameModeBase (C++) | Rules: chapters, checkpoints, Caught → restart chapter |
-| `UAshesGameInstance` | UGameInstance (C++) | Current chapter, AI mode, relationship values and memories across level loads |
-| `AAshesCharacter` | ACharacter (C++) | Sahra's movement (walk / run), hide state, Spring Arm camera |
-| `AAshesPlayerController` | APlayerController (C++) | Enhanced Input mapping contexts, UI focus, pause |
-| `UInteractionComponent` | UActorComponent (C++) | "E: Talk" starts a scene; E enters a hiding spot |
-| `USceneDirectorSubsystem` | UWorldSubsystem (C++ state machine) | Intro, talk, nudge, resolve, forced close; accepts beats and clues |
-| `UClueJournalSubsystem` (new 09.11) | UGameInstanceSubsystem (C++) | Found clues per chapter, topic unlocks, key-scene gate |
-| `UDayNightSubsystem` (new 10.11) | UWorldSubsystem (C++) | Day → Night → Key scene per chapter; nightfall, lighting, NPC spawns, the palace's look per chapter (moon, banners, Chapter 7 ghost look) |
-| `USpiritWalkSubsystem` (new 12.11, *proposed name*) | UWorldSubsystem (C++) | Chapter 7: soul embers, memory replay, one confession piece per ember |
-| `UDanceMinigameComponent` (new 10.11) | UActorComponent (C++) | Nightly dance timing (Quartz clock) and grading |
-| `UNPCBrainComponent` | UActorComponent (C++, one per character) | Character card, relationship values, memories |
-| `UPromptBuilder` | UBlueprintFunctionLibrary (C++) | Builds the prompt from card, lore, scene, state and turns |
-| `UResponseValidator` | UBlueprintFunctionLibrary (C++) | JSON parse, lore, spoiler, safety checks and clamping |
-| `USuspicionComponent` | UActorComponent (C++) | One Suspicion value fed by guards, Vashir and the dance; Caught at 100 |
-| `AGuardAIController` | AAIController (C++) | Patrol and notice through AI Perception (sight) and a Behavior Tree |
-| `AHidingSpot`, `AEavesdropZone` | AActor (C++) | Spots hidden from guards; timed overheard exchanges that give clues |
-| UI widgets | UUserWidget (UMG) | Every screen; conversation, HUD, Rumor Journal, dance, portraits by emotion |
+| `ILLMProvider` | C# interface | The only way game code reaches the LLM; implemented by the built-in-model provider and the offline provider |
+| `LocalModelService` | MonoBehaviour (`DontDestroyOnLoad`) | Starts and stops the bundled llama-server through `System.Diagnostics.Process` (hidden, free port, closes with the game) |
+| `GameManager` | MonoBehaviour (`DontDestroyOnLoad`) | Rules: chapters, checkpoints, Caught → restart chapter; keeps the current chapter, AI mode, relationship values and memories across scene loads |
+| `PlayerMovement` | MonoBehaviour + CharacterController | Sahra's movement (walk / run), hide state; Cinemachine camera target |
+| `PlayerInputRouter` | MonoBehaviour (Input System) | Switches action maps (Player, UI, Conversation, Cutscene, Dance), UI focus, pause |
+| `Interactor` | MonoBehaviour | "E: Talk" starts a scene; E enters a hiding spot |
+| `SceneDirector` | MonoBehaviour (C# state machine) | Intro, talk, nudge, resolve, forced close; accepts beats and clues |
+| `ClueJournal` (new 09.11) | Plain C# service (owned by `GameManager`) | Found clues per chapter, topic unlocks, key-scene gate |
+| `DayNightManager` (new 10.11) | MonoBehaviour | Day → Night → Key scene per chapter; nightfall, lighting, NPC spawns, the palace's look per chapter (moon, banners, Chapter 7 ghost look) |
+| `SpiritWalkManager` (new 12.11, *proposed name*) | MonoBehaviour | Chapter 7: soul embers, memory replay, one confession piece per ember |
+| `DanceMinigame` (new 10.11) | MonoBehaviour | Nightly dance timing (`AudioSettings.dspTime`) and grading |
+| `NPCBrain` | MonoBehaviour (one per character) | Character card, relationship values, memories |
+| `PromptBuilder` | Static C# class | Builds the prompt from card, lore, scene, state and turns |
+| `ResponseValidator` | Static C# class | JSON parse, lore, spoiler, safety checks and clamping |
+| `SuspicionMeter` | MonoBehaviour | One Suspicion value fed by guards, Vashir and the dance; Caught at 100 |
+| `GuardAI` | MonoBehaviour + NavMeshAgent | Patrol and notice through a view-cone check and a small state machine |
+| `HidingSpot`, `EavesdropZone` | MonoBehaviour + trigger collider | Spots hidden from guards; timed overheard exchanges that give clues |
+| UI screens | MonoBehaviour on uGUI canvases | Every screen; conversation, HUD, Rumor Journal, dance, portraits by emotion |
 
 ### Derived Classes
-> Blueprints and implementations made from the base classes.
+> Implementations and prefabs made from the base classes.
 
-| Blueprint | Derives from | What it adds |
+| Class or prefab | Built on | What it adds |
 | :-- | :-- | :-- |
-| `UOpenAICompatibleLLMProvider` | `ULLMProvider` | Talks to the built-in llama-server (or an optional external endpoint) over `FHttpModule`; streamed JSON; 6 s timeout in the game, 30 s in the editor |
-| `UOfflineLLMProvider` | `ULLMProvider` | Offline dialogue trees and fallback lines (DataTables), with the fallback pick order |
-| `GM_Ashes`, `GI_Ashes`, `PC_Ashes` | `AAshesGameMode`, `UAshesGameInstance`, `AAshesPlayerController` | Default classes, widget classes and input contexts set in the editor |
-| `BP_Sahra` (+ `ABP_Sahra`) | `AAshesCharacter` | Mesh, animation Blueprint (walk, run, hide, dance moves), walk 220 cm/s, run 450 cm/s, Spring Arm camera |
-| `BP_Zafir`, `BP_Vashir`, `BP_Nura`, `BP_Idris`, `BP_Omar`, `BP_Ilyas`, `BP_Tariq`, `BP_Aisha` | `AAshesNPC` + `UNPCBrainComponent` | Character card row, emotion set, values and memories per character |
-| `BP_KingsServant` (new 12.11) | `AAshesNPC` | Fixed lines, no LLM; follows Sahra in Chapter 5 |
-| `BP_AmbientNPC` (new 11.11) | `AAshesNPC` | One bark per chapter from `DT_Barks`; no conversation |
-| `BP_SoulEmber` (new 11.11) | AActor | Chapter 7 pickup; replays one memory |
-| `BP_Guard` (+ `BT_Guard`, `BB_Guard`) | ACharacter, controlled by `AGuardAIController` | Patrol route, 70° / 900 cm sight, NavMesh movement |
-| `BP_HidingSpot`, `BP_EavesdropZone` | `AHidingSpot`, `AEavesdropZone` | Curtain or lattice mesh; overheard lines and clue id |
-| `WBP_Conversation`, `WBP_HUD`, `WBP_RumorJournal`, `WBP_Dance`, `WBP_Title`, `WBP_Settings`, `WBP_Pause`, `WBP_ChapterCard`, `WBP_Cutscene`, `WBP_Credits` | UUserWidget | Screens from section 2 in the `design.md` style |
+| `OpenAICompatibleLLMProvider` | `ILLMProvider` | Talks to the built-in llama-server (or an optional external endpoint) with `UnityWebRequest`; streamed JSON; 6 s soft limit, 20 s hard limit in the build, 60 s in the editor |
+| `OfflineLLMProvider` | `ILLMProvider` | Offline dialogue trees and fallback lines (ScriptableObjects), with the fallback pick order |
+| `P_GameManager` | `GameManager` + `LocalModelService` | The persistent object loaded by the `Title` scene |
+| `P_Sahra` (+ `AC_Sahra`) | `PlayerMovement`, `Interactor`, `SuspicionMeter` | Mesh, Animator Controller (walk, run, hide, dance moves), walk 2.2 m/s, run 4.5 m/s, Cinemachine camera |
+| `P_Zafir`, `P_Vashir`, `P_Nura`, `P_Idris`, `P_Omar`, `P_Ilyas`, `P_Tariq`, `P_Aisha` | `NPC` + `NPCBrain` | Character card, emotion set, values and memories per character |
+| `P_KingsServant` (new 12.11) | `NPC` + `Follower` | Fixed lines, no LLM; follows Sahra in Chapter 5 |
+| `P_AmbientNPC` (new 11.11) | `NPC` + `Bark` | One bark per chapter from `SO_Barks`; no conversation |
+| `P_SoulEmber` (new 11.11) | `SoulEmber` | Chapter 7 pickup; replays one memory |
+| `P_Guard` (+ `AC_Guard`) | `GuardAI` + NavMeshAgent | Patrol route, 70° / 9 m sight, NavMesh movement |
+| `P_HidingSpot`, `P_EavesdropZone` | `HidingSpot`, `EavesdropZone` | Curtain or lattice mesh; overheard lines and clue id |
+| `UI_Conversation`, `UI_HUD`, `UI_RumorJournal`, `UI_Dance`, `UI_Title`, `UI_Settings`, `UI_Pause`, `UI_ChapterCard`, `UI_Cutscene`, `UI_Credits` | UI screen scripts | Screens from section 2 in the `design.md` style |
 
 ### Data
-> DataTables (`DT_`, rows are C++ structs deriving from `FTableRowBase`, editable as CSV) and Data Assets (`DA_`) in `Content/Ashes/Data/`.
+> ScriptableObjects (`SO_`, each holding a list of serializable C# data classes) in `Assets/_Project/Data/`, imported from CSV files kept next to them (editor menu Ashes → Import Data).
 
-| Data Table | Rows (examples) | Fields |
+| Data asset | Entries (examples) | Fields |
 | :-- | :-- | :-- |
-| Character cards (`DT_Characters`) | Zafir, Vashir, Nura, Idris, Omar, Ilyas, Tariq, Aisha (8 LLM characters; the king's servant as a fixed-line row) | DisplayName, Voice, Wants, Fears, SpeechRules, Knows, MustNotSay, Secrets per chapter, Emotions, FallbackEmotion, TurnLimit, Values (start, max up, max down), SpoilerKeywords, bUsesLLM |
-| Scene cards (`DT_Scenes`) | 8 rows: Ch1_ZafirKeyScene, Ch2_ZafirRehearsal, Ch3_VashirAudience, Ch3_ZafirFountain, Ch4_ZafirKnife, Ch5_ZafirRooftop, Ch6_VashirTrap, Ch7_ZafirConfession; plus a short general scene per chapter for the side characters (*proposed*) | Chapter, place, time, goal text, beats and their rules, turn limit, characters, opener, closing lines (full, weaker; a romance closing is proposed as a new field) |
-| Lore bible (`DA_LoreBible`) | One ~600-word text | Kingdom and dying sun, cult of the Sun Goddess, palace rooms and routines, festival, dancers, guard |
-| Fallback lines (`DT_FallbackLines`) | 142 lines (Zafir 53, Vashir 22, side characters 67) | Character, scene, beat, emotion, clue, line, AI-assisted flag |
-| Offline dialogue trees (`DT_OfflineTrees`) | 7 key-scene trees + 34 side-character nodes (24 clue, 10 small talk) + 12 topic and repeat-visit lines | Scene, node, 3 replies, character line, emotion, value changes, beats, clues, next node, stand-in line when a rule fails |
-| Barks (`DT_Barks`, new 11.11) | 60 barks (10 ambient NPCs × Chapters 1–6) + 7 eavesdrops + 3 dance-reward gossips | NPC, chapter, line (eavesdrops: speakers, lines, clue id) |
-| Cutscene script (`DT_Cutscenes`) | Prologue (8 lines), Epilogue (romance and comrade variants), 6 ember captions, the 6-piece fallback confession | Part, speaker, line, background, route |
-| Clue table (`DT_Clues`, new 09.11) | 36 clues, 6 per palace chapter, e.g. `ch1_nura_disappears` | Id, chapter, holder, source (talk, eavesdrop, dance, do), journal text, topic text for the suggested reply, prompt hint |
-| Dance charts (`DT_DanceCharts`, new 10.11) | One per night (6) | Song, BPM, tempo multiplier, length (30–45 s), notes (beat, lane), reward clue |
-| Exploration settings (`DA_ExplorationSettings`) | Walk 220 cm/s, run 450 cm/s, view cone 70° / 900 cm, Suspicion rates | Speeds, cone angle and range, Suspicion per second per cause |
+| Character cards (`SO_Characters`) | Zafir, Vashir, Nura, Idris, Omar, Ilyas, Tariq, Aisha (8 LLM characters; the king's servant as a fixed-line row) | DisplayName, Voice, Wants, Fears, SpeechRules, Knows, MustNotSay, Secrets per chapter, Emotions, FallbackEmotion, TurnLimit, Values (start, max up, max down), SpoilerKeywords, UsesLLM |
+| Scene cards (`SO_Scenes`) | 8 rows: Ch1_ZafirKeyScene, Ch2_ZafirRehearsal, Ch3_VashirAudience, Ch3_ZafirFountain, Ch4_ZafirKnife, Ch5_ZafirRooftop, Ch6_VashirTrap, Ch7_ZafirConfession; plus a short general scene per chapter for the side characters (*proposed*) | Chapter, place, time, goal text, beats and their rules, turn limit, characters, opener, closing lines (full, weaker; a romance closing is proposed as a new field) |
+| Lore bible (`SO_LoreBible`) | One ~600-word text | Kingdom and dying sun, cult of the Sun Goddess, palace rooms and routines, festival, dancers, guard |
+| Fallback lines (`SO_FallbackLines`) | 142 lines (Zafir 53, Vashir 22, side characters 67) | Character, scene, beat, emotion, clue, line, AI-assisted flag |
+| Offline dialogue trees (`SO_OfflineTrees`) | 7 key-scene trees + 34 side-character nodes (24 clue, 10 small talk) + 12 topic and repeat-visit lines | Scene, node, 3 replies, character line, emotion, value changes, beats, clues, next node, stand-in line when a rule fails |
+| Barks (`SO_Barks`, new 11.11) | 60 barks (10 ambient NPCs × Chapters 1–6) + 7 eavesdrops + 3 dance-reward gossips | NPC, chapter, line (eavesdrops: speakers, lines, clue id) |
+| Cutscene script (`SO_Cutscenes`) | Prologue (8 lines), Epilogue (romance and comrade variants), 6 ember captions, the 6-piece fallback confession | Part, speaker, line, background, route |
+| Clue table (`SO_Clues`, new 09.11) | 36 clues, 6 per palace chapter, e.g. `ch1_nura_disappears` | Id, chapter, holder, source (talk, eavesdrop, dance, do), journal text, topic text for the suggested reply, prompt hint |
+| Dance charts (`SO_DanceCharts`, new 10.11) | One per night (6) | Song, BPM, tempo multiplier, length (30–45 s), notes (beat, lane), reward clue |
+| Exploration settings (`SO_ExplorationSettings`) | Walk 2.2 m/s, run 4.5 m/s, view cone 70° / 9 m, Suspicion rates | Speeds, cone angle and range, Suspicion per second per cause |
 
 ### AI
-**Guards (must have since 10.11, simplified):** `BP_Guard` with a Behavior Tree on a NavMesh, following fixed, timed waypoint routes: Patrol → Notice (stop and look while Suspicion rises) → Patrol; no chasing; hiding spots block their sight; eavesdrop stops where two guards talk. They see Sahra through AI Perception sight: a 70°, 9 m (900 cm) view cone. They raise Suspicion when she runs in view (+12/s), is in a restricted room in view (+20/s) or is seen with a weapon. The player escapes by leaving their view: Suspicion falls by 5 per second out of view. At 100 the chapter restarts. No guards in Chapter 7. MISSING: hearing, Notice/Investigate timings and what Alert does before the restart.
+**Guards (must have since 10.11, simplified):** `P_Guard` with a small state machine on a NavMesh (`NavMeshAgent`), following fixed, timed waypoint routes: Patrol → Notice (stop and look while Suspicion rises) → Patrol; no chasing; hiding spots block their sight; eavesdrop stops where two guards talk. They see Sahra through a view-cone check (angle, distance and a line-of-sight raycast): a 70°, 9 m view cone. They raise Suspicion when she runs in view (+12/s), is in a restricted room in view (+20/s) or is seen with a weapon. The player escapes by leaving their view: Suspicion falls by 5 per second out of view. At 100 the chapter restarts. No guards in Chapter 7. MISSING: hearing, Notice/Investigate timings and what Alert does before the restart.
 
-**Conversation AI:** the LLM writes what characters say; our C++ decides what changes. See Appendix 8.1.
+**Conversation AI:** the LLM writes what characters say; our C# decides what changes. See Appendix 8.1.
 
 **Ambient NPCs and the king's servant (new 11.11–12.11):** no LLM. Ambient NPCs stand or walk short loops and give one bark; the king's servant follows Sahra in Chapter 5 on a NavMesh path and loses her when she breaks line of sight for a few seconds (*proposed*).
 
@@ -436,7 +433,7 @@ Difficulty grows through more guards (1 in the garden → extra guards in Chapte
 ## 5. Graphics
 
 ### Style Attributes
-- **Art style:** Stylized 3D palace (a licensed modular desert or palace kit, lit with Lumen) and licensed character base models; conversations use painted character portraits inside ornate gold frames; the prologue (burning Tamra, the palace gate) and the epilogue (the Crimson Zenith) are painted 2D backgrounds; Chapter 7 reuses the 3D palace with a ghost look. "A moonlit palace at the end of the world."
+- **Art style:** Stylized 3D palace (a licensed modular desert or palace kit, lit in HDRP) and licensed character base models; conversations use painted character portraits inside ornate gold frames; the prologue (burning Tamra, the palace gate) and the epilogue (the Crimson Zenith) are painted 2D backgrounds; Chapter 7 reuses the 3D palace with a ghost look. "A moonlit palace at the end of the world."
 - **Color palette:** Night plum `#2A1426` (backgrounds, night sky, UI panels); Burgundy `#6B1E2E` (Vashir's court, curtains, headings); Rose red `#9E1B32` (roses, danger, the King's Chamber); Old gold `#C9A25B` (UI frames, jewelry, Zafir); Ember orange `#E8642C` (fire, the phoenix, Sahra); Moon cream `#F1E3C8` (text on dark UI, moonlight).
 - **References:** Mood board from the team's own photos and free or licensed images (no named artist's style copied): desert palaces at night (sandstone arches, lattice screens, a huge pale moon); lanterns and firelight on dark cloth; smoke and red rose petals in the air; dancers' silks and veils in motion; gold jewelry catching the light; burnt villages and ash fields for Tamra; a phoenix of fire for the ending.
 - **Lighting:** Night: deep plum and burgundy shadows, moonlight, with gold and firelight (lanterns, fire) picking out the details.
@@ -532,32 +529,33 @@ Must have: 1 music loop (the palace loop); should have: all 3. Royalty-free libr
 ---
 
 ## 7. Schedule
-> Updated 09.11.2026: the project has **4 weeks in total (09.11.2026 – 06.12.2026)**; the teacher's official deadline is 6 weeks (to 20.12.2026), kept as buffer. Updated 12.11.2026 for the team of four and the 7-chapter story. The detailed phase plan is in `production_pipeline.md`; the day-by-day plan is in `Docs/workplan/index.html`.
+> Updated 17.11.2026: the teacher asked us to build the game in Unity, so it is remade in Unity with a team of two and the plan now runs to the course deadline: **final build Sat 19.12.2026** (Sun 20.12 buffer). Weeks 9–10 (09.11–16.11.2026) were built in Unreal Engine 5.8; their design, data and AI decisions carry over. The detailed phase plan is in `production_pipeline.md`; the day-by-day plan is in `Docs/workplan/index.html`.
 
 | Milestone | What is done | Date |
 | :-- | :-- | :-- |
-| Prototype | Movement, camera, grey-box test scene, interaction prompt; built-in AI model, prompt builder, validator and conversation screen; Chapter 1 with Zafir playable online and offline. Merve: code (done) and the story lines. Tuana: conversation screen style, Zafir's portraits. Tala and Baha: PC setup; Baha: table import and fallback pick order; Tala: UI sounds | Sun 15.11.2026 |
-| First playable | Scene Director FSM, relationship values and offline trees (Baha); open palace grey-box with all rooms, Chapter 1 placement, guard routes and lighting (Merve); clues and Rumor Journal, guards with hiding spots and eavesdropping, nightly dance (Baha, with Tala's song, chart and animations and Tuana's UI art); Chapter 1 complete online and offline; reply time measured; first red-team run | Sun 22.11.2026 |
-| Content complete | Chapters 2–6 (levels, clues, key scenes, nights), the Chapter 7 spirit walk, cutscene system, Prologue and Epilogue, HUD and all menus, dance for all 6 nights, memories if kept; first playtest with outside players (Tala) | Sun 29.11.2026 |
-| Feature freeze and polish | Art pass (Tuana), lighting (Merve), audio and VFX pass (Tala), tuning, second playtest, red-team pass with 0 leaks | Thu 03.12.2026 |
-| Final | Windows build with the built-in model, offline mode verified (Baha); credits, licenses and AI disclosure (Tala); final prompt log (Merve) | Sat 05.12.2026 (06.12 buffer) |
+| Prototype (Unreal) | Movement, camera, grey-box test scene, interaction prompt; built-in AI model, prompt builder, validator and conversation screen; Chapter 1 with Zafir playable online and offline, built in Unreal Engine | Sun 15.11.2026 (done) |
+| Unity prototype | New Unity 6.3 HDRP project; movement, camera, interaction, built-in AI model, prompt builder, validator, data import and conversation screen remade in Unity; Chapter 1 Zafir scene online and offline (Merve: code and data; Tuana: conversation screen and portraits) | Sun 22.11.2026 |
+| Palace and core systems | Palace grey-box in Unity, Scene Director FSM, relationship values, offline trees, day and night, clues and Rumor Journal (Merve); Rumor Journal art, dance animations, placeholder VFX, Night 1 chart (Tuana); Night 1 song (Merve) | Sun 29.11.2026 |
+| First playable | Guards with hiding spots and eavesdropping, nightly dance minigame, Chapter 1 complete online and offline; reply time measured; first red-team run; risk check (Merve, with Tuana's UI art, dance animations and VFX) | Sun 06.12.2026 |
+| Content complete | Chapters 2–6 (levels, clues, key scenes, nights), the Chapter 7 spirit walk, cutscene system, Prologue and Epilogue, HUD and all menus, dance for all 6 nights, memories if kept; first playtest with outside players (Tuana) | Sun 13.12.2026 |
+| Final | Art and VFX pass (Tuana), lighting and audio pass (Merve), tuning, second playtest (Tuana), red-team pass with 0 leaks; Windows build with the built-in model, offline mode verified (Merve); credits, licenses and AI disclosure (Tuana); final prompt log (Merve) | Sat 19.12.2026 (20.12 buffer) |
 
 ---
 
 ## 8. Appendix: GDD Content Not Covered by the Template
 
 ### 8.1 In-Game AI Design
-The LLM writes what the characters say, but our own C++ code decides what actually changes. The model only makes suggestions; a state machine and a validator check them.
+The LLM writes what the characters say, but our own C# code decides what actually changes. The model only makes suggestions; a state machine and a validator check them.
 
 | Part | Technique | Runs in |
 | :-- | :-- | :-- |
 | Zafir, Vashir, Nura, Idris and the 4 minor characters talk freely | LLM character with structured (JSON) output | Built-in local model (llama.cpp + Qwen3.5-4B) on the player's PC |
-| Scene flow (nudge, end, fail) | Finite state machine (Scene Director) | Our C++ |
-| Faces and gestures | Emotion state machine driven by the LLM's emotion tag | Our C++ + Animation Blueprint |
+| Scene flow (nudge, end, fail) | Finite state machine (Scene Director) | Our C# |
+| Faces and gestures | Emotion state machine driven by the LLM's emotion tag | Our C# + Animator |
 | Memories between scenes | LLM summary call after each scene | Built-in local model |
-| Clues revealed in conversation | The LLM marks clue ids; the Scene Director accepts only authored clues | Built-in local model + our C++ |
+| Clues revealed in conversation | The LLM marks clue ids; the Scene Director accepts only authored clues | Built-in local model + our C# |
 | Zafir's confession (Chapter 7) | 6 generated pieces of 1–3 sentences, one after each ember, quoting memories | Built-in local model; pre-written 6-piece fallback |
-| Palace guards (must have since 10.11) | Simplified Behavior Tree + NavMesh: Patrol → Notice → Patrol | Our C++ / Blueprint + Unreal AI Perception and Navigation |
+| Palace guards (must have since 10.11) | Simple state machine + NavMesh: Patrol → Notice → Patrol | Our C# + Unity AI Navigation |
 
 **Prompt order:** (1) character card, (2) lore bible (~600 words; nothing outside it exists), (3) scene card, (4) state (values as words, for example "Trust: wary", and up to 6 memories), (5) conversation (last 8 turns and the player's new line).
 
@@ -582,15 +580,15 @@ The LLM writes what the characters say, but our own C++ code decides what actual
 | Failure | Detection | What the player sees |
 | :-- | :-- | :-- |
 | Slow reply or model error (online) | Soft limit 6 s, hard limit 20 s in the game (60 s in the editor while developing), error code | After 6 s Zafir visibly hesitates (an evasive line or gesture) while the game keeps waiting; the real answer is shown if it comes before the hard limit. Otherwise, or after two broken / spoiling replies: an evasive line that fits any question (`Hesitate` type, per character, e.g. "Ask me something easier, Little Ember." or a [gesture]); the turn does not count, values unchanged (changed 12.11.2026: unrelated pre-written answers felt broken online) |
-| Model not running (offline mode) | `ULocalModelSubsystem` state | A pre-written `Content` line for the scene (beat + emotion; never twice in a row); values unchanged |
+| Model not running (offline mode) | `LocalModelService` state | A pre-written `Content` line for the scene (beat + emotion; never twice in a row); values unchanged |
 | Broken JSON | Parser fails | 1 silent retry, then the fallback line |
 | Off-topic input | `off_topic` flag + keyword list | In-character reply |
 | Spoiler leak | Secret not in prompt + keyword check | Regenerate once, then fallback |
 | Explicit or hateful content | Safety word list; model told to refuse in character | Refuses in character; after 3 times the scene closes politely with a safety line |
 | Jailbreak | Pattern list; model told to stay in role | In-character confused reply |
-| Impossible value change | Limit in C++ | Cut to the per-turn maximum |
-| Built-in model missing, failed to start, still loading or too slow on this PC | `ULocalModelSubsystem` state (`/health`) and timeouts | Offline mode: offline dialogue trees for every key scene and side character, plus fallback lines; Settings shows "AI: offline, pre-written dialogue" |
-| The model claims a clue the character doesn't hold | Scene Director checks `DT_Clues` | Rejected; nothing added to the Rumor Journal |
+| Impossible value change | Limit in C# | Cut to the per-turn maximum |
+| Built-in model missing, failed to start, still loading or too slow on this PC | `LocalModelService` state (`/health`) and timeouts | Offline mode: offline dialogue trees for every key scene and side character, plus fallback lines; Settings shows "AI: offline, pre-written dialogue" |
+| The model claims a clue the character doesn't hold | Scene Director checks `SO_Clues` | Rejected; nothing added to the Rumor Journal |
 | Scene goal never reached | Turn counter | Nudge, then forced close |
 
 **What makes it believable:** distinct voices; characters have their own goals (ask back, refuse, bargain); they remember; portrait and gesture react within 1 s; hints instead of meters; replay value from Zafir's dodged answers.
@@ -598,33 +596,34 @@ The LLM writes what the characters say, but our own C++ code decides what actual
 ### 8.2 AI Tool Plan (workflow)
 | Task area | Tool | Use | Check | Cost |
 | :-- | :-- | :-- | :-- | :-- |
-| Coding (C++ and Blueprints) | Claude Code through MCP + VibeUE; GitHub Copilot in the IDE; Claude for design questions and errors | Boilerplate, HTTP and JSON code, Blueprint setup in the editor | Another team member reviews every merge (Baha for code); Automation tests for validator, parser and limits; AI-assisted header comment | Copilot via GitHub Student Developer Pack; Claude free tier |
+| Coding (C#) | Claude Code with an MCP bridge to the Unity editor; GitHub Copilot in the IDE; Claude for design questions and errors | Boilerplate, UnityWebRequest and JSON code, editor setup | The other team member reviews every merge (Tuana reviews Merve's code); Edit Mode tests for validator, parser and limits; AI-assisted header comment | Copilot via GitHub Student Developer Pack; Claude free tier |
 | Art and illustration | An image model | Portrait drafts, background concepts, GDD diagrams | Tuana checks palette and style, repaints; no artist names in prompts | Free tier or course credits |
-| Audio and music | Royalty-free libraries first; AI music only if terms fit | Music loops, 6 dance songs, ambience | Tala listens in the scene, checks loop seams, license in `Docs/Licenses.md` | Free |
+| Audio and music | Royalty-free libraries first; AI music only if terms fit | Music loops, 6 dance songs, ambience | Merve listens in the scene, checks loop seams, license in `Docs/Licenses.md` | Free |
 | Writing and dialogue | Claude | Brainstorming; drafts of character cards, scene cards, clues, barks, fallback lines and offline trees from the team's own story (12.11); GDD draft | Merve and Tuana edit every line against the lore bible and the voices; the story, lore and key lines are the team's | Free tier |
 | Testing | Own test harness (`Ashes.TestLLM`) + LLM judge | Red-team: 50 lines per character (off-topic, jailbreak, spoiler, rude) | Read every flagged reply + 20 random; target 0 spoiler leaks, 95% valid JSON | Free (built-in model) |
-| In-game runtime | Built-in model shipped with the game: llama.cpp `llama-server` (MIT) + Qwen3.5-4B Q4_K_M (Apache 2.0); optional external endpoint (Ollama / cloud) as a setting | Replies, memory summaries | C++ validator; playtest logs reviewed weekly | Free: runs on the player's PC; download +2.8 GB; needs a GPU with ~6 GB for fast replies |
+| In-game runtime | Built-in model shipped with the game: llama.cpp `llama-server` (MIT) + Qwen3.5-4B Q4_K_M (Apache 2.0); optional external endpoint (Ollama / cloud) as a setting | Replies, memory summaries | C# validator; playtest logs reviewed weekly | Free: runs on the player's PC; download +2.8 GB; needs a GPU with ~6 GB for fast replies |
 
 **Not made with AI:** the story, the lore bible and the key story lines (final line, nickname); the twist and its pacing; Scene Director logic; final look of the portraits; level design. Game-data lines are AI-assisted drafts that the team reviews and rewrites (marked in the tables).
 
 **First test (03.11.2026):** 5 player lines sent to a Zafir prompt in a chat session; all 5 were valid JSON, in character and leak-free. Lesson: 4 of 5 replies were teasing, so Zafir's card needs a line saying when he turns cold or angry; retest through the API with harder questions ("Did Vashir hire you?") and measure reply times.
 
 ### 8.3 Top Risks and What We Cut
-| Risk | Early warning (4-week plan) | What we cut |
+| Risk | Early warning (6-week plan to 19.12) | What we cut |
 | :-- | :-- | :-- |
-| LLM integration slower or less reliable than planned (built-in model too slow on target PCs) | End of week 1 / mid week 2: the character's first words take over 4 s on average to appear on screen (measured in the game window, not the editor; changed 13.11.2026 from "whole reply over 4 s", because the reply is shown word by word as it is written), or under 90% valid JSON | Smaller model or shorter replies; court NPCs and the Chapter 7 confession become pre-written |
-| Writing takes longer (review of cards, lines, cutscenes) | End of week 2: Chapter 2 lines not reviewed | Use the drafted lines as they are; cutscenes become still images with text |
-| Six palace chapters plus a spirit chapter (11.11) | End of week 2: Chapter 1 not complete | Chapters 2 and 4 get a shorter day (fewer clues, no new guard routes); the spirit walk keeps 6 embers but no new art |
-| 3D art and animation take too long | End of week 2: palace still grey-box | Custom models; final portraits (placeholders stay) |
+| LLM integration slower or less reliable than planned (built-in model too slow on target PCs) | End of the Unity prototype (Sun 22.11): the character's first words take over 4 s on average to appear on screen (measured in the game window, not the editor; changed 13.11.2026 from "whole reply over 4 s", because the reply is shown word by word as it is written), or under 90% valid JSON | Smaller model or shorter replies; court NPCs and the Chapter 7 confession become pre-written |
+| Writing takes longer (review of cards, lines, cutscenes) | Sun 29.11: Chapter 2 lines not reviewed | Use the drafted lines as they are; cutscenes become still images with text |
+| Six palace chapters plus a spirit chapter (11.11) | Sun 06.12: Chapter 1 not complete | Chapters 2 and 4 get a shorter day (fewer clues, no new guard routes); the spirit walk keeps 6 embers but no new art |
+| Remaking the game in Unity with a team of two (17.11) | Sun 22.11: Chapter 1 Zafir scene not playable again in Unity | Nura and Idris use pre-written trees; cutscenes become still images with text; Chapter 7 is shortened |
+| 3D art and animation take too long | Sun 06.12: palace still grey-box | Custom models; final portraits (placeholders stay) |
 
 ### 8.4 API Keys and Cost
-No API key and no cost (decided 10.11.2026): the AI model ships inside the game and runs on the player's PC, so players download nothing else and nobody pays per token. The model and server files (~2.8 GB) are not in the repository; `Tools/GetLocalLLM.ps1` downloads the pinned versions (SHA-256 checked) and the packaged build ships them in `ThirdParty/LLM`. Licenses: llama.cpp MIT, Qwen3.5-4B Apache 2.0 (`Docs/Licenses.md`). If an optional external endpoint is ever used, its key is never in the repository, `Config/*.ini` or the build (environment variable `ASHES_LLM_API_KEY` or `Secrets/`, git-ignored). Turn limits (Zafir 11, Vashir 7, others 5) still keep each scene short.
+No API key and no cost (decided 10.11.2026): the AI model ships inside the game and runs on the player's PC, so players download nothing else and nobody pays per token. The model and server files (~2.8 GB) are not in the repository; `Tools/GetLocalLLM.ps1` downloads the pinned versions (SHA-256 checked) and the Windows build ships them in `StreamingAssets/LLM`. Licenses: llama.cpp MIT, Qwen3.5-4B Apache 2.0 (`Docs/Licenses.md`). If an optional external endpoint is ever used, its key is never in the repository, `ProjectSettings/`, a ScriptableObject or the build (environment variable `ASHES_LLM_API_KEY` or `Secrets/`, git-ignored). Turn limits (Zafir 11, Vashir 7, others 5) still keep each scene short.
 
 ### 8.5 References
 - **Games:** Façade (Procedural Arts, 2005); Disco Elysium (ZA/UM, 2019); Hades (Supergiant Games, 2020); AI Dungeon (Latitude, 2019).
 - **Papers:** Mateas, M. and Stern, A. (2003). *Façade: An Experiment in Building a Fully-Realized Interactive Drama.* GDC. Park, J. S. et al. (2023). *Generative Agents: Interactive Simulacra of Human Behavior.* arXiv:2304.03442.
-- **Course materials (Advanced Game Programming):** state machines, believability, LLM-powered characters, local models.
-- **Tools:** Unreal Engine 5.8 documentation (Enhanced Input, UMG, AI Perception, Behavior Trees, Navigation, Sequencer, Quartz, MetaSounds, Niagara, HTTP module, Automation tests); LLM provider docs (structured output, rate limits, usage policy); asset licenses in `Docs/Licenses.md`.
+- **Course materials (Game Design Studio-III):** state machines, believability, LLM-powered characters, local models.
+- **Tools:** Unity 6.3 manual (Input System, Cinemachine, AI Navigation, Timeline, uGUI and TextMeshPro, Visual Effect Graph, HDRP, Audio Mixer, UnityWebRequest, Unity Test Framework); LLM provider docs (structured output, rate limits, usage policy); asset licenses in `Docs/Licenses.md`.
 
 ---
 
@@ -648,7 +647,7 @@ No API key and no cost (decided 10.11.2026): the AI model ships inside the game 
 | 3. Level Design Philosophy | FILLED (MISSING: guidance cues) |
 | 3. Themes | FILLED |
 | 3. Game Flow | FILLED |
-| 4. Abstract / Derived Classes | FILLED (Unreal 5.8 since 10.11) |
+| 4. Abstract / Derived Classes | FILLED (Unity 6.3 since 17.11) |
 | 4. Data | FILLED |
 | 4. AI | FILLED (MISSING: hearing, state timings) |
 | 5. Style Attributes | FILLED |
@@ -656,5 +655,5 @@ No API key and no cost (decided 10.11.2026): the AI model ships inside the game 
 | 6. Style Attributes | FILLED |
 | 6. Sounds Needed | FILLED (MISSING: UI sounds) |
 | 6. Music Needed | FILLED |
-| 7. Schedule | FILLED (4 weeks; team of four since 12.11) |
+| 7. Schedule | FILLED (to 19.12.2026; team of two since 17.11) |
 | 8. Appendix | FILLED |

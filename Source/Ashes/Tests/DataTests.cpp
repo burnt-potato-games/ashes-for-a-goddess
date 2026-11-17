@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 12.11.2026, Automation tests for the CSV import and the data checks (Phase 4 data). Reviewed by Baha.
+// AI-assisted: Claude Code, 12.11.2026, Automation tests for the CSV import and the data checks (Phase 4 data). Reviewed by a former team member.
 // Run: Session Frontend > Automation, filter "Ashes.Data" (or console: Automation RunTests Ashes.Data)
 
 #include "CoreMinimal.h"
