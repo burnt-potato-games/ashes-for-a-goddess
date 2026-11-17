@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, finds the interactable in front of Sahra on a 0.1 s coroutine and uses it on E (Phase 2). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, finds the interactable in front of Sahra on a 0.1 s coroutine and uses it on E (Phase 2; no rescan while off during a conversation, Phase 5 fix). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -68,7 +68,10 @@ namespace Ashes.Player
             IInteractable target = Focus;
             target.Interact(gameObject);
             Interacted?.Invoke(target);
-            Rescan(); // the prompt text may change (e.g. Talk -> Leave)
+            if (isActiveAndEnabled)
+            {
+                Rescan(); // the prompt text may change (e.g. Talk -> Leave); skipped when the conversation turned the Interactor off
+            }
         }
 
         /// <summary>Looks for targets right now instead of waiting for the next 0.1 s tick.</summary>
