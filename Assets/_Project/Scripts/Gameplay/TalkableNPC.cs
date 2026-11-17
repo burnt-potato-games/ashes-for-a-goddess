@@ -1,0 +1,88 @@
+// AI-assisted: Claude Code, 17.11.2026, talkable character placeholder: "E: Talk" starts a scene event and stops Sahra (Phase 2; the real conversation comes in Phase 5). Reviewed by: pending.
+using System;
+using Ashes.Player;
+using UnityEngine;
+
+namespace Ashes.Gameplay
+{
+    /// <summary>
+    /// On P_Zafir, P_Vashir and the other talkable characters. Phase 2 only logs the scene start and
+    /// pauses Sahra's movement; E again leaves. Phase 5 hands the scene to the SceneDirector.
+    /// </summary>
+    public class TalkableNPC : MonoBehaviour, IInteractable
+    {
+        [SerializeField] private string _displayName = "Zafir";
+        [SerializeField] private string _characterId = "Zafir";
+        [SerializeField] private string _sceneId = "Ch1_ZafirKeyScene";
+        [SerializeField] private bool _usesLLM = true;
+        [SerializeField] private float _promptHeight = 2.1f;
+
+        private PlayerMovement _talkingWith;
+
+        /// <summary>Name shown to the player.</summary>
+        public string DisplayName => _displayName;
+
+        /// <summary>Row id in SO_Characters.</summary>
+        public string CharacterId => _characterId;
+
+        /// <summary>Row id in SO_Scenes.</summary>
+        public string SceneId => _sceneId;
+
+        /// <summary>False for the king's servant and ambient NPCs (fixed lines).</summary>
+        public bool UsesLLM => _usesLLM;
+
+        /// <summary>True while a scene with this character is open.</summary>
+        public bool InConversation => _talkingWith != null;
+
+        /// <summary>A scene with this character started.</summary>
+        public static event Action<TalkableNPC> SceneStarted;
+
+        /// <summary>A scene with this character ended.</summary>
+        public static event Action<TalkableNPC> SceneEnded;
+
+        public Vector3 PromptPosition => transform.position + Vector3.up * _promptHeight;
+
+        public string GetInteractPrompt()
+        {
+            return InConversation ? "Leave" : "Talk";
+        }
+
+        public bool CanInteract(GameObject interactor)
+        {
+            return isActiveAndEnabled;
+        }
+
+        public void Interact(GameObject interactor)
+        {
+            if (InConversation)
+            {
+                EndScene();
+                return;
+            }
+            _talkingWith = interactor.GetComponent<PlayerMovement>();
+            if (_talkingWith != null)
+            {
+                _talkingWith.SetGameplayInputEnabled(false);
+            }
+            Debug.Log("Start scene: " + _displayName + " (" + _sceneId + ")");
+            SceneStarted?.Invoke(this);
+        }
+
+        /// <summary>Ends the scene and gives Sahra her movement back.</summary>
+        public void EndScene()
+        {
+            if (_talkingWith != null)
+            {
+                _talkingWith.SetGameplayInputEnabled(true);
+            }
+            _talkingWith = null;
+            Debug.Log("End scene: " + _displayName);
+            SceneEnded?.Invoke(this);
+        }
+
+        public void SetInteractionFocus(bool focused)
+        {
+            // Highlight comes with Tuana's art (outline or emissive); the prompt shows focus for now.
+        }
+    }
+}
