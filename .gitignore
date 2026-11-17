@@ -1,48 +1,46 @@
-# ---- Unreal Engine generated ----
-Binaries/
-Intermediate/
-Saved/
-DerivedDataCache/
-Build/*/
-!Build/*.ico
-Plugins/*/Binaries/
-Plugins/*/Intermediate/
-/Builds/
-*.VC.db
-*.opensdf
-*.opendb
-*.sdf
-*.sln
-*.slnx
-*.suo
-*.xcodeproj
-*.xcworkspace
-
-# ---- Compiled files ----
-*.slo
-*.lo
-*.o
-*.obj
-*.gch
-*.pch
-*.so
-*.dylib
-*.dll
-*.exe
-*.lib
-*.a
-*.pdb
-*.ipa
+# ---- Unity generated (never commit) ----
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+crashlytics-build.properties
+/[Aa]ssets/[Ss]treamingAssets/aa/
+/[Aa]ssets/AssetStoreTools*
+*.apk
+*.aab
+*.unitypackage
 *.app
-*.mod
-*.tmp
 
-# ---- IDEs ----
+# ---- IDE and generated project files ----
 .vs/
 .vscode/
 .idea/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
 *.user
 *.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+ExportedObj/
 
 # ---- OS ----
 .DS_Store
@@ -57,22 +55,18 @@ desktop.ini
 apikey.txt
 
 # ---- Built-in AI (llama.cpp server + model, ~2.8 GB): downloaded by Tools/GetLocalLLM.ps1, never committed ----
-/ThirdParty/LLM/
+/Assets/StreamingAssets/LLM/
+/Assets/StreamingAssets/LLM.meta
 *.gguf
 
-.vs/
-
-# ---- Third-party level packs: kept local until the level is done; the pieces L_Palace uses get committed later (16.11.2026) ----
-/Content/Scene_Bazaar_Vol1/
-/Content/Egypt_Ruins_Environment/
-/Content/Scene_Banquet/
-/Content/LandscapeCollection/
-/Content/City_of_Brass_Enviroment/
-/Content/City_of_Brass_Props/
-/Content/Space_Creator/
-/Content/ROCKY_SAND_PACK/
-/Content/__ExternalActors__/Scene_Banquet/
-/Content/__ExternalActors__/Scene_Bazaar_Vol1/
-/Content/Ashes/Art/Environment/Chimney/
-/Content/Ashes/Art/Environment/Monopteros/
-/Content/Ashes/Art/Environment/OvalTemple/
+# ---- Unreal Engine leftovers (the Unreal version stays in Git history; never commit these again) ----
+/Binaries/
+/Intermediate/
+/Saved/
+/DerivedDataCache/
+/Content/
+/Config/
+/Plugins/
+/Source/
+/ThirdParty/
+*.uproject
