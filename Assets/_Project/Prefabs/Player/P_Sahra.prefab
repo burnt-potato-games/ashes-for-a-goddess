@@ -103,6 +103,7 @@ GameObject:
   - component: {fileID: 6357236902207954993}
   - component: {fileID: 7048491612641922234}
   - component: {fileID: 7419513321709556041}
+  - component: {fileID: 2401342922090817037}
   m_Layer: 0
   m_Name: P_Sahra
   m_TagString: Player
@@ -197,6 +198,23 @@ MonoBehaviour:
   _input: {fileID: 6357236902207954993}
   _cameraRig: {fileID: 7048491612641922234}
   _animator: {fileID: 0}
+--- !u!114 &2401342922090817037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2875597474894512384}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56aa9ab82a954f043b4d47a721d666c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Player.Interactor
+  _input: {fileID: 6357236902207954993}
+  _radius: 2
+  _layers:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &7345500275007905927
 GameObject:
   m_ObjectHideFlags: 0
