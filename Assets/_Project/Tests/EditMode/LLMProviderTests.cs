@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, Edit Mode tests for the Phase 3 stream parser, request body, server arguments and offline fallback. Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, Edit Mode tests for the Phase 3 stream parser, request body, server arguments and offline fallback (offline lines from data, Phase 4). Reviewed by: pending.
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -87,7 +87,12 @@ namespace Ashes.Tests
         [Test]
         public void Offline_NeverRepeatsTheSameLineTwiceInARow()
         {
-            var offline = new OfflineLLMProvider();
+            var lines = new[]
+            {
+                new Ashes.Data.FallbackLine { Id = "a", Character = "Zafir", Line = "One." },
+                new Ashes.Data.FallbackLine { Id = "b", Character = "Zafir", Line = "Two." },
+            };
+            var offline = new OfflineLLMProvider(lines);
             var request = new LLMRequest { CharacterId = "Zafir" };
             string first = offline.SendAsync(request, null, CancellationToken.None).Result.Text;
             string second = offline.SendAsync(request, null, CancellationToken.None).Result.Text;

@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, always answers: model reply, or the offline answer when the model is off, too slow or broken (Phase 3). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, always answers: model reply, or the offline answer when the model is off, too slow or broken (Phase 3; evasive line on online failure Phase 4). Reviewed by: pending.
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -72,12 +72,22 @@ namespace Ashes.Dialogue
                 {
                     return result;
                 }
-                Debug.LogWarning("[Ashes AI] Model failed (" + result.Failure + ": " + result.Error + "); offline answer used.");
-                LLMResult fallback = await _offline.SendAsync(request, null, cancellationToken);
+                Debug.LogWarning("[Ashes AI] Model failed (" + result.Failure + ": " + result.Error + "); evasive line used.");
+                LLMResult fallback = await RequestFallbackAsync(request, cancellationToken);
                 fallback.Failure = result.Failure;
                 fallback.Error = result.Error;
                 return fallback;
             }
+        }
+
+        /// <summary>
+        /// The offline answer: one evasive line when the model is online but failed (the turn is not counted),
+        /// a content line when the game is offline.
+        /// </summary>
+        public Task<LLMResult> RequestFallbackAsync(LLMRequest request, CancellationToken cancellationToken)
+        {
+            request.WantsEvasiveLine = WillUseModel;
+            return _offline.SendAsync(request, null, cancellationToken);
         }
     }
 }

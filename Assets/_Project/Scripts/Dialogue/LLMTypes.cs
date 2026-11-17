@@ -31,6 +31,15 @@ namespace Ashes.Dialogue
 
         /// <summary>Scene the request is for; the offline provider uses it to pick a line.</summary>
         public string SceneId { get; set; } = "";
+
+        /// <summary>Beat the scene is pushing toward; the offline provider prefers lines for it.</summary>
+        public string PushedBeat { get; set; } = "";
+
+        /// <summary>The character's emotion last turn; the offline provider prefers lines with it.</summary>
+        public string CurrentEmotion { get; set; } = "";
+
+        /// <summary>Set when the model was online but failed: the offline provider gives one evasive (Hesitate) line.</summary>
+        public bool WantsEvasiveLine { get; set; }
     }
 
     /// <summary>Why a request did not give a model reply.</summary>

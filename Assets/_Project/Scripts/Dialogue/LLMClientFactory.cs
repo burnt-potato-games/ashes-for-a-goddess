@@ -1,4 +1,6 @@
-// AI-assisted: Claude Code, 17.11.2026, wires the built-in model (or an optional external endpoint) and the offline provider into one LLMClient (Phase 3). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, wires the built-in model (or an optional external endpoint) and the offline provider into one LLMClient (Phase 3; fallback lines Phase 4). Reviewed by: pending.
+using System.Collections.Generic;
+using Ashes.Data;
 using UnityEngine;
 
 namespace Ashes.Dialogue
@@ -6,10 +8,10 @@ namespace Ashes.Dialogue
     /// <summary>Builds the LLMClient the game uses.</summary>
     public static class LLMClientFactory
     {
-        public static LLMClient Create(LocalModelService service)
+        public static LLMClient Create(LocalModelService service, IReadOnlyList<FallbackLine> fallbackLines = null)
         {
             AISettings settings = service != null ? service.Settings : null;
-            var offline = new OfflineLLMProvider();
+            var offline = new OfflineLLMProvider(fallbackLines);
             if (settings == null)
             {
                 return new LLMClient(null, offline, 6f) { Mode = AIMode.Offline };
