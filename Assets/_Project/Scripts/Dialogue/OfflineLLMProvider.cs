@@ -1,31 +1,26 @@
-// AI-assisted: Claude Code, 17.11.2026, offline answers in the same JSON shape as the model (Phase 3 canned line; trees and fallback tables come in Phases 4–7). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, offline answers in the same JSON shape as the model, from SO_FallbackLines (Phase 3; fallback table and pick order Phase 4; trees come in Phase 7). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Ashes.Data;
 using Newtonsoft.Json.Linq;
 
 namespace Ashes.Dialogue
 {
     /// <summary>
-    /// Always ready, needs no model and no internet. Phase 3 returns a short canned line per character;
-    /// Phase 5 swaps in SO_FallbackLines with the pick order, Phase 7 the offline trees.
+    /// Always ready, needs no model and no internet. Content lines answer offline;
+    /// when the model was online but failed (WantsEvasiveLine) it gives one evasive Hesitate line.
     /// </summary>
     public class OfflineLLMProvider : ILLMProvider
     {
-        private static readonly Dictionary<string, string[]> Lines = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
-        {
-            // Placeholders until the Master Lore fallback lines are imported (Phase 4).
-            ["Zafir"] = new[]
-            {
-                "[tilts his head] Ask me something easier, Little Ember.",
-                "Not tonight. The walls in this palace listen.",
-                "[smiles without warmth] You'll have to earn that answer.",
-            },
-        };
-
         private const string AnyCharacterLine = "[looks away] Another time.";
-        private int _next;
+        private readonly FallbackPicker _picker;
+
+        public OfflineLLMProvider(IReadOnlyList<FallbackLine> lines = null, int? seed = null)
+        {
+            _picker = new FallbackPicker(lines, seed);
+        }
 
         public string Name => "offline";
 
@@ -33,20 +28,31 @@ namespace Ashes.Dialogue
 
         public Task<LLMResult> SendAsync(LLMRequest request, Action<string> onToken, CancellationToken cancellationToken)
         {
-            string line = PickLine(request.CharacterId);
-            string json = BuildJson(line, "neutral");
+            FallbackLine line = PickLine(request);
+            string json = line != null
+                ? BuildJson(line.Line, line.Emotion)
+                : BuildJson(AnyCharacterLine, string.IsNullOrEmpty(request.CurrentEmotion) ? "neutral" : request.CurrentEmotion);
             onToken?.Invoke(json);
             return Task.FromResult(new LLMResult { Success = true, Text = json, FromOffline = true, FirstTokenSeconds = 0f });
         }
 
-        /// <summary>Same fields the model writes (technical_design.md 2.2 LLMResponse).</summary>
-        public static string BuildJson(string reply, string emotion)
+        private FallbackLine PickLine(LLMRequest request)
         {
+            FallbackType first = request.WantsEvasiveLine ? FallbackType.Hesitate : FallbackType.Content;
+            FallbackType second = request.WantsEvasiveLine ? FallbackType.Content : FallbackType.Hesitate;
+            return _picker.Pick(request.CharacterId, first, request.SceneId, request.PushedBeat, request.CurrentEmotion)
+                   ?? _picker.Pick(request.CharacterId, second, request.SceneId, request.PushedBeat, request.CurrentEmotion);
+        }
+
+        /// <summary>Same fields the model writes (technical_design.md 2.2 LLMResponse). A leading [gesture] goes into "gesture".</summary>
+        public static string BuildJson(string line, string emotion)
+        {
+            SplitGesture(line, out string reply, out string gesture);
             var json = new JObject
             {
                 ["reply"] = reply,
                 ["emotion"] = emotion,
-                ["gesture"] = "",
+                ["gesture"] = gesture,
                 ["beats"] = new JArray(),
                 ["suggestions"] = new JArray(),
                 ["off_topic"] = false,
@@ -55,15 +61,22 @@ namespace Ashes.Dialogue
             return json.ToString(Newtonsoft.Json.Formatting.None);
         }
 
-        private string PickLine(string characterId)
+        /// <summary>"[He smiles.] Not tonight." → gesture "He smiles.", reply "Not tonight." A line that is only a gesture stays the reply.</summary>
+        public static void SplitGesture(string line, out string reply, out string gesture)
         {
-            if (characterId != null && Lines.TryGetValue(characterId, out string[] lines) && lines.Length > 0)
+            line = (line ?? "").Trim();
+            gesture = "";
+            reply = line;
+            int close = line.IndexOf(']');
+            if (line.StartsWith("[") && close > 0)
             {
-                string line = lines[_next % lines.Length];
-                _next++; // never the same line twice in a row
-                return line;
+                string rest = line.Substring(close + 1).Trim();
+                if (rest.Length > 0)
+                {
+                    gesture = line.Substring(1, close - 1).Trim();
+                    reply = rest;
+                }
             }
-            return AnyCharacterLine;
         }
     }
 }
