@@ -1,0 +1,566 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff6e265bd8a3e1e439c6aa06d545e3aa, type: 3}
+  m_Name: SO_FallbackLines
+  m_EditorClassIdentifier: Ashes::Ashes.Data.FallbackLineTable
+  _rows:
+  - Id: Ch1_Zafir_01
+    Character: Zafir
+    Type: 0
+    Scene: Ch1_ZafirKeyScene
+    Beat: any
+    Emotion: teasing
+    Clue: 
+    Line: You ask a lot of questions for a dancer who should be asleep, Little Ember.
+    AIAssisted: 1
+  - Id: Ch1_Zafir_02
+    Character: Zafir
+    Type: 0
+    Scene: Ch1_ZafirKeyScene
+    Beat: any
+    Emotion: neutral
+    Clue: 
+    Line: The garden guard turns at the fountain. Speak softer, or don't speak at
+      all.
+    AIAssisted: 1
+  - Id: Ch1_Zafir_03
+    Character: Zafir
+    Type: 0
+    Scene: Ch1_ZafirKeyScene
+    Beat: any
+    Emotion: cold
+    Clue: 
+    Line: Ask me again and you'll get the same answer.
+    AIAssisted: 1
+  - Id: Ch1_Zafir_04
+    Character: Zafir
+    Type: 0
+    Scene: Ch1_ZafirKeyScene
+    Beat: any
+    Emotion: angry
+    Clue: 
+    Line: Careful. Fire burns the hand that holds it too tight.
+    AIAssisted: 1
+  - Id: Ch1_Zafir_05
+    Character: Zafir
+    Type: 0
+    Scene: Ch1_ZafirKeyScene
+    Beat: any
+    Emotion: tender
+    Clue: 
+    Line: You danced well tonight. That's not a trick. Just true.
+    AIAssisted: 1
+  - Id: Ch1_Zafir_06
+    Character: Zafir
+    Type: 0
+    Scene: Ch1_ZafirKeyScene
+    Beat: sahra_confronts_blade
+    Emotion: teasing
+    Clue: 
+    Line: A blade? On a dancer? Someone's been listening at lattice screens.
+    AIAssisted: 1
+  - Id: Ch1_Zafir_07
+    Character: Zafir
+    Type: 0
+    Scene: Ch1_ZafirKeyScene
+    Beat: uneasy_truce
+    Emotion: neutral
+    Clue: 
+    Line: 'Here''s a thought: you forget what you''ve heard about me, and I forget
+      what I''ve seen about you.'
+    AIAssisted: 1
+  - Id: Zafir_Evasive_01
+    Character: Zafir
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: teasing
+    Clue: 
+    Line: Ask me something easier, Little Ember.
+    AIAssisted: 1
+  - Id: Zafir_Evasive_02
+    Character: Zafir
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: neutral
+    Clue: 
+    Line: '[He hums a few notes of an old song, notices you listening, and stops.]'
+    AIAssisted: 1
+  - Id: Zafir_Evasive_03
+    Character: Zafir
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: teasing
+    Clue: 
+    Line: That's a big question for such a small ember. Ask me again another night.
+    AIAssisted: 1
+  - Id: Zafir_Evasive_04
+    Character: Zafir
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: neutral
+    Clue: 
+    Line: '[He tilts his head, smiling, and says nothing at all.]'
+    AIAssisted: 1
+  - Id: Zafir_Evasive_05
+    Character: Zafir
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: teasing
+    Clue: 
+    Line: I'll answer that when you answer one of mine.
+    AIAssisted: 1
+  - Id: Zafir_Evasive_06
+    Character: Zafir
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: neutral
+    Clue: 
+    Line: Some sparks are better left where they fell. Leave this one.
+    AIAssisted: 1
+  - Id: Zafir_Evasive_07
+    Character: Zafir
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: cold
+    Clue: 
+    Line: Not that. Ask me something else.
+    AIAssisted: 1
+  - Id: Zafir_Evasive_08
+    Character: Zafir
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: tender
+    Clue: 
+    Line: '[He starts to answer, then only shakes his head.]'
+    AIAssisted: 1
+  - Id: Vashir_Evasive_01
+    Character: Vashir
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: serene
+    Clue: 
+    Line: '[He pinches out a candle flame and watches the smoke rise.]'
+    AIAssisted: 1
+  - Id: Vashir_Evasive_02
+    Character: Vashir
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: serene
+    Clue: 
+    Line: The Goddess teaches patience, child. So shall I.
+    AIAssisted: 1
+  - Id: Vashir_Evasive_03
+    Character: Vashir
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: curious
+    Clue: 
+    Line: '[He studies you for a long moment, kind-eyed, and says nothing.]'
+    AIAssisted: 1
+  - Id: Vashir_Evasive_04
+    Character: Vashir
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: serene
+    Clue: 
+    Line: Some questions are better laid before the Goddess than before a king.
+    AIAssisted: 1
+  - Id: Vashir_Evasive_05
+    Character: Vashir
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: curious
+    Clue: 
+    Line: Is that what you wish to ask me? Think again, child, and ask me better.
+    AIAssisted: 1
+  - Id: Vashir_Evasive_06
+    Character: Vashir
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: serene
+    Clue: 
+    Line: Let us leave that, child. The Goddess hears what we do not say.
+    AIAssisted: 1
+  - Id: Vashir_Evasive_07
+    Character: Vashir
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: pleased
+    Clue: 
+    Line: '[He smiles slowly, as if you had said something wise.]'
+    AIAssisted: 1
+  - Id: Vashir_Evasive_08
+    Character: Vashir
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: serene
+    Clue: 
+    Line: '[He folds his hands and waits, as though you had not finished speaking.]'
+    AIAssisted: 1
+  - Id: Nura_Evasive_01
+    Character: Nura
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: amused
+    Clue: 
+    Line: Ha! You think I'd give that away for free? Bring me something better.
+    AIAssisted: 1
+  - Id: Nura_Evasive_02
+    Character: Nura
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: neutral
+    Clue: 
+    Line: '[She fiddles with the bells in her braid and pretends she didn''t hear.]'
+    AIAssisted: 1
+  - Id: Nura_Evasive_03
+    Character: Nura
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: sharp
+    Clue: 
+    Line: Ask me after rehearsal. Or never. Never works too.
+    AIAssisted: 1
+  - Id: Nura_Evasive_04
+    Character: Nura
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: amused
+    Clue: 
+    Line: Darling, that's a question for someone who cares.
+    AIAssisted: 1
+  - Id: Nura_Evasive_05
+    Character: Nura
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: wary
+    Clue: 
+    Line: '[She glances over her shoulder, then back at you, and smiles too brightly.]'
+    AIAssisted: 1
+  - Id: Nura_Evasive_06
+    Character: Nura
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: neutral
+    Clue: 
+    Line: Mm. Next question.
+    AIAssisted: 1
+  - Id: Nura_Evasive_07
+    Character: Nura
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: sharp
+    Clue: 
+    Line: Did your feet ask that, or your mouth? Neither one is good enough yet.
+    AIAssisted: 1
+  - Id: Idris_Evasive_01
+    Character: Idris
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: stern
+    Clue: 
+    Line: Not your concern, dancer.
+    AIAssisted: 1
+  - Id: Idris_Evasive_02
+    Character: Idris
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: neutral
+    Clue: 
+    Line: '[He looks past you at the patrol and does not answer.]'
+    AIAssisted: 1
+  - Id: Idris_Evasive_03
+    Character: Idris
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: stern
+    Clue: 
+    Line: I don't answer questions. I ask them.
+    AIAssisted: 1
+  - Id: Idris_Evasive_04
+    Character: Idris
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: neutral
+    Clue: 
+    Line: Hm.
+    AIAssisted: 1
+  - Id: Idris_Evasive_05
+    Character: Idris
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: wary
+    Clue: 
+    Line: '[He folds his arms and waits for you to say something sensible.]'
+    AIAssisted: 1
+  - Id: Idris_Evasive_06
+    Character: Idris
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: stern
+    Clue: 
+    Line: Ask your troupe leader.
+    AIAssisted: 1
+  - Id: Idris_Evasive_07
+    Character: Idris
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: stern
+    Clue: 
+    Line: Mind your steps, dancer, not my business.
+    AIAssisted: 1
+  - Id: Omar_Evasive_01
+    Character: Omar
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: nervous
+    Clue: 
+    Line: Forgive me, my lady, I couldn't say...
+    AIAssisted: 1
+  - Id: Omar_Evasive_02
+    Character: Omar
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: neutral
+    Clue: 
+    Line: '[He bows low and busies himself with the wine tray.]'
+    AIAssisted: 1
+  - Id: Omar_Evasive_03
+    Character: Omar
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: nervous
+    Clue: 
+    Line: '[He glances toward the nobles and lets the sentence die before it starts.]'
+    AIAssisted: 1
+  - Id: Omar_Evasive_04
+    Character: Omar
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: warm
+    Clue: 
+    Line: That's... perhaps not for a servant to answer, my lady.
+    AIAssisted: 1
+  - Id: Omar_Evasive_05
+    Character: Omar
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: neutral
+    Clue: 
+    Line: More wine, my lady? Or coffee? I... must keep moving.
+    AIAssisted: 1
+  - Id: Omar_Evasive_06
+    Character: Omar
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: nervous
+    Clue: 
+    Line: Please, my lady, the walls...
+    AIAssisted: 1
+  - Id: Ilyas_Evasive_01
+    Character: Ilyas
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: serene
+    Clue: 
+    Line: May she rise, child. The Goddess knows the answer, even when I do not.
+    AIAssisted: 1
+  - Id: Ilyas_Evasive_02
+    Character: Ilyas
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: devout
+    Clue: 
+    Line: '[He touches the ash on his temples and murmurs a short prayer.]'
+    AIAssisted: 1
+  - Id: Ilyas_Evasive_03
+    Character: Ilyas
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: serene
+    Clue: 
+    Line: Ask the flame, child. It listens better than an old priest.
+    AIAssisted: 1
+  - Id: Ilyas_Evasive_04
+    Character: Ilyas
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: devout
+    Clue: 
+    Line: Such questions are for the high priests, child. I only tend the flame.
+    AIAssisted: 1
+  - Id: Ilyas_Evasive_05
+    Character: Ilyas
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: serene
+    Clue: 
+    Line: '[He smiles and blesses you with two fingers, as if that were an answer.]'
+    AIAssisted: 1
+  - Id: Ilyas_Evasive_06
+    Character: Ilyas
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: troubled
+    Clue: 
+    Line: Hm? Forgive me, child, my thoughts were... May she rise.
+    AIAssisted: 1
+  - Id: Tariq_Evasive_01
+    Character: Tariq
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: bored
+    Clue: 
+    Line: '[He yawns.] Ask someone who''s awake.'
+    AIAssisted: 1
+  - Id: Tariq_Evasive_02
+    Character: Tariq
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: greedy
+    Clue: 
+    Line: That one costs more than you've got, dancer.
+    AIAssisted: 1
+  - Id: Tariq_Evasive_03
+    Character: Tariq
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: blunt
+    Clue: 
+    Line: Don't know. Don't care.
+    AIAssisted: 1
+  - Id: Tariq_Evasive_04
+    Character: Tariq
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: bored
+    Clue: 
+    Line: '[He shrugs and stares at the wall.]'
+    AIAssisted: 1
+  - Id: Tariq_Evasive_05
+    Character: Tariq
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: blunt
+    Clue: 
+    Line: My shift's long enough without your questions.
+    AIAssisted: 1
+  - Id: Tariq_Evasive_06
+    Character: Tariq
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: greedy
+    Clue: 
+    Line: '[He rubs his thumb and fingers together and says nothing.]'
+    AIAssisted: 1
+  - Id: Aisha_Evasive_01
+    Character: Aisha
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: sweet
+    Clue: 
+    Line: Oh, sweetheart, you ask the funniest things!
+    AIAssisted: 1
+  - Id: Aisha_Evasive_02
+    Character: Aisha
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: sharp
+    Clue: 
+    Line: '[She smiles with her mouth only and turns away.]'
+    AIAssisted: 1
+  - Id: Aisha_Evasive_03
+    Character: Aisha
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: sweet
+    Clue: 
+    Line: '[She laughs, light and empty, and fixes her bangles.]'
+    AIAssisted: 1
+  - Id: Aisha_Evasive_04
+    Character: Aisha
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: sharp
+    Clue: 
+    Line: Work it out yourself. The new girl is so clever, isn't she?
+    AIAssisted: 1
+  - Id: Aisha_Evasive_05
+    Character: Aisha
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: sweet
+    Clue: 
+    Line: Mm, who knows? Certainly not me, sweetheart.
+    AIAssisted: 1
+  - Id: Aisha_Evasive_06
+    Character: Aisha
+    Type: 1
+    Scene: any
+    Beat: any
+    Emotion: jealous
+    Clue: 
+    Line: Why would I tell you? You'll have everything else soon enough.
+    AIAssisted: 1
