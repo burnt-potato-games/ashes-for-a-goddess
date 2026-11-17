@@ -1,6 +1,8 @@
 # Asset Licenses and Credits
 
-Every third-party asset goes here before it is merged (GDD 8.2). AI-assisted assets are marked. Tala keeps this file (from 12.11.2026); whoever adds an asset adds its row.
+Every third-party asset goes here before it is merged (GDD 8.2). AI-assisted assets are marked. Tuana keeps this file (from 17.11.2026); whoever adds an asset adds its row.
+
+> **Unity remake (17.11.2026).** The rows below were added for the Unreal Engine version (10.11–16.11.2026), so their paths are Unreal paths. When an asset moves into the Unity project, change its path to the `Assets/` path and check that its license allows use in Unity: Fab assets marked "Unreal Engine only" and Quixel Megascans must be re-checked on their listing first. The built-in AI rows keep their licenses; in Unity they live in `Assets/StreamingAssets/LLM/`.
 
 | Asset | Path in project | Source / author | License | AI-assisted? | Added by |
 |-------|-----------------|-----------------|---------|--------------|----------|

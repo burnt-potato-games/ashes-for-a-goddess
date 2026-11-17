@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 12.11.2026, console commands Ashes.Data.Import / Validate / ExportTemplates (CSV -> DataTable assets + data report). Reviewed by Baha.
+// AI-assisted: Claude Code, 12.11.2026, console commands Ashes.Data.Import / Validate / ExportTemplates (CSV -> DataTable assets + data report). Reviewed by a former team member.
 //
 // Workflow: the CSV files live in Content/Ashes/Data/CSV/<TableName>.csv (first column = row id).
 // Only four tables are imported from CSV: DT_OfflineTrees, DT_Barks, DT_DanceCharts and DT_Cutscenes.

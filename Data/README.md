@@ -1,5 +1,7 @@
 # Game data sources (text)
 
+> **Unity remake (17.11.2026):** these files were made for the Unreal Engine version (10.11–16.11.2026), so the targets below are Unreal DataTables. In the Unity project the same texts become CSV files in `Assets/_Project/Data/CSV/` imported into `SO_` ScriptableObjects (`SO_Characters`, `SO_Scenes`, `SO_Clues`, `SO_FallbackLines`; see `Docs/technical_design.md` 2.2). The texts themselves carry over unchanged.
+
 Text copies of the DataTable / Data Asset contents, so they can be reviewed in a pull request and re-imported. The `.uasset` files in `Content/Ashes/Data/` are the real game data; these JSON files are imported into them in the editor (DataTable → Reimport / VibeUE).
 
 Source: the team's Master Lore doc (12.11.2026). The lore bible is Tuana's hand-written text. The character card, scene card, clues and fallback lines are Claude's drafts for the team to revise (marked AI-assisted until rewritten).

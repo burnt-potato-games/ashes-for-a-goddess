@@ -1,10 +1,10 @@
 # Ashes for a Goddess · Design Tokens & UI/UX System (design.md)
 
-> The single source of truth for every UI color, font, spacing and micro-interaction. Code and UI (UMG widgets in Unreal Engine 5.8) must use these token names. Status: **DRAFT**.
+> The single source of truth for every UI color, font, spacing and micro-interaction. Code and UI (uGUI + TextMeshPro in Unity 6.3 LTS with HDRP) must use these token names. Status: **DRAFT**.
 > **Aesthetic north stars:** Painted character portraits inside ornate gold frames (GDD 8, Figure 5); desert palaces at night with lanterns and firelight (mood board, GDD 8.1); visual novel conversation screens.
 > **Guiding law:** "A moonlit palace at the end of the world": gold line work and firelight on deep plum shadows.
 
-Source: `gdd.md` sections 5 (Graphics), 2 (Screens) and 8 (Appendix). Values marked `MISSING` are not in the GDD and must be decided before the UI phase in `production_pipeline.md` (Phase 15): visual tokens by **Tuana** (UI artist), sound tokens by **Tala** (audio). Updated 12.11.2026 for the 7-chapter story and the team of four (course: Advanced Game Programming).
+Source: `gdd.md` sections 5 (Graphics), 2 (Screens) and 8 (Appendix). Values marked `MISSING` are not in the GDD and must be decided before the UI phase in `production_pipeline.md` (Phase 15): visual tokens by **Tuana** (UI artist), sound tokens by **Merve** (audio). Updated 12.11.2026 for the 7-chapter story; updated 17.11.2026 for Unity and the team of two (course: Game Design Studio-III).
 
 **Names to use everywhere (12.11.2026):** the palace is **Sama'zar** (keep the apostrophe); the hub is the **Garden of Dusk** (also Chapter 1's title, decided 12.11.2026); rooms: Dancers' Quarters (with the practice room), Throne Hall, King's Chamber (with the servants' passage), Guard Post (with the City Gate), Rooftop Terrace; the festival temple is the **Crimson Zenith**; Sahra's village is **Tamra**; her cover is the **Lantern House**; Zafir calls her **"Little Ember"**. Chapters: 1 The Garden of Dusk, 2 The Practice Room, 3 The Private Dance, 4 The King's Favor, 5 Rooftop of Smoke, 6 The Trap, 7 The Pyre; Prologue: Ash; Epilogue: The Long Flame.
 
@@ -131,47 +131,47 @@ Chapter 7: [Spirit HUD: ember counter] -> 6 x ([Ember memory caption] -> [Confes
 - **Suggested replies:** three framed buttons numbered 1 / 2 / 3 above the input.
 
 ## 9. Naming Conventions
-> Unreal Engine 5.8 prefixes from the course template (Epic's usual style). The midterm GDD (13.1) listed Unity prefixes (`P_`, `SO_`); since the switch to Unreal on 10.11.2026 the Unreal prefixes below are used.
+> Unity prefixes (since the move back to Unity on 17.11.2026). The midterm GDD (13.1) defined `P_`, `M_`, `T_` and `SO_`; the rest were added for the remake. The Unreal names used from 10.11 to 16.11.2026 (`BP_`, `WBP_`, `DT_`, `L_` ...) map to the names below.
 
 | Prefix | Asset type | Example |
 | :-- | :-- | :-- |
-| `BP_` | Blueprint actor | `BP_Sahra`, `BP_Zafir`, `BP_Guard`, `BP_HidingSpot` |
-| `WBP_` | Widget Blueprint (UMG screen or element) | `WBP_Conversation`, `WBP_HUD`, `WBP_RumorJournal`, `WBP_Dance` |
-| `GM_` / `GI_` / `PC_` | Game mode / game instance / player controller Blueprint | `GM_Ashes`, `GI_Ashes`, `PC_Ashes` |
-| `ABP_` | Animation Blueprint | `ABP_Sahra` |
-| `BT_` / `BB_` | Behavior Tree / Blackboard | `BT_Guard`, `BB_Guard` |
-| `M_` / `MI_` | Material / material instance | `M_Sandstone`, `MI_Sandstone_Night` |
-| `SM_` / `SK_` | Static mesh / skeletal mesh | `SM_Arch_Lattice`, `SK_Sahra` |
+| `P_` | Prefab (characters, gameplay objects, rooms) | `P_Sahra`, `P_Zafir`, `P_Guard`, `P_HidingSpot`, `P_Room_ThroneHall` |
+| `UI_` | UI prefab (screen or element, uGUI) | `UI_Conversation`, `UI_HUD`, `UI_RumorJournal`, `UI_Dance` |
+| `AC_` | Animator Controller | `AC_Sahra`, `AC_Guard` |
+| `AN_` | Animation clip | `AN_Sahra_DanceIdle`, `AN_Zafir_Talk_Tease` |
+| `M_` | Material (HDRP Lit or Shader Graph) | `M_Sandstone`, `M_Sandstone_Night` |
+| `SG_` | Shader Graph | `SG_GhostPalace`, `SG_HidingGlow` |
+| `SM_` / `SK_` | Static mesh / skinned mesh (FBX) | `SM_Arch_Lattice`, `SK_Sahra` |
 | `T_` | Texture | `T_Portrait_Zafir_Teasing` |
-| `L_` | Level (map) | `L_Test`, `L_Title`, `L_Palace` |
-| `LS_` | Level Sequence (cutscene) | `LS_Prologue`, `LS_Trap`, `LS_Epilogue` |
-| `DT_` / `DA_` | DataTable / Data Asset | `DT_Characters`, `DT_Clues`, `DA_LoreBible` |
-| `IA_` / `IMC_` | Enhanced Input action / mapping context | `IA_Interact`, `IMC_Exploration` |
-| `NS_` | Niagara system | `NS_Embers`, `NS_RosePetals` |
-| `S_` / `MS_` | Sound Wave / MetaSound | `S_UI_Confirm`, `MS_Dance_Night1` |
-| `F_` | Font asset | `F_Title` (font itself MISSING, see section 2) |
+| Scene names (no prefix) | Scene | `Test`, `Title`, `Palace` |
+| `TL_` | Timeline asset (cutscene) | `TL_Prologue`, `TL_Trap`, `TL_Epilogue` |
+| `SO_` | ScriptableObject (game data) | `SO_Characters`, `SO_Clues`, `SO_LoreBible` |
+| `IA_` | Input Actions asset (one, with action maps `Player`, `UI`, `Conversation`, `Cutscene`, `Dance`) | `IA_Ashes` |
+| `VFX_` | Visual Effect Graph or particle system | `VFX_Embers`, `VFX_RosePetals` |
+| `S_` | Audio clip | `S_UI_Confirm`, `S_Dance_Night1` |
+| `AM_` | Audio Mixer | `AM_Ashes` (groups Music, SFX, UI, Voice) |
+| `F_` | TextMeshPro font asset | `F_Title` (font itself MISSING, see section 2) |
 
-Code: C++ classes use Unreal prefixes (`A`, `U`, `F`, `E`, `I`) and the project prefix `Ashes` where a name could clash (`AAshesCharacter`). One class per `.h` / `.cpp` pair, PascalCase.
+Code: C# PascalCase for classes, methods and files, one class per file, interfaces start with `I` (`ILLMProvider`), private fields `_camelCase`, namespaces `Ashes.<Folder>` (`Ashes.Dialogue`).
 
 ## 10. Folder Structure
 ```
-Ashes.uproject
-Source/Ashes/      Core, Player, Dialogue, Gameplay, AI, UI, Data, Tests (C++)
-Content/Ashes/
-  Core/        GM_Ashes, GI_Ashes, PC_Ashes
-  Player/      BP_Sahra, ABP_Sahra
-  Characters/  BP_Zafir, BP_Vashir, BP_Nura, BP_Idris, BP_Omar, BP_Ilyas, BP_Tariq, BP_Aisha,
-               BP_KingsServant, BP_AmbientNPC, BP_Guard
-  Gameplay/    BP_HidingSpot, BP_EavesdropZone, BP_RestrictedVolume, BP_NPCSpawnPoint, BP_SoulEmber, BP_KnifeHidingPlace
-  AI/          BT_Guard, BB_Guard
-  UI/          WBP_* screens and elements, F_ fonts, T_UI_ textures
-  Data/        DT_ DataTables, DA_ Data Assets
-  Input/       IA_ actions, IMC_ mapping contexts
-  Maps/        L_Test, L_Title, L_Palace
-  Cinematics/  LS_Prologue, LS_Trap, LS_Epilogue
-  Art/         Meshes, Materials, Textures, Portraits, VFX
-  Audio/       Music, SFX, MetaSounds
-Config/            Engine and project settings (never the API key)
+Assets/_Project/
+  Scripts/     Core, Player, Dialogue, Gameplay, AI, UI, Data (C#, assembly Ashes)
+  Tests/       EditMode, PlayMode (assembly Ashes.Tests)
+  Prefabs/     Player/ (P_Sahra), Characters/ (P_Zafir, P_Vashir, P_Nura, P_Idris, P_Omar, P_Ilyas, P_Tariq, P_Aisha,
+               P_KingsServant, P_AmbientNPC, P_Guard), Gameplay/ (P_HidingSpot, P_EavesdropZone, P_RestrictedVolume,
+               P_NPCSpawnPoint, P_SoulEmber, P_KnifeHidingPlace), Rooms/
+  UI/          UI_ prefabs, F_ fonts, T_UI_ textures
+  Data/        SO_ assets and their CSV sources
+  Input/       IA_Ashes
+  Scenes/      Test, Title, Palace
+  Cinematics/  TL_Prologue, TL_Trap, TL_Epilogue
+  Animation/   AC_ controllers, AN_ clips
+  Art/         Meshes, Materials, Shaders, Textures, Portraits, VFX
+  Audio/       Music, SFX, AM_Ashes
+Assets/StreamingAssets/LLM/   llama-server and the model (git-ignored)
+Packages/, ProjectSettings/   package list and project settings (never the API key)
 Docs/              gdd.md, design.md, technical_design.md, level-design.md, production_pipeline.md, PROGRESS.md, debug.md, Licenses.md, PromptLog.md
 ```
 
@@ -185,7 +185,7 @@ Docs/              gdd.md, design.md, technical_design.md, level-design.md, prod
 | Chapter 7 ghost look | The desaturated, blurred palace must keep the embers and the path readable (*proposed*: embers stay fully saturated and unblurred) |
 
 ## 12. Token Traceability
-Every color, margin or motion value used in C++, Widget Blueprints or UMG styles carries a token comment, for example `// Token: Core_Primary` in C++ or a Comment node / variable tooltip `Token: Core_Primary` in a Widget Blueprint. New UI must not invent values that are not in this file. Add the token here first.
+Every color, margin or motion value used in C# or UI prefabs carries a token reference: a `// Token: Core_Primary` comment in C#, or the value comes from the shared `SO_UITokens` asset that UI prefabs read. New UI must not invent values that are not in this file. Add the token here first.
 
 ---
 
@@ -203,7 +203,7 @@ Every color, margin or motion value used in C++, Widget Blueprints or UMG styles
 | 6. Button States | MISSING (except Idle) |
 | 7. Screen Inventory | FILLED (12.11: Chapters 6–7 flow, ember memory screen; MISSING: lose screen) |
 | 8. HUD Spec | FILLED (12.11: "do" objectives, bark bubble, ember counter) |
-| 9. Naming | FILLED (Unreal prefixes since 10.11) |
+| 9. Naming | FILLED (Unity prefixes since 17.11) |
 | 10. Folder Structure | FILLED |
 | 11. Accessibility | MISSING (except text speed and suggested replies) |
 | 12. Traceability | FILLED |

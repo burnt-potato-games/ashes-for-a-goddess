@@ -324,7 +324,7 @@ struct ASHES_API FFallbackLineRow : public FTableRowBase
 
 // ---------------------------------------------------------------------------------------------
 // AI-assisted: Claude Code, 12.11.2026, row structs for the offline trees, barks, dance charts and cutscene lines.
-// Reviewed by Baha.
+// Reviewed by a former team member.
 // CSV rule for these rows: the first column is the row name (id); lists are plain text separated by ';'
 // (e.g. "sahra_confronts_blade;uneasy_truce"), value changes are "name:amount" pairs ("trust:2;affection:-3").
 // AshesData (AshesDataValidator.h) parses and checks them.
@@ -455,7 +455,7 @@ struct ASHES_API FDanceChartRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dance", meta=(ClampMin="1"))
 	int32 Night = 1;
 
-	/** MetaSound or Sound Wave; may stay empty until Tala delivers the song */
+	/** MetaSound or Sound Wave; may stay empty until the song is delivered */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Dance")
 	FSoftObjectPath Song;
 

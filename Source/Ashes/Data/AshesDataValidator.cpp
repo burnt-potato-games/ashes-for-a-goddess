@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 12.11.2026, data report and checks for the CSV-imported DataTables (duplicate ids, missing references, empty required fields). Reviewed by Baha.
+// AI-assisted: Claude Code, 12.11.2026, data report and checks for the CSV-imported DataTables (duplicate ids, missing references, empty required fields). Reviewed by a former team member.
 
 #include "AshesDataValidator.h"
 #include "Engine/DataTable.h"
