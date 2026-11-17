@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, always answers: model reply, or the offline answer when the model is off, too slow or broken (Phase 3; evasive line on online failure Phase 4). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, always answers: model reply, or the offline answer when the model is off, too slow or broken (Phase 3; evasive line on online failure Phase 4; warm-up Phase 5). Reviewed by: pending.
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -77,6 +77,28 @@ namespace Ashes.Dialogue
                 fallback.Failure = result.Failure;
                 fallback.Error = result.Error;
                 return fallback;
+            }
+        }
+
+        /// <summary>
+        /// Sends the scene's prompt once with a 1-token answer so llama-server caches the static part
+        /// before Sahra's first line (Phase 5 "prompt warm-up"). Does nothing offline; errors are ignored.
+        /// </summary>
+        public async Task WarmUpAsync(LLMRequest request)
+        {
+            if (!WillUseModel || request == null)
+            {
+                return;
+            }
+            request.MaxTokens = 1;
+            request.JsonMode = false;
+            try
+            {
+                await _online.SendAsync(request, null, CancellationToken.None);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("[Ashes AI] Warm-up failed: " + exception.Message);
             }
         }
 
