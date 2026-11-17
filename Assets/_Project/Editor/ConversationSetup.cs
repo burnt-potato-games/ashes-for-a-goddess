@@ -183,8 +183,10 @@ namespace Ashes.EditorTools
 
         private static void SetUpTestScene(GameObject prefab)
         {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            // In batch mode there is nobody to answer the save dialog (it returns false), so skip it there.
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
+                Debug.LogWarning("[Ashes Setup] Test scene not changed: the open scene was not saved.");
                 return;
             }
             Scene scene = EditorSceneManager.OpenScene(TestScenePath, OpenSceneMode.Single);
