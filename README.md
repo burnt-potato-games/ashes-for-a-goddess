@@ -120,10 +120,6 @@ Plugins/VibeUE/    editor access for the AI agent (git submodule)
 |---|---|
 | Merve Özal | Team Lead, Level Designer, Narrative Lead (wrote the Phase 0–5 code) |
 | Tuana Tuna | Lead Artist, UI Artist, Narrative Designer (reviews the writing) |
-| Tala Alsayed | Audio and VFX Designer (music, dance songs and charts, SFX, Niagara, cutscene sequences, credits, playtests) |
-| Ebrar Baha Özüpek | Lead Programmer and Gameplay Systems (gameplay code from Phase 7 on, packaging) |
-
-Tala and Baha joined on 12.11.2026.
 
 ## AI disclosure
 This project uses AI tools during development (see the GDD's AI Tool Plan and `Docs/PromptLog.md`). The in-game characters are powered by a built-in LLM (Qwen3.5-4B via llama.cpp). The story, twist, lore bible and key lines are the team's own; game-data lines (cards, clues, barks, fallback lines, offline trees) were drafted with Claude from the team's story and are reviewed and rewritten by the team. This repository's setup, planning documents and parts of the C++ code were drafted with Claude and reviewed by the team (see the AI-assisted headers).
