@@ -1,5 +1,8 @@
-// AI-assisted: Claude Code, 17.11.2026, reads the "reply" field out of the model's JSON while it streams, so words show as they arrive (Phase 5). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, reads the "reply" field out of the model's JSON while it streams, so words show as they arrive (Phase 5; emotion and suggestions read early so the portrait and choices don't wait for the end: Phase 7 playtest fix, 18.11.2026). Reviewed by: pending.
+using System.Collections.Generic;
 using System.Text;
+using System.Text.RegularExpressions;
+using Newtonsoft.Json;
 
 namespace Ashes.Dialogue
 {
@@ -16,7 +19,18 @@ namespace Ashes.Dialogue
         private readonly StringBuilder _reply = new StringBuilder();
         private int _decodedUpTo;
 
+        private static readonly Regex EmotionPattern = new Regex("\"emotion\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
+        private static readonly Regex SuggestionsStart = new Regex("\"suggestions\"\\s*:\\s*\\[");
+        private static readonly Regex NextItem = new Regex("\\G\\s*,?\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
+        private readonly List<string> _suggestions = new List<string>();
+
         public string Reply => _reply.ToString();
+
+        /// <summary>The "emotion" value once it has fully arrived; "" before.</summary>
+        public string Emotion { get; private set; } = "";
+
+        /// <summary>The suggestions whose closing quote has arrived, in order.</summary>
+        public IReadOnlyList<string> Suggestions => _suggestions;
 
         /// <summary>True once the closing quote of "reply" has arrived.</summary>
         public bool IsComplete { get; private set; }
@@ -29,16 +43,73 @@ namespace Ashes.Dialogue
             _valueStart = -1;
             _decodedUpTo = 0;
             IsComplete = false;
+            Emotion = "";
+            _suggestions.Clear();
+        }
+
+        /// <summary>
+        /// Looks for a finished "emotion" value and finished suggestions in what has arrived so far.
+        /// Returns true when either changed. Call after Feed.
+        /// </summary>
+        public bool ReadExtras()
+        {
+            string text = _raw.ToString();
+            bool changed = false;
+            if (Emotion.Length == 0)
+            {
+                Match emotion = EmotionPattern.Match(text);
+                if (emotion.Success)
+                {
+                    Emotion = Unescape(emotion.Groups[1].Value).Trim().ToLowerInvariant();
+                    changed = Emotion.Length > 0;
+                }
+            }
+            Match start = SuggestionsStart.Match(text);
+            if (start.Success)
+            {
+                int at = start.Index + start.Length;
+                var items = new List<string>();
+                Match item = NextItem.Match(text, at);
+                while (item.Success)
+                {
+                    items.Add(Unescape(item.Groups[1].Value).Trim());
+                    at = item.Index + item.Length;
+                    item = NextItem.Match(text, at);
+                }
+                if (items.Count > _suggestions.Count)
+                {
+                    _suggestions.Clear();
+                    _suggestions.AddRange(items);
+                    changed = true;
+                }
+            }
+            return changed;
+        }
+
+        private static string Unescape(string jsonStringBody)
+        {
+            try
+            {
+                return JsonConvert.DeserializeObject<string>("\"" + jsonStringBody + "\"") ?? "";
+            }
+            catch (JsonException)
+            {
+                return jsonStringBody;
+            }
         }
 
         /// <summary>Adds a piece; returns true when Reply changed.</summary>
         public bool Feed(string piece)
         {
-            if (string.IsNullOrEmpty(piece) || IsComplete)
+            if (string.IsNullOrEmpty(piece))
             {
                 return false;
             }
-            _raw.Append(piece);
+            _raw.Append(piece); // kept after the reply ends, for ReadExtras
+            if (IsComplete)
+            {
+                return false;
+            }
             if (_valueStart < 0 && !FindValueStart())
             {
                 return false;

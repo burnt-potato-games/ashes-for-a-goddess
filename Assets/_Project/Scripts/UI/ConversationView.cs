@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, conversation screen logic: log, word-by-word reply, thinking line, portrait by emotion, 3 replies, 200-character input, Send, Leave (Phase 5; choices only offline, replies kept at 3: Phase 6 fixes 4 and 7; mood hint line and scene outcome: Phase 7, 18.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, conversation screen logic: log, word-by-word reply, thinking line, portrait by emotion, 3 replies, 200-character input, Send, Leave (Phase 5; choices only offline, replies kept at 3: Phase 6 fixes 4 and 7; mood hint line and scene outcome: Phase 7, 18.11.2026; portrait and choices while the reply streams: Phase 7 playtest fix). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -125,6 +125,8 @@ namespace Ashes.UI
             director.ReplyReady += OnReplyReady;
             director.SceneEnded += OnSceneEnded;
             director.HintShown += OnHintShown;
+            director.EmotionStreaming += OnEmotionStreaming;
+            director.SuggestionsStreaming += OnSuggestionsStreaming;
             director.SuggestionsChanged += ShowSuggestions;
 
             director.Start();
@@ -169,6 +171,8 @@ namespace Ashes.UI
             _director.ReplyReady -= OnReplyReady;
             _director.SceneEnded -= OnSceneEnded;
             _director.HintShown -= OnHintShown;
+            _director.EmotionStreaming -= OnEmotionStreaming;
+            _director.SuggestionsStreaming -= OnSuggestionsStreaming;
             _director.SuggestionsChanged -= ShowSuggestions;
             _director = null;
         }
@@ -331,6 +335,25 @@ namespace Ashes.UI
                 bool has = show && i < suggestions.Count;
                 if (_replyButtons[i] != null) _replyButtons[i].gameObject.SetActive(has);
                 if (has && _replyLabels[i] != null) _replyLabels[i].text = (i + 1) + "  " + suggestions[i];
+            }
+        }
+
+        // Playtest 18.11: the portrait came seconds after Zafir's words. It now changes as soon as the emotion is written.
+        private void OnEmotionStreaming(string emotion)
+        {
+            ShowPortrait(emotion);
+        }
+
+        // The choices appear one by one while the model finishes; they can be clicked once the reply is checked.
+        private void OnSuggestionsStreaming(IReadOnlyList<string> early)
+        {
+            for (int i = 0; i < _replyButtons.Length; i++)
+            {
+                bool has = i < early.Count;
+                if (_replyButtons[i] == null) continue;
+                _replyButtons[i].gameObject.SetActive(has);
+                _replyButtons[i].interactable = false;
+                if (has && _replyLabels[i] != null) _replyLabels[i].text = (i + 1) + "  " + early[i];
             }
         }
 

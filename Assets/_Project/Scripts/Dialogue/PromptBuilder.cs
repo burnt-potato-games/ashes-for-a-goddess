@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, builds the model request from card, lore, scene, state, clue hints and the last 8 turns (Phase 4; ported from the UE era PromptBuilder of 11.–12.11.2026; state after the history, scene facts, plainer replies: Phase 6 playtest fixes 18.11.2026; Director nudge note: Phase 7). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, builds the model request from card, lore, scene, state, clue hints and the last 8 turns (Phase 4; ported from the UE era PromptBuilder of 11.–12.11.2026; state after the history, scene facts, plainer replies: Phase 6 playtest fixes 18.11.2026; Director nudge note: Phase 7; key order emotion, reply, suggestions first: Phase 7 playtest fix). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -238,10 +238,13 @@ namespace Ashes.Dialogue
 
             return "## Reply format\n" +
                    "Answer in 1-3 short sentences (at most " + ResponseValidator.MaxWords + " words), plain everyday words, plain text without * or _ markup. " +
-                   "Reply ONLY with one JSON object, and write \"reply\" first. Keys: " +
-                   "\"reply\" (what you say), \"emotion\" (one of: " + string.Join(", ", card.Emotions) + "), " + gesture + deltas +
-                   "\"beats\" (array; only these ids: " + beatIds + "; usually empty), " +
+                   // Key order matters for the screen (Phase 7 playtest fix): emotion first so the portrait changes with the
+                   // first words, then the reply, then the 3 suggestions so the choices appear right after the words.
+                   "Reply ONLY with one JSON object, with the keys in exactly this order: " +
+                   "\"emotion\" (one of: " + string.Join(", ", card.Emotions) + "), \"reply\" (what you say), " +
                    "\"suggestions\" (array of exactly 3 short lines Sahra could say next, written as her exact words in first person, e.g. \"Why are you out here?\", never a description like \"Asks about the king\"), " +
+                   gesture + deltas +
+                   "\"beats\" (array; only these ids: " + beatIds + "; usually empty), " +
                    "\"off_topic\" (true if Sahra talks about things outside this world), " +
                    "\"clues\" (array; usually empty).\n\n";
         }
