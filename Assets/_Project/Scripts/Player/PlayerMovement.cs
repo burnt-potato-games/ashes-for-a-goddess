@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 17.11.2026, CharacterController movement for Sahra: walk 2.2 m/s, run 4.5 m/s, no jump, camera-relative (Phase 1). Reviewed by: pending.
+// AI-assisted: Claude Code, 19.11.2026, ground snapping on stairs (Merve: "the square keeps bobbing up and down") and a scripted-move hook for cutscenes and tests. Reviewed by: pending.
 using UnityEngine;
 
 namespace Ashes.Player
@@ -6,6 +7,8 @@ namespace Ashes.Player
     /// <summary>
     /// Moves Sahra with a CharacterController relative to the camera's yaw.
     /// Movement must run every frame, so this is one of the few scripts with Update().
+    /// After each move it snaps her back down onto the ground when she walks off a step edge,
+    /// so going down stairs is a smooth walk instead of a series of small falls.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class PlayerMovement : MonoBehaviour
@@ -13,10 +16,18 @@ namespace Ashes.Player
         [SerializeField] private PlayerInputRouter _input;
         [SerializeField] private CameraRig _cameraRig;
         [SerializeField] private Animator _animator;
+        [Tooltip("Layers Sahra can stand on when snapping down. Default + WalkSurface; leave Everything if unsure.")]
+        [SerializeField] private LayerMask _groundLayers = ~0;
+        [Tooltip("Pull Sahra back onto the step below when she walks off an edge (smooth stair descent).")]
+        [SerializeField] private bool _snapToGround = true;
 
         private CharacterController _controller;
         private float _verticalSpeed;
         private bool _gameplayInputEnabled = true;
+        private bool _wasGrounded;
+        private bool _hasScriptedMove;
+        private Vector3 _scriptedDirection;
+        private bool _scriptedRun;
 
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
 
@@ -28,6 +39,12 @@ namespace Ashes.Player
 
         /// <summary>Current horizontal speed in m/s.</summary>
         public float CurrentSpeed { get; private set; }
+
+        /// <summary>Ground snapping on/off (on by default).</summary>
+        public bool SnapToGround { get => _snapToGround; set => _snapToGround = value; }
+
+        /// <summary>True when the controller touched the ground this frame (after snapping).</summary>
+        public bool IsGrounded { get; private set; }
 
         private void Awake()
         {
@@ -45,14 +62,42 @@ namespace Ashes.Player
             }
         }
 
+        /// <summary>
+        /// Walks Sahra in a world direction (y ignored) instead of reading player input, e.g. for cutscenes
+        /// and automated tests. A zero vector makes her stand still. Call ClearScriptedMove to give control back.
+        /// </summary>
+        public void SetScriptedMove(Vector3 worldDirection, bool run = false)
+        {
+            _hasScriptedMove = true;
+            _scriptedDirection = new Vector3(worldDirection.x, 0f, worldDirection.z);
+            _scriptedRun = run;
+        }
+
+        /// <summary>Returns control to the player's input.</summary>
+        public void ClearScriptedMove()
+        {
+            _hasScriptedMove = false;
+        }
+
         private void Update()
         {
-            Vector2 move = _gameplayInputEnabled && _input != null ? _input.Move : Vector2.zero;
-            bool runHeld = _gameplayInputEnabled && _input != null && _input.RunHeld;
-
-            float yaw = _cameraRig != null ? _cameraRig.Yaw : transform.eulerAngles.y;
-            Vector3 direction = MovementRules.CameraRelativeDirection(move, yaw);
-            float speed = MovementRules.TargetSpeed(move, runHeld);
+            Vector3 direction;
+            bool runHeld;
+            float speed;
+            if (_hasScriptedMove)
+            {
+                direction = _scriptedDirection.sqrMagnitude > 1f ? _scriptedDirection.normalized : _scriptedDirection;
+                runHeld = _scriptedRun;
+                speed = direction.sqrMagnitude > 0.0001f ? (runHeld ? MovementRules.RunSpeed : MovementRules.WalkSpeed) : 0f;
+            }
+            else
+            {
+                Vector2 move = _gameplayInputEnabled && _input != null ? _input.Move : Vector2.zero;
+                runHeld = _gameplayInputEnabled && _input != null && _input.RunHeld;
+                float yaw = _cameraRig != null ? _cameraRig.Yaw : transform.eulerAngles.y;
+                direction = MovementRules.CameraRelativeDirection(move, yaw);
+                speed = MovementRules.TargetSpeed(move, runHeld);
+            }
 
             if (direction.sqrMagnitude > 0f)
             {
@@ -70,12 +115,45 @@ namespace Ashes.Player
             velocity.y = _verticalSpeed;
             _controller.Move(velocity * Time.deltaTime);
 
+            bool grounded = _controller.isGrounded;
+            if (!grounded && _snapToGround && TrySnapToGround())
+            {
+                grounded = true;
+                _verticalSpeed = -2f;
+            }
+            IsGrounded = grounded;
+            _wasGrounded = grounded;
+
             CurrentSpeed = speed;
             IsRunning = runHeld && speed > 0f;
             if (_animator != null)
             {
                 _animator.SetFloat(SpeedHash, speed);
             }
+        }
+
+        /// <summary>Pulls Sahra down onto the step below after she walked off an edge (not after a jump or a real fall).</summary>
+        private bool TrySnapToGround()
+        {
+            if (!_wasGrounded || _verticalSpeed > 0f) return false;
+            float radius = _controller.radius * 0.95f;
+            Vector3 bottomSphere = transform.TransformPoint(_controller.center) +
+                                   Vector3.down * (_controller.height * 0.5f - _controller.radius);
+            Vector3 origin = bottomSphere + Vector3.up * 0.05f;
+            if (!Physics.SphereCast(origin, radius, Vector3.down, out RaycastHit hit,
+                                    GroundingRules.SnapDistance + _controller.skinWidth + 0.05f,
+                                    _groundLayers, QueryTriggerInteraction.Ignore))
+            {
+                return false;
+            }
+            float distance = hit.distance - 0.05f;
+            float angle = Vector3.Angle(hit.normal, Vector3.up);
+            if (!GroundingRules.ShouldSnap(_wasGrounded, false, _verticalSpeed, distance, angle, _controller.slopeLimit))
+            {
+                return false;
+            }
+            _controller.Move(Vector3.down * (distance + _controller.skinWidth));
+            return _controller.isGrounded;
         }
     }
 }

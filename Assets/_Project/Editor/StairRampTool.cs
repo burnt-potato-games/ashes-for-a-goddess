@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 18.11.2026, one-click invisible walk ramps over selected stair pieces (Merve: "how can I make these stairs walkable"). Reviewed by: pending.
+// AI-assisted: Claude Code, 18.11.2026 (19.11.2026: WalkSurface layer), one-click invisible walk ramps over selected stair pieces (Merve: "how can I make these stairs walkable"). Reviewed by: pending.
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
@@ -10,7 +10,8 @@ namespace Ashes.EditorTools
     /// Select one or more straight stair pieces in the Scene and use Ashes > Level > Add Walk Ramp To Selected Stairs.
     /// Each gets an invisible box collider lying on its steps, from the bottom edge to the top edge, so Sahra walks up
     /// smoothly and the NavMesh bakes over it. The ramps go under one "Walk Ramps (invisible)" object; Ctrl+Z undoes.
-    /// Re-bake the NavMesh afterwards (select "NavMesh (play area)" > Bake). Not for spiral stairs.
+    /// Re-bake the NavMesh afterwards (select "NavMesh (play area)" > Bake). For curved or spiral stairs use
+    /// Ashes > Level > Add Smooth Walk Surface To Selected Stairs (WalkSurfaceTool) instead.
     /// </summary>
     public static class StairRampTool
     {
@@ -91,6 +92,8 @@ namespace Ashes.EditorTools
             ramp.transform.SetParent(parent, true);
             ramp.transform.position = (low + high) * 0.5f;
             ramp.transform.rotation = Quaternion.LookRotation(high - low, Vector3.up);
+            int layer = WalkSurfaceTool.EnsureLayer(); // controller + NavMesh use it; camera and foot IK ignore it
+            if (layer >= 0) ramp.layer = layer;
             var box = ramp.AddComponent<BoxCollider>();
             box.size = new Vector3(Mathf.Max(0.8f, width - 0.2f), 0.1f, (high - low).magnitude + 0.3f);
             float slope = Mathf.Atan2(high.y - low.y, new Vector2(high.x - low.x, high.z - low.z).magnitude) * Mathf.Rad2Deg;

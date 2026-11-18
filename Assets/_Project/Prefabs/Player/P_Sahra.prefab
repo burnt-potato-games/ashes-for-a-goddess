@@ -104,6 +104,7 @@ GameObject:
   - component: {fileID: 7048491612641922234}
   - component: {fileID: 7419513321709556041}
   - component: {fileID: 2401342922090817037}
+  - component: {fileID: 2730316036512141752}
   m_Layer: 0
   m_Name: P_Sahra
   m_TagString: Player
@@ -198,6 +199,10 @@ MonoBehaviour:
   _input: {fileID: 6357236902207954993}
   _cameraRig: {fileID: 7048491612641922234}
   _animator: {fileID: 0}
+  _groundLayers:
+    serializedVersion: 2
+    m_Bits: 257
+  _snapToGround: 1
 --- !u!114 &2401342922090817037
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -215,6 +220,23 @@ MonoBehaviour:
   _layers:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &2730316036512141752
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2875597474894512384}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3c869f9a332c8a459223898cc129f46, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Player.StepSmoothing
+  _smoothed:
+  - {fileID: 3873969163310717189}
+  - {fileID: 2541399330059298557}
+  - {fileID: 3126443875091278967}
+  _smoothTime: 0.1
 --- !u!1 &7345500275007905927
 GameObject:
   m_ObjectHideFlags: 0
