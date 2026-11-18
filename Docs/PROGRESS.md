@@ -3,6 +3,13 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 19.11.2026 (Merve: camera always third person)
+- **Problem (Merve, testing the stairs):** going up, the camera got stuck in odd places; going down, it switched between third and first person. She wants it always in third person, showing Sahra's whole body.
+- **Cause:** Cinemachine's "Avoid Obstacles" (Third Person Follow) also hit **Sahra's own CharacterController** (Default layer, no ignore tag), plus steps, railings and plants between her and the camera, and zoomed the camera into her. The framing also aimed 0.6 m above her head, so her feet were never in view.
+- **Done:** `CameraRig` turns off Cinemachine's obstacle check at runtime and handles obstacles itself (`CameraAssistRules`). It first raises the camera (up to +40°), then slides it sideways (±0.6 m), and only then pulls it in, never closer than **1.8 m**. Sahra herself, small props (under 1 m), plants, the steps below her feet and the WalkSurface layer never push it in. It moves in fast (0.06 s) and eases out slowly (0.45 s). On slopes and stairs it tilts up to 12° toward the walking direction. It aims at her middle (1.15 m, `Framing Height`) so she is framed from feet to head. The scene's Cinemachine settings were not changed (no scene edits); untick `Assist` on `P_Sahra`'s CameraRig to get the old behaviour back.
+- **Verified (batch Play Mode, Sahra walked up and down straight Toon stairs between two walls, the Toon circular stairs next to a column, and stepped stairs with railings, camera set up like the Palace's):** before: camera 0.0–0.4 m from her (first person) 88–100% of the time, whole body in view 0–1%; after: camera 3.3–3.5 m away (never under 1.5 m), whole body in view 100% on all 6 walks. Edit Mode 108/108 (5 new `CameraAssistTests`).
+- **Commit:** `Camera: always third person, whole body in view`
+
 ## 19.11.2026 (Merve: stairs fix, smooth walking and foot placement)
 - **Problem (Merve):** walking on stairs bobbed up and down; straight ramps don't fit the S-curved stairs.
 - **Done:** `PlayerMovement` now snaps Sahra back onto the step below when she walks off an edge, so going down is no longer a series of small falls. It also gained `SetScriptedMove` for cutscenes and tests. New `StepSmoothing` on `P_Sahra`: the capsule may still step, but the visible body and the `CameraTarget` follow its height smoothly (0.1 s), so the model and the camera don't bob. Horizontal movement is unchanged. Step Offset stays 0.3 and Slope Limit stays 45.
