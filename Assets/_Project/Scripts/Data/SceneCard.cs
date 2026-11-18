@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, scene card for key scenes (Phase 4; fields from the UE era FSceneCardRow; Facts and StockSuggestions Phase 6). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, scene card for key scenes (Phase 4; fields from the UE era FSceneCardRow; Facts and StockSuggestions Phase 6; beat turns, nudge note, romance closing Phase 7). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 
@@ -11,6 +11,12 @@ namespace Ashes.Data
         public string Id = "";
         public string Rule = "";
         public bool Required;
+
+        /// <summary>The beat counts only from this turn on (0 = any turn), e.g. uneasy_truce from turn 4.</summary>
+        public int FromTurn;
+
+        /// <summary>The Director sets this beat itself after this many counted turns (0 = never), e.g. the Chapter 6 trap.</summary>
+        public int ForceAtTurn;
     }
 
     [Serializable]
@@ -30,6 +36,12 @@ namespace Ashes.Data
         public string Opener = "";
         public string ClosingFull = "";
         public string ClosingWeaker = "";
+
+        /// <summary>Closing line on the romance route (Zafir's Affection 60+); empty = ClosingFull.</summary>
+        public string ClosingRomance = "";
+
+        /// <summary>Steering note the Director adds to the prompt in the Nudge state (2 turns left or 3 stalled turns).</summary>
+        public string NudgeNote = "";
 
         /// <summary>Safe reply choices that top up the model's suggestions to 3 and serve as choices offline (fix 4).</summary>
         public List<string> StockSuggestions = new List<string>();

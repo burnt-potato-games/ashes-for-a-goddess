@@ -1,4 +1,5 @@
-// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026). Reviewed by: pending.
+using System.Collections.Generic;
 using Ashes.Data;
 using Ashes.Dialogue;
 using Ashes.Player;
@@ -20,6 +21,7 @@ namespace Ashes.Gameplay
         [SerializeField] private ClueTable _clues;
         [SerializeField] private FallbackLineTable _fallbackLines;
         [SerializeField] private LoreBible _loreBible;
+        [SerializeField] private OfflineTreeTable _offlineTrees;
 
         [Header("Screen")]
         [SerializeField] private ConversationView _view;
@@ -35,6 +37,10 @@ namespace Ashes.Gameplay
         private Interactor _interactor;
         private LocalModelService _service;
         private LocalModelService _clientService;
+
+        // One brain per character for this play session, so values carry over between talks (GameManager later).
+        private readonly Dictionary<string, NPCBrain> _brains = new Dictionary<string, NPCBrain>(System.StringComparer.OrdinalIgnoreCase);
+        private readonly FirstWordsLog _firstWords = new FirstWordsLog();
 
         private void OnEnable()
         {
@@ -64,8 +70,19 @@ namespace Ashes.Gameplay
             }
 
             _npc = npc;
-            _director = new SceneDirector(Client(), card, scene, _loreBible != null ? _loreBible.Text : "", _clues != null ? _clues.Rows : null);
-            _director.SceneEnded += full => Debug.Log("[Ashes Talk] Scene " + scene.Id + " ended (" + (full ? "full" : "weaker") + " closing), turns " + _director.TurnsUsed);
+            if (!_brains.TryGetValue(card.Id, out NPCBrain brain))
+            {
+                brain = new NPCBrain(card);
+                _brains[card.Id] = brain;
+            }
+            _director = new SceneDirector(Client(), card, scene, _loreBible != null ? _loreBible.Text : "", _clues != null ? _clues.Rows : null,
+                brain, _offlineTrees != null ? _offlineTrees.ForScene(scene.Id) : null);
+            SceneDirector director = _director;
+            director.SceneEnded += outcome => Debug.Log("[Ashes Talk] Scene " + scene.Id + " ended: " + outcome + ", turns " + director.TurnsUsed +
+                                                         ", beats " + string.Join(", ", director.BeatsMet) + ", values " + ValuesText(brain));
+            director.StateChanged += state => Debug.Log("[Ashes Talk] Director: " + state);
+            director.ThresholdReached += id => Debug.Log("[Ashes Talk] Unlocked: " + id);
+            director.ReplyReady += OnReplyReady;
             SetPlayerInConversation(true);
             _view.Show(_director, _chapterTitle, _chapterGoal);
             _service = LocalModelService.Instance;
@@ -86,6 +103,7 @@ namespace Ashes.Gameplay
             {
                 _director.WarmUp();
             }
+            _director.RefreshSuggestions(); // offline tree choices ↔ model suggestions
             _view.Refresh();
         }
 
@@ -108,6 +126,33 @@ namespace Ashes.Gameplay
             _director = null;
             SetPlayerInConversation(false);
             npc.EndScene();
+        }
+
+        // GDD 13.5 early warning number: time to the first words of each model reply.
+        private void OnReplyReady(TurnReply reply)
+        {
+            if (_firstWords.Record(reply))
+            {
+                string text = "[Ashes AI] " + _firstWords.Describe(reply.FirstTokenSeconds);
+                if (_firstWords.TooSlow)
+                {
+                    Debug.LogWarning(text);
+                }
+                else
+                {
+                    Debug.Log(text);
+                }
+            }
+        }
+
+        private static string ValuesText(NPCBrain brain)
+        {
+            var parts = new List<string>();
+            foreach (KeyValuePair<string, int> value in brain.Values)
+            {
+                parts.Add(value.Key + " " + value.Value);
+            }
+            return parts.Count > 0 ? string.Join(", ", parts) : "none";
         }
 
         private LLMClient Client()

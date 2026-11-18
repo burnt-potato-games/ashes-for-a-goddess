@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, one-click Phase 5 setup: builds UI_Conversation (uGUI + TextMeshPro) and wires the conversation into the Test scene. Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, one-click Phase 5 setup: builds UI_Conversation (uGUI + TextMeshPro) and wires the conversation into the Test scene (offline trees table Phase 7, 18.11.2026). Reviewed by: pending.
 using System.Linq;
 using Ashes.Data;
 using Ashes.Gameplay;
@@ -217,6 +217,7 @@ namespace Ashes.EditorTools
             Set(so, "_clues", AssetDatabase.LoadAssetAtPath<ClueTable>(CsvImporter.CluesPath));
             Set(so, "_fallbackLines", AssetDatabase.LoadAssetAtPath<FallbackLineTable>(CsvImporter.FallbackLinesPath));
             Set(so, "_loreBible", AssetDatabase.LoadAssetAtPath<LoreBible>(CsvImporter.LoreBiblePath));
+            Set(so, "_offlineTrees", AssetDatabase.LoadAssetAtPath<OfflineTreeTable>(CsvImporter.OfflineTreesPath));
             Set(so, "_view", ui.GetComponent<ConversationView>());
             so.ApplyModifiedPropertiesWithoutUndo();
 

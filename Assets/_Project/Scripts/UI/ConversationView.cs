@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, conversation screen logic: log, word-by-word reply, thinking line, portrait by emotion, 3 replies, 200-character input, Send, Leave (Phase 5; choices only offline, replies kept at 3: Phase 6 fixes 4 and 7). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, conversation screen logic: log, word-by-word reply, thinking line, portrait by emotion, 3 replies, 200-character input, Send, Leave (Phase 5; choices only offline, replies kept at 3: Phase 6 fixes 4 and 7; mood hint line and scene outcome: Phase 7, 18.11.2026). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -51,6 +51,8 @@ namespace Ashes.UI
         private static readonly Color SemDanger = new Color32(0x9E, 0x1B, 0x32, 0xFF);  // Token: Sem_Danger (Rose red)
         private const string SahraHex = "#E8642C"; // Token: Char_Sahra (Ember orange)
         private const string ZafirHex = "#C9A25B"; // Token: Char_Zafir (Old gold)
+        private const string HintHex = "#F1E3C8"; // Token: Sem_Hint (Moon cream, italic)
+        private const string HintSpeaker = "\u0001hint"; // not a real speaker name
 
         private static readonly Dictionary<string, Color> PlaceholderColours = new Dictionary<string, Color>(StringComparer.OrdinalIgnoreCase)
         {
@@ -122,6 +124,7 @@ namespace Ashes.UI
             director.TurnsChanged += OnTurnsChanged;
             director.ReplyReady += OnReplyReady;
             director.SceneEnded += OnSceneEnded;
+            director.HintShown += OnHintShown;
             director.SuggestionsChanged += ShowSuggestions;
 
             director.Start();
@@ -165,6 +168,7 @@ namespace Ashes.UI
             _director.TurnsChanged -= OnTurnsChanged;
             _director.ReplyReady -= OnReplyReady;
             _director.SceneEnded -= OnSceneEnded;
+            _director.HintShown -= OnHintShown;
             _director.SuggestionsChanged -= ShowSuggestions;
             _director = null;
         }
@@ -176,7 +180,7 @@ namespace Ashes.UI
                 _queued.Enqueue(new KeyValuePair<string, string>(speaker, line)); // keep the order (e.g. reply, then closing line)
                 return;
             }
-            bool fromCharacter = speaker != "Sahra";
+            bool fromCharacter = speaker != "Sahra" && speaker != HintSpeaker;
             float waited = Time.unscaledTime - _thinkingSince;
             if (fromCharacter && _director != null && _director.TurnsUsed > 0 && waited < MinThinkingSeconds && _live.Length == 0)
             {
@@ -202,8 +206,21 @@ namespace Ashes.UI
             RefreshInput();
         }
 
+        // GDD: hints instead of numbers ("Zafir looks at you a moment too long."), shown as a quiet italic line.
+        private void OnHintShown(string hint)
+        {
+            OnLinePosted(HintSpeaker, hint);
+        }
+
         private void Append(string speaker, string line)
         {
+            if (speaker == HintSpeaker)
+            {
+                _live = "";
+                _log.Append("<color=").Append(HintHex).Append("><i>").Append(line).Append("</i></color>\n\n");
+                RedrawLog();
+                return;
+            }
             _live = "";
             string colour = speaker == "Sahra" ? SahraHex : ZafirHex;
             _log.Append("<color=").Append(colour).Append("><b>").Append(speaker).Append(":</b></color> ").Append(line).Append("\n\n");
@@ -268,7 +285,7 @@ namespace Ashes.UI
             FocusInput();
         }
 
-        private void OnSceneEnded(bool allBeatsMet)
+        private void OnSceneEnded(SceneOutcome outcome)
         {
             _ended = true;
             if (_leaveLabel != null) _leaveLabel.text = "Close";

@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, Ashes > Data > Import (CSV → SO_ tables) and Ashes > Data > Validate (Phase 4). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, Ashes > Data > Import (CSV → SO_ tables) and Ashes > Data > Validate (Phase 4; offline trees Phase 7, 18.11.2026). Reviewed by: pending.
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -21,11 +21,11 @@ namespace Ashes.EditorTools
         public const string CluesPath = DataFolder + "/SO_Clues.asset";
         public const string FallbackLinesPath = DataFolder + "/SO_FallbackLines.asset";
         public const string LoreBiblePath = DataFolder + "/SO_LoreBible.asset";
+        public const string OfflineTreesPath = DataFolder + "/SO_OfflineTrees.asset";
 
         // Tables with no CSV yet still get an empty asset, so later phases can reference them.
         private static readonly (string path, System.Type type)[] EmptyTables =
         {
-            (DataFolder + "/SO_OfflineTrees.asset", typeof(OfflineTreeTable)),
             (DataFolder + "/SO_Barks.asset", typeof(BarkTable)),
             (DataFolder + "/SO_DanceCharts.asset", typeof(DanceChartTable)),
             (DataFolder + "/SO_Cutscenes.asset", typeof(CutsceneTable)),
@@ -58,12 +58,14 @@ namespace Ashes.EditorTools
             List<ClueData> clues = DataImport.Clues(Read("Clues"), errors);
             List<FallbackLine> lines = DataImport.FallbackLines(Read("FallbackLines"), errors);
             string lore = DataImport.LoreBibleText(Read("LoreBible"));
+            List<OfflineNode> trees = DataImport.OfflineTrees(Read("OfflineTrees"), errors);
 
             LoadOrCreate<CharacterTable>(CharactersPath).SetRows(characters);
             LoadOrCreate<SceneTable>(ScenesPath).SetRows(scenes);
             LoadOrCreate<ClueTable>(CluesPath).SetRows(clues);
             LoadOrCreate<FallbackLineTable>(FallbackLinesPath).SetRows(lines);
             LoadOrCreate<LoreBible>(LoreBiblePath).SetText(lore);
+            LoadOrCreate<OfflineTreeTable>(OfflineTreesPath).SetRows(trees);
             foreach ((string path, System.Type type) in EmptyTables)
             {
                 if (AssetDatabase.LoadAssetAtPath<ScriptableObject>(path) == null)
@@ -78,7 +80,7 @@ namespace Ashes.EditorTools
                 Debug.LogError("[Ashes Data] Import: " + error);
             }
             Debug.Log("[Ashes Data] Imported " + characters.Count + " characters, " + scenes.Count + " scenes, " + clues.Count +
-                      " clues, " + lines.Count + " fallback lines, lore bible " + WordCount(lore) + " words.");
+                      " clues, " + lines.Count + " fallback lines, " + trees.Count + " offline tree nodes, lore bible " + WordCount(lore) + " words.");
             return errors.Count + Validate();
         }
 
@@ -90,13 +92,14 @@ namespace Ashes.EditorTools
             ClueTable clues = AssetDatabase.LoadAssetAtPath<ClueTable>(CluesPath);
             FallbackLineTable lines = AssetDatabase.LoadAssetAtPath<FallbackLineTable>(FallbackLinesPath);
             LoreBible lore = AssetDatabase.LoadAssetAtPath<LoreBible>(LoreBiblePath);
+            OfflineTreeTable trees = AssetDatabase.LoadAssetAtPath<OfflineTreeTable>(OfflineTreesPath);
             if (characters == null || scenes == null || clues == null || lines == null || lore == null)
             {
                 Debug.LogError("[Ashes Data] Validate: data assets missing; run Ashes > Data > Import first.");
                 return 1;
             }
 
-            List<DataIssue> issues = DataValidator.Check(characters.Rows, scenes.Rows, clues.Rows, lines.Rows, lore.Text);
+            List<DataIssue> issues = DataValidator.Check(characters.Rows, scenes.Rows, clues.Rows, lines.Rows, lore.Text, trees != null ? trees.Rows : null);
             int errorCount = issues.Count(i => i.Severity == DataIssueSeverity.Error);
             foreach (DataIssue issue in issues)
             {
