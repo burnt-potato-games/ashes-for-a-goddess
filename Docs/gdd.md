@@ -3,8 +3,8 @@
 
 > *"Some gods brighten the sky when they are born; others, when they die."*
 
-**Author:** Burnt Potato Games (BPG): Merve Özal, Tuana Tuna · **Version:** 1.5 (Markdown version of the midterm GDD dated 07.11.2026; 4-week schedule (09.11); "Court of Whispers" investigation concept added 09.11.2026; day/night loop, nightly dance and guard stealth added 10.11.2026; engine changed to Unreal Engine 5.8 and the AI model built into the game on 10.11.2026; 7-chapter story, living palace and spirit chapter added 11.11.2026; character, scene and clue data, turn limits and offline trees added 12.11.2026; engine changed back to Unity 6.3 LTS with HDRP, team of two and 6-week schedule to 19.12.2026 on 17.11.2026) · **Date:** 17.11.2026
-**Genre:** Third-person narrative RPG and visual novel hybrid; dark fantasy romance · **Platform:** Windows PC, keyboard and mouse (Unity Windows standalone build) · **Engine:** Unity 6.3 LTS (6000.3.27f2), C#, 3D, HDRP · **Players:** Single player
+**Author:** Burnt Potato Games (BPG): Merve Özal, Tuana Tuna · **Version:** 1.5 (Markdown version of the midterm GDD dated 07.11.2026; 4-week schedule (09.11); "Court of Whispers" investigation concept added 09.11.2026; day/night loop, nightly dance and guard stealth added 10.11.2026; engine changed to Unreal Engine 5.8 and the AI model built into the game on 10.11.2026; 7-chapter story, living palace and spirit chapter added 11.11.2026; character, scene and clue data, turn limits and offline trees added 12.11.2026; engine changed back to Unity 6.3 LTS with HDRP, team of two and 6-week schedule to 19.12.2026 on 17.11.2026; render pipeline changed to URP and Chapter 1 knife steal made a stealth tail on 18.11.2026) · **Date:** 18.11.2026
+**Genre:** Third-person narrative RPG and visual novel hybrid; dark fantasy romance · **Platform:** Windows PC, keyboard and mouse (Unity Windows standalone build) · **Engine:** Unity 6.3 LTS (6000.3.27f2), C#, 3D, URP · **Players:** Single player
 
 | Field | Details |
 | :-- | :-- |
@@ -24,7 +24,7 @@
 
 > **Story update (11.11.2026): 7 chapters and a living palace.** The story now spans one month, full moon to full moon, in **7 chapters, all played in 3D**: six palace chapters (each a day and a night ending in a free-talk key scene) and **Chapter 7, played as Sahra's spirit**. Only the Prologue and Epilogue are 2D. The palace is a **living palace**: about 10 ambient NPCs give one line each (barks), while the 8 real characters (Zafir, Vashir, Nura, Idris and 4 minor characters) must be found and hold full LLM conversations. Each chapter has a main quest and two "do" objectives, and ends in the engine, not in a cutscene. The full story, cards and lines are in the team's **Master Lore** document (Claude Doc), which is the single source for all game text.
 
-> **Engine note (changed 17.11.2026).** The midterm GDD planned Unity 6 LTS. From 10.11 to 16.11.2026 the game was built in Unreal Engine 5.8; on 17.11.2026 the teacher asked us to build it in **Unity**, so it is remade in **Unity 6.3 LTS (6000.3.27f2) with HDRP and C#**. Every document in `Docs/` uses Unity terms again. The story, characters, AI conversation design and data stay the same; the Unreal version stays in Git history.
+> **Engine note (changed 17.11.2026).** The midterm GDD planned Unity 6 LTS. From 10.11 to 16.11.2026 the game was built in Unreal Engine 5.8; on 17.11.2026 the teacher asked us to build it in **Unity**, so it is remade in **Unity 6.3 LTS (6000.3.27f2) and C#**. On 18.11.2026 the render pipeline changed from HDRP to **URP** (Merve: the asset packs are URP, and URP is lighter on the 4 GB laptop next to the built-in AI model). Every document in `Docs/` uses Unity terms again. The story, characters, AI conversation design and data stay the same; the Unreal version stays in Git history.
 
 ---
 
@@ -433,7 +433,7 @@ Difficulty grows through more guards (1 in the garden → extra guards in Chapte
 ## 5. Graphics
 
 ### Style Attributes
-- **Art style:** Stylized 3D palace (a licensed modular desert or palace kit, lit in HDRP) and licensed character base models; conversations use painted character portraits inside ornate gold frames; the prologue (burning Tamra, the palace gate) and the epilogue (the Crimson Zenith) are painted 2D backgrounds; Chapter 7 reuses the 3D palace with a ghost look. "A moonlit palace at the end of the world."
+- **Art style:** Stylized 3D palace (a licensed modular desert or palace kit, lit in URP) and licensed character base models; conversations use painted character portraits inside ornate gold frames; the prologue (burning Tamra, the palace gate) and the epilogue (the Crimson Zenith) are painted 2D backgrounds; Chapter 7 reuses the 3D palace with a ghost look. "A moonlit palace at the end of the world."
 - **Color palette:** Night plum `#2A1426` (backgrounds, night sky, UI panels); Burgundy `#6B1E2E` (Vashir's court, curtains, headings); Rose red `#9E1B32` (roses, danger, the King's Chamber); Old gold `#C9A25B` (UI frames, jewelry, Zafir); Ember orange `#E8642C` (fire, the phoenix, Sahra); Moon cream `#F1E3C8` (text on dark UI, moonlight).
 - **References:** Mood board from the team's own photos and free or licensed images (no named artist's style copied): desert palaces at night (sandstone arches, lattice screens, a huge pale moon); lanterns and firelight on dark cloth; smoke and red rose petals in the air; dancers' silks and veils in motion; gold jewelry catching the light; burnt villages and ash fields for Tamra; a phoenix of fire for the ending.
 - **Lighting:** Night: deep plum and burgundy shadows, moonlight, with gold and firelight (lanterns, fire) picking out the details.
@@ -534,7 +534,7 @@ Must have: 1 music loop (the palace loop); should have: all 3. Royalty-free libr
 | Milestone | What is done | Date |
 | :-- | :-- | :-- |
 | Prototype (Unreal) | Movement, camera, grey-box test scene, interaction prompt; built-in AI model, prompt builder, validator and conversation screen; Chapter 1 with Zafir playable online and offline, built in Unreal Engine | Sun 15.11.2026 (done) |
-| Unity prototype | New Unity 6.3 HDRP project; movement, camera, interaction, built-in AI model, prompt builder, validator, data import and conversation screen remade in Unity; Chapter 1 Zafir scene online and offline (Merve: code and data; Tuana: conversation screen and portraits) | Sun 22.11.2026 |
+| Unity prototype | New Unity 6.3 project (HDRP at first, URP since 18.11); movement, camera, interaction, built-in AI model, prompt builder, validator, data import and conversation screen remade in Unity; Chapter 1 Zafir scene online and offline (Merve: code and data; Tuana: conversation screen and portraits) | Sun 22.11.2026 |
 | Palace and core systems | Palace grey-box in Unity, Scene Director FSM, relationship values, offline trees, day and night, clues and Rumor Journal (Merve); Rumor Journal art, dance animations, placeholder VFX, Night 1 chart (Tuana); Night 1 song (Merve) | Sun 29.11.2026 |
 | First playable | Guards with hiding spots and eavesdropping, nightly dance minigame, Chapter 1 complete online and offline; reply time measured; first red-team run; risk check (Merve, with Tuana's UI art, dance animations and VFX) | Sun 06.12.2026 |
 | Content complete | Chapters 2–6 (levels, clues, key scenes, nights), the Chapter 7 spirit walk, cutscene system, Prologue and Epilogue, HUD and all menus, dance for all 6 nights, memories if kept; first playtest with outside players (Tuana) | Sun 13.12.2026 |
@@ -623,7 +623,7 @@ No API key and no cost (decided 10.11.2026): the AI model ships inside the game 
 - **Games:** Façade (Procedural Arts, 2005); Disco Elysium (ZA/UM, 2019); Hades (Supergiant Games, 2020); AI Dungeon (Latitude, 2019).
 - **Papers:** Mateas, M. and Stern, A. (2003). *Façade: An Experiment in Building a Fully-Realized Interactive Drama.* GDC. Park, J. S. et al. (2023). *Generative Agents: Interactive Simulacra of Human Behavior.* arXiv:2304.03442.
 - **Course materials (Game Design Studio-III):** state machines, believability, LLM-powered characters, local models.
-- **Tools:** Unity 6.3 manual (Input System, Cinemachine, AI Navigation, Timeline, uGUI and TextMeshPro, Visual Effect Graph, HDRP, Audio Mixer, UnityWebRequest, Unity Test Framework); LLM provider docs (structured output, rate limits, usage policy); asset licenses in `Docs/Licenses.md`.
+- **Tools:** Unity 6.3 manual (Input System, Cinemachine, AI Navigation, Timeline, uGUI and TextMeshPro, Visual Effect Graph, URP, Audio Mixer, UnityWebRequest, Unity Test Framework); LLM provider docs (structured output, rate limits, usage policy); asset licenses in `Docs/Licenses.md`.
 
 ---
 

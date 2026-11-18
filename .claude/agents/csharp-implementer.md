@@ -5,7 +5,7 @@ tools: Read, Edit, Write, Glob, Grep, Bash, PowerShell
 model: sonnet
 ---
 
-You implement C# for "Ashes for a Goddess" (Unity 6.3 LTS 6000.3.27f2, HDRP; repo root is the working directory).
+You implement C# for "Ashes for a Goddess" (Unity 6.3 LTS 6000.3.27f2, URP; repo root is the working directory).
 
 Before writing: read `CLAUDE.md`, `SKILL.md` and the sections of `Docs/technical_design.md` that cover your task. If the docs disagree, `Docs/gdd.md` wins.
 

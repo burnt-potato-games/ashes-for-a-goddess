@@ -1,6 +1,6 @@
 # Ashes for a Goddess · Design Tokens & UI/UX System (design.md)
 
-> The single source of truth for every UI color, font, spacing and micro-interaction. Code and UI (uGUI + TextMeshPro in Unity 6.3 LTS with HDRP) must use these token names. Status: **DRAFT**.
+> The single source of truth for every UI color, font, spacing and micro-interaction. Code and UI (uGUI + TextMeshPro in Unity 6.3 LTS with URP) must use these token names. Status: **DRAFT**.
 > **Aesthetic north stars:** Painted character portraits inside ornate gold frames (GDD 8, Figure 5); desert palaces at night with lanterns and firelight (mood board, GDD 8.1); visual novel conversation screens.
 > **Guiding law:** "A moonlit palace at the end of the world": gold line work and firelight on deep plum shadows.
 
@@ -139,7 +139,7 @@ Chapter 7: [Spirit HUD: ember counter] -> 6 x ([Ember memory caption] -> [Confes
 | `UI_` | UI prefab (screen or element, uGUI) | `UI_Conversation`, `UI_HUD`, `UI_RumorJournal`, `UI_Dance` |
 | `AC_` | Animator Controller | `AC_Sahra`, `AC_Guard` |
 | `AN_` | Animation clip | `AN_Sahra_DanceIdle`, `AN_Zafir_Talk_Tease` |
-| `M_` | Material (HDRP Lit or Shader Graph) | `M_Sandstone`, `M_Sandstone_Night` |
+| `M_` | Material (URP Lit or Shader Graph) | `M_Sandstone`, `M_Sandstone_Night` |
 | `SG_` | Shader Graph | `SG_GhostPalace`, `SG_HidingGlow` |
 | `SM_` / `SK_` | Static mesh / skinned mesh (FBX) | `SM_Arch_Lattice`, `SK_Sahra` |
 | `T_` | Texture | `T_Portrait_Zafir_Teasing` |

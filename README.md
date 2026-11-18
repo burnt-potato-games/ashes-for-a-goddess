@@ -2,7 +2,7 @@
 
 > *"Some gods brighten the sky when they are born; others, when they die."*
 
-A third-person narrative RPG / visual novel hybrid by **Burnt Potato Games (BPG)**, built in **Unity 6.3 LTS** (C#, HDRP) for the course *Game Design Studio-III*.
+A third-person narrative RPG / visual novel hybrid by **Burnt Potato Games (BPG)**, built in **Unity 6.3 LTS** (C#, URP) for the course *Game Design Studio-III*.
 
 An assassin disguised as a dancer sneaks into Sama'zar, the palace of a king who burns a village every year to save a dying sun. You explore the palace, slip past guards, dance every night to keep your cover, and talk to the characters in your own words. They remember what you said: a rival assassin who slowly falls for you, and a king who has been hunting you all along.
 
@@ -10,7 +10,7 @@ An assassin disguised as a dancer sneaks into Sama'zar, the palace of a king who
 |---|---|
 | **Genre** | Third-person narrative RPG + visual novel; dark fantasy romance |
 | **Platform** | Windows PC, keyboard and mouse |
-| **Engine** | Unity 6.3 LTS (6000.3.27f2), C#, HDRP |
+| **Engine** | Unity 6.3 LTS (6000.3.27f2), C#, URP (HDRP until 18.11.2026) |
 | **Play time** | About 45–60 minutes (*proposed*): 6 palace chapters, each a day and a night, the Chapter 7 spirit walk and a 2D Prologue and Epilogue |
 | **Players** | Single player |
 | **Rating target** | Teen |
