@@ -17,18 +17,19 @@ MonoBehaviour:
     Chapter: 1
     Place: Garden of Dusk, by the running fountain
     Time: Night, after Sahra's first dance; full moon; 30 nights to the festival
-    GoalText: 'Sahra, the new dancer from the Lantern House, has followed you into
-      the garden after her first dance. She has heard that you carry a blade, and
-      she wants to know why. Deflect, tease and turn her questions back on her. Do
-      not admit what you are or who sent you. You suspect who she is; test her, but
-      never say it. If she presses hard enough, end on a truce: each of you keeps
-      the other''s secret.'
-    Facts: Zafir carries one small knife hidden under his silks; dancers may not
-      carry blades. Sahra has no weapon of her own; she has only heard a rumor about
-      his blade. Any suggestion about a knife asks about HIS knife, never hers.
+    GoalText: 'Sahra, the new dancer from the Lantern House, followed you from the
+      dance hall to the Garden of Dusk and lifted the small knife from your sash
+      while you washed at the fountain. You caught her holding it. Deflect, tease
+      and turn her questions back on her. Do not admit what you are or who sent you.
+      You suspect who she is; test her, but never say it. If she presses hard enough,
+      end on a truce: each of you keeps the other''s secret, and she keeps the knife.'
+    Facts: Sahra is holding Zafir's small knife right now; she took it from his sash
+      a moment ago. Dancers may not carry blades. Sahra has no other weapon. Any
+      suggestion about the knife is about HIS knife, which she now holds.
     Beats:
     - Id: sahra_confronts_blade
-      Rule: Sahra asks about the blade or names the rumor. Any turn.
+      Rule: Sahra asks why a dancer carries this knife, or names the rumor about
+        his blade. Any turn.
       Required: 1
       FromTurn: 0
       ForceAtTurn: 0
@@ -50,7 +51,7 @@ MonoBehaviour:
     NudgeNote: Stop circling. Give Sahra a clear opening in your own teasing way,
       so the talk can reach the next story moment.
     StockSuggestions:
-    - Why do you carry a blade?
+    - Why does a dancer carry a knife like this?
     - I heard the guards talking about you.
     - Dancers aren't allowed knives. Who are you?
     - What are you doing out here so late?

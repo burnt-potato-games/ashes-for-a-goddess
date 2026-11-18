@@ -19,8 +19,9 @@ MonoBehaviour:
     Emotion: neutral
     StandInLine: 
     Replies:
-    - Text: You're a dancer who carries a blade. Why?
-      Answer: A blade? On a dancer? Someone's been listening at lattice screens.
+    - Text: A dancer who carries a blade. Why?
+      Answer: You're the one holding it, Little Ember. Someone's been listening at
+        lattice screens.
       Emotion: teasing
       NextNode: 2
       ValueChanges: trust+2
@@ -69,8 +70,8 @@ MonoBehaviour:
       - sahra_confronts_blade
       Clues: []
       Closing: 0
-    - Text: Dance with me sometime, and leave the blade under your silks at home.
-      Answer: What blade? ...Dance, yes. But you'd have to keep up.
+    - Text: Dance with me sometime, and leave your blades at home.
+      Answer: You have my only one. ...Dance, yes. But you'd have to keep up.
       Emotion: teasing
       NextNode: 3
       ValueChanges: affection+5
@@ -84,9 +85,9 @@ MonoBehaviour:
     Emotion: neutral
     StandInLine: 
     Replies:
-    - Text: '[Lean in as if to whisper, and slip the knife from his sash.] You talk
-        too much.'
-      Answer: Do I? ...Ah. Quick hands. Keep it; you'll need it more than me.
+    - Text: You hid it badly. A child could have lifted it.
+      Answer: A child didn't. Quick hands, Little Ember. Keep it; you'll need it
+        more than me.
       Emotion: teasing
       NextNode: 4
       ValueChanges: trust+3|affection+3
