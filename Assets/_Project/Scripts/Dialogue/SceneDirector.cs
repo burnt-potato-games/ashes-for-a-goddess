@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, Scene Director: opener, turns, validated replies, beats, values, closing line (Phase 5; stock suggestions, warm-up when ready, offline flag: Phase 6 fixes 4, 6, 7; state machine, NPCBrain, nudge, forced beats, offline trees: Phase 7, 18.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, Scene Director: opener, turns, validated replies, beats, values, closing line (Phase 5; stock suggestions, warm-up when ready, offline flag: Phase 6 fixes 4, 6, 7; state machine, NPCBrain, nudge, forced beats, offline trees: Phase 7, 18.11.2026; emotion and choices shown while the reply streams: Phase 7 playtest fix). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -61,6 +61,8 @@ namespace Ashes.Dialogue
         private readonly HashSet<string> _foundClues = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly StreamingReplyReader _stream = new StreamingReplyReader();
         private CancellationTokenSource _cancel;
+        private string _streamedEmotion = "";
+        private int _streamedSuggestions;
 
         public SceneDirector(LLMClient client, CharacterCard card, SceneCard scene, string loreBible, IReadOnlyList<ClueData> clues,
             NPCBrain brain = null, IEnumerable<OfflineNode> offlineTree = null)
@@ -107,6 +109,12 @@ namespace Ashes.Dialogue
 
         /// <summary>The reply so far while the model writes it (word by word).</summary>
         public event Action<string> ReplyStreaming;
+
+        /// <summary>The emotion as soon as the model has written it (before the reply is finished).</summary>
+        public event Action<string> EmotionStreaming;
+
+        /// <summary>The choices written so far while the model is still finishing (not clickable yet).</summary>
+        public event Action<IReadOnlyList<string>> SuggestionsStreaming;
 
         /// <summary>The checked reply of a turn.</summary>
         public event Action<TurnReply> ReplyReady;
@@ -186,6 +194,8 @@ namespace Ashes.Dialogue
             LinePosted?.Invoke("Sahra", line);
             SetThinking(true);
             _stream.Reset();
+            _streamedEmotion = "";
+            _streamedSuggestions = 0;
             _cancel = new CancellationTokenSource();
 
             List<ClueData> available = PromptBuilder.AvailableTalkClues(_card.Id, _scene.Chapter, _clues, _foundClues);
@@ -488,6 +498,25 @@ namespace Ashes.Dialogue
             if (_stream.Feed(piece))
             {
                 ReplyStreaming?.Invoke(_stream.Reply);
+            }
+            if (!_stream.ReadExtras())
+            {
+                return;
+            }
+            string emotion = _stream.Emotion;
+            if (emotion.Length > 0 && emotion != _streamedEmotion && _card.Emotions.Contains(emotion))
+            {
+                _streamedEmotion = emotion;
+                EmotionStreaming?.Invoke(emotion);
+            }
+            if (_stream.Suggestions.Count > _streamedSuggestions)
+            {
+                _streamedSuggestions = _stream.Suggestions.Count;
+                List<string> early = _stream.Suggestions
+                    .Where(t => t.Length > 0 && !ResponseValidator.LooksLikeDescription(t))
+                    .Take(3)
+                    .ToList();
+                SuggestionsStreaming?.Invoke(early);
             }
         }
 

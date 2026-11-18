@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 18.11.2026, Edit Mode tests for NPCBrain, the Scene Director states and the offline tree walker (Phase 7). Reviewed by: pending.
+// AI-assisted: Claude Code, 18.11.2026, Edit Mode tests for NPCBrain, the Scene Director states and the offline tree walker (Phase 7; early emotion and choices: Phase 7 playtest fix). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -435,6 +435,56 @@ namespace Ashes.Tests
             Assert.IsNotEmpty(ch1.NudgeNote);
             Assert.AreEqual(4, ch1.Beats.Single(b => b.Id == "uneasy_truce").FromTurn);
             Assert.IsTrue(cards.Single(c => c.Id == "Zafir").Values.Any(v => v.Unlocks.Any(u => u.Id == "one_true_thing")));
+        }
+    }
+
+    public class StreamingExtrasTests
+    {
+        [Test]
+        public void Reader_GivesEmotionAndEachSuggestion_AsSoonAsTheyAreWritten()
+        {
+            var reader = new StreamingReplyReader();
+            reader.Feed("{\"emotion\": \"teas");
+            Assert.IsFalse(reader.ReadExtras());
+            reader.Feed("ing\", \"reply\": \"Hm.\", \"suggestions\": [\"Why the \\\"blade\\\"?\", \"Who ar");
+            Assert.IsTrue(reader.ReadExtras());
+            Assert.AreEqual("teasing", reader.Emotion);
+            CollectionAssert.AreEqual(new[] { "Why the \"blade\"?" }, reader.Suggestions);
+            reader.Feed("e you?\", \"Fine.\"], \"gesture\": \"smiles\"}");
+            Assert.IsTrue(reader.ReadExtras());
+            CollectionAssert.AreEqual(new[] { "Why the \"blade\"?", "Who are you?", "Fine." }, reader.Suggestions);
+            Assert.AreEqual("Hm.", reader.Reply);
+            Assert.IsFalse(reader.ReadExtras(), "nothing new");
+        }
+
+        [Test]
+        public void Director_RaisesEmotionAndChoices_BeforeTheReplyIsChecked()
+        {
+            var model = new SceneDirectorStateTests.Recording("{\"emotion\":\"cold\",\"reply\":\"No.\",\"suggestions\":[\"Asks about the king\",\"Why not?\"]}");
+            var client = new LLMClient(model, new OfflineLLMProvider(), 6f);
+            var director = new SceneDirector(client, TestData.Zafir(), TestData.Ch1Scene(), "lore", null);
+            var emotions = new List<string>();
+            var early = new List<IReadOnlyList<string>>();
+            bool readyBeforeEmotion = false;
+            director.EmotionStreaming += e => emotions.Add(e);
+            director.SuggestionsStreaming += list => early.Add(list);
+            director.ReplyReady += _ => readyBeforeEmotion = emotions.Count == 0;
+            director.Start();
+            director.SubmitAsync("Tell me.").GetAwaiter().GetResult();
+            CollectionAssert.AreEqual(new[] { "cold" }, emotions);
+            Assert.IsFalse(readyBeforeEmotion);
+            CollectionAssert.AreEqual(new[] { "Why not?" }, early.Last(), "descriptions are dropped early too");
+        }
+
+        [Test]
+        public void ReplyFormat_AsksForEmotionThenReplyThenSuggestions()
+        {
+            string prompt = PromptBuilder.BuildSystemPrompt(TestData.Zafir(), "lore", TestData.Ch1Scene());
+            int emotion = prompt.IndexOf("\"emotion\" (one of");
+            int reply = prompt.IndexOf("\"reply\" (what you say)");
+            int suggestions = prompt.IndexOf("\"suggestions\" (array");
+            int gesture = prompt.IndexOf("\"gesture\" (");
+            Assert.That(emotion >= 0 && emotion < reply && reply < suggestions && suggestions < gesture);
         }
     }
 
