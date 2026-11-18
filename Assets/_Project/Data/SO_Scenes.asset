@@ -23,6 +23,9 @@ MonoBehaviour:
       not admit what you are or who sent you. You suspect who she is; test her, but
       never say it. If she presses hard enough, end on a truce: each of you keeps
       the other''s secret.'
+    Facts: Zafir carries one small knife hidden under his silks; dancers may not
+      carry blades. Sahra has no weapon of her own; she has only heard a rumor about
+      his blade. Any suggestion about a knife asks about HIS knife, never hers.
     Beats:
     - Id: sahra_confronts_blade
       Rule: Sahra asks about the blade or names the rumor. Any turn.
@@ -39,3 +42,9 @@ MonoBehaviour:
       the knife; you'll need it more than me.
     ClosingWeaker: Say nothing about me, and I'll say nothing about you. That's not
       a promise, Little Ember. It's arithmetic.
+    StockSuggestions:
+    - Why do you carry a blade?
+    - I heard the guards talking about you.
+    - Dancers aren't allowed knives. Who are you?
+    - What are you doing out here so late?
+    - Keep my secret and I'll keep yours.
