@@ -58,7 +58,7 @@ namespace Ashes.EditorTools
             Material material = AssetDatabase.LoadAssetAtPath<Material>(ZafirMaterialPath);
             if (material == null)
             {
-                Shader lit = Shader.Find("HDRP/Lit");
+                Shader lit = Shader.Find("Universal Render Pipeline/Lit");
                 material = new Material(lit != null ? lit : Shader.Find("Standard"));
                 material.SetColor("_BaseColor", CorePrimary); // Zafir's accent is Old gold (design.md 1.1)
                 AssetDatabase.CreateAsset(material, ZafirMaterialPath);
