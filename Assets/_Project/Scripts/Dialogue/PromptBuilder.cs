@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, builds the model request from card, lore, scene, state, clue hints and the last 8 turns (Phase 4; ported from the UE era PromptBuilder of 11.–12.11.2026; state after the history, scene facts, plainer replies: Phase 6 playtest fixes 18.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, builds the model request from card, lore, scene, state, clue hints and the last 8 turns (Phase 4; ported from the UE era PromptBuilder of 11.–12.11.2026; state after the history, scene facts, plainer replies: Phase 6 playtest fixes 18.11.2026; Director nudge note: Phase 7). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -31,6 +31,9 @@ namespace Ashes.Dialogue
 
         /// <summary>Prompt hints of talk clues this character may reveal now (from PromptBuilder.ClueHintsFor).</summary>
         public List<string> ClueHints { get; } = new List<string>();
+
+        /// <summary>The Scene Director's steering note in the Nudge state (empty otherwise).</summary>
+        public string DirectorNote { get; set; } = "";
     }
 
     /// <summary>
@@ -147,6 +150,11 @@ namespace Ashes.Dialogue
             foreach (string hint in state.ClueHints)
             {
                 stateText.Append("Something you can reveal: ").Append(hint).Append('\n');
+            }
+            if (!string.IsNullOrWhiteSpace(state.DirectorNote))
+            {
+                // Nudge state: few turns left or the talk stalled (technical_design.md, Scene Director).
+                stateText.Append("Steer the talk now: ").Append(state.DirectorNote.Trim()).Append('\n');
             }
             return stateText.ToString().TrimEnd();
         }

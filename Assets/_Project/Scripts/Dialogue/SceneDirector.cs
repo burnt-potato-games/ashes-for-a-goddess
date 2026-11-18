@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, minimal Scene Director: opener, turns, validated replies, beats, values, closing line (Phase 5; stock suggestions, warm-up when ready, offline flag: Phase 6 fixes 4, 6, 7; full state machine in Phase 7). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, Scene Director: opener, turns, validated replies, beats, values, closing line (Phase 5; stock suggestions, warm-up when ready, offline flag: Phase 6 fixes 4, 6, 7; state machine, NPCBrain, nudge, forced beats, offline trees: Phase 7, 18.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,49 +8,99 @@ using Ashes.Data;
 
 namespace Ashes.Dialogue
 {
+    /// <summary>The Director's states (technical_design.md: DirectorState).</summary>
+    public enum DirectorState
+    {
+        Intro,
+        FreeTalk,
+        Nudge,
+        Resolve,
+        ForcedClose,
+        Caught,
+        NextChapter,
+    }
+
+    /// <summary>How a scene ended.</summary>
+    public enum SceneOutcome
+    {
+        None,
+
+        /// <summary>Every required beat was met: full (or romance) closing line.</summary>
+        Resolved,
+
+        /// <summary>Turn limit or Leave after talking: weaker closing line; the Director sets the required beats so the story goes on.</summary>
+        ForcedClose,
+
+        /// <summary>Suspicion reached 100: the chapter restarts.</summary>
+        Caught,
+
+        /// <summary>Leave before the first turn: nothing happened, the scene can start again.</summary>
+        Left,
+    }
+
     /// <summary>
     /// One conversation scene as plain C# (Edit Mode testable). ConversationController hosts it and
-    /// ConversationView shows it. Flow: Start → opener; Submit(line) → reply (streamed) → beats, values,
-    /// turns; at the turn limit or Leave → closing line → Ended.
+    /// ConversationView shows it. States: Intro (opener) → FreeTalk → Nudge (2 turns left or 3 stalled turns:
+    /// a steering note goes into the prompt) → FreeTalk; all required beats → Resolve → NextChapter;
+    /// turn limit → ForcedClose → NextChapter; Suspicion 100 → Caught.
+    /// While the model is offline and the scene has an offline tree, the tree gives the choices and answers.
     /// </summary>
     public sealed class SceneDirector
     {
+        public const int NudgeTurnsLeft = 2;
+        public const int StalledTurns = 3;
+
         private readonly LLMClient _client;
         private readonly CharacterCard _card;
         private readonly SceneCard _scene;
         private readonly string _lore;
         private readonly IReadOnlyList<ClueData> _clues;
+        private readonly NPCBrain _brain;
+        private readonly OfflineTreeWalker _tree;
         private readonly List<ConversationTurn> _history = new List<ConversationTurn>();
         private readonly HashSet<string> _foundClues = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly StreamingReplyReader _stream = new StreamingReplyReader();
         private CancellationTokenSource _cancel;
 
-        public SceneDirector(LLMClient client, CharacterCard card, SceneCard scene, string loreBible, IReadOnlyList<ClueData> clues)
+        public SceneDirector(LLMClient client, CharacterCard card, SceneCard scene, string loreBible, IReadOnlyList<ClueData> clues,
+            NPCBrain brain = null, IEnumerable<OfflineNode> offlineTree = null)
         {
             _client = client ?? throw new ArgumentNullException(nameof(client));
             _card = card ?? throw new ArgumentNullException(nameof(card));
             _scene = scene ?? throw new ArgumentNullException(nameof(scene));
             _lore = loreBible ?? "";
             _clues = clues ?? new List<ClueData>();
-            foreach (RelationshipValueDef def in card.Values)
-            {
-                Values[def.Name] = def.Start;
-            }
+            _brain = brain ?? new NPCBrain(card);
+            _tree = new OfflineTreeWalker(offlineTree);
+            _brain.HintShown += OnHint;
+            _brain.ThresholdReached += OnThreshold;
         }
 
         public CharacterCard Card => _card;
         public SceneCard Scene => _scene;
+        public NPCBrain Brain => _brain;
+        public DirectorState State { get; private set; } = DirectorState.Intro;
+        public SceneOutcome Outcome { get; private set; } = SceneOutcome.None;
         public int TurnLimit => Math.Max(1, _scene.TurnLimit);
         public int TurnsUsed { get; private set; }
         public int TurnsLeft => Math.Max(0, TurnLimit - TurnsUsed);
+
+        /// <summary>Counted turns since the last new beat (3 = stalled → Nudge).</summary>
+        public int TurnsWithoutBeat { get; private set; }
         public bool IsThinking { get; private set; }
         public bool IsEnded { get; private set; }
         public string Emotion { get; private set; } = "";
         public IReadOnlyList<string> Suggestions { get; private set; } = new List<string>();
-        public Dictionary<string, int> Values { get; } = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        public IReadOnlyDictionary<string, int> Values => _brain.Values;
         public HashSet<string> BeatsMet { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Required beats the Director set itself (forced at a turn, or at a forced close).</summary>
+        public HashSet<string> BeatsForced { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public IReadOnlyCollection<string> FoundClues => _foundClues;
         public IReadOnlyList<ConversationTurn> History => _history;
+
+        /// <summary>True while the offline tree answers (model offline and the scene has a tree).</summary>
+        public bool UsingOfflineTree => !_client.WillUseModel && _tree.HasTree && !_tree.IsFinished;
 
         /// <summary>A line to show: speaker is the display name or "Sahra".</summary>
         public event Action<string, string> LinePosted;
@@ -71,20 +121,30 @@ namespace Ashes.Dialogue
         /// <summary>The 3 reply choices changed (after the opener and after every reply).</summary>
         public event Action<IReadOnlyList<string>> SuggestionsChanged;
 
+        public event Action<DirectorState> StateChanged;
+
+        /// <summary>A hint line instead of numbers, e.g. "Zafir looks at you a moment too long."</summary>
+        public event Action<string> HintShown;
+
+        /// <summary>An unlock id was reached during this scene (e.g. one_true_thing).</summary>
+        public event Action<string> ThresholdReached;
+
         /// <summary>True while replies come from the model; false = offline lines, so the screen shows choices only (fix 7).</summary>
         public bool ModelOnline => _client.WillUseModel;
 
-        /// <summary>The scene ended; the argument is true when every required beat was met.</summary>
-        public event Action<bool> SceneEnded;
+        /// <summary>The scene ended, with how it ended.</summary>
+        public event Action<SceneOutcome> SceneEnded;
 
-        /// <summary>Posts the opener and warms up the model with the static prompt.</summary>
+        /// <summary>Posts the opener, goes to FreeTalk and warms up the model with the static prompt.</summary>
         public void Start()
         {
+            SetState(DirectorState.Intro);
             Emotion = _card.FallbackEmotion;
             _history.Add(new ConversationTurn(false, _scene.Opener));
             LinePosted?.Invoke(_card.DisplayName, _scene.Opener);
             TurnsChanged?.Invoke(TurnsLeft);
-            SetSuggestions(new List<string>());
+            SetState(DirectorState.FreeTalk);
+            RefreshSuggestions();
             WarmUp();
         }
 
@@ -100,6 +160,12 @@ namespace Ashes.Dialogue
             }
         }
 
+        /// <summary>Shows the right choices again, e.g. after the model went online or offline mid-scene.</summary>
+        public void RefreshSuggestions()
+        {
+            SetSuggestions(new List<string>());
+        }
+
         /// <summary>Sends Sahra's line; returns null when the scene is ended or busy.</summary>
         public async Task<TurnReply> SubmitAsync(string text)
         {
@@ -107,6 +173,14 @@ namespace Ashes.Dialogue
             if (IsEnded || IsThinking || line.Length == 0)
             {
                 return null;
+            }
+            if (UsingOfflineTree)
+            {
+                int choice = _tree.IndexOf(line);
+                if (choice >= 0)
+                {
+                    return PickTreeReply(choice);
+                }
             }
 
             LinePosted?.Invoke("Sahra", line);
@@ -117,7 +191,7 @@ namespace Ashes.Dialogue
             List<ClueData> available = PromptBuilder.AvailableTalkClues(_card.Id, _scene.Chapter, _clues, _foundClues);
             LLMRequest request = PromptBuilder.Build(_card, _lore, _scene, BuildState(), _history, line);
             request.CurrentEmotion = Emotion;
-            request.PushedBeat = NextRequiredBeat();
+            request.PushedBeat = NextRequiredBeat()?.Id ?? "";
             ValidationContext context = ValidationContext.FromCard(_card, _scene, available.Select(c => c.Id));
 
             void OnHesitating() => Hesitating?.Invoke();
@@ -137,13 +211,15 @@ namespace Ashes.Dialogue
                 _client.Hesitating -= OnHesitating;
             }
 
+            if (IsEnded)
+            {
+                SetThinking(false);
+                return null; // Leave was pressed while the model wrote
+            }
             Apply(line, reply);
             SetThinking(false);
             ReplyReady?.Invoke(reply);
-            if (TurnsUsed >= TurnLimit)
-            {
-                End();
-            }
+            AfterTurn(OfflineClosing.None, false);
             return reply;
         }
 
@@ -154,11 +230,132 @@ namespace Ashes.Dialogue
             {
                 return Task.FromResult<TurnReply>(null);
             }
+            if (UsingOfflineTree && !IsEnded && !IsThinking)
+            {
+                return Task.FromResult(PickTreeReply(index));
+            }
             return SubmitAsync(Suggestions[index]);
         }
 
-        /// <summary>Leave or the turn limit: closing line (full when every required beat was met), then SceneEnded.</summary>
+        /// <summary>Leave: before the first turn nothing happened (Left); after talking it is a forced close.</summary>
         public void End()
+        {
+            Finish(TurnsUsed > 0 ? SceneOutcome.ForcedClose : SceneOutcome.Left, OfflineClosing.None);
+        }
+
+        /// <summary>True when every required beat was met (or the scene has none).</summary>
+        public bool RequiredBeatsMet()
+        {
+            return _scene.Beats.Where(b => b.Required).All(b => BeatsMet.Contains(b.Id));
+        }
+
+        /// <summary>The note the prompt gets in the Nudge state: the scene's note plus the next required beat.</summary>
+        public string NudgeText()
+        {
+            BeatDef next = NextRequiredBeat();
+            string note = (_scene.NudgeNote ?? "").Trim();
+            if (next != null && !string.IsNullOrWhiteSpace(next.Rule))
+            {
+                note = (note.Length > 0 ? note + " " : "") + "Move toward this now: " + next.Rule.Trim();
+            }
+            return note;
+        }
+
+        private TurnReply PickTreeReply(int index)
+        {
+            string line = _tree.Choices[index];
+            OfflineStep step = _tree.Pick(index);
+            if (step == null)
+            {
+                return null;
+            }
+            LinePosted?.Invoke("Sahra", line);
+            SetThinking(true);
+            var reply = new TurnReply { Response = step.Response, FromFallback = true, Attempts = 0 };
+            reply.Notes.Add("offline tree");
+            Apply(line, reply);
+            SetThinking(false);
+            ReplyReady?.Invoke(reply);
+            AfterTurn(step.Closing, step.Ends);
+            return reply;
+        }
+
+        private void Apply(string line, TurnReply reply)
+        {
+            LLMResponse r = reply.Response;
+            int thisTurn = TurnsUsed + 1;
+            _history.Add(new ConversationTurn(true, line));
+            if (!string.IsNullOrWhiteSpace(r.Reply))
+            {
+                _history.Add(new ConversationTurn(false, r.Reply));
+            }
+            Emotion = string.IsNullOrWhiteSpace(r.Emotion) ? Emotion : r.Emotion;
+
+            bool newBeat = false;
+            foreach (string beat in r.Beats)
+            {
+                if (!BeatsMet.Contains(beat) && BeatAllowedNow(beat, thisTurn))
+                {
+                    BeatsMet.Add(beat);
+                    newBeat = true;
+                }
+            }
+            foreach (string clue in r.Clues)
+            {
+                _foundClues.Add(clue);
+            }
+            if (!string.IsNullOrWhiteSpace(r.Reply))
+            {
+                LinePosted?.Invoke(_card.DisplayName, r.Reply);
+            }
+            // Values after the reply line, so a hint line shows under the words that caused it.
+            foreach (KeyValuePair<string, int> delta in r.Deltas)
+            {
+                _brain.ApplyDelta(delta.Key, delta.Value);
+            }
+            if (!reply.TurnNotCounted)
+            {
+                TurnsUsed++;
+                TurnsWithoutBeat = newBeat ? 0 : TurnsWithoutBeat + 1;
+                ForceBeatsDue();
+                TurnsChanged?.Invoke(TurnsLeft);
+            }
+            SetSuggestions(r.Suggestions);
+        }
+
+        /// <summary>Caught → Resolve → ForcedClose at the limit → Nudge or FreeTalk.</summary>
+        private void AfterTurn(OfflineClosing treeClosing, bool treeEnds)
+        {
+            if (IsEnded)
+            {
+                return;
+            }
+            if (_brain.IsCaught)
+            {
+                Finish(SceneOutcome.Caught, OfflineClosing.None);
+                return;
+            }
+            bool hasRequired = _scene.Beats.Any(b => b.Required);
+            if (treeEnds)
+            {
+                Finish(RequiredBeatsMet() ? SceneOutcome.Resolved : SceneOutcome.ForcedClose, treeClosing);
+                return;
+            }
+            if (hasRequired && RequiredBeatsMet())
+            {
+                Finish(SceneOutcome.Resolved, OfflineClosing.None);
+                return;
+            }
+            if (TurnsUsed >= TurnLimit)
+            {
+                Finish(SceneOutcome.ForcedClose, OfflineClosing.None);
+                return;
+            }
+            bool nudge = TurnsLeft <= NudgeTurnsLeft || (hasRequired && TurnsWithoutBeat >= StalledTurns);
+            SetState(nudge ? DirectorState.Nudge : DirectorState.FreeTalk);
+        }
+
+        private void Finish(SceneOutcome outcome, OfflineClosing treeClosing)
         {
             if (IsEnded)
             {
@@ -166,55 +363,69 @@ namespace Ashes.Dialogue
             }
             _cancel?.Cancel();
             IsEnded = true;
-            bool full = RequiredBeatsMet();
-            string closing = full ? _scene.ClosingFull : _scene.ClosingWeaker;
-            if (TurnsUsed > 0 && !string.IsNullOrWhiteSpace(closing))
+            Outcome = outcome;
+            string closing = "";
+            switch (outcome)
+            {
+                case SceneOutcome.Resolved:
+                    SetState(DirectorState.Resolve);
+                    bool romance = _brain.GetRoute() == Route.Romance && !string.IsNullOrWhiteSpace(_scene.ClosingRomance);
+                    closing = treeClosing == OfflineClosing.Weaker ? _scene.ClosingWeaker
+                        : romance ? _scene.ClosingRomance
+                        : _scene.ClosingFull;
+                    break;
+                case SceneOutcome.ForcedClose:
+                    SetState(DirectorState.ForcedClose);
+                    foreach (BeatDef beat in _scene.Beats.Where(b => b.Required && !BeatsMet.Contains(b.Id)))
+                    {
+                        BeatsMet.Add(beat.Id);
+                        BeatsForced.Add(beat.Id);
+                    }
+                    closing = treeClosing == OfflineClosing.Full ? _scene.ClosingFull : _scene.ClosingWeaker;
+                    break;
+                case SceneOutcome.Caught:
+                    SetState(DirectorState.Caught);
+                    break;
+            }
+            if (!string.IsNullOrWhiteSpace(closing))
             {
                 LinePosted?.Invoke(_card.DisplayName, closing);
             }
             SetThinking(false);
-            SceneEnded?.Invoke(full);
-        }
-
-        public bool RequiredBeatsMet()
-        {
-            return _scene.Beats.Where(b => b.Required).All(b => BeatsMet.Contains(b.Id));
-        }
-
-        private void Apply(string line, TurnReply reply)
-        {
-            LLMResponse r = reply.Response;
-            _history.Add(new ConversationTurn(true, line));
-            _history.Add(new ConversationTurn(false, r.Reply));
-            Emotion = r.Emotion;
-            foreach (KeyValuePair<string, int> delta in r.Deltas)
+            _brain.HintShown -= OnHint;
+            _brain.ThresholdReached -= OnThreshold;
+            SceneEnded?.Invoke(outcome);
+            if (outcome == SceneOutcome.Resolved || outcome == SceneOutcome.ForcedClose)
             {
-                int current = Values.TryGetValue(delta.Key, out int v) ? v : 0;
-                Values[delta.Key] = Math.Max(0, Math.Min(100, current + delta.Value));
+                SetState(DirectorState.NextChapter);
             }
-            foreach (string beat in r.Beats)
+        }
+
+        /// <summary>Beats with ForceAtTurn (e.g. the Chapter 6 trap) are set by the Director at that turn, in order.</summary>
+        private void ForceBeatsDue()
+        {
+            foreach (BeatDef beat in _scene.Beats)
             {
-                if (BeatAllowedNow(beat))
+                if (beat.ForceAtTurn > 0 && TurnsUsed >= beat.ForceAtTurn && BeatsMet.Add(beat.Id))
                 {
-                    BeatsMet.Add(beat);
+                    BeatsForced.Add(beat.Id);
+                    TurnsWithoutBeat = 0;
                 }
             }
-            foreach (string clue in r.Clues)
-            {
-                _foundClues.Add(clue);
-            }
-            if (!reply.TurnNotCounted)
-            {
-                TurnsUsed++;
-                TurnsChanged?.Invoke(TurnsLeft);
-            }
-            LinePosted?.Invoke(_card.DisplayName, r.Reply);
-            SetSuggestions(r.Suggestions);
         }
 
-        /// <summary>The model's suggestions topped up to 3 with the scene's stock lines Sahra has not said yet (fix 4).</summary>
+        /// <summary>
+        /// Model suggestions topped up to 3 with stock lines Sahra has not said yet (fix 4);
+        /// with the offline tree the node's 3 choices.
+        /// </summary>
         private void SetSuggestions(IEnumerable<string> fromReply)
         {
+            if (UsingOfflineTree)
+            {
+                Suggestions = _tree.Choices;
+                SuggestionsChanged?.Invoke(Suggestions);
+                return;
+            }
             var list = new List<string>();
             foreach (string text in fromReply.Concat(_scene.StockSuggestions))
             {
@@ -232,14 +443,17 @@ namespace Ashes.Dialogue
             SuggestionsChanged?.Invoke(Suggestions);
         }
 
-        /// <summary>Beats in order: a later required beat counts only after the earlier required ones.</summary>
-        private bool BeatAllowedNow(string beatId)
+        /// <summary>
+        /// Beats in order: a later required beat counts only after the earlier required ones,
+        /// and only from its FromTurn (e.g. uneasy_truce from turn 4).
+        /// </summary>
+        private bool BeatAllowedNow(string beatId, int turn)
         {
             foreach (BeatDef beat in _scene.Beats)
             {
                 if (string.Equals(beat.Id, beatId, StringComparison.OrdinalIgnoreCase))
                 {
-                    return true;
+                    return turn >= beat.FromTurn;
                 }
                 if (beat.Required && !BeatsMet.Contains(beat.Id))
                 {
@@ -249,20 +463,23 @@ namespace Ashes.Dialogue
             return false;
         }
 
-        private string NextRequiredBeat()
+        private BeatDef NextRequiredBeat()
         {
-            BeatDef next = _scene.Beats.FirstOrDefault(b => b.Required && !BeatsMet.Contains(b.Id));
-            return next != null ? next.Id : "";
+            return _scene.Beats.FirstOrDefault(b => b.Required && !BeatsMet.Contains(b.Id));
         }
 
         private PromptState BuildState()
         {
             var state = new PromptState();
-            foreach (KeyValuePair<string, int> value in Values)
+            foreach (KeyValuePair<string, int> value in _brain.Values)
             {
                 state.Values[value.Key] = value.Value;
             }
             state.ClueHints.AddRange(PromptBuilder.ClueHintsFor(_card.Id, _scene.Chapter, _clues, _foundClues));
+            if (State == DirectorState.Nudge)
+            {
+                state.DirectorNote = NudgeText();
+            }
             return state;
         }
 
@@ -272,6 +489,20 @@ namespace Ashes.Dialogue
             {
                 ReplyStreaming?.Invoke(_stream.Reply);
             }
+        }
+
+        private void OnHint(string hint) => HintShown?.Invoke(hint);
+
+        private void OnThreshold(string id) => ThresholdReached?.Invoke(id);
+
+        private void SetState(DirectorState state)
+        {
+            if (State == state)
+            {
+                return;
+            }
+            State = state;
+            StateChanged?.Invoke(state);
         }
 
         private void SetThinking(bool thinking)

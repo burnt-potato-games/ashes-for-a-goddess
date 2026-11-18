@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, turns the CSV tables in Assets/_Project/Data/CSV into data rows (Phase 4; plain C# so Edit Mode tests can run it). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, turns the CSV tables in Assets/_Project/Data/CSV into data rows (Phase 4; plain C# so Edit Mode tests can run it; value unlocks, hint lines, beat turns, nudge notes, offline trees: Phase 7, 18.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,10 +10,11 @@ namespace Ashes.Data
     /// CSV layout (one file per table, header row first; lists inside a cell use "|"):
     /// Characters.csv: Id, DisplayName, Pronouns, Voice, Wants, Fears, SpeechRules, Knows, MustNotSay, Emotions, FallbackEmotion, TurnLimit, UsesLLM
     /// CharacterSecrets.csv: Character, Chapter, Text
-    /// CharacterValues.csv: Character, Name, Start, MaxIncrease, MaxDecrease
+    /// CharacterValues.csv: Character, Name, Start, MaxIncrease, MaxDecrease, Unlocks ("30:one_true_thing|50:..."), HintUp, HintDown
     /// SpoilerKeywords.csv: Character, Keyword, UnlockChapter
-    /// Scenes.csv: Id, Chapter, Place, Time, GoalText, Facts, TurnLimit, Characters, Opener, ClosingFull, ClosingWeaker, StockSuggestions
-    /// SceneBeats.csv: Scene, Id, Rule, Required
+    /// Scenes.csv: Id, Chapter, Place, Time, GoalText, Facts, TurnLimit, Characters, Opener, ClosingFull, ClosingWeaker, ClosingRomance, NudgeNote, StockSuggestions
+    /// SceneBeats.csv: Scene, Id, Rule, Required, FromTurn, ForceAtTurn
+    /// OfflineTrees.csv: Scene, Node, Sahra, Answer, Emotion, Changes ("trust+2|affection+3"), Beats, Clues, Next (node id or "end"), Closing (full, weaker)
     /// Clues.csv: Id, Chapter, Holder, Source, JournalText, Topic, PromptHint, RequiresClue
     /// FallbackLines.csv: Id, Character, Type, Scene, Beat, Emotion, Clue, Line, AIAssisted
     /// LoreBible.csv: Id, Text
@@ -59,6 +60,9 @@ namespace Ashes.Data
                     Start = Int(row, "Start", 0, "CharacterValues", errors),
                     MaxIncrease = Int(row, "MaxIncrease", 8, "CharacterValues", errors),
                     MaxDecrease = Int(row, "MaxDecrease", 8, "CharacterValues", errors),
+                    Unlocks = Unlocks(row, errors),
+                    HintUp = row["HintUp"],
+                    HintDown = row["HintDown"],
                 });
             }
             foreach (CsvRow row in CsvReader.Read(spoilersCsv))
@@ -91,6 +95,8 @@ namespace Ashes.Data
                     Opener = row["Opener"],
                     ClosingFull = row["ClosingFull"],
                     ClosingWeaker = row["ClosingWeaker"],
+                    ClosingRomance = row["ClosingRomance"],
+                    NudgeNote = row["NudgeNote"],
                     StockSuggestions = SplitList(row["StockSuggestions"]),
                 });
             }
@@ -102,7 +108,14 @@ namespace Ashes.Data
                     errors?.Add("SceneBeats line " + row.LineNumber + ": unknown scene '" + row["Scene"] + "'");
                     continue;
                 }
-                scene.Beats.Add(new BeatDef { Id = row["Id"].ToLowerInvariant(), Rule = row["Rule"], Required = Bool(row["Required"], false) });
+                scene.Beats.Add(new BeatDef
+                {
+                    Id = row["Id"].ToLowerInvariant(),
+                    Rule = row["Rule"],
+                    Required = Bool(row["Required"], false),
+                    FromTurn = Int(row, "FromTurn", 0, "SceneBeats", errors),
+                    ForceAtTurn = Int(row, "ForceAtTurn", 0, "SceneBeats", errors),
+                });
             }
             return scenes;
         }
@@ -158,6 +171,41 @@ namespace Ashes.Data
             return lines;
         }
 
+        /// <summary>One CSV line per reply; consecutive lines with the same Scene and Node form one node (file order kept).</summary>
+        public static List<OfflineNode> OfflineTrees(string csv, List<string> errors)
+        {
+            var nodes = new List<OfflineNode>();
+            foreach (CsvRow row in CsvReader.Read(csv))
+            {
+                string scene = row["Scene"];
+                string nodeId = row["Node"];
+                OfflineNode node = nodes.FirstOrDefault(n => Same(n.Scene, scene) && Same(n.NodeId, nodeId));
+                if (node == null)
+                {
+                    node = new OfflineNode { Scene = scene, NodeId = nodeId };
+                    nodes.Add(node);
+                }
+                OfflineClosing closing = OfflineClosing.None;
+                string closingText = row["Closing"];
+                if (closingText.Length > 0 && !Enum.TryParse(closingText, true, out closing))
+                {
+                    errors?.Add("OfflineTrees line " + row.LineNumber + ": unknown Closing '" + closingText + "' (full, weaker)");
+                }
+                node.Replies.Add(new OfflineReply
+                {
+                    Text = row["Sahra"],
+                    Answer = row["Answer"],
+                    Emotion = Or(row["Emotion"], "neutral").ToLowerInvariant(),
+                    ValueChanges = row["Changes"],
+                    Beats = SplitList(row["Beats"]).Select(b => b.ToLowerInvariant()).ToList(),
+                    Clues = SplitList(row["Clues"]).Select(c => c.ToLowerInvariant()).ToList(),
+                    NextNode = row["Next"],
+                    Closing = closing,
+                });
+            }
+            return nodes;
+        }
+
         /// <summary>The lore bible is one row; several rows are joined with blank lines.</summary>
         public static string LoreBibleText(string csv)
         {
@@ -204,6 +252,25 @@ namespace Ashes.Data
             }
             errors?.Add(table + " line " + row.LineNumber + ": " + column + " '" + cell + "' is not a whole number");
             return fallback;
+        }
+
+        /// <summary>"30:one_true_thing|50:admits_hunting_vashir" → unlocks in rising order.</summary>
+        private static List<ValueUnlock> Unlocks(CsvRow row, List<string> errors)
+        {
+            var unlocks = new List<ValueUnlock>();
+            foreach (string part in SplitList(row["Unlocks"]))
+            {
+                int colon = part.IndexOf(':');
+                if (colon <= 0 || !int.TryParse(part.Substring(0, colon).Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int at)
+                    || part.Substring(colon + 1).Trim().Length == 0)
+                {
+                    errors?.Add("CharacterValues line " + row.LineNumber + ": Unlocks part '" + part + "' should look like 30:one_true_thing");
+                    continue;
+                }
+                unlocks.Add(new ValueUnlock { At = at, Id = part.Substring(colon + 1).Trim().ToLowerInvariant() });
+            }
+            unlocks.Sort((a, b) => a.At.CompareTo(b.At));
+            return unlocks;
         }
 
         private static CharacterCard Owner(List<CharacterCard> cards, string id, string table, CsvRow row, List<string> errors)

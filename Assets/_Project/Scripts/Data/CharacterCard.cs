@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, character card for the prompt and the validator (Phase 4; fields from the UE era FCharacterCardRow). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, character card for the prompt and the validator (Phase 4; fields from the UE era FCharacterCardRow; value unlocks and hint lines Phase 7, 18.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 
@@ -12,7 +12,15 @@ namespace Ashes.Data
         public string Text = "";
     }
 
-    /// <summary>Trust, Affection, Favor or Suspicion with its start and per-turn limits.</summary>
+    /// <summary>Reaching At (or more) unlocks Id once, e.g. Trust 30 → one_true_thing.</summary>
+    [Serializable]
+    public class ValueUnlock
+    {
+        public int At;
+        public string Id = "";
+    }
+
+    /// <summary>Trust, Affection, Favor or Suspicion with its start, per-turn limits, unlocks and hint lines.</summary>
     [Serializable]
     public class RelationshipValueDef
     {
@@ -20,6 +28,13 @@ namespace Ashes.Data
         public int Start;
         public int MaxIncrease = 8;
         public int MaxDecrease = 8;
+        public List<ValueUnlock> Unlocks = new List<ValueUnlock>();
+
+        /// <summary>Shown instead of a number when the value rises clearly (GDD: hints instead of numbers).</summary>
+        public string HintUp = "";
+
+        /// <summary>Shown instead of a number when the value drops clearly.</summary>
+        public string HintDown = "";
     }
 
     /// <summary>A word the character must not say before UnlockChapter (0 = never).</summary>

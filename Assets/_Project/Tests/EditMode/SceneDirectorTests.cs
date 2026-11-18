@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, Edit Mode tests for the minimal SceneDirector and the streaming reply reader (Phase 5; stock suggestions Phase 6). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, Edit Mode tests for the minimal SceneDirector and the streaming reply reader (Phase 5; stock suggestions Phase 6; outcomes instead of full/weaker Phase 7). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -50,17 +50,17 @@ namespace Ashes.Tests
         public void Offline_CountsTurns_AndEndsAtTheLimit_WithWeakerClosing()
         {
             SceneDirector director = Director(null);
-            bool? fullClosing = null;
+            SceneOutcome outcome = SceneOutcome.None;
             var lines = new List<string>();
             director.LinePosted += (who, text) => lines.Add(text);
-            director.SceneEnded += full => fullClosing = full;
+            director.SceneEnded += o => outcome = o;
             director.Start();
             Say(director, "Why the knife?");
             Say(director, "Tell me.");
             Assert.IsFalse(director.IsEnded);
             Say(director, "Fine.");
             Assert.IsTrue(director.IsEnded);
-            Assert.AreEqual(false, fullClosing);
+            Assert.AreEqual(SceneOutcome.ForcedClose, outcome);
             Assert.AreEqual("Say nothing about me.", lines[lines.Count - 1]);
             Assert.IsNull(Say(director, "After the end"));
         }
@@ -73,15 +73,15 @@ namespace Ashes.Tests
                 "{\"reply\":\"b\",\"beats\":[\"sahra_confronts_blade\"]}",
                 "{\"reply\":\"c\",\"beats\":[\"uneasy_truce\"]}");
             SceneDirector director = Director(model);
-            bool? fullClosing = null;
-            director.SceneEnded += full => fullClosing = full;
+            SceneOutcome outcome = SceneOutcome.None;
+            director.SceneEnded += o => outcome = o;
             director.Start();
             Say(director, "1");
             Assert.IsEmpty(director.BeatsMet, "truce before the blade question does not count");
             Say(director, "2");
             Say(director, "3");
             Assert.IsTrue(director.BeatsMet.Contains("uneasy_truce"));
-            Assert.AreEqual(true, fullClosing);
+            Assert.AreEqual(SceneOutcome.Resolved, outcome);
         }
 
         [Test]
