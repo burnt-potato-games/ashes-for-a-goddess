@@ -233,7 +233,7 @@ namespace Ashes.Dialogue
                    "Reply ONLY with one JSON object, and write \"reply\" first. Keys: " +
                    "\"reply\" (what you say), \"emotion\" (one of: " + string.Join(", ", card.Emotions) + "), " + gesture + deltas +
                    "\"beats\" (array; only these ids: " + beatIds + "; usually empty), " +
-                   "\"suggestions\" (array of exactly 3 short, simple things Sahra could say next, in her voice, about what is happening now), " +
+                   "\"suggestions\" (array of exactly 3 short lines Sahra could say next, written as her exact words in first person, e.g. \"Why are you out here?\", never a description like \"Asks about the king\"), " +
                    "\"off_topic\" (true if Sahra talks about things outside this world), " +
                    "\"clues\" (array; usually empty).\n\n";
         }

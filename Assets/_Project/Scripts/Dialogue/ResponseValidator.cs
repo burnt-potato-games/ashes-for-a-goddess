@@ -168,6 +168,11 @@ namespace Ashes.Dialogue
                 foreach (JToken item in suggestions)
                 {
                     string text = item.Type == JTokenType.String ? StripEmphasis((string)item).Trim() : "";
+                    if (text.Length > 0 && LooksLikeDescription(text))
+                    {
+                        result.Notes.Add("suggestion dropped (a description, not Sahra's words): " + Short(text));
+                        continue;
+                    }
                     if (text.Length > 0 && r.Suggestions.Count < context.MaxSuggestions)
                     {
                         r.Suggestions.Add(text.Length > MaxSuggestionCharacters ? text.Substring(0, MaxSuggestionCharacters) : text);
@@ -342,6 +347,33 @@ namespace Ashes.Dialogue
                 else { i++; j++; }
             }
             return edits + (a.Length - i) + (b.Length - j) <= 1;
+        }
+
+        private static readonly HashSet<string> ActionVerbs = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "asks", "apologizes", "apologises", "tells", "says", "mentions", "admits", "teases", "ignores", "leaves",
+            "shrugs", "smiles", "agrees", "refuses", "questions", "compliments", "promises", "threatens", "laughs",
+            "looks", "changes", "insists", "demands", "pleads", "accuses", "confronts", "presses", "offers", "walks",
+        };
+
+        /// <summary>
+        /// True for a suggestion that describes an action ("Apologizes for asking about the king...") instead of
+        /// words Sahra says (Phase 6 test, 18.11.2026). The stock lines fill the gap.
+        /// </summary>
+        public static bool LooksLikeDescription(string text)
+        {
+            string trimmed = (text ?? "").Trim().TrimStart('"', '\'', '(', '[');
+            if (trimmed.Length == 0)
+            {
+                return false;
+            }
+            if (System.Text.RegularExpressions.Regex.IsMatch(trimmed, @"\bSahra\b"))
+            {
+                return true;
+            }
+            int space = trimmed.IndexOf(' ');
+            string first = (space > 0 ? trimmed.Substring(0, space) : trimmed).TrimEnd(',', '.', ':');
+            return ActionVerbs.Contains(first);
         }
 
         private static string Short(string id) => id.Length > 40 ? id.Substring(0, 40) : id;
