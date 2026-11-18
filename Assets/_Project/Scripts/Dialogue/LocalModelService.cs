@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, starts and stops the bundled llama-server (hidden, free port, killed on quit) and reports when it is ready (Phase 3; editor auto-fill and a clear error for a missing Settings reference, Phase 5 fix). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, starts and stops the bundled llama-server (hidden, free port, killed on quit) and reports when it is ready (Phase 3; editor auto-fill and a clear error for a missing Settings reference, Phase 5 fix; picks the strongest GPU, Phase 6). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Diagnostics;
@@ -120,9 +120,34 @@ namespace Ashes.Dialogue
                 return;
             }
 
+            SetState(LocalModelState.Starting);
+            StartCoroutine(Launch(exe, model));
+        }
+
+        private IEnumerator Launch(string exe, string model)
+        {
+            string device = _settings.ResolveDevice();
+            if (string.IsNullOrEmpty(device) && _settings.AutoPickGpu)
+            {
+                // Ask llama-server which GPUs it sees (off the main thread) and use the strongest one.
+                System.Threading.Tasks.Task<string> list = System.Threading.Tasks.Task.Run(() => ListDevices(exe));
+                while (!list.IsCompleted)
+                {
+                    yield return null;
+                }
+                device = list.Status == System.Threading.Tasks.TaskStatus.RanToCompletion ? LocalModelPaths.PickBestGpu(list.Result) : "";
+                if (device.Length > 0)
+                {
+                    Debug.Log("[Ashes AI] Picked GPU " + device + " (set ASHES_LLM_DEVICE to override, e.g. none = CPU).");
+                }
+            }
+            if (State != LocalModelState.Starting)
+            {
+                yield break; // stopped while we were looking
+            }
+
             Port = FindFreePort(_settings.PreferredPort);
-            string args = LocalModelPaths.BuildServerArguments(model, Port, _settings.ContextSize, _settings.ModelAlias,
-                _settings.ResolveDevice(), _settings.GpuLayers);
+            string args = LocalModelPaths.BuildServerArguments(model, Port, _settings.ContextSize, _settings.ModelAlias, device, _settings.GpuLayers);
             try
             {
                 var info = new ProcessStartInfo(exe, args)
@@ -138,12 +163,34 @@ namespace Ashes.Dialogue
             catch (Exception exception)
             {
                 Fail("Could not start llama-server: " + exception.Message);
-                return;
+                yield break;
             }
-            SetState(LocalModelState.Starting);
             Debug.Log("[Ashes AI] Built-in AI starting on port " + Port + ": " + Path.GetFileName(model) + " (device: " +
-                      (string.IsNullOrEmpty(_settings.ResolveDevice()) ? "default" : _settings.ResolveDevice()) + ")");
+                      (string.IsNullOrEmpty(device) ? "default" : device) + ")");
             _healthCheck = StartCoroutine(PollHealth());
+        }
+
+        private static string ListDevices(string exe)
+        {
+            var info = new ProcessStartInfo(exe, "--list-devices")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WorkingDirectory = Path.GetDirectoryName(exe),
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+            };
+            using (Process process = Process.Start(info))
+            {
+                System.Threading.Tasks.Task<string> output = process.StandardOutput.ReadToEndAsync();
+                System.Threading.Tasks.Task<string> errors = process.StandardError.ReadToEndAsync();
+                if (!process.WaitForExit(10000))
+                {
+                    KillProcess(process);
+                    return "";
+                }
+                return output.Result + "\n" + errors.Result;
+            }
         }
 
         /// <summary>Stops llama-server and forgets the port.</summary>
