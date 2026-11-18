@@ -97,6 +97,14 @@ namespace Ashes.Tests
         }
 
         [Test]
+        public void DescriptionSuggestions_AreDropped()
+        {
+            string json = "{\"reply\":\"Hm.\",\"suggestions\":[\"Apologizes for asking about the king and asks about the festival instead.\",\"Sahra steps closer.\",\"Tell me about the festival.\"]}";
+            ValidationResult result = ResponseValidator.Validate(json, Context());
+            CollectionAssert.AreEqual(new[] { "Tell me about the festival." }, result.Response.Suggestions);
+        }
+
+        [Test]
         public void LockedSpoiler_AsksToRegenerate_UnlockedPasses()
         {
             const string json = "{\"reply\":\"I came here to kill Vashir.\"}";
