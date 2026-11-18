@@ -498,114 +498,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 651953995}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1001 &661981781
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_Pivot.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_Pivot.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_AnchorMin.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6155248115677328803, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-      propertyPath: m_Name
-      value: UI_Conversation
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
---- !u!114 &661981782 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7401756022910357006, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
-  m_PrefabInstance: {fileID: 661981781}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 09334c5baa37b6b48819c299fbdf77ae, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Ashes::Ashes.UI.ConversationView
 --- !u!114 &709321976
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -958,6 +850,114 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
   m_Asset: {fileID: 1819934102}
   m_ActionId: c95b2375-e6d9-4b88-9c4c-c5e76515df4b
+--- !u!1001 &1055893253
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903605168165731852, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6155248115677328803, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+      propertyPath: m_Name
+      value: UI_Conversation
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+--- !u!114 &1055893254 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7401756022910357006, guid: bc7ceed88911063489b33ff1c0ec9275, type: 3}
+  m_PrefabInstance: {fileID: 1055893253}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09334c5baa37b6b48819c299fbdf77ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.UI.ConversationView
 --- !u!1 &1093903297
 GameObject:
   m_ObjectHideFlags: 0
@@ -1271,6 +1271,58 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: cb0a05931ad6d4a4d9b3c00bf7e16912, type: 3}
+--- !u!1 &1410322806
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1410322808}
+  - component: {fileID: 1410322807}
+  m_Layer: 0
+  m_Name: Conversation
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1410322807
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1410322806}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5c2149519878814b9fdb5aa5456acb7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Gameplay.ConversationController
+  _characters: {fileID: 11400000, guid: bf08a7a9e837dea4d91154750cc84ef1, type: 2}
+  _scenes: {fileID: 11400000, guid: fe369f5494cda2c47b286a8b849fd9b8, type: 2}
+  _clues: {fileID: 11400000, guid: f99b6d6aaa0afa84e8d24cfd7a8c4340, type: 2}
+  _fallbackLines: {fileID: 11400000, guid: c53b59ed65cb4824588ee2344ab9f27b, type: 2}
+  _loreBible: {fileID: 11400000, guid: fc1babbff7e3c1e4ca33656d8e24971b, type: 2}
+  _view: {fileID: 1055893254}
+  _chapterTitle: "Chapter 1 \xB7 The Garden of Dusk"
+  _chapterGoal: Why does the other dancer carry a blade?
+--- !u!4 &1410322808
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1410322806}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1460913795
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2405,58 +2457,6 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
   CustomBlends: {fileID: 0}
---- !u!1 &2054937338
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2054937340}
-  - component: {fileID: 2054937339}
-  m_Layer: 0
-  m_Name: Conversation
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &2054937339
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2054937338}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e5c2149519878814b9fdb5aa5456acb7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Ashes::Ashes.Gameplay.ConversationController
-  _characters: {fileID: 11400000, guid: bf08a7a9e837dea4d91154750cc84ef1, type: 2}
-  _scenes: {fileID: 11400000, guid: fe369f5494cda2c47b286a8b849fd9b8, type: 2}
-  _clues: {fileID: 11400000, guid: f99b6d6aaa0afa84e8d24cfd7a8c4340, type: 2}
-  _fallbackLines: {fileID: 11400000, guid: c53b59ed65cb4824588ee2344ab9f27b, type: 2}
-  _loreBible: {fileID: 11400000, guid: fc1babbff7e3c1e4ca33656d8e24971b, type: 2}
-  _view: {fileID: 661981782}
-  _chapterTitle: "Chapter 1 \xB7 The Garden of Dusk"
-  _chapterGoal: Why does the other dancer carry a blade?
---- !u!4 &2054937340
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2054937338}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2106074747
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2484,6 +2484,6 @@ SceneRoots:
   - {fileID: 1311148743}
   - {fileID: 760640025}
   - {fileID: 1664440226}
-  - {fileID: 661981781}
-  - {fileID: 2054937340}
   - {fileID: 130742082}
+  - {fileID: 1055893253}
+  - {fileID: 1410322808}
