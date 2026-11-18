@@ -1,0 +1,153 @@
+// AI-assisted: Claude Code, 18.11.2026, palace decor prefabs from the Blender-made models (piece 1: floor cushions). Reviewed by: pending.
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Ashes.EditorTools
+{
+    /// <summary>
+    /// Turns the decor FBX files from Art/Models/Decor into prefabs in Prefabs/Decor. The meshes are UV-mapped onto
+    /// the Toon Deserted Temples atlas, so they use the pack's own TFD_Atlas_1A material (toon ramp shader) as is.
+    /// Menu: Ashes > Decor > Build Cushion Prefabs (safe to run again; it overwrites the prefabs).
+    /// </summary>
+    public static class DecorBuilder
+    {
+        private const string ModelPath = "Assets/_Project/Art/Models/Decor/Decor_Cushions.fbx";
+        private const string PrefabFolder = "Assets/_Project/Prefabs/Decor";
+        private const string ToonRoot = "Assets/Toon Deserted Temples";
+        private const string AtlasMaterial = ToonRoot + "/Models/Materials/TFD_Atlas_1A.mat";
+        private const string RenderFile = "Assets/_Project/Art/Renders/Decor/Decor_01_Cushions_unity.jpg";
+
+        [MenuItem("Ashes/Decor/Build Cushion Prefabs")]
+        public static void BuildCushions()
+        {
+            var atlas = AssetDatabase.LoadAssetAtPath<Material>(AtlasMaterial);
+            if (atlas == null)
+            {
+                Debug.LogError("[Ashes Decor] Toon Deserted Temples material not found at " + AtlasMaterial + ". Import the pack first.");
+                return;
+            }
+
+            // Model import: metres, no cameras/lights, the Blender material slot points at the pack material.
+            var importer = (ModelImporter)AssetImporter.GetAtPath(ModelPath);
+            importer.importCameras = false;
+            importer.importLights = false;
+            importer.importAnimation = false;
+            importer.animationType = ModelImporterAnimationType.None;
+            importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "TFD_Atlas_1A"), atlas);
+            importer.SaveAndReimport();
+
+            if (!AssetDatabase.IsValidFolder(PrefabFolder))
+                AssetDatabase.CreateFolder("Assets/_Project/Prefabs", "Decor");
+
+            Mesh[] meshes = AssetDatabase.LoadAllAssetsAtPath(ModelPath).OfType<Mesh>().ToArray();
+            int made = 0;
+            foreach (Mesh mesh in meshes)
+            {
+                if (!mesh.name.StartsWith("Cushion_")) continue;
+                string prefabName = "PF_" + mesh.name;   // PF_Cushion_Square_A ... PF_Cushion_Bolster_C
+                var go = new GameObject(prefabName);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = atlas;
+                mr.shadowCastingMode = ShadowCastingMode.On;
+
+                Bounds b = mesh.bounds;
+                if (mesh.name.Contains("Bolster"))
+                {
+                    // Long axis is X; a lying capsule without the end tassels.
+                    var cap = go.AddComponent<CapsuleCollider>();
+                    cap.direction = 0;
+                    cap.radius = 0.11f;
+                    cap.height = 0.70f;
+                    cap.center = new Vector3(0f, 0.11f, 0f);
+                }
+                else
+                {
+                    var box = go.AddComponent<BoxCollider>();
+                    box.size = new Vector3(0.60f, b.size.y, 0.60f);   // body only, tassels left out
+                    box.center = new Vector3(0f, b.size.y * 0.5f, 0f);
+                }
+                go.isStatic = true;
+
+                string path = PrefabFolder + "/" + prefabName + ".prefab";
+                PrefabUtility.SaveAsPrefabAsset(go, path);
+                Object.DestroyImmediate(go);
+                Debug.Log("[Ashes Decor] " + path + "  mesh " + mesh.name + " size " + b.size.ToString("0.00") + ", " + mesh.triangles.Length / 3 + " tris");
+                made++;
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Ashes Decor] Cushion prefabs built: " + made);
+        }
+
+        /// <summary>Batch: build the prefabs, then render them beside TFD_Chest_01A and TFD_Table_01A for comparison.</summary>
+        public static void BuildAndRenderCushions()
+        {
+            BuildCushions();
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var floorGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            floorGo.transform.localScale = new Vector3(12f, 0.2f, 8f);
+            floorGo.transform.position = new Vector3(0f, -0.1f, 0f);
+            var floorMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.62f, 0.50f, 0.38f) };
+            floorGo.GetComponent<Renderer>().sharedMaterial = floorMat;
+
+            Place(ToonRoot + "/Prefabs/Props/TFD_Table_01A.prefab", new Vector3(-0.2f, 0f, 1.1f), 0f);
+            Place(ToonRoot + "/Prefabs/Props/TFD_Chest_01A.prefab", new Vector3(1.9f, 0f, 1.2f), -20f);
+            string[] v = { "A", "B", "C" };
+            for (int i = 0; i < 3; i++)
+            {
+                float x = -1.6f + i * 1.15f;
+                Place(PrefabFolder + "/PF_Cushion_Square_" + v[i] + ".prefab", new Vector3(x, 0f, -0.1f), 8f * (i - 1));
+                Place(PrefabFolder + "/PF_Cushion_Bolster_" + v[i] + ".prefab", new Vector3(x, 0f, 0.45f), 0f);
+            }
+
+            var sunGo = new GameObject("Sun");
+            var sun = sunGo.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.shadows = LightShadows.Soft;
+            sun.color = new Color(1f, 0.9f, 0.78f);
+            sun.intensity = 1.4f;
+            sunGo.transform.rotation = Quaternion.Euler(45f, -30f, 0f);
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.62f, 0.58f, 0.68f);
+            RenderSettings.ambientEquatorColor = new Color(0.55f, 0.45f, 0.40f);
+            RenderSettings.ambientGroundColor = new Color(0.25f, 0.18f, 0.15f);
+
+            var camGo = new GameObject("PreviewCamera");
+            var cam = camGo.AddComponent<Camera>();
+            camGo.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            cam.fieldOfView = 40f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.30f, 0.26f, 0.32f);
+            camGo.transform.position = new Vector3(0f, 2.3f, -3.6f);
+            camGo.transform.LookAt(new Vector3(0f, 0.25f, 0.45f));
+
+            const int w = 1920, h = 1080;
+            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            cam.targetTexture = rt;
+            cam.Render();
+            RenderTexture.active = rt;
+            var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            tex.Apply();
+            cam.targetTexture = null;
+            RenderTexture.active = null;
+            File.WriteAllBytes(RenderFile, tex.EncodeToJPG(90));
+            Debug.Log("[Ashes Decor] Render " + RenderFile);
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
+        private static void Place(string prefabPath, Vector3 pos, float yaw)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            if (prefab == null) { Debug.LogWarning("[Ashes Decor] Missing " + prefabPath); return; }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+        }
+    }
+}
