@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 18.11.2026 (19.11.2026: stack prefab), palace decor prefabs from the Blender-made models (piece 1: floor cushions). Reviewed by: pending.
+// AI-assisted: Claude Code, 18.11.2026 (19.11.2026: stack prefab, piece 2 lattice screens), palace decor prefabs from the Blender-made models (piece 1: floor cushions). Reviewed by: pending.
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -11,7 +11,7 @@ namespace Ashes.EditorTools
     /// <summary>
     /// Turns the decor FBX files from Art/Models/Decor into prefabs in Prefabs/Decor. The meshes are UV-mapped onto
     /// the Toon Deserted Temples atlas, so they use the pack's own TFD_Atlas_1A material (toon ramp shader) as is.
-    /// Menu: Ashes > Decor > Build Cushion Prefabs (safe to run again; it overwrites the prefabs).
+    /// Menus: Ashes > Decor > Build Cushion Prefabs, Build Lattice Screen Prefabs (safe to run again; they overwrite the prefabs).
     /// </summary>
     public static class DecorBuilder
     {
@@ -165,6 +165,119 @@ namespace Ashes.EditorTools
             File.WriteAllBytes(RenderFile, tex.EncodeToJPG(90));
             Debug.Log("[Ashes Decor] Render " + RenderFile);
             if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
+        // ---------------------------------------------------------------- piece 2: lattice screens (mashrabiya)
+        private const string LatticeModel = "Assets/_Project/Art/Models/Decor/Decor_LatticeScreens.fbx";
+        private const string LatticeRender = "Assets/_Project/Art/Renders/Decor/Decor_02_LatticeScreen_unity.jpg";
+
+        /// <summary>PF_LatticeScreen_Full/Half/Arched/Corner_A (dark wood) and _B (sandstone), each with a box collider.</summary>
+        [MenuItem("Ashes/Decor/Build Lattice Screen Prefabs")]
+        public static void BuildLattice()
+        {
+            var atlas = AssetDatabase.LoadAssetAtPath<Material>(AtlasMaterial);
+            if (atlas == null)
+            {
+                Debug.LogError("[Ashes Decor] Toon Deserted Temples material not found at " + AtlasMaterial + ". Import the pack first.");
+                return;
+            }
+            var importer = (ModelImporter)AssetImporter.GetAtPath(LatticeModel);
+            importer.importCameras = false;
+            importer.importLights = false;
+            importer.importAnimation = false;
+            importer.animationType = ModelImporterAnimationType.None;
+            importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "TFD_Atlas_1A"), atlas);
+            importer.SaveAndReimport();
+            if (!AssetDatabase.IsValidFolder(PrefabFolder)) AssetDatabase.CreateFolder("Assets/_Project/Prefabs", "Decor");
+
+            int made = 0;
+            foreach (Mesh mesh in AssetDatabase.LoadAllAssetsAtPath(LatticeModel).OfType<Mesh>())
+            {
+                if (!mesh.name.StartsWith("LatticeScreen_")) continue;
+                var go = new GameObject("PF_" + mesh.name);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                go.AddComponent<MeshRenderer>().sharedMaterial = atlas;
+                Bounds b = mesh.bounds;
+                var box = go.AddComponent<BoxCollider>();
+                // The panel itself is thin; the feet stick out a little and are left out of the collider.
+                float depth = mesh.name.Contains("Corner") ? b.size.z : 0.10f;
+                box.size = new Vector3(b.size.x, b.size.y, depth);
+                box.center = new Vector3(b.center.x, b.center.y, 0f);
+                go.isStatic = true;
+                string path = PrefabFolder + "/" + go.name + ".prefab";
+                PrefabUtility.SaveAsPrefabAsset(go, path);
+                Object.DestroyImmediate(go);
+                Debug.Log("[Ashes Decor] " + path + "  size " + b.size.ToString("0.00") + ", " + mesh.triangles.Length / 3 + " tris");
+                made++;
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Ashes Decor] Lattice screen prefabs built: " + made);
+        }
+
+        /// <summary>Batch: build the lattice prefabs and render them beside a Toon wall and a Sahra-sized capsule.</summary>
+        public static void BuildAndRenderLattice()
+        {
+            BuildLattice();
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var floorGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            floorGo.transform.localScale = new Vector3(14f, 0.2f, 10f);
+            floorGo.transform.position = new Vector3(0f, -0.1f, 1f);
+            floorGo.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.62f, 0.50f, 0.38f) };
+
+            Place(ToonRoot + "/Prefabs/Buildings/Building Kit/TFD_Wall_01A.prefab", new Vector3(-3.2f, 0f, 1.6f), 0f);
+            Place(PrefabFolder + "/PF_LatticeScreen_Full_A.prefab", new Vector3(-1.6f, 0f, 0f), 0f);
+            Place(PrefabFolder + "/PF_LatticeScreen_Arched_A.prefab", new Vector3(-0.5f, 0f, 0f), 0f);
+            Place(PrefabFolder + "/PF_LatticeScreen_Corner_A.prefab", new Vector3(0.1f, 0f, 0f), 0f);
+            Place(PrefabFolder + "/PF_LatticeScreen_Half_A.prefab", new Vector3(0.7f, 0f, 0f), 0f);
+            Place(PrefabFolder + "/PF_LatticeScreen_Full_B.prefab", new Vector3(1.9f, 0f, 0.4f), -15f);
+            Place(PrefabFolder + "/PF_LatticeScreen_Arched_B.prefab", new Vector3(2.9f, 0f, 0.7f), -30f);
+
+            // Sahra-sized stand-in (1.7 m) hiding behind the full screen, so the see-through holes show.
+            var sahra = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            sahra.name = "Sahra size (1.7 m)";
+            sahra.transform.localScale = new Vector3(0.6f, 0.85f, 0.6f);
+            sahra.transform.position = new Vector3(-1.6f, 0.85f, 0.55f);
+            sahra.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.35f, 0.55f, 0.75f) };
+
+            var sunGo = new GameObject("Sun");
+            var sun = sunGo.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.shadows = LightShadows.Soft;
+            sun.color = new Color(1f, 0.9f, 0.78f);
+            sun.intensity = 1.4f;
+            sunGo.transform.rotation = Quaternion.Euler(40f, -25f, 0f);
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.62f, 0.58f, 0.68f);
+            RenderSettings.ambientEquatorColor = new Color(0.55f, 0.45f, 0.40f);
+            RenderSettings.ambientGroundColor = new Color(0.25f, 0.18f, 0.15f);
+
+            var camGo = new GameObject("PreviewCamera");
+            var cam = camGo.AddComponent<Camera>();
+            camGo.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            cam.fieldOfView = 45f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.30f, 0.26f, 0.32f);
+            camGo.transform.position = new Vector3(0.2f, 1.6f, -5.2f);
+            camGo.transform.LookAt(new Vector3(0.2f, 1.1f, 0.3f));
+            RenderTo(cam, LatticeRender);
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
+        private static void RenderTo(Camera cam, string file)
+        {
+            const int w = 1920, h = 1080;
+            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            cam.targetTexture = rt;
+            cam.Render();
+            RenderTexture.active = rt;
+            var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            tex.Apply();
+            cam.targetTexture = null;
+            RenderTexture.active = null;
+            File.WriteAllBytes(file, tex.EncodeToJPG(90));
+            Debug.Log("[Ashes Decor] Render " + file);
         }
 
         private static void Place(string prefabPath, Vector3 pos, float yaw)
