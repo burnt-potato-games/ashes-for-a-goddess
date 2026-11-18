@@ -74,7 +74,7 @@
 **Threats:** One guard patrols the garden (plus a second guard who meets him at the lattice screen stop).
 **Main quest:** "Why does the other dancer carry a blade?" Find 3 of the 6 clues, dance, then confront Zafir in the garden.
 **Do 1:** learn the garden guard's patrol and reach the lattice screen unseen, then listen (gives `ch1_guards_blade`). This teaches hiding.
-**Do 2:** steal Zafir's knife during the key scene (it goes into the inventory for the whole game). A timed prompt "[E] Take his knife" shows for a few seconds when he is distracted (he leans close, or after `sahra_confronts_blade`); success → he says "Careful, Little Ember. Blades that small cut their owners first." and lets her keep it; a try at a bad moment → he catches her wrist, Trust down, then lets go: "Sloppy, Little Ember. Keep it. You clearly need the practice." She gets the knife either way; Sahra always ends Chapter 1 with it (12.11). *Open:* what happens if she never tries. Chapter 2: the knife is gone from the search until Zafir gives it back at the end of the rehearsal. The game sets beat `knife_taken`, not the LLM (Phase 7).
+**Do 2 (Merve 18.11.2026):** after the night dance, tail Zafir from the Dancers' Quarters to the fountain in the Garden of Dusk without being seen (keep distance, stay in shadow, mind the garden guard). At the fountain he unwinds his sash to wash; while his back is turned, "[E] Take his knife" lifts it (inventory for the whole game). Clean → he turns: "Careful, Little Ember. Blades that small cut their owners first."; seen by Zafir first → he catches her wrist, Trust down, then lets go: "Sloppy, Little Ember. Keep it. You clearly need the practice." She gets the knife either way; seen by a guard → checkpoint. Then the key scene starts with the knife in her hand. Chapter 2: the knife is gone from the search until Zafir gives it back at the end of the rehearsal. The game sets beat `knife_taken`, not the LLM (Phase 7).
 
 ### Layout (who is where)
 ```
@@ -92,7 +92,7 @@
 - **1. Introduce (day):** Sahra starts in the Dancers' Quarters (safe, no guard) and talks to Nura to learn talking and the Rumor Journal (`ch1_nura_disappears`). Aisha is here too.
 - **2. Combine (day):** cross the garden while the guard patrols; learn to hide behind the lattice screen and eavesdrop on the two guards (`ch1_guards_blade`, Do 1); question Omar in the Throne Hall (`ch1_omar_kings_door`) or Tariq by the fountain (`ch1_tariq_soldier_walk`); a second talk with Nura after any other clue gives `ch1_nura_lantern_house`. Zafir passes Sahra once in a corridor and says nothing.
 - **3. Twist (night):** a bell; dance 1 in the Throne Hall (30 s) before the court; Vashir watches from the throne but can't be talked to yet. A great dance gives `ch1_nobles_doors`.
-- **4. Final test (key scene):** with 3 clues, Zafir waits by the fountain: `Ch1_ZafirKeyScene`, 11 turns, beats `sahra_confronts_blade`, `uneasy_truce`; Sahra steals his knife (Do 2).
+- **4. Final test (key scene):** with 3 clues, Sahra tails Zafir to the fountain and takes his knife (Do 2), then `Ch1_ZafirKeyScene` opens: 11 turns, beats `sahra_confronts_blade`, `uneasy_truce`, Sahra holding his knife.
 - **In-engine ending:** Sahra walks back to the Dancers' Quarters with the knife in her hand; the next chapter card fades in over the moonlit garden.
 
 ### Clues
