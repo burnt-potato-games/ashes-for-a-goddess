@@ -22,6 +22,8 @@ namespace Ashes.Dialogue
         public int ContextSize = 4096;
         [Tooltip("llama.cpp --device. Empty = default GPU. 'none' = CPU only. The environment variable ASHES_LLM_DEVICE overrides it per PC.")]
         public string Device = "";
+        [Tooltip("When Device and ASHES_LLM_DEVICE are empty, ask llama-server for its GPUs and use the strongest one instead of splitting the model over all of them (benchmark 18.11.2026: 47 vs 25 tokens/s).")]
+        public bool AutoPickGpu = true;
         [Tooltip("-ngl; -1 = let llama.cpp decide.")]
         public int GpuLayers = -1;
         public float StartupTimeoutSeconds = 90f;

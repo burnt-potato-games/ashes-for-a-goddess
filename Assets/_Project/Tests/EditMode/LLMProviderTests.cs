@@ -56,6 +56,16 @@ namespace Ashes.Tests
         }
 
         [Test]
+        public void BestGpu_SkipsIntegratedAndCpu_PicksMostMemory()
+        {
+            const string laptop = "Available devices:\n  Vulkan0: Intel(R) UHD Graphics (8079 MiB, 7000 MiB free)\n  Vulkan1: NVIDIA GeForce RTX 3050 Ti Laptop GPU (4096 MiB, 3910 MiB free)\n";
+            Assert.AreEqual("Vulkan1", LocalModelPaths.PickBestGpu(laptop));
+            Assert.AreEqual("Vulkan0", LocalModelPaths.PickBestGpu("  Vulkan0: Intel(R) Iris(R) Xe Graphics (8000 MiB, 7000 MiB free)"), "only an integrated GPU: still use it");
+            Assert.AreEqual("", LocalModelPaths.PickBestGpu("Available devices:\n"));
+            Assert.AreEqual("CUDA1", LocalModelPaths.PickBestGpu("  CUDA0: GPU A (4096 MiB, 1 MiB free)\n  CUDA1: GPU B (8192 MiB, 1 MiB free)"));
+        }
+
+        [Test]
         public void ModelDirectory_EnvironmentWins()
         {
             Assert.AreEqual("D:/AshesLLM", LocalModelPaths.ResolveDirectory("D:/AshesLLM", "C:/Game/StreamingAssets", "LLM"));
