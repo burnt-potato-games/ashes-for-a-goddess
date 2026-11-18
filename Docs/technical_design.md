@@ -1,7 +1,7 @@
 # Ashes for a Goddess · Technical Design Document (technical_design.md)
 
 > **Canonical design source:** `gdd.md`. This document turns the GDD into a concrete Unity / C# architecture. **Where this document and the GDD disagree, the GDD wins** and this document must be corrected.
-> **Engine target:** Unity 6.3 LTS (6000.3.27f2), HDRP, C#, Windows standalone.
+> **Engine target:** Unity 6.3 LTS (6000.3.27f2), URP (Forward+; HDRP until 18.11.2026), C#, Windows standalone.
 > **Course:** Game Design Studio-III. **Team (17.11.2026):** Merve Özal (level design, story and data, all gameplay code, audio, packaging) and Tuana Tuna (art, UI appearance, VFX, dance charts and animations, cutscene sequences, credits, licenses, playtests; reviews the writing).
 > **Companion documents:** `level-design.md` (where things are) and `production_pipeline.md` (build order). Game data texts: the Master Lore document (single source for lore, cards, clues, barks, fallback lines and offline trees).
 
@@ -11,7 +11,7 @@
 
 **Gameplay (10.11–12.11.2026):** 7 chapters plus a 2D Prologue and Epilogue. Chapters 1–6 are each a day (main quest, 2 "do" objectives, clues into the Rumor Journal while avoiding guards, with hiding spots and eavesdropping) and a night (dance minigame to keep Sahra's cover), then a key conversation and an in-engine ending. Chapter 6 (the trap) has a fixed outcome; Chapter 7 is a spirit walk with 6 soul embers and a 6-piece generated confession. About 10 ambient NPCs give one bark each. Clues, guards and the dance are must-haves. See `gdd.md` 1 Mechanics 1–10.
 
-**Project state (17.11.2026):** the teacher asked for Unity, so the game is remade in **Unity 6.3 LTS with HDRP**. The Unity project is created in Phase 0 of the remake (17.11.2026); until then no Unity code exists and every "Current state" below is 🔲 for the Unity version. The Unreal Engine 5.8 version (10.11–16.11.2026: Phases 0–5 built, PRs #27, #29, #30, #31) stays in Git history; its logic (providers, prompt builder, validator, minimal Scene Director, fallback pick order, row data) is ported to C#, and its numbers and decisions carry over unchanged. Notes "(UE era)" say what existed there.
+**Project state (17.11.2026):** the teacher asked for Unity, so the game is remade in **Unity 6.3 LTS** (HDRP at first; **URP since 18.11.2026**, see the decision table). The Unity project is created in Phase 0 of the remake (17.11.2026); until then no Unity code exists and every "Current state" below is 🔲 for the Unity version. The Unreal Engine 5.8 version (10.11–16.11.2026: Phases 0–5 built, PRs #27, #29, #30, #31) stays in Git history; its logic (providers, prompt builder, validator, minimal Scene Director, fallback pick order, row data) is ported to C#, and its numbers and decisions carry over unchanged. Notes "(UE era)" say what existed there.
 
 ---
 
@@ -209,7 +209,7 @@ Three layers (GDD Figure 6). Gameplay sends the chapter to Conversation AI; Conv
 - **Required work (Phase 11, Merve code and songs; Tuana charts and dance animations):** `DanceMinigame`, `DanceGrader`, 6 chart entries, `UI_Dance`, Sahra's dance clips (`AN_`), Edit Mode test for grading.
 
 ## 4.5b Day / Night Chapter Flow (must have)
-- **Architecture:** `DayNightManager` per chapter: Day (main quest, 2 "do" objectives, investigate) → nightfall when the required clues are found or the player chooses "Go to perform" (proposed) → Night (dance) → KeyScene (Scene Director) → in-engine ending → chapter card → next chapter. Switches the lighting (HDRP sun Directional Light + Physically Based Sky, and a night Volume profile blended in), the moon, the goal line, the `NPCSpawnPoint` set (by chapter and phase, e.g. `Ch3 Day` / `Ch3 Night`) and chapter-tagged dressing (banners from Chapter 4, plum blossoms in Chapter 5, fewer lanterns in Chapter 3). Chapter 7 starts `SpiritWalkManager` instead.
+- **Architecture:** `DayNightManager` per chapter: Day (main quest, 2 "do" objectives, investigate) → nightfall when the required clues are found or the player chooses "Go to perform" (proposed) → Night (dance) → KeyScene (Scene Director) → in-engine ending → chapter card → next chapter. Switches the lighting (URP sun Directional Light, day and night skybox materials and ambient colors, and a night Volume profile blended in), the moon, the goal line, the `NPCSpawnPoint` set (by chapter and phase, e.g. `Ch3 Day` / `Ch3 Night`) and chapter-tagged dressing (banners from Chapter 4, plum blossoms in Chapter 5, fewer lanterns in Chapter 3). Chapter 7 starts `SpiritWalkManager` instead.
 - **Current state:** 🔲 Not started.
 - **Required work (Phase 8, Merve: code, lighting and spawn points):** phase state, day and night lighting setups, spawn sets, chapter dressing, save at chapter start.
 
@@ -299,7 +299,7 @@ Text entry uses a TextMeshPro Input Field; the Exploration map is disabled while
 - Every HTTP request is async (soft limit 6 s, hard limit 20 s in the build) and never blocks the main thread.
 - Turn limits keep the number of LLM calls per playthrough fixed (about 11 × 6 Zafir + 7 × 2 Vashir + side talks + 6 confession pieces); measure tokens per playthrough once the conversation works.
 - The built-in model shares the GPU with the game; on 4 GB VRAM PCs it runs on the CPU (`ASHES_LLM_DEVICE=none`).
-- HDRP quality: a lighter HDRP quality level for the 4 GB laptop (lower shadow resolution, no ray tracing, SSGI off) **(derived)**; frame-rate target 60 fps on the stronger PC and 30 fps on the laptop (*proposed*); minimum PC spec MISSING (both team PCs must run it).
+- URP quality: the URP asset `PC_RPAsset` (Forward+) in `Assets/_Project/Settings/URP` on every quality level, with a lighter level for the 4 GB laptop (lower shadow distance and resolution, render scale 0.85, no SSAO) **(derived)**; post-processing in one Global Volume (`VP_Global`: ACES tonemapping, light bloom); frame-rate target 60 fps on the stronger PC and 30 fps on the laptop (*proposed*); minimum PC spec MISSING (both team PCs must run it).
 
 ---
 
@@ -317,8 +317,8 @@ Text entry uses a TextMeshPro Input Field; the Exploration map is disabled while
 ## 12. Open Decisions
 | Question | Options | Decision |
 | :-- | :-- | :-- |
-| Engine | Unity 6.3 HDRP / Unreal Engine 5.8 | **Unity 6.3 LTS with HDRP** (teacher asked for Unity, 17.11.2026). Unreal Engine 5.8 was used 10.11–16.11.2026 and stays in Git history |
-| Render pipeline | HDRP / URP | HDRP (17.11.2026); URP is lighter on the 4 GB laptop and stays the fallback if HDRP is too slow there |
+| Engine | Unity 6.3 / Unreal Engine 5.8 | **Unity 6.3 LTS** (teacher asked for Unity, 17.11.2026). Unreal Engine 5.8 was used 10.11–16.11.2026 and stays in Git history |
+| Render pipeline | HDRP / URP | **URP** (Merve, 18.11.2026): her asset packs are URP, and URP leaves more graphics memory for the built-in AI on the 4 GB laptop. Switched with `Ashes > Setup > Switch to URP` (URP 17.3, Forward+); HDRP was used 17.–18.11.2026 |
 | Plain C# vs MonoBehaviour split | All MonoBehaviour / plain C# core + MonoBehaviour glue | Plain C# core + MonoBehaviour glue (section 0.3) |
 | Timeout | 6 s (GDD text) / 5 s (Figure 2) | 6 s soft limit in the game (text wins); hard limit 20 s in the build, 60 s in the editor (12.11.2026) |
 | LLM provider and model | Hosted API / free cloud tier / AI model shipped inside the game | **Built-in model shipped with the game** (decided 10.11.2026 with Merve: free, no account, no key, no internet; players download nothing else): llama.cpp `llama-server` b12138 (Vulkan, MIT) + Qwen3.5-4B Q4_K_M GGUF (Apache 2.0, 2.7 GB), in `Assets/StreamingAssets/LLM`. Optional external OpenAI-compatible endpoint (Ollama / cloud) as a setting. MISSING: speed check on the stronger PC (laptop: ~20 s per reply on the CPU; target first words within 4 s) |

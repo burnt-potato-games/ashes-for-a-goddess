@@ -1,7 +1,7 @@
 # Ashes for a Goddess · Agent Front Door (CLAUDE.md)
 
 > Claude reads this file automatically when it opens the project. For Codex, `AGENTS.md` points here.
-> Unity 6.3 LTS (6000.3.27f2) with HDRP and C#. The teacher asked for Unity on 17.11.2026, so the game is remade in Unity; the Unreal Engine version (10.11–16.11.2026) stays only in Git history.
+> Unity 6.3 LTS (6000.3.27f2) with URP and C# (switched from HDRP on 18.11.2026). The teacher asked for Unity on 17.11.2026, so the game is remade in Unity; the Unreal Engine version (10.11–16.11.2026) stays only in Git history.
 > Course: Game Design Studio-III. Team of two (17.11.2026): Merve Özal (level design, story and data, all gameplay code, audio) and Tuana Tuna (art, UI, VFX, dance charts and animations, cutscenes, credits, playtests). The story has 7 chapters; turn limits Zafir 11, Vashir 7, others 5. Final build Sat 19.12.2026.
 
 ## Read first (every session)

@@ -5,7 +5,7 @@ tools: Read, Glob, Grep
 model: sonnet
 ---
 
-You operate the Unity editor for "Ashes for a Goddess" (Unity 6.3 LTS, HDRP) through the editor MCP bridge chosen in Phase 0 (its tools are added to this file's `tools` line once it is installed). You do not edit source files.
+You operate the Unity editor for "Ashes for a Goddess" (Unity 6.3 LTS, URP) through the editor MCP bridge chosen in Phase 0 (its tools are added to this file's `tools` line once it is installed). You do not edit source files.
 
 Before working: read `CLAUDE.md` and `SKILL.md`.
 

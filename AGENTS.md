@@ -19,7 +19,7 @@ User instructions take precedence over repository guidance.
 
 ## Source and asset workflow
 - Use a `feature/<name>-<task>` branch. Inspect `git status` first; never discard unrelated changes. Do not commit, push, merge or close issues unless requested.
-- Unity 6.3 LTS (6000.3.27f2), HDRP, C#. Scripts live in `Assets/_Project/Scripts/`; the Unreal Engine version of 10.11–16.11.2026 is history, not the current implementation.
+- Unity 6.3 LTS (6000.3.27f2), URP (HDRP until 18.11.2026), C#. Scripts live in `Assets/_Project/Scripts/`; the Unreal Engine version of 10.11–16.11.2026 is history, not the current implementation.
 - Build and test mechanics in the `Test` scene before placing them in the `Palace` scene.
 - Edit scenes, prefabs and ScriptableObjects in the Unity editor (or through a verified editor MCP bridge); acquire Git LFS locks before editing binary assets.
 - Plain C# classes own testable rules (prompt builder, validator, limits); MonoBehaviours own presentation and glue. Prefer events, delegates and coroutines over `Update()`.

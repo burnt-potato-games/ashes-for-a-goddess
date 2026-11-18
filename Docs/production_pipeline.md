@@ -6,7 +6,7 @@
 >
 > **Time box: 6 weeks in total, Monday 09.11.2026 to Sunday 20.12.2026.** Final build on **Saturday 19.12.2026**; Sunday 20.12 is buffer only. Unity prototype gate **Sun 22.11.2026**. This matches the GDD's Weeks 9–14 plan (which ended 20.12.2026). **Team (from 17.11.2026): two people, course Game Design Studio-III.** **Merve Özal**: level design (grey-box, rooms, spawn points, guard routes, hiding and eavesdrop spots, lighting), story and lines (with Tuana's review), data entry, all gameplay code, audio (music, dance songs, SFX, mix), packaging, tracker and board. **Tuana Tuna**: art (portraits, character looks, palace kit, UI style, 2D backgrounds), UI appearance, VFX, dance charts and animations, cutscene sequences (Timelines), credits, licenses, playtests; reviews the writing. A phase lists who owns it.
 >
-> **Engine (17.11.2026):** the teacher asked for Unity, so the game is remade in **Unity 6.3 LTS with HDRP** and C# (plain C# for the testable core, MonoBehaviours for glue, uGUI + TextMeshPro for UI, ScriptableObjects for data; see `technical_design.md`). The Unreal Engine 5.8 version (10.11–16.11.2026) stays in Git history; its Phases 0–6 were done there and are **redone in Unity** (marked "UE era" below). The older Unity skeleton is kept as the Git tag `unity-skeleton`.
+> **Engine (17.11.2026):** the teacher asked for Unity, so the game is remade in **Unity 6.3 LTS** and C# (HDRP at first; **URP since 18.11.2026**, Merve's decision because her asset packs are URP) (plain C# for the testable core, MonoBehaviours for glue, uGUI + TextMeshPro for UI, ScriptableObjects for data; see `technical_design.md`). The Unreal Engine 5.8 version (10.11–16.11.2026) stays in Git history; its Phases 0–6 were done there and are **redone in Unity** (marked "UE era" below). The older Unity skeleton is kept as the Git tag `unity-skeleton`.
 >
 > **Updated 10.11.2026 for the agreed gameplay:** each chapter is a day and a night in the open palace. Day = gather clues into the **Rumor Journal** while **avoiding patrolling guards** (hiding spots, eavesdropping). Night = the **nightly dance** minigame to keep Sahra's cover. Then the key conversation and an in-engine ending. Guards and the dance are must-haves.
 >
@@ -60,7 +60,7 @@ Phases 0 to 6                      Phases 7 to 17                    Phases 18 t
 4. Eavesdrop zones: keep 1 per chapter.
 5. Side characters' clue count: Chapters 4–5 required clues from 3 to 2.
 6. Final portraits and custom models (placeholders stay).
-7. HDRP → URP if HDRP is too slow on the 4 GB laptop (decide by the Unity prototype gate, 22.11).
+7. ~~HDRP → URP if HDRP is too slow on the 4 GB laptop~~ Done 18.11.2026: switched to URP (Merve: her asset packs are URP).
 
 ---
 
@@ -78,7 +78,7 @@ Phases 0 to 6                      Phases 7 to 17                    Phases 18 t
 | 3 | LLM provider (built-in model + fallback) | 1 | Merve | Thu 19.11 | ✅ DONE | 18.11.2026 | PR #29: `ILLMProvider`, streamed `OpenAICompatibleLLMProvider`, `LocalModelService` (llama-server, free port, /health), `OfflineLLMProvider`, `LLMClient` (6 s hesitate, offline fallback), `SO_AISettings`, Ashes > Debug menu; Edit Mode 20/20. Speed test 18.11 on Merve's laptop (RTX 3050 Ti 4 GB): GPU first words 0.43 s vs CPU 3 s |
 | 4 | Prompt builder & validator + lore and Zafir's card | 1 | Merve | Fri 20.11 | ✅ DONE | 18.11.2026 | PR #30: data classes + `SO_` tables, CSV importer and data check (Ashes > Data), Chapter 1 CSV (lore 682 words, Zafir card, scene, 6 clues, 61 fallback lines), `PromptBuilder`, `ResponseValidator`, `ReplyPipeline`, Talk to Zafir window; Edit Mode 54/54 |
 | 5 | Conversation UI + Chapter 1 Zafir scene | 1 | Merve (code, UI sounds), Tuana (UI style, portraits) | Sat 21.11 | ✅ DONE | 18.11.2026 | PR #31: minimal `SceneDirector`, word-by-word reply (`StreamingReplyReader`), `UI_Conversation` (placeholder layout for Tuana), `ConversationController`; Edit Mode 62/62; Merve talked to Zafir online and offline 17.–18.11. Open: UI sounds (no CC0 files chosen), Tuana's styling and portraits |
-| 6 | 🏁 Unity prototype gate | 1 | Both | Sun 22.11 | ✅ DONE | 18.11.2026 | PR #32: the 8 fixes from 13.11 done (prompt cache, knife facts, plainer Zafir, 3 choices, id slips, warm-up when ready, offline choices only, words limit) + GPU auto-pick; Edit Mode 68/68; in Play Mode first words 2.1 s on turn 1, then under 1 s on the GPU. Merve played 18.11: "seemed okay". HDRP kept (Merve 18.11; Hub marks HDRP deprecated). Signed off by Merve 18.11 (no need to wait for Tuana's playtest). Carried on: Merve removes `ASHES_LLM_DEVICE=none` when she wants the GPU; check for stutter once the palace level is built; AI speed setting planned for Phase 15 |
+| 6 | 🏁 Unity prototype gate | 1 | Both | Sun 22.11 | ✅ DONE | 18.11.2026 | PR #32: the 8 fixes from 13.11 done (prompt cache, knife facts, plainer Zafir, 3 choices, id slips, warm-up when ready, offline choices only, words limit) + GPU auto-pick; Edit Mode 68/68; in Play Mode first words 2.1 s on turn 1, then under 1 s on the GPU. Merve played 18.11: "seemed okay". HDRP kept at first, then switched to URP the same day (Merve 18.11, branch `feature/merve-urp`). Signed off by Merve 18.11 (no need to wait for Tuana's playtest). Carried on: Merve removes `ASHES_LLM_DEVICE=none` when she wants the GPU; check for stutter once the palace level is built; AI speed setting planned for Phase 15 |
 | 7 | Scene Director & relationship values | 2 | Merve | Wed 25.11 | 🔄 IN PROGRESS | 18.11.2026 | PR #33: `SceneDirector` states (Intro, FreeTalk, Nudge at 2 turns left or 3 stalled turns with the scene's nudge note in the prompt, Resolve with full or romance closing, ForcedClose with the weaker closing and the missing beats set, Caught at Suspicion 100, NextChapter), beat `FromTurn` / `ForceAtTurn`, `ClosingRomance`; `NPCBrain` (per-turn clamps, unlocks, value words, mood hint lines, route); `OfflineTreeWalker` + `OfflineTrees.csv` (Chapter 1 tree, every path reaches `uneasy_truce`, checked by the data check); `FirstWordsLog` (GDD 13.5 early warning); Edit Mode 92/92. Open: Merve plays the Zafir scene online and offline (gate ✋); data for Chapters 2–7 (cards, scenes, trees, the other fallback lines) moves to Phase 13; Chapter 1 knife steal is now a stealth tail before the talk (Merve 18.11; built in Phases 10 and 12, the talk's data already assumes Sahra holds the knife); portrait and choices now show while the reply streams (playtest 18.11) |
 | 8 | Open palace grey-box & day / night flow | 2 | Merve | Fri 27.11 | ⬜ NOT STARTED | | |
 | 9 | Clues & Rumor Journal | 2 | Merve (code, placement), Tuana (UI art) | Sun 29.11 | ⬜ NOT STARTED | | |
@@ -213,7 +213,7 @@ Phases 0 to 6                      Phases 7 to 17                    Phases 18 t
 - Both: play the `Test` scene end to end, online and offline.
 - Carry over the 8 fixes from the Unreal playtest of 13.11.2026 (see `PROGRESS.md`): prompt order for speed, scene facts, plainer speech, 3 suggestions, beat-name slips, warm-up, offline choices-only.
 - ⚠️ Early warning check (GDD 13.5): do the character's first words take over 4 s on average to appear (measured in a build on Merve's laptop, not in the editor), or under 90% valid JSON? If yes → offline mode becomes the default and the side characters and the Chapter 7 confession use their pre-written trees and lines.
-- ⚠️ HDRP check: does the `Test` scene hold 30 fps on the 4 GB laptop with the model running on the CPU? If not → switch to URP (cut order 7).
+- ⚠️ ~~HDRP check~~ Switched to URP on 18.11.2026 (Merve), so this check became: does the `Test` scene hold 30 fps on the 4 GB laptop with the model running?
 - Update this tracker, `PROGRESS.md` and the task board.
 
 **Deliverable:** Signed-off Unity prototype; risk decisions recorded in Notes.
@@ -251,7 +251,7 @@ Phases 0 to 6                      Phases 7 to 17                    Phases 18 t
 - [EDITOR] Merve: grey-box (ProBuilder) the Garden of Dusk hub (running fountain) + 5 rooms at about 60 × 30 m in the `Palace` scene (see `level-design.md` sections 3 and 13), the practice room, the servants' passage behind the King's Chamber curtain, the Garden of Dawn, the locked City Gate and the temple path; stairs to the Rooftop; player spawn and checkpoint in the Dancers' Quarters; King's Chamber as a `P_RestrictedZone`; rooms as prefabs; NavMesh Surface baked.
 - [EDITOR] Merve: mark hiding spots (curtains, lattice screens, alcoves), eavesdrop stops and chapter spawn points (`NPCSpawnPoint` with chapter and phase) in the grey-box, even before they work.
 - [C#] Merve: `DayNightManager` and `GameManager`: chapters 1–7, phases of the day (Day, Night, KeyScene, Ending), checkpoint save at chapter start (`SaveSystem`, JSON), spawn points per chapter and per phase, chapter dressing (moon, lanterns, banners, blossoms); Continue loads the save.
-- [C#] Merve: nightfall trigger: when the required clues are found or the player chooses "Go to perform" (*proposed*), a bell rings and the goal line switches to "Perform in the Throne Hall"; lighting switches to night (HDRP sun, Physically Based Sky and a night Volume profile).
+- [C#] Merve: nightfall trigger: when the required clues are found or the player chooses "Go to perform" (*proposed*), a bell rings and the goal line switches to "Perform in the Throne Hall"; lighting switches to night (URP sun Directional Light, a night skybox material, ambient colors and a night Volume profile).
 
 **Deliverable:** Walk the whole palace; Chapter 1 phases advance with placeholder triggers.
 **Verification Gate:** Every room except the King's Chamber and the City Gate is reachable; Day → Night → Key scene → in-engine ending → Chapter 2 card works; quit and Continue returns to the checkpoint. ✋ Confirm with the user.
@@ -412,10 +412,10 @@ Phases 0 to 6                      Phases 7 to 17                    Phases 18 t
 **Depends on:** Phase 17.
 
 **Tasks:**
-- [ART] Tuana: licensed modular palace kit assembled on the grey-box (Merve lights it with HDRP: moonlight, lanterns); license check for educational and portfolio use.
+- [ART] Tuana: licensed modular palace kit assembled on the grey-box (Merve lights it in URP: moonlight, lanterns); license check for educational and portfolio use.
 - [ART] Tuana: final portraits if time (4–6 emotions each, 8 LLM characters), otherwise placeholders stay.
 - [VFX] Tuana: fire and ember VFX (Visual Effect Graph); ghost-palace look polish; phoenix-rise VFX for the epilogue (most important effect).
-- [EDITOR] Merve: HDRP lighting pass per chapter (moon, lanterns, the Rose red King's Chamber); level fixes from playtest 1.
+- [EDITOR] Merve: URP lighting pass per chapter (moon, lanterns, the Rose red King's Chamber); level fixes from playtest 1.
 
 **Deliverable:** Art-complete build.
 **Verification Gate:** Play the palace; frame rate acceptable on the team's PCs (Game view Stats, Profiler). ✋ Confirm with the user.

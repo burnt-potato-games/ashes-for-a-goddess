@@ -1,6 +1,6 @@
 # AI Developer System Instructions (SKILL.md)
 
-> This file tells the AI agent HOW to work on **Ashes for a Goddess**, a **Unity 6.3 LTS (6000.3.27f2) HDRP** project in C# by Burnt Potato Games. The teacher asked for Unity on 17.11.2026, so the game is remade in Unity; the Unreal Engine version (10.11–16.11.2026) stays only in Git history and the older Unity skeleton in the tag `unity-skeleton`.
+> This file tells the AI agent HOW to work on **Ashes for a Goddess**, a **Unity 6.3 LTS (6000.3.27f2) URP** project in C# by Burnt Potato Games. The teacher asked for Unity on 17.11.2026, so the game is remade in Unity; the Unreal Engine version (10.11–16.11.2026) stays only in Git history and the older Unity skeleton in the tag `unity-skeleton`.
 
 ## 1. User Profile & Output Behavior
 - **Who I am:** Two game development students in the course *Game Design Studio-III* (team of two since 17.11.2026). **Merve Özal**: team lead, level designer and lead programmer: palace grey-box, rooms, spawn points, guard routes, hiding and eavesdrop spots, lighting; leads the story and lines with Claude, enters the data, keeps the tracker, board and prompt log; writes all gameplay code (movement, interaction, built-in AI, prompt builder, validator, conversation screen, Scene Director, offline trees, clues, guards, dance, cutscene player, spirit walk, packaging) and does the audio (music, dance songs, SFX, mix). **Tuana Tuna**: lead artist, UI artist and VFX (portraits, character looks, palace kit, UI style, 2D backgrounds, visual effects, dance charts and animations, cutscene sequences, credits, licenses, playtests); reviews the writing. MISSING: C# experience level of each member.
@@ -14,7 +14,7 @@
 - Prove every editor change with a screenshot or Console lines.
 
 ## 3. Tech Stack & Optimization
-- **Engine:** Unity 6.3 LTS (6000.3.27f2), HDRP, Windows standalone build (IL2CPP or Mono, decided at Phase 22; Mono by default). Both of us on the same editor version.
+- **Engine:** Unity 6.3 LTS (6000.3.27f2), URP (Forward+; switched from HDRP on 18.11.2026 because Merve's asset packs are URP and URP is lighter on the 4 GB laptop next to the AI model), Windows standalone build (IL2CPP or Mono, decided at Phase 22; Mono by default). Both of us on the same editor version.
 - **Plain C# or MonoBehaviour:** plain C# classes for the testable core (LLM HTTP client, prompt builder, response validator, value clamping, Scene Director rules, clue journal, offline trees, dance grading, spirit walk rules, data classes). MonoBehaviours for scene glue, level scripting, UI, animation and the dance presentation. ScriptableObjects for authored data.
 - **Packages:** Input System, Cinemachine, AI Navigation (NavMesh), Timeline, uGUI + TextMeshPro, Newtonsoft Json (`com.unity.nuget.newtonsoft-json`), Visual Effect Graph, Unity Test Framework.
 - **No Update rule:** do not use `Update()` for gameplay or UI logic that can be event-driven. Use C# events, `UnityEvent`s, coroutines, async/await, `Invoke`/timers and Animator events instead.
@@ -79,6 +79,7 @@ Follow `Docs/design.md` section 9. C#: PascalCase for classes, methods and files
 - 11.11.2026 llama-server serves one request at a time and keeps writing an answer the game gave up on → always stream, and close the request on timeout so the server stops.
 - 12.11.2026 The story moved from 4 to 7 chapters and the turn limits changed (11 / 7 / 5) → older notes with 4 chapters, 10 / 8 / 4 turns or "fallback lines only" are out of date.
 - 12.11.2026 Zafir's gestures said "her lips" → every character card has a `Pronouns` field and the prompt says "You are Zafir (he/him)"; the validator strips `*` and `_`.
+- 18.11.2026 Render pipeline changed from HDRP to URP → ignore HDRP names (Physically Based Sky, HDAdditionalLightData, HDRP Volume overrides) in notes from 17.–18.11.2026.
 - 17.11.2026 Engine changed back from Unreal Engine 5.8 to Unity 6.3 HDRP → ignore Unreal names (UObject, `U`/`A`/`F` prefixes, Blueprints, DataTables, `L_` levels, VibeUE) in notes from 10.11–16.11.2026; their design decisions still hold.
 
 ## 14. Session Handoff

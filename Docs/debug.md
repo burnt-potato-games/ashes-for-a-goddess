@@ -1,7 +1,7 @@
 # Debug Log (debug.md) · Burnt Potato Games (Merve Özal, Tuana Tuna)
 
 > One block per bug. Newest on top. Write the member's name in each block.
-> Unity 6.3 LTS (HDRP, C#) project since 17.11.2026. Course: Game Design Studio-III. Whoever finds a bug adds a block (Merve owns the code fixes).
+> Unity 6.3 LTS (URP since 18.11.2026, HDRP before; C#) project since 17.11.2026. Course: Game Design Studio-III. Whoever finds a bug adds a block (Merve owns the code fixes).
 > Bugs 1–4 were found in the Unreal Engine version (10.11–16.11.2026). Their lessons carry over to the Unity remake: stream AI replies so a timeout stops the server, exactly one character line per player line with a per-line request serial, `cache_prompt` on every request, never use a request object after it was removed, and keep pronouns and markdown out of gestures.
 
 ## Bug 4: two or three Zafir lines per player line, real reply never arrives
