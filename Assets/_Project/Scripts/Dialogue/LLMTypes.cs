@@ -20,7 +20,7 @@ namespace Ashes.Dialogue
     public sealed class LLMRequest
     {
         public List<LLMMessage> Messages { get; } = new List<LLMMessage>();
-        public float Temperature { get; set; } = 0.7f;
+        public float Temperature { get; set; } = 0.6f; // 0.7 → 0.6 after the 13.11 playtest (fewer piled-up images)
         public int MaxTokens { get; set; } = 300;
 
         /// <summary>Ask for a JSON object reply (response_format json_object).</summary>

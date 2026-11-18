@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, Edit Mode tests for the minimal SceneDirector and the streaming reply reader (Phase 5). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, Edit Mode tests for the minimal SceneDirector and the streaming reply reader (Phase 5; stock suggestions Phase 6). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -118,6 +118,26 @@ namespace Ashes.Tests
             Say(director, "x");
             director.PickSuggestionAsync(1).GetAwaiter().GetResult();
             Assert.AreEqual("Two", said[1]);
+        }
+
+        [Test]
+        public void Suggestions_AreToppedUpTo3_FromStockLines_NotRepeatingSahra()
+        {
+            SceneCard scene = TestData.Ch1Scene();
+            scene.StockSuggestions = new List<string> { "Stock A", "Stock B", "Stock C" };
+            var client = new LLMClient(new Scripted("{\"reply\":\"a\",\"suggestions\":[\"Model one\"]}"), new OfflineLLMProvider(Lines), 6f);
+            var director = new SceneDirector(client, TestData.Zafir(), scene, "lore", null);
+            director.Start();
+            CollectionAssert.AreEqual(new[] { "Stock A", "Stock B", "Stock C" }, director.Suggestions);
+            Say(director, "Stock A");
+            CollectionAssert.AreEqual(new[] { "Model one", "Stock B", "Stock C" }, director.Suggestions);
+        }
+
+        [Test]
+        public void Offline_ModelOnlineIsFalse()
+        {
+            Assert.IsFalse(Director(null).ModelOnline);
+            Assert.IsTrue(Director(new Scripted()).ModelOnline);
         }
 
         [Test]

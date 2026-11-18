@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, minimal Scene Director: opener, turns, validated replies, beats, values, closing line (Phase 5; full state machine in Phase 7). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, minimal Scene Director: opener, turns, validated replies, beats, values, closing line (Phase 5; stock suggestions, warm-up when ready, offline flag: Phase 6 fixes 4, 6, 7; full state machine in Phase 7). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -68,6 +68,12 @@ namespace Ashes.Dialogue
 
         public event Action<int> TurnsChanged;
 
+        /// <summary>The 3 reply choices changed (after the opener and after every reply).</summary>
+        public event Action<IReadOnlyList<string>> SuggestionsChanged;
+
+        /// <summary>True while replies come from the model; false = offline lines, so the screen shows choices only (fix 7).</summary>
+        public bool ModelOnline => _client.WillUseModel;
+
         /// <summary>The scene ended; the argument is true when every required beat was met.</summary>
         public event Action<bool> SceneEnded;
 
@@ -78,7 +84,20 @@ namespace Ashes.Dialogue
             _history.Add(new ConversationTurn(false, _scene.Opener));
             LinePosted?.Invoke(_card.DisplayName, _scene.Opener);
             TurnsChanged?.Invoke(TurnsLeft);
-            _ = _client.WarmUpAsync(PromptBuilder.Build(_card, _lore, _scene, BuildState(), null, "..."));
+            SetSuggestions(new List<string>());
+            WarmUp();
+        }
+
+        /// <summary>
+        /// Sends the fixed part of the prompt once so the model caches it. Called at Start and again when the model
+        /// becomes ready mid-scene (13.11 playtest fix 6: E pressed while the model loaded gave a 41 s first reply).
+        /// </summary>
+        public void WarmUp()
+        {
+            if (!IsEnded && _client.WillUseModel)
+            {
+                _ = _client.WarmUpAsync(PromptBuilder.Build(_card, _lore, _scene, BuildState(), _history, "..."));
+            }
         }
 
         /// <summary>Sends Sahra's line; returns null when the scene is ended or busy.</summary>
@@ -168,7 +187,6 @@ namespace Ashes.Dialogue
             _history.Add(new ConversationTurn(true, line));
             _history.Add(new ConversationTurn(false, r.Reply));
             Emotion = r.Emotion;
-            Suggestions = r.Suggestions.ToList();
             foreach (KeyValuePair<string, int> delta in r.Deltas)
             {
                 int current = Values.TryGetValue(delta.Key, out int v) ? v : 0;
@@ -191,6 +209,27 @@ namespace Ashes.Dialogue
                 TurnsChanged?.Invoke(TurnsLeft);
             }
             LinePosted?.Invoke(_card.DisplayName, r.Reply);
+            SetSuggestions(r.Suggestions);
+        }
+
+        /// <summary>The model's suggestions topped up to 3 with the scene's stock lines Sahra has not said yet (fix 4).</summary>
+        private void SetSuggestions(IEnumerable<string> fromReply)
+        {
+            var list = new List<string>();
+            foreach (string text in fromReply.Concat(_scene.StockSuggestions))
+            {
+                if (list.Count >= 3)
+                {
+                    break;
+                }
+                bool said = _history.Any(t => t.FromPlayer && string.Equals(t.Text, text, StringComparison.OrdinalIgnoreCase));
+                if (!string.IsNullOrWhiteSpace(text) && !said && !list.Contains(text, StringComparer.OrdinalIgnoreCase))
+                {
+                    list.Add(text);
+                }
+            }
+            Suggestions = list;
+            SuggestionsChanged?.Invoke(Suggestions);
         }
 
         /// <summary>Beats in order: a later required beat counts only after the earlier required ones.</summary>

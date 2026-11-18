@@ -33,6 +33,8 @@ namespace Ashes.Dialogue
         public float HardLimitSeconds = 20f;
         [Tooltip("Hard limit in the editor (slow development PCs).")]
         public float EditorHardLimitSeconds = 60f;
+        [Tooltip("Once the first words are on screen, the rest of the reply may take this long (13.11 playtest fix 8).")]
+        public float WordsLimitSeconds = 40f;
 
         [Header("Optional external endpoint (Ollama or cloud); empty = built-in model")]
         public string ExternalBaseUrl = "";

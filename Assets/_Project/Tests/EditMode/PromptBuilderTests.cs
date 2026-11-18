@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, Edit Mode tests for PromptBuilder: order, secrets by chapter, history, input cut, clue hints (Phase 4). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, Edit Mode tests for PromptBuilder: order, secrets by chapter, history, input cut, clue hints (Phase 4; state in the last message, facts, history blocks: Phase 6). Reviewed by: pending.
 using System.Collections.Generic;
 using System.Linq;
 using Ashes.Data;
@@ -12,44 +12,62 @@ namespace Ashes.Tests
         private const string Lore = "LORE_TEXT Ashkar is a desert kingdom.";
 
         [Test]
-        public void SystemPrompt_PartsInFixedOrder()
+        public void SystemPrompt_PartsInFixedOrder_StateGoesInTheLastMessage()
         {
             var state = new PromptState();
             state.Memories.Add("MEMORY_ONE");
-            string prompt = PromptBuilder.BuildSystemPrompt(TestData.Zafir(), Lore, TestData.Ch1Scene(), state);
+            LLMRequest request = PromptBuilder.Build(TestData.Zafir(), Lore, TestData.Ch1Scene(), state, null, "Hello");
+            string prompt = request.Messages[0].Content;
             int character = prompt.IndexOf("## Character");
             int world = prompt.IndexOf("## World");
             int scene = prompt.IndexOf("## Scene");
             int format = prompt.IndexOf("## Reply format");
-            int stateIndex = prompt.IndexOf("## State");
             Assert.That(character, Is.GreaterThanOrEqualTo(0));
             Assert.That(world, Is.GreaterThan(character));
             Assert.That(scene, Is.GreaterThan(world));
             Assert.That(format, Is.GreaterThan(scene));
-            Assert.That(stateIndex, Is.GreaterThan(format));
+            StringAssert.DoesNotContain("## State", prompt);
             StringAssert.Contains("You are Zafir (he/him)", prompt);
             StringAssert.Contains(Lore, prompt);
-            StringAssert.Contains("MEMORY_ONE", prompt);
+            string last = request.Messages[request.Messages.Count - 1].Content;
+            StringAssert.Contains("MEMORY_ONE", last);
+            StringAssert.EndsWith("## Sahra says\nHello", last);
         }
 
         [Test]
-        public void StaticPrefix_StaysTheSame_WhenStateChanges()
+        public void SystemPrompt_StaysTheSame_WhenStateChanges()
         {
             var a = new PromptState();
             var b = new PromptState();
             b.Values["trust"] = 90;
-            string first = PromptBuilder.BuildSystemPrompt(TestData.Zafir(), Lore, TestData.Ch1Scene(), a);
-            string second = PromptBuilder.BuildSystemPrompt(TestData.Zafir(), Lore, TestData.Ch1Scene(), b);
-            int cut = first.IndexOf("## State");
-            Assert.AreEqual(first.Substring(0, cut), second.Substring(0, cut));
-            Assert.AreNotEqual(first, second);
+            LLMRequest first = PromptBuilder.Build(TestData.Zafir(), Lore, TestData.Ch1Scene(), a, null, "x");
+            LLMRequest second = PromptBuilder.Build(TestData.Zafir(), Lore, TestData.Ch1Scene(), b, null, "x");
+            Assert.AreEqual(first.Messages[0].Content, second.Messages[0].Content);
+            Assert.AreNotEqual(first.Messages[1].Content, second.Messages[1].Content);
+        }
+
+        [Test]
+        public void SceneFacts_AreInThePrompt()
+        {
+            SceneCard scene = TestData.Ch1Scene();
+            scene.Facts = "FACT_KNIFE only Zafir has a knife";
+            StringAssert.Contains("Facts right now: FACT_KNIFE", PromptBuilder.BuildSystemPrompt(TestData.Zafir(), Lore, scene));
+        }
+
+        [Test]
+        public void HistoryWindow_SlidesInBlocks()
+        {
+            Assert.AreEqual(0, PromptBuilder.HistoryStart(8));
+            Assert.AreEqual(4, PromptBuilder.HistoryStart(9));
+            Assert.AreEqual(4, PromptBuilder.HistoryStart(12));
+            Assert.AreEqual(8, PromptBuilder.HistoryStart(13));
         }
 
         [Test]
         public void Secrets_OnlyFromTheirChapter()
         {
-            string ch1 = PromptBuilder.BuildSystemPrompt(TestData.Zafir(), Lore, TestData.Ch1Scene(1), null);
-            string ch4 = PromptBuilder.BuildSystemPrompt(TestData.Zafir(), Lore, TestData.Ch1Scene(4), null);
+            string ch1 = PromptBuilder.BuildSystemPrompt(TestData.Zafir(), Lore, TestData.Ch1Scene(1));
+            string ch4 = PromptBuilder.BuildSystemPrompt(TestData.Zafir(), Lore, TestData.Ch1Scene(4));
             StringAssert.Contains("SECRET_CH1", ch1);
             StringAssert.DoesNotContain("SECRET_CH4", ch1);
             StringAssert.Contains("SECRET_CH4", ch4);
@@ -58,7 +76,8 @@ namespace Ashes.Tests
         [Test]
         public void ReplyFormat_ListsEmotionsBeatsDeltasAndPronouns()
         {
-            string prompt = PromptBuilder.BuildSystemPrompt(TestData.Zafir(), Lore, TestData.Ch1Scene(), null);
+            string prompt = PromptBuilder.Build(TestData.Zafir(), Lore, TestData.Ch1Scene(), null, null, "x").Messages.Last().Content
+                            + PromptBuilder.BuildSystemPrompt(TestData.Zafir(), Lore, TestData.Ch1Scene());
             StringAssert.Contains("neutral, teasing, tender, jealous, cold, angry", prompt);
             StringAssert.Contains("sahra_confronts_blade, uneasy_truce", prompt);
             StringAssert.Contains("\"trust_delta\" (integer from -8 to 8)", prompt);
@@ -82,7 +101,7 @@ namespace Ashes.Tests
             Assert.AreEqual("turn4", request.Messages[1].Content);
             Assert.AreEqual("user", request.Messages[1].Role);
             Assert.AreEqual("assistant", request.Messages[2].Role);
-            Assert.AreEqual("NEW LINE", request.Messages.Last().Content);
+            StringAssert.EndsWith("NEW LINE", request.Messages.Last().Content);
             Assert.AreEqual("Zafir", request.CharacterId);
             Assert.AreEqual("Ch1_ZafirKeyScene", request.SceneId);
         }
@@ -91,7 +110,8 @@ namespace Ashes.Tests
         public void PlayerLine_IsCutTo200Characters()
         {
             LLMRequest request = PromptBuilder.Build(TestData.Zafir(), Lore, TestData.Ch1Scene(), null, null, new string('a', 300));
-            Assert.AreEqual(200, request.Messages.Last().Content.Length);
+            string last = request.Messages.Last().Content;
+            Assert.AreEqual(200, last.Substring(last.LastIndexOf('\n') + 1).Length);
         }
 
         [Test]
@@ -108,8 +128,8 @@ namespace Ashes.Tests
         {
             var state = new PromptState();
             state.ClueHints.Add("HINT_X");
-            string prompt = PromptBuilder.BuildSystemPrompt(TestData.Zafir(), Lore, TestData.Ch1Scene(), state);
-            StringAssert.Contains("Something you can reveal: HINT_X", prompt);
+            string last = PromptBuilder.Build(TestData.Zafir(), Lore, TestData.Ch1Scene(), state, null, "x").Messages.Last().Content;
+            StringAssert.Contains("Something you can reveal: HINT_X", last);
         }
 
         [Test]

@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, streamed UnityWebRequest provider for OpenAI-compatible endpoints (built-in llama-server, Ollama, cloud) with a hard time limit (Phase 3). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, streamed UnityWebRequest provider for OpenAI-compatible endpoints (built-in llama-server, Ollama, cloud) with a hard time limit (Phase 3; separate limit once words flow, Phase 6 fix 8). Reviewed by: pending.
 using System;
 using System.IO;
 using System.Threading;
@@ -19,11 +19,15 @@ namespace Ashes.Dialogue
         private readonly Func<bool> _isReady;
         private readonly string _model;
         private readonly float _hardLimitSeconds;
+        private readonly float _wordsLimitSeconds;
 
         /// <param name="baseUrl">Read on every request, e.g. http://127.0.0.1:8731/v1 (the port can change on restart).</param>
         /// <param name="isReady">True when the endpoint can answer.</param>
-        public OpenAICompatibleLLMProvider(Func<string> baseUrl, Func<bool> isReady, string model, float hardLimitSeconds)
+        /// <param name="hardLimitSeconds">No words by then → abort (timeout).</param>
+        /// <param name="wordsLimitSeconds">Once words flow (shown word by word), the reply may take this long after the first word (13.11 playtest fix 8); 0 = same as the hard limit.</param>
+        public OpenAICompatibleLLMProvider(Func<string> baseUrl, Func<bool> isReady, string model, float hardLimitSeconds, float wordsLimitSeconds = 0f)
         {
+            _wordsLimitSeconds = wordsLimitSeconds > 0f ? wordsLimitSeconds : hardLimitSeconds;
             _baseUrl = baseUrl;
             _isReady = isReady;
             _model = model;
@@ -44,18 +48,31 @@ namespace Ashes.Dialogue
             float started = Time.realtimeSinceStartup;
             float firstToken = -1f;
             var parser = new ServerSentEventsParser();
+            using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
+            {
             var handler = new StreamHandler(parser, piece =>
             {
                 if (firstToken < 0f)
                 {
                     firstToken = Time.realtimeSinceStartup - started;
+                    // Words are on screen now: give the rest of the reply its own time limit.
+                    try
+                    {
+                        if (!timeout.IsCancellationRequested)
+                        {
+                            timeout.CancelAfter(TimeSpan.FromSeconds(_wordsLimitSeconds));
+                        }
+                    }
+                    catch (ObjectDisposedException)
+                    {
+                        // A late piece after the request finished; nothing to extend.
+                    }
                 }
                 onToken?.Invoke(piece);
             });
 
             string body = ChatRequestBody.Build(request, _model);
             using (var web = new UnityWebRequest(_baseUrl().TrimEnd('/') + "/chat/completions", UnityWebRequest.kHttpVerbPOST))
-            using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
             {
                 web.uploadHandler = new UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes(body)) { contentType = "application/json" };
                 web.downloadHandler = handler;
@@ -80,7 +97,7 @@ namespace Ashes.Dialogue
                         web.Abort(); // closes the connection, so llama-server stops generating
                         bool userCancelled = cancellationToken.IsCancellationRequested;
                         LLMResult cut = LLMResult.Fail(userCancelled ? LLMFailure.Cancelled : LLMFailure.Timeout,
-                            userCancelled ? "Cancelled" : "No full reply within " + _hardLimitSeconds + " s");
+                            userCancelled ? "Cancelled" : (firstToken < 0f ? "No words within " + _hardLimitSeconds + " s" : "Reply not finished " + _wordsLimitSeconds + " s after the first words"));
                         cut.Text = parser.Text;
                         cut.FirstTokenSeconds = firstToken;
                         cut.TotalSeconds = total;
@@ -113,6 +130,7 @@ namespace Ashes.Dialogue
                         TotalSeconds = total,
                     };
                 }
+            }
             }
         }
 

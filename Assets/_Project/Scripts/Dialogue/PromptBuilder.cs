@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, builds the model request from card, lore, scene, state, clue hints and the last 8 turns (Phase 4; ported from the UE era PromptBuilder of 11.–12.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, builds the model request from card, lore, scene, state, clue hints and the last 8 turns (Phase 4; ported from the UE era PromptBuilder of 11.–12.11.2026; state after the history, scene facts, plainer replies: Phase 6 playtest fixes 18.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -34,12 +34,16 @@ namespace Ashes.Dialogue
     }
 
     /// <summary>
-    /// Builds the model request. The system prompt is: intro, Character, World, Scene, Reply format (all fixed for a
-    /// scene, so the model server can reuse its cache), then State (changes every turn), then the last 8 turns.
+    /// Builds the model request. The system message holds only what is fixed for the whole scene (intro, Character,
+    /// World, Scene with its facts, Reply format), so llama-server reuses its prompt cache. The State (values as words,
+    /// memories, clues, hints) changes every turn, so it goes into the LAST user message, after the history
+    /// (13.11 playtest fix 1: with State in the system message the cache broke and ~600 tokens were re-read each turn).
+    /// The history window slides in blocks of 4 turns, so its start stays the same for several turns.
     /// </summary>
     public static class PromptBuilder
     {
         public const int MaxHistoryTurns = 8;
+        public const int HistoryBlock = 4;
         public const int MaxInputCharacters = 200; // GDD: player input is at most 200 characters
 
         /// <summary>Relationship value (0-100) as a word for the prompt.</summary>
@@ -55,13 +59,23 @@ namespace Ashes.Dialogue
         /// <summary>The player's line cut to MaxInputCharacters.</summary>
         public static string CutInput(string text)
         {
-            text = text ?? "";
+            text = (text ?? "").Trim();
             return text.Length > MaxInputCharacters ? text.Substring(0, MaxInputCharacters) : text;
         }
 
-        public static string BuildSystemPrompt(CharacterCard card, string loreBible, SceneCard scene, PromptState state)
+        /// <summary>First history index to send: keeps 5–8 turns and only moves every HistoryBlock turns.</summary>
+        public static int HistoryStart(int count)
         {
-            state = state ?? new PromptState();
+            if (count <= MaxHistoryTurns)
+            {
+                return 0;
+            }
+            int over = count - MaxHistoryTurns;
+            return (over + HistoryBlock - 1) / HistoryBlock * HistoryBlock;
+        }
+
+        public static string BuildSystemPrompt(CharacterCard card, string loreBible, SceneCard scene)
+        {
             string pronounNote = string.IsNullOrWhiteSpace(card.Pronouns) ? "" : " (" + card.Pronouns + ")";
             var sb = new StringBuilder();
             sb.Append("You are ").Append(card.DisplayName).Append(pronounNote)
@@ -91,7 +105,12 @@ namespace Ashes.Dialogue
             // (3) Scene card
             var sceneText = new StringBuilder();
             sceneText.Append("Chapter ").Append(scene.Chapter).Append(". Place: ").Append(scene.Place).Append(". Time: ").Append(scene.Time).Append(".\n");
-            sceneText.Append("What Sahra wants here: ").Append(scene.GoalText).Append('\n');
+            sceneText.Append("What happens here: ").Append(scene.GoalText).Append('\n');
+            if (!string.IsNullOrWhiteSpace(scene.Facts))
+            {
+                // 13.11 playtest fix 2: who holds what was unclear (Sahra talked as if she had a blade).
+                sceneText.Append("Facts right now: ").Append(scene.Facts).Append('\n');
+            }
             if (scene.Beats.Count > 0)
             {
                 sceneText.Append("Beats (story moments) you can reach in this scene. Add a beat id to \"beats\" only in the reply where it happens:\n");
@@ -104,8 +123,13 @@ namespace Ashes.Dialogue
 
             // (4) Reply format (JSON contract, GDD 8.1)
             sb.Append(ReplyFormat(card, scene));
+            return sb.ToString().TrimEnd() + "\n";
+        }
 
-            // (5) State as words, memories, clues (last, so the part above stays the same between turns)
+        /// <summary>The per-turn State block: values as words, memories, found clues, hints this character may give.</summary>
+        public static string BuildStateText(CharacterCard card, PromptState state)
+        {
+            state = state ?? new PromptState();
             var stateText = new StringBuilder();
             foreach (RelationshipValueDef def in card.Values)
             {
@@ -124,25 +148,27 @@ namespace Ashes.Dialogue
             {
                 stateText.Append("Something you can reveal: ").Append(hint).Append('\n');
             }
-            AddSection(sb, "State", stateText.ToString());
-
-            return sb.ToString();
+            return stateText.ToString().TrimEnd();
         }
 
-        /// <summary>System prompt, the last MaxHistoryTurns turns, then the new player line (cut to 200 characters).</summary>
+        /// <summary>System prompt, the history window, then one user message with the State and Sahra's new line.</summary>
         public static LLMRequest Build(CharacterCard card, string loreBible, SceneCard scene, PromptState state,
             IList<ConversationTurn> history, string playerLine)
         {
             var request = new LLMRequest { CharacterId = card.Id, SceneId = scene.Id };
-            request.Messages.Add(new LLMMessage("system", BuildSystemPrompt(card, loreBible, scene, state)));
+            request.Messages.Add(new LLMMessage("system", BuildSystemPrompt(card, loreBible, scene)));
             if (history != null)
             {
-                for (int i = Math.Max(0, history.Count - MaxHistoryTurns); i < history.Count; i++)
+                for (int i = HistoryStart(history.Count); i < history.Count; i++)
                 {
                     request.Messages.Add(new LLMMessage(history[i].FromPlayer ? "user" : "assistant", history[i].Text));
                 }
             }
-            request.Messages.Add(new LLMMessage("user", CutInput(playerLine)));
+            string stateText = BuildStateText(card, state);
+            string last = stateText.Length > 0
+                ? "## State (for you only)\n" + stateText + "\n\n## Sahra says\n" + CutInput(playerLine)
+                : CutInput(playerLine);
+            request.Messages.Add(new LLMMessage("user", last));
             return request;
         }
 
@@ -203,11 +229,11 @@ namespace Ashes.Dialogue
                              ", e.g. tilts " + PossessiveFromPronouns(card.Pronouns) + " head, smiling; never describe Sahra), ";
 
             return "## Reply format\n" +
-                   "Answer in 1-4 sentences, at most " + ResponseValidator.MaxWords + " words, plain text without * or _ markup. " +
+                   "Answer in 1-3 short sentences (at most " + ResponseValidator.MaxWords + " words), plain everyday words, plain text without * or _ markup. " +
                    "Reply ONLY with one JSON object, and write \"reply\" first. Keys: " +
                    "\"reply\" (what you say), \"emotion\" (one of: " + string.Join(", ", card.Emotions) + "), " + gesture + deltas +
                    "\"beats\" (array; only these ids: " + beatIds + "; usually empty), " +
-                   "\"suggestions\" (array of exactly 3 short things Sahra could say next), " +
+                   "\"suggestions\" (array of exactly 3 short, simple things Sahra could say next, in her voice, about what is happening now), " +
                    "\"off_topic\" (true if Sahra talks about things outside this world), " +
                    "\"clues\" (array; usually empty).\n\n";
         }

@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, checks and clamps every model reply before the game uses it (Phase 4; ported from the UE era ResponseValidator of 11.–12.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, checks and clamps every model reply before the game uses it (Phase 4; ported from the UE era ResponseValidator of 11.–12.11.2026; small beat/clue id slips accepted, Phase 6 fix 5). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -259,20 +259,92 @@ namespace Ashes.Dialogue
                     continue;
                 }
                 string id = ((string)item).Trim().ToLowerInvariant();
-                if (allowed.Contains(id))
+                string match = MatchId(id, allowed);
+                if (match != null)
                 {
-                    if (!ids.Contains(id))
+                    if (!ids.Contains(match))
                     {
-                        ids.Add(id);
+                        ids.Add(match);
+                    }
+                    if (match != id)
+                    {
+                        notes.Add(key + ": read '" + Short(id) + "' as " + match);
                     }
                 }
                 else
                 {
-                    notes.Add(key + ": dropped unknown '" + (id.Length > 40 ? id.Substring(0, 40) : id) + "'");
+                    notes.Add(key + ": dropped unknown '" + Short(id) + "'");
                 }
             }
             return ids;
         }
+
+        /// <summary>
+        /// Exact id, or the same id with small slips (13.11 playtest fix 5: the model wrote "sa_hra_confronts_blade"):
+        /// compared without "_", "-" and spaces, then allowing one wrong, missing or extra letter for ids of 8+ letters.
+        /// A free sentence is still dropped.
+        /// </summary>
+        public static string MatchId(string id, IReadOnlyList<string> allowed)
+        {
+            if (string.IsNullOrEmpty(id) || allowed == null)
+            {
+                return null;
+            }
+            if (allowed.Contains(id))
+            {
+                return id;
+            }
+            string normal = Normalise(id);
+            foreach (string candidate in allowed)
+            {
+                if (Normalise(candidate) == normal)
+                {
+                    return candidate;
+                }
+            }
+            foreach (string candidate in allowed)
+            {
+                string other = Normalise(candidate);
+                if (other.Length >= 8 && WithinOneEdit(normal, other))
+                {
+                    return candidate;
+                }
+            }
+            return null;
+        }
+
+        private static string Normalise(string id)
+        {
+            return new string((id ?? "").Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+        }
+
+        private static bool WithinOneEdit(string a, string b)
+        {
+            if (Math.Abs(a.Length - b.Length) > 1)
+            {
+                return false;
+            }
+            int i = 0, j = 0, edits = 0;
+            while (i < a.Length && j < b.Length)
+            {
+                if (a[i] == b[j])
+                {
+                    i++;
+                    j++;
+                    continue;
+                }
+                if (++edits > 1)
+                {
+                    return false;
+                }
+                if (a.Length > b.Length) i++;
+                else if (b.Length > a.Length) j++;
+                else { i++; j++; }
+            }
+            return edits + (a.Length - i) + (b.Length - j) <= 1;
+        }
+
+        private static string Short(string id) => id.Length > 40 ? id.Substring(0, 40) : id;
 
         private static string ReadString(JObject obj, string key)
         {
