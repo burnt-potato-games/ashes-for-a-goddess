@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6). Reviewed by: pending.
 using Ashes.Data;
 using Ashes.Dialogue;
 using Ashes.Player;
@@ -33,6 +33,8 @@ namespace Ashes.Gameplay
         private LLMClient _client;
         private PlayerInputRouter _router;
         private Interactor _interactor;
+        private LocalModelService _service;
+        private LocalModelService _clientService;
 
         private void OnEnable()
         {
@@ -66,6 +68,25 @@ namespace Ashes.Gameplay
             _director.SceneEnded += full => Debug.Log("[Ashes Talk] Scene " + scene.Id + " ended (" + (full ? "full" : "weaker") + " closing), turns " + _director.TurnsUsed);
             SetPlayerInConversation(true);
             _view.Show(_director, _chapterTitle, _chapterGoal);
+            _service = LocalModelService.Instance;
+            if (_service != null)
+            {
+                _service.StateChanged += OnModelStateChanged;
+            }
+        }
+
+        // 13.11 playtest fix 6: when the model finishes loading mid-scene, warm it up at once and let Sahra type.
+        private void OnModelStateChanged(LocalModelState state)
+        {
+            if (_director == null)
+            {
+                return;
+            }
+            if (state == LocalModelState.Ready)
+            {
+                _director.WarmUp();
+            }
+            _view.Refresh();
         }
 
         private void Close()
@@ -74,6 +95,11 @@ namespace Ashes.Gameplay
             {
                 _view.Hide();
                 return;
+            }
+            if (_service != null)
+            {
+                _service.StateChanged -= OnModelStateChanged;
+                _service = null;
             }
             _director?.End();
             _view.Hide();
@@ -86,10 +112,12 @@ namespace Ashes.Gameplay
 
         private LLMClient Client()
         {
+            // The online provider checks the model state on every request, so one client per model service is enough.
             LocalModelService service = LocalModelService.Instance;
-            if (_client == null || (service != null && !_client.WillUseModel && service.State == LocalModelState.Ready))
+            if (_client == null || _clientService != service)
             {
                 _client = LLMClientFactory.Create(service, _fallbackLines != null ? _fallbackLines.Rows : null);
+                _clientService = service;
             }
             return _client;
         }

@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, Edit Mode tests for ResponseValidator: JSON, emotions, clamps, length, beats, clues, spoilers, safety (Phase 4). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, Edit Mode tests for ResponseValidator: JSON, emotions, clamps, length, beats, clues, spoilers, safety (Phase 4; id slips Phase 6). Reviewed by: pending.
 using System.Linq;
 using Ashes.Dialogue;
 using NUnit.Framework;
@@ -86,6 +86,14 @@ namespace Ashes.Tests
             ValidationResult result = ResponseValidator.Validate(json, Context());
             CollectionAssert.AreEqual(new[] { "uneasy_truce" }, result.Response.Beats);
             Assert.IsEmpty(result.Response.Clues);
+        }
+
+        [Test]
+        public void SmallIdSlips_AreAccepted_SentencesStillDropped()
+        {
+            string json = "{\"reply\":\"Hm.\",\"beats\":[\"sa_hra_confronts_blade\",\"Uneasy-Truse\",\"they agree on a truce\"]}";
+            ValidationResult result = ResponseValidator.Validate(json, Context());
+            CollectionAssert.AreEquivalent(new[] { "sahra_confronts_blade", "uneasy_truce" }, result.Response.Beats);
         }
 
         [Test]

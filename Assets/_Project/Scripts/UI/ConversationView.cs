@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, conversation screen logic: log, word-by-word reply, thinking line, portrait by emotion, 3 replies, 200-character input, Send, Leave (Phase 5). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, conversation screen logic: log, word-by-word reply, thinking line, portrait by emotion, 3 replies, 200-character input, Send, Leave (Phase 5; choices only offline, replies kept at 3: Phase 6 fixes 4 and 7). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -122,9 +122,17 @@ namespace Ashes.UI
             director.TurnsChanged += OnTurnsChanged;
             director.ReplyReady += OnReplyReady;
             director.SceneEnded += OnSceneEnded;
+            director.SuggestionsChanged += ShowSuggestions;
 
             director.Start();
             ShowPortrait(director.Emotion);
+            RefreshInput();
+            FocusInput();
+        }
+
+        /// <summary>Re-checks typing vs choices only (e.g. the model became ready mid-scene).</summary>
+        public void Refresh()
+        {
             RefreshInput();
             FocusInput();
         }
@@ -157,6 +165,7 @@ namespace Ashes.UI
             _director.TurnsChanged -= OnTurnsChanged;
             _director.ReplyReady -= OnReplyReady;
             _director.SceneEnded -= OnSceneEnded;
+            _director.SuggestionsChanged -= ShowSuggestions;
             _director = null;
         }
 
@@ -227,7 +236,7 @@ namespace Ashes.UI
             {
                 _thinkingSince = Time.unscaledTime;
                 SetThinkingLine(_director.Card.DisplayName + " is thinking...");
-                ShowSuggestions(new List<string>());
+                SetRepliesVisible(false);
             }
             else if (_pendingReply == null)
             {
@@ -255,7 +264,6 @@ namespace Ashes.UI
         private void OnReplyReady(TurnReply reply)
         {
             ShowPortrait(reply.Response.Emotion, reply.Response.Gesture);
-            ShowSuggestions(reply.Response.Suggestions);
             RefreshInput();
             FocusInput();
         }
@@ -264,7 +272,7 @@ namespace Ashes.UI
         {
             _ended = true;
             if (_leaveLabel != null) _leaveLabel.text = "Close";
-            ShowSuggestions(new List<string>());
+            SetRepliesVisible(false);
             RefreshInput();
         }
 
@@ -286,11 +294,24 @@ namespace Ashes.UI
                 : PlaceholderColours.TryGetValue(emotion ?? "", out Color colour) ? colour : PlaceholderColours["neutral"];
         }
 
+        private void SetRepliesVisible(bool visible)
+        {
+            foreach (Button button in _replyButtons)
+            {
+                if (button != null && !visible) button.gameObject.SetActive(false);
+            }
+        }
+
+        private IReadOnlyList<string> _suggestions = new List<string>();
+
         private void ShowSuggestions(IReadOnlyList<string> suggestions)
         {
+            _suggestions = suggestions ?? new List<string>();
+            suggestions = _suggestions;
+            bool show = CanSend(); // shown again by RefreshInput once the reply is on screen
             for (int i = 0; i < _replyButtons.Length; i++)
             {
-                bool has = i < suggestions.Count;
+                bool has = show && i < suggestions.Count;
                 if (_replyButtons[i] != null) _replyButtons[i].gameObject.SetActive(has);
                 if (has && _replyLabels[i] != null) _replyLabels[i].text = (i + 1) + "  " + suggestions[i];
             }
@@ -362,8 +383,23 @@ namespace Ashes.UI
         private void RefreshInput()
         {
             bool open = CanSend();
-            if (_input != null) _input.interactable = open;
-            if (_sendButton != null) _sendButton.interactable = open;
+            // Offline the lines can't fit typed text, so the screen offers choices only (13.11 playtest fix 7).
+            bool typing = _director != null && _director.ModelOnline && !_ended;
+            if (_input != null)
+            {
+                _input.gameObject.SetActive(typing);
+                _input.interactable = open;
+            }
+            if (_inputCounter != null) _inputCounter.gameObject.SetActive(typing);
+            if (_sendButton != null)
+            {
+                _sendButton.gameObject.SetActive(typing);
+                _sendButton.interactable = open;
+            }
+            if (open && !_ended)
+            {
+                ShowSuggestions(_suggestions);
+            }
             foreach (Button button in _replyButtons)
             {
                 if (button != null) button.interactable = open;
@@ -372,7 +408,7 @@ namespace Ashes.UI
 
         private void FocusInput()
         {
-            if (_input != null && _input.interactable)
+            if (_input != null && _input.gameObject.activeInHierarchy && _input.interactable)
             {
                 _input.ActivateInputField();
             }

@@ -69,7 +69,7 @@ namespace Ashes.EditorTools
                     if (GUILayout.Button("Copy prompt to Console"))
                     {
                         LLMRequest request = PromptBuilder.Build(card, lore.Text, scene, BuildState(card, scene, clues), _history, _input);
-                        Debug.Log("[Ashes Talk] System prompt:\n" + request.Messages[0].Content);
+                        Debug.Log("[Ashes Talk] Prompt:\n" + string.Join("\n\n", request.Messages.Select(m => "[" + m.Role + "]\n" + m.Content)));
                     }
                 }
             }

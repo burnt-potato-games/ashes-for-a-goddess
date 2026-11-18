@@ -12,7 +12,7 @@ namespace Ashes.Data
     /// CharacterSecrets.csv: Character, Chapter, Text
     /// CharacterValues.csv: Character, Name, Start, MaxIncrease, MaxDecrease
     /// SpoilerKeywords.csv: Character, Keyword, UnlockChapter
-    /// Scenes.csv: Id, Chapter, Place, Time, GoalText, TurnLimit, Characters, Opener, ClosingFull, ClosingWeaker
+    /// Scenes.csv: Id, Chapter, Place, Time, GoalText, Facts, TurnLimit, Characters, Opener, ClosingFull, ClosingWeaker, StockSuggestions
     /// SceneBeats.csv: Scene, Id, Rule, Required
     /// Clues.csv: Id, Chapter, Holder, Source, JournalText, Topic, PromptHint, RequiresClue
     /// FallbackLines.csv: Id, Character, Type, Scene, Beat, Emotion, Clue, Line, AIAssisted
@@ -85,11 +85,13 @@ namespace Ashes.Data
                     Place = row["Place"],
                     Time = row["Time"],
                     GoalText = row["GoalText"],
+                    Facts = row["Facts"],
                     TurnLimit = Int(row, "TurnLimit", 5, "Scenes", errors),
                     Characters = SplitList(row["Characters"]),
                     Opener = row["Opener"],
                     ClosingFull = row["ClosingFull"],
                     ClosingWeaker = row["ClosingWeaker"],
+                    StockSuggestions = SplitList(row["StockSuggestions"]),
                 });
             }
             foreach (CsvRow row in CsvReader.Read(beatsCsv))

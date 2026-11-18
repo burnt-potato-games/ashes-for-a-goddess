@@ -22,7 +22,7 @@ namespace Ashes.Dialogue
             if (!string.IsNullOrWhiteSpace(settings.ExternalBaseUrl))
             {
                 string url = settings.ExternalBaseUrl.Trim();
-                online = new OpenAICompatibleLLMProvider(() => url, () => true, settings.ExternalModel, hardLimit);
+                online = new OpenAICompatibleLLMProvider(() => url, () => true, settings.ExternalModel, hardLimit, settings.WordsLimitSeconds);
             }
             else
             {
@@ -30,7 +30,8 @@ namespace Ashes.Dialogue
                     () => service.BaseUrl,
                     () => service.State == LocalModelState.Ready,
                     settings.ModelAlias,
-                    hardLimit);
+                    hardLimit,
+                    settings.WordsLimitSeconds);
             }
             return new LLMClient(online, offline, settings.SoftLimitSeconds);
         }
