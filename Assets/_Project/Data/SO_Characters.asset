@@ -78,10 +78,26 @@ MonoBehaviour:
       Start: 20
       MaxIncrease: 8
       MaxDecrease: 8
+      Unlocks:
+      - At: 30
+        Id: one_true_thing
+      - At: 50
+        Id: admits_hunting_vashir
+      - At: 60
+        Id: his_village
+      HintUp: Zafir's shoulders loosen, just a little.
+      HintDown: Zafir's smile stays, but his eyes go flat.
     - Name: affection
       Start: 10
       MaxIncrease: 8
       MaxDecrease: 8
+      Unlocks:
+      - At: 40
+        Id: jealousy_shows
+      - At: 60
+        Id: rooftop_confession
+      HintUp: Zafir looks at you a moment too long.
+      HintDown: Zafir turns half away, toward the fountain.
     SpoilerKeywords:
     - Keyword: contract
       UnlockChapter: 7

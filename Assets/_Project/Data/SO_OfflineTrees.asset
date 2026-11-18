@@ -12,4 +12,133 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 40c29132b38ee4a46aac6def29058e47, type: 3}
   m_Name: SO_OfflineTrees
   m_EditorClassIdentifier: Ashes::Ashes.Data.OfflineTreeTable
-  _rows: []
+  _rows:
+  - Scene: Ch1_ZafirKeyScene
+    NodeId: 1
+    CharacterLine: 
+    Emotion: neutral
+    StandInLine: 
+    Replies:
+    - Text: You're a dancer who carries a blade. Why?
+      Answer: A blade? On a dancer? Someone's been listening at lattice screens.
+      Emotion: teasing
+      NextNode: 2
+      ValueChanges: trust+2
+      Beats:
+      - sahra_confronts_blade
+      Clues: []
+      Closing: 0
+    - Text: '"Little Ember"? I never told you anything about me.'
+      Answer: Didn't you? Then I must be guessing well.
+      Emotion: teasing
+      NextNode: 2
+      ValueChanges: affection+3
+      Beats: []
+      Clues: []
+      Closing: 0
+    - Text: The guards talk about you, Zafir. About steel under your silks.
+      Answer: Guards talk about everyone. It passes the night.
+      Emotion: neutral
+      NextNode: 2
+      ValueChanges: 
+      Beats:
+      - sahra_confronts_blade
+      Clues: []
+      Closing: 0
+  - Scene: Ch1_ZafirKeyScene
+    NodeId: 2
+    CharacterLine: 
+    Emotion: neutral
+    StandInLine: 
+    Replies:
+    - Text: You walk heel first, with your back to the wall. Dancers don't.
+      Answer: And you stand like someone counting the exits. Shall we compare?
+      Emotion: teasing
+      NextNode: 3
+      ValueChanges: trust+4
+      Beats:
+      - sahra_confronts_blade
+      Clues: []
+      Closing: 0
+    - Text: Tell me the truth, or I tell Captain Idris.
+      Answer: Then I'd tell him about you. You think I didn't see how you move?
+      Emotion: cold
+      NextNode: 3
+      ValueChanges: trust-2
+      Beats:
+      - sahra_confronts_blade
+      Clues: []
+      Closing: 0
+    - Text: Dance with me sometime, and leave the blade under your silks at home.
+      Answer: What blade? ...Dance, yes. But you'd have to keep up.
+      Emotion: teasing
+      NextNode: 3
+      ValueChanges: affection+5
+      Beats:
+      - sahra_confronts_blade
+      Clues: []
+      Closing: 0
+  - Scene: Ch1_ZafirKeyScene
+    NodeId: 3
+    CharacterLine: 
+    Emotion: neutral
+    StandInLine: 
+    Replies:
+    - Text: '[Lean in as if to whisper, and slip the knife from his sash.] You talk
+        too much.'
+      Answer: Do I? ...Ah. Quick hands. Keep it; you'll need it more than me.
+      Emotion: teasing
+      NextNode: 4
+      ValueChanges: trust+3|affection+3
+      Beats: []
+      Clues: []
+      Closing: 0
+    - Text: Nura says you asked about dancers from the Lantern House.
+      Answer: Nura talks. I was curious who they'd send. Now I know.
+      Emotion: neutral
+      NextNode: 4
+      ValueChanges: trust+2
+      Beats: []
+      Clues: []
+      Closing: 0
+    - Text: I don't trust you.
+      Answer: Good. Don't. It'll keep you alive.
+      Emotion: cold
+      NextNode: 4
+      ValueChanges: trust+1
+      Beats: []
+      Clues: []
+      Closing: 0
+  - Scene: Ch1_ZafirKeyScene
+    NodeId: 4
+    CharacterLine: 
+    Emotion: neutral
+    StandInLine: 
+    Replies:
+    - Text: You keep my secret, I keep yours.
+      Answer: 
+      Emotion: teasing
+      NextNode: end
+      ValueChanges: trust+3
+      Beats:
+      - uneasy_truce
+      Clues: []
+      Closing: 1
+    - Text: Get in my way, and I'll use your own knife.
+      Answer: Fair. Then we'd better stay out of each other's way.
+      Emotion: angry
+      NextNode: end
+      ValueChanges: trust+1
+      Beats:
+      - uneasy_truce
+      Clues: []
+      Closing: 1
+    - Text: Why should I keep quiet about you?
+      Answer: 
+      Emotion: neutral
+      NextNode: end
+      ValueChanges: 
+      Beats:
+      - uneasy_truce
+      Clues: []
+      Closing: 2

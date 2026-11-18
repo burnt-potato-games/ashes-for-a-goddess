@@ -30,10 +30,14 @@ MonoBehaviour:
     - Id: sahra_confronts_blade
       Rule: Sahra asks about the blade or names the rumor. Any turn.
       Required: 1
+      FromTurn: 0
+      ForceAtTurn: 0
     - Id: uneasy_truce
       Rule: Both agree to keep quiet about each other. Only after sahra_confronts_blade,
         from turn 4.
       Required: 1
+      FromTurn: 4
+      ForceAtTurn: 0
     TurnLimit: 11
     Characters:
     - Zafir
@@ -42,6 +46,9 @@ MonoBehaviour:
       the knife; you'll need it more than me.
     ClosingWeaker: Say nothing about me, and I'll say nothing about you. That's not
       a promise, Little Ember. It's arithmetic.
+    ClosingRomance: 
+    NudgeNote: Stop circling. Give Sahra a clear opening in your own teasing way,
+      so the talk can reach the next story moment.
     StockSuggestions:
     - Why do you carry a blade?
     - I heard the guards talking about you.
