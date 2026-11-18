@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 18.11.2026, palace decor prefabs from the Blender-made models (piece 1: floor cushions). Reviewed by: pending.
+// AI-assisted: Claude Code, 18.11.2026 (19.11.2026: stack prefab), palace decor prefabs from the Blender-made models (piece 1: floor cushions). Reviewed by: pending.
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -81,7 +81,30 @@ namespace Ashes.EditorTools
                 made++;
             }
             AssetDatabase.SaveAssets();
+            if (BuildStack("A")) made++;
             Debug.Log("[Ashes Decor] Cushion prefabs built: " + made);
+        }
+
+        /// <summary>Ready-made seating spot: two square cushions stacked (the top one turned a little) and a bolster behind.</summary>
+        private static bool BuildStack(string variant)
+        {
+            var square = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabFolder + "/PF_Cushion_Square_" + variant + ".prefab");
+            var bolster = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabFolder + "/PF_Cushion_Bolster_" + variant + ".prefab");
+            if (square == null || bolster == null) return false;
+            var root = new GameObject("PF_Cushion_Stack_" + variant);
+            void Add(GameObject prefab, Vector3 pos, float yaw)
+            {
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root.transform);
+                go.transform.SetLocalPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+            }
+            Add(square, Vector3.zero, 0f);
+            Add(square, new Vector3(0.02f, 0.13f, -0.01f), 11f);   // rests in the lower cushion's puff
+            Add(bolster, new Vector3(0f, 0.075f, 0.33f), 0f);       // back rest on the rear seam
+            string path = PrefabFolder + "/PF_Cushion_Stack_" + variant + ".prefab";
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+            Debug.Log("[Ashes Decor] " + path);
+            return true;
         }
 
         /// <summary>Batch: build the prefabs, then render them beside TFD_Chest_01A and TFD_Table_01A for comparison.</summary>
@@ -105,6 +128,8 @@ namespace Ashes.EditorTools
                 Place(PrefabFolder + "/PF_Cushion_Square_" + v[i] + ".prefab", new Vector3(x, 0f, -0.1f), 8f * (i - 1));
                 Place(PrefabFolder + "/PF_Cushion_Bolster_" + v[i] + ".prefab", new Vector3(x, 0f, 0.45f), 0f);
             }
+
+            Place(PrefabFolder + "/PF_Cushion_Stack_A.prefab", new Vector3(2.0f, 0f, -0.35f), -25f);
 
             var sunGo = new GameObject("Sun");
             var sun = sunGo.AddComponent<Light>();
