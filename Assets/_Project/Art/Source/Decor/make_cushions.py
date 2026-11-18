@@ -1,4 +1,4 @@
-﻿# AI-assisted: Claude Code, 18.11.2026, palace decor piece 1 (floor cushions) for Merve. Reviewed by: pending.
+# AI-assisted: Claude Code, 18.11.2026 (v2 19.11.2026: tufting, piping, embroidery, fuller tassels, bolster stripes and rosettes), palace decor piece 1 (floor cushions) for Merve. Reviewed by: pending.
 # Builds the floor cushion set in Blender (headless) in the Toon Deserted Temples style and exports it for Unity.
 #   blender -b --factory-startup --python make_cushions.py -- <atlas.png> <out.fbx> <out.blend> <render.jpg>
 # The .blend is kept in Blender~/ (the ~ makes Unity skip it, so Unity never tries to import .blend files).
@@ -78,121 +78,215 @@ def triangulate_ngons(bm):
     if big:
         bmesh.ops.triangulate(bm, faces=big, quad_method="BEAUTY", ngon_method="BEAUTY")
 
-# ---------------------------------------------------------------- square cushion (0.6 x 0.6 x 0.15)
+def face(bm, zone, z, verts, away_from):
+    """Make a face whose normal points away from the point 'away_from' (keeps loose pieces facing out)."""
+    f = bm.faces.new(verts)
+    f.normal_update()
+    if f.normal.dot(f.calc_center_median() - away_from) < 0:
+        f.normal_flip()
+    f[zone] = z
+    return f
+
+def ring_faces(bm, zone, z, a, b, away_from, closed=True):
+    """Quads between two vertex rings a and b (same length)."""
+    n = len(a)
+    for i in range(n if closed else n - 1):
+        j = (i + 1) % n
+        c = away_from(i) if callable(away_from) else away_from
+        face(bm, zone, z, (a[i], a[j], b[j], b[i]), c)
+
+# ---------------------------------------------------------------- square cushion (0.6 x 0.6, ~0.16 high at the puff)
+SQ_HALF, SQ_SEAM, SQ_M = 0.30, 0.075, 12
+SQ_BUTTONS = [(0.0, 0.0), (0.5, 0.5), (-0.5, 0.5), (0.5, -0.5), (-0.5, -0.5)]  # in grid (u, v) space
+
+def sq_map(u, v):
+    """Grid (u, v) in [-1, 1]^2 -> cushion x, y: a square with rounded, slightly pulled-in corners."""
+    dx = u * math.sqrt(max(0.0, 1 - v * v / 2))
+    dy = v * math.sqrt(max(0.0, 1 - u * u / 2))
+    k = 0.35
+    return ((1 - k) * u + k * dx) * SQ_HALF, ((1 - k) * v + k * dy) * SQ_HALF
+
+def sq_puff(u, v):
+    return max(0.0, (1 - u * u) * (1 - v * v)) ** 0.45
+
+def sq_top(u, v):
+    z = SQ_SEAM + 0.092 * sq_puff(u, v)
+    for bu, bv in SQ_BUTTONS:  # button tufts pull the top down into dimples
+        z -= 0.030 * math.exp(-((u - bu) ** 2 + (v - bv) ** 2) / 0.028) * sq_puff(u, v)
+    return z
+
+def sq_bottom(u, v):
+    return SQ_SEAM - SQ_SEAM * min(1.0, sq_puff(u, v) * 1.6)
+
 def build_square():
     bm = bmesh.new()
     zone = bm.faces.layers.int.new("zone")  # 0 body, 1 trim
-    half, H, n = 0.30, 0.15, 28
-    outline = ring_square(n, 1.0)
-    # Profile from the bottom centre round the side to the top centre: (radius factor, height).
-    profile = [(0.30, 0.012), (0.62, 0.016), (0.86, 0.028), (0.97, 0.052),
-               (1.00, 0.075),
-               (0.97, 0.100), (0.86, 0.124), (0.62, 0.140), (0.30, 0.150)]
-    rings = []
-    for r, z in profile:
-        ring = []
-        for (x, y) in outline:
-            corner = (abs(x) * abs(y)) ** 2           # 1 at the corners, 0 mid-side
-            zz = 0.075 + (z - 0.075) * (1 - 0.45 * corner)  # corners are pinched thinner
-            bulge = 1 + 0.04 * (1 - corner) * (1 - abs(z - 0.075) / 0.075)  # sides puff out a little
-            ring.append(Vector((x * half * r * bulge, y * half * r * bulge, zz)))
-        rings.append(ring)
-    for f in loft(bm, rings):
-        f[zone] = 0
+    m = SQ_M
+    g = [-1 + 2 * i / m for i in range(m + 1)]
+    top, bot = {}, {}
+    for i in range(m + 1):
+        for j in range(m + 1):
+            x, y = sq_map(g[i], g[j])
+            edge = i in (0, m) or j in (0, m)
+            top[i, j] = bm.verts.new((x, y, SQ_SEAM if edge else sq_top(g[i], g[j])))
+            bot[i, j] = top[i, j] if edge else bm.verts.new((x, y, sq_bottom(g[i], g[j])))
+    centre = Vector((0, 0, SQ_SEAM))
+    for i in range(m):
+        for j in range(m):
+            face(bm, zone, 0, (top[i, j], top[i + 1, j], top[i + 1, j + 1], top[i, j + 1]), centre)
+            face(bm, zone, 0, (bot[i, j], bot[i + 1, j], bot[i + 1, j + 1], bot[i, j + 1]), centre)
 
-    # Stitched seam band round the middle: a flat little tube following the side.
-    band_rings = []
-    for dz, out in ((-0.010, 0.000), (0.0, 0.010), (0.010, 0.000)):
-        ring = []
-        for (x, y) in outline:
-            corner = (abs(x) * abs(y)) ** 2
-            bulge = 1 + 0.04 * (1 - corner)
-            ring.append(Vector((x * (half * bulge + out), y * (half * bulge + out), 0.075 + dz)))
-        band_rings.append(ring)
-    for f in loft(bm, band_rings, close_bottom=False, close_top=False):
-        f[zone] = 1
+    # Raised piping cord along the seam: a 4-sided tube through every second edge vertex.
+    loop = [(i, 0) for i in range(m)] + [(m, j) for j in range(m)] + \
+           [(i, m) for i in range(m, 0, -1)] + [(0, j) for j in range(m, 0, -1)]
+    loop = loop[::2]
+    rings, centres = [], []
+    for (i, j) in loop:
+        p = top[i, j].co.copy()
+        out = Vector((p.x, p.y, 0)).normalized()
+        c = p + out * 0.006
+        r = 0.009
+        rings.append([bm.verts.new(c + out * r), bm.verts.new(c + Vector((0, 0, r))),
+                      bm.verts.new(c - out * r * 0.7), bm.verts.new(c - Vector((0, 0, r)))])
+        centres.append(c)
+    n = len(rings)
+    for k in range(n):
+        a, b = rings[k], rings[(k + 1) % n]
+        mid = (centres[k] + centres[(k + 1) % n]) / 2
+        for s in range(4):
+            face(bm, zone, 1, (a[s], a[(s + 1) % 4], b[(s + 1) % 4], b[s]), mid)
 
-    # Corner tassels: knot + hanging cone, pointing out of each corner.
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            base = Vector((sx * half * 0.93, sy * half * 0.93, 0.075))
-            out = Vector((sx, sy, 0)).normalized()
-            add_tassel(bm, zone, base + out * 0.025, out)
-    jitter(bm, 0.003)
+    # Embroidered diamond frame on top (with four little petals at its points), slightly raised.
+    def on_top(u, v, lift=0.006):
+        x, y = sq_map(u, v)
+        return Vector((x, y, sq_top(u, v) + lift))
+    corners = [(0.66, 0.0), (0.0, 0.66), (-0.66, 0.0), (0.0, -0.66)]
+    outer, inner = [], []
+    for c in range(4):
+        (u0, v0), (u1, v1) = corners[c], corners[(c + 1) % 4]
+        for s in range(4):
+            t = s / 4
+            u, v = u0 + (u1 - u0) * t, v0 + (v1 - v0) * t
+            outer.append(bm.verts.new(on_top(u, v)))
+            inner.append(bm.verts.new(on_top(u * 0.82, v * 0.82)))
+    below = Vector((0, 0, -1.0))
+    ring_faces(bm, zone, 1, outer, inner, below)
+    for (u, v) in corners:
+        d = Vector((u, v, 0)).normalized()
+        side = Vector((-d.y, d.x, 0)) * 0.10
+        tip = bm.verts.new(on_top(u + d.x * 0.22, v + d.y * 0.22))
+        l = bm.verts.new(on_top(u + side.x, v + side.y))
+        r = bm.verts.new(on_top(u - side.x, v - side.y))
+        face(bm, zone, 1, (l, r, tip), below)
+
+    # Tuft buttons sitting in the dimples.
+    for (bu, bv) in SQ_BUTTONS:
+        add_dome(bm, zone, on_top(bu, bv, 0.0), Vector((0, 0, 1)), 0.020, 0.012)
+
+    # Corner tassels.
+    for (i, j) in ((0, 0), (m, 0), (m, m), (0, m)):
+        p = top[i, j].co.copy()
+        out = Vector((p.x, p.y, 0)).normalized()
+        add_tassel(bm, zone, p + out * 0.020, out)
+    jitter(bm, 0.0025)
     triangulate_ngons(bm)
     return bm
 
+def add_dome(bm, zone, at, axis, r, h, sides=6):
+    """Little faceted button: a ring and a tip along 'axis'."""
+    axis = axis.normalized()
+    t1 = axis.orthogonal().normalized()
+    t2 = axis.cross(t1)
+    ring = [bm.verts.new(at + axis * (h * 0.3) + (t1 * math.cos(a) + t2 * math.sin(a)) * r)
+            for a in (2 * math.pi * s / sides for s in range(sides))]
+    tip = bm.verts.new(at + axis * h)
+    inside = at - axis * 0.05
+    for s in range(sides):
+        face(bm, zone, 1, (ring[s], ring[(s + 1) % sides], tip), inside)
+
 def add_tassel(bm, zone, at, out):
-    """Knot (squashed octahedron) and a 6-sided cone hanging down and slightly outwards."""
-    k = 0.022
-    knot = [at + Vector((k, 0, 0)), at + Vector((0, k, 0)), at + Vector((-k, 0, 0)), at + Vector((0, -k, 0))]
-    top, bot = at + Vector((0, 0, k * 0.55)), at + Vector((0, 0, -k * 0.6))
-    kv = [bm.verts.new(p) for p in knot]
-    tv, bv = bm.verts.new(top), bm.verts.new(bot)
+    """Knot, a wrapped neck in the body colour, and a fringe skirt with uneven strand ends."""
+    k = 0.016
+    kv = [bm.verts.new(at + Vector((math.cos(a) * k, math.sin(a) * k, 0))) for a in (0, math.pi / 2, math.pi, 1.5 * math.pi)]
+    tv, bv = bm.verts.new(at + Vector((0, 0, k * 0.7))), bm.verts.new(at + Vector((0, 0, -k * 0.6)))
     for i in range(4):
-        f = bm.faces.new((kv[i], kv[(i + 1) % 4], tv)); f[zone] = 1
-        f = bm.faces.new((kv[(i + 1) % 4], kv[i], bv)); f[zone] = 1
-    # Fringe cone: narrow at the knot, wider at the bottom, tip-flat bottom.
-    sides, length, width = 6, 0.055, 0.020
-    ctr = at + out * 0.012 + Vector((0, 0, -0.012))
-    up = [bm.verts.new(ctr + Vector((math.cos(a) * 0.008, math.sin(a) * 0.008, 0)))
-          for a in (2 * math.pi * i / sides for i in range(sides))]
-    end = ctr + out * 0.018 + Vector((0, 0, -length))
-    lo = [bm.verts.new(end + Vector((math.cos(a) * width, math.sin(a) * width, 0)))
-          for a in (2 * math.pi * i / sides for i in range(sides))]
-    for i in range(sides):
-        j = (i + 1) % sides
-        f = bm.faces.new((up[i], up[j], lo[j], lo[i])); f[zone] = 1
-    f = bm.faces.new(list(reversed(lo))); f[zone] = 1
+        face(bm, zone, 1, (kv[i], kv[(i + 1) % 4], tv), at)
+        face(bm, zone, 1, (kv[(i + 1) % 4], kv[i], bv), at)
+    sides = 8
+    def ring(ctr, rad, drop_odd=0.0, rad_odd=None):
+        vs = []
+        for s in range(sides):
+            a = 2 * math.pi * s / sides
+            rr = rad if (s % 2 == 0 or rad_odd is None) else rad_odd
+            dz = drop_odd if s % 2 else 0.0
+            vs.append(bm.verts.new(ctr + Vector((math.cos(a) * rr, math.sin(a) * rr, dz))))
+        return vs
+    c0 = at + Vector((0, 0, -0.008))
+    c1 = at + out * 0.005 + Vector((0, 0, -0.016))
+    c2 = at + out * 0.008 + Vector((0, 0, -0.026))
+    c3 = at + out * 0.016 + Vector((0, 0, -0.070))
+    r0, r1, r2 = ring(c0, 0.007), ring(c1, 0.010), ring(c2, 0.010)
+    r3 = ring(c3, 0.024, drop_odd=0.010, rad_odd=0.018)  # uneven strand ends
+    ring_faces(bm, zone, 1, r0, r1, lambda i: c0 + (c1 - c0) * 0.5)
+    ring_faces(bm, zone, 0, r1, r2, lambda i: c1 + (c2 - c1) * 0.5)   # wrapped neck
+    ring_faces(bm, zone, 1, r2, r3, lambda i: c2 + (c3 - c2) * 0.5)
+    hollow = bm.verts.new(c3 + Vector((0, 0, 0.012)))                  # skirt is a little hollow underneath
+    for s in range(sides):
+        face(bm, zone, 1, (r3[s], r3[(s + 1) % sides], hollow), c3 + Vector((0, 0, 0.05)))
 
 # ---------------------------------------------------------------- bolster (0.7 m long, lies along X)
 def build_bolster():
     bm = bmesh.new()
     zone = bm.faces.layers.int.new("zone")
-    L, R, n = 0.70, 0.11, 14
-    # Stations along the length: (x, radius factor, zone of the faces after this station).
-    stations = [(-0.350, 0.40, 0), (-0.338, 0.78, 1), (-0.322, 0.92, 1), (-0.300, 0.96, 0),
-                (-0.180, 1.00, 0), (-0.060, 1.03, 0), (0.060, 1.03, 0), (0.180, 1.00, 0),
-                (0.300, 0.96, 1), (0.322, 0.92, 1), (0.338, 0.78, 0), (0.350, 0.40, 0)]
-    rings = []
-    for x, rf, _ in stations:
-        ring = []
+    R, n = 0.11, 16
+    # Stations along the length: (x, radius factor, zone of the band after this station).
+    # End piping (bulge), then three thin woven stripes in the trim colour along the middle.
+    stations = [(-0.350, 0.50, 1), (-0.343, 0.93, 1), (-0.331, 1.00, 1), (-0.319, 0.94, 0),
+                (-0.240, 0.99, 0), (-0.135, 1.015, 1), (-0.120, 1.02, 0), (-0.008, 1.03, 1),
+                (0.008, 1.03, 0), (0.120, 1.02, 1), (0.135, 1.015, 0), (0.240, 0.99, 0),
+                (0.319, 0.94, 1), (0.331, 1.00, 1), (0.343, 0.93, 1), (0.350, 0.50, 0)]
+    def circle(x, rf, wobble=None):
+        vs = []
         for i in range(n):
             a = 2 * math.pi * i / n
-            ring.append(Vector((x, math.cos(a) * R * rf, R + math.sin(a) * R * rf)))
-        rings.append(ring)
-    verts = [[bm.verts.new(p) for p in r] for r in rings]
+            r = R * rf * (wobble(i) if wobble else 1.0)
+            vs.append(bm.verts.new(Vector((x, math.cos(a) * r, R + math.sin(a) * r))))
+        return vs
+    rings = [circle(x, rf) for x, rf, _ in stations]
     for k in range(len(rings) - 1):
-        for i in range(n):
-            j = (i + 1) % n
-            f = bm.faces.new((verts[k][i], verts[k][j], verts[k + 1][j], verts[k + 1][i]))
-            f[zone] = stations[k][2]
-    # Gathered ends: fan into a dimple, then a gold button and a tassel.
+        x0 = stations[k][0]
+        ring_faces(bm, zone, stations[k][2], rings[k], rings[k + 1], Vector((x0, 0, R)))
+    # Gathered ends: a pleated ring pulled inwards, a dimple, a rosette and a tassel.
     for k, sign in ((0, -1), (len(rings) - 1, 1)):
         cx = stations[k][0]
-        dimple = bm.verts.new(Vector((cx - sign * 0.020, 0, R)))
+        pleat = circle(cx + sign * 0.002, 0.30, lambda i: 1.0 if i % 2 == 0 else 0.72)
+        ring_faces(bm, zone, 0, rings[k], pleat, Vector((cx - sign * 0.2, 0, R)))
+        dimple = bm.verts.new(Vector((cx - sign * 0.010, 0, R)))
         for i in range(n):
-            j = (i + 1) % n
-            f = bm.faces.new((verts[k][j], verts[k][i], dimple) if sign < 0 else (verts[k][i], verts[k][j], dimple))
-            f[zone] = 0
-        add_button(bm, zone, Vector((cx - sign * 0.010, 0, R)), sign)
-        add_tassel(bm, zone, Vector((cx + sign * 0.012, 0, R - 0.010)), Vector((sign, 0, 0)))
+            face(bm, zone, 0, (pleat[i], pleat[(i + 1) % n], dimple), Vector((cx - sign * 0.2, 0, R)))
+        add_rosette(bm, zone, Vector((cx + sign * 0.004, 0, R)), sign)
+        add_tassel(bm, zone, Vector((cx + sign * 0.020, 0, R - 0.020)), Vector((sign, 0, 0)))
     # Flatten the underside a touch so it rests on the floor.
     for v in bm.verts:
         if v.co.z < 0.012:
             v.co.z = 0.012 + (v.co.z - 0.012) * 0.3
-    jitter(bm, 0.0025)
+    jitter(bm, 0.002)
     bm.normal_update()
     return bm
 
-def add_button(bm, zone, at, sign):
-    sides, r, d = 6, 0.026, 0.016
-    a0 = [bm.verts.new(at + Vector((0, math.cos(t) * r, math.sin(t) * r)))
-          for t in (2 * math.pi * i / sides for i in range(sides))]
-    tip = bm.verts.new(at + Vector((sign * d, 0, 0)))
-    for i in range(sides):
-        j = (i + 1) % sides
-        f = bm.faces.new((a0[i], a0[j], tip) if sign > 0 else (a0[j], a0[i], tip)); f[zone] = 1
+def add_rosette(bm, zone, at, sign):
+    """Eight-petal rosette facing along X, with a small raised centre."""
+    pts = 16
+    ring = []
+    for i in range(pts):
+        a = 2 * math.pi * i / pts
+        r = 0.038 if i % 2 == 0 else 0.024
+        ring.append(bm.verts.new(at + Vector((0, math.cos(a) * r, math.sin(a) * r))))
+    mid = bm.verts.new(at + Vector((sign * 0.012, 0, 0)))
+    back = at - Vector((sign * 0.05, 0, 0))
+    for i in range(pts):
+        face(bm, zone, 1, (ring[i], ring[(i + 1) % pts], mid), back)
+    add_dome(bm, zone, at + Vector((sign * 0.010, 0, 0)), Vector((sign, 0, 0)), 0.012, 0.010)
 
 # ---------------------------------------------------------------- UVs onto the atlas swatches
 def apply_uvs(ob, body, trim, body_shift):
