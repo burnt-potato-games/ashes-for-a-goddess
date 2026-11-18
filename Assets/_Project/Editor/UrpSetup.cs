@@ -212,6 +212,116 @@ namespace Ashes.EditorTools
             Debug.Log("[Ashes URP] Materials converted: " + count);
         }
 
+        /// <summary>
+        /// Converts Built-in "Standard" materials in one folder to URP Lit without scanning the whole project (the
+        /// Render Pipeline Converter scans every asset, which takes very long with big art packs). Select a folder in
+        /// the Project window, or call ConvertBuiltInFolder("Assets/...") from batch mode.
+        /// </summary>
+        [MenuItem("Assets/Ashes/Convert Built-in Materials in Folder to URP")]
+        public static void ConvertSelectedFolder()
+        {
+            string path = AssetDatabase.GetAssetPath(Selection.activeObject);
+            if (!AssetDatabase.IsValidFolder(path))
+            {
+                Debug.LogWarning("[Ashes URP] Select a folder in the Project window first.");
+                return;
+            }
+            ConvertBuiltInFolder(path);
+        }
+
+        public static void ConvertBuiltInFolder(string folder)
+        {
+            Shader lit = Shader.Find("Universal Render Pipeline/Lit");
+            int count = 0;
+            foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { folder }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (m == null || m.shader == null || (m.shader.name != "Standard" && m.shader.name != "Standard (Specular setup)")) continue;
+
+                Color color = Get(m, "_Color", Color.white);
+                Texture main = Tex(m, "_MainTex");
+                Texture bump = Tex(m, "_BumpMap");
+                Texture metallicGloss = Tex(m, "_MetallicGlossMap");
+                Texture occlusion = Tex(m, "_OcclusionMap");
+                Texture emissionMap = Tex(m, "_EmissionMap");
+                Color emission = Get(m, "_EmissionColor", Color.black);
+                float metallic = m.HasProperty("_Metallic") ? m.GetFloat("_Metallic") : 0f;
+                float glossiness = m.HasProperty("_Glossiness") ? m.GetFloat("_Glossiness") : 0.5f;
+                float glossScale = m.HasProperty("_GlossMapScale") ? m.GetFloat("_GlossMapScale") : 1f;
+                float mode = m.HasProperty("_Mode") ? m.GetFloat("_Mode") : 0f; // 0 opaque, 1 cutout, 2 fade, 3 transparent
+                float cutoff = m.HasProperty("_Cutoff") ? m.GetFloat("_Cutoff") : 0.5f;
+                bool emissive = m.IsKeywordEnabled("_EMISSION") || emission.maxColorComponent > 0.001f;
+                string from = m.shader.name;
+
+                m.shader = lit;
+                m.SetColor("_BaseColor", color);
+                m.SetTexture("_BaseMap", main);
+                m.SetFloat("_Metallic", metallic);
+                // With a metallic/gloss map URP reads _Smoothness as the scale of the map's alpha, like _GlossMapScale.
+                m.SetFloat("_Smoothness", metallicGloss != null ? glossScale : glossiness);
+                if (metallicGloss != null)
+                {
+                    m.SetTexture("_MetallicGlossMap", metallicGloss);
+                    m.EnableKeyword("_METALLICSPECGLOSSMAP");
+                }
+                if (bump != null)
+                {
+                    m.SetTexture("_BumpMap", bump);
+                    m.EnableKeyword("_NORMALMAP");
+                }
+                if (occlusion != null)
+                {
+                    m.SetTexture("_OcclusionMap", occlusion);
+                    m.EnableKeyword("_OCCLUSIONMAP");
+                }
+                if (emissive)
+                {
+                    m.SetColor("_EmissionColor", emission);
+                    if (emissionMap != null) m.SetTexture("_EmissionMap", emissionMap);
+                    m.EnableKeyword("_EMISSION");
+                }
+                if (mode == 1f)
+                {
+                    m.SetFloat("_AlphaClip", 1f);
+                    m.SetFloat("_Cutoff", cutoff);
+                    m.EnableKeyword("_ALPHATEST_ON");
+                    m.renderQueue = (int)RenderQueue.AlphaTest;
+                }
+                else if (mode >= 2f)
+                {
+                    m.SetFloat("_Surface", 1f);
+                    m.SetFloat("_Blend", 0f);
+                    m.SetOverrideTag("RenderType", "Transparent");
+                    m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+                    m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+                    m.SetFloat("_ZWrite", 0f);
+                    m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                    m.renderQueue = (int)RenderQueue.Transparent;
+                }
+                EditorUtility.SetDirty(m);
+                count++;
+                Debug.Log("[Ashes URP] Material " + path + ": " + from + " -> Universal Render Pipeline/Lit");
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Ashes URP] " + count + " Built-in materials converted in " + folder + ".");
+
+            // Demo scenes in packs often use Unity's built-in Default-Material (Standard, pink in URP) on planes and cubes.
+            foreach (string guid in AssetDatabase.FindAssets("t:Scene", new[] { folder }))
+            {
+                string scenePath = AssetDatabase.GUIDToAssetPath(guid);
+                Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+                int renderers = 0;
+                foreach (GameObject root in scene.GetRootGameObjects()) renderers += FixRenderers(root);
+                if (renderers > 0)
+                {
+                    EditorSceneManager.MarkSceneDirty(scene);
+                    EditorSceneManager.SaveScene(scene);
+                    Debug.Log("[Ashes URP] Scene " + scenePath + ": " + renderers + " renderers given the URP Lit material.");
+                }
+            }
+        }
+
         private static Color Get(Material m, string name, Color fallback) => m.HasProperty(name) ? m.GetColor(name) : fallback;
         private static Texture Tex(Material m, string name) => m.HasProperty(name) ? m.GetTexture(name) : null;
 
