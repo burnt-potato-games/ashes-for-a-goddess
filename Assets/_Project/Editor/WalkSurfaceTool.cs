@@ -192,7 +192,7 @@ namespace Ashes.EditorTools
         }
 
         /// <summary>Keeps only real stair pieces: not the NavMesh object, not walk surfaces, not huge objects (a whole level).</summary>
-        public static GameObject[] FilterStairs(GameObject[] selected)
+        public static GameObject[] FilterStairs(GameObject[] selected, bool quiet = false)
         {
             var kept = new List<GameObject>();
             var skipped = new List<string>();
@@ -217,7 +217,7 @@ namespace Ashes.EditorTools
                 if (isNav || isWalk || huge || !any) skipped.Add(g.name + (isNav ? " (NavMesh object)" : isWalk ? " (walk surface)" : huge ? " (too big for one staircase)" : " (no mesh)"));
                 else kept.Add(g);
             }
-            if (skipped.Count > 0)
+            if (skipped.Count > 0 && !quiet)
             {
                 string msg = "These are not stair pieces and were left out:\n- " + string.Join("\n- ", skipped) +
                              (kept.Count == 0 ? "\n\nSelect the stair pieces themselves (in the Scene view or the Hierarchy)." : "");
@@ -259,6 +259,9 @@ namespace Ashes.EditorTools
         [MenuItem("Ashes/Level/Rebuild Walk Surfaces And Bake NavMesh")]
         public static void RebuildAllAndBake()
         {
+            int converted = ConvertLegacy(out int staleRemoved);
+            if (converted + staleRemoved > 0)
+                Debug.Log("[Ashes Level] Old ramps upgraded: " + converted + " staircases now have a linked walk surface; " + staleRemoved + " old ramps removed.");
             int rebuilt = 0, removed = 0;
             foreach (var source in Object.FindObjectsByType<WalkSurfaceSource>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
@@ -273,18 +276,56 @@ namespace Ashes.EditorTools
             {
                 foreach (Transform t in root.transform)
                 {
-                    if (t.GetComponent<MeshCollider>() != null && t.GetComponent<WalkSurfaceSource>() == null) legacy.Add(t.name);
+                    if (t.GetComponent<Collider>() != null && t.GetComponent<WalkSurfaceSource>() == null) legacy.Add(t.name);
                 }
             }
             int baked = BakeNavMeshes();
             Debug.Log("[Ashes Level] Walk surfaces rebuilt: " + rebuilt + ", removed (stairs deleted): " + removed + ", NavMeshes baked: " + baked + ". Save the scene.");
             if (legacy.Count > 0)
             {
-                string msg = "These walk surfaces were made with the older tool and don't know their stairs, so they were not moved:\n- " +
+                string msg = "These old ramps could not be matched to their stairs, so they were not moved:\n- " +
                              string.Join("\n- ", legacy) + "\n\nDelete them in the Hierarchy (under \"" + RootName + "\"), select their stairs, run Add Smooth Walk Surface again, then run this menu again.";
                 if (Application.isBatchMode) Debug.LogWarning("[Ashes Level] " + msg);
                 else EditorUtility.DisplayDialog("Walk surfaces", msg, "OK");
             }
+        }
+
+        /// <summary>
+        /// Upgrades ramps made before 20.11.2026 (box "WalkRamp_&lt;stairs&gt;" and unlinked "WalkSurface_&lt;stairs&gt;"):
+        /// finds their stairs by name, builds one linked walk surface per staircase and deletes the old ramps.
+        /// Old ramps whose stairs are gone are deleted; ones whose name matches several objects are kept and listed.
+        /// </summary>
+        public static int ConvertLegacy(out int removed)
+        {
+            removed = 0;
+            var legacy = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(t => t.GetComponent<WalkSurfaceSource>() == null && t.GetComponent<Collider>() != null &&
+                            (t.name.StartsWith("WalkRamp_") || t.name.StartsWith("WalkSurface_")))
+                .Select(t => t.gameObject).ToList();
+            if (legacy.Count == 0) return 0;
+            var byName = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(t => !t.name.StartsWith("WalkRamp_") && !t.name.StartsWith("WalkSurface_") && t.GetComponentInParent<WalkSurfaceSource>() == null)
+                .GroupBy(t => t.name).ToDictionary(g => g.Key, g => g.Select(t => t.gameObject).ToList());
+            var stairsToBuild = new List<GameObject>();
+            var unclear = new List<string>();
+            foreach (GameObject old in legacy)
+            {
+                string stairsName = old.name.StartsWith("WalkRamp_") ? old.name.Substring("WalkRamp_".Length) : old.name.Substring("WalkSurface_".Length);
+                byName.TryGetValue(stairsName, out List<GameObject> found);
+                GameObject[] candidates = found == null ? new GameObject[0] : FilterStairs(found.ToArray(), true);
+                if (candidates.Length > 1) { unclear.Add(old.name); continue; }
+                if (candidates.Length == 1 && !stairsToBuild.Contains(candidates[0])) stairsToBuild.Add(candidates[0]);
+                Undo.DestroyObjectImmediate(old);
+                removed++;
+            }
+            int built = 0;
+            foreach (GameObject s in stairsToBuild)
+            {
+                if (FindSourceFor(new[] { s }) != null || Build(new[] { s }, true) != null) built++;
+            }
+            if (unclear.Count > 0)
+                Debug.LogWarning("[Ashes Level] Kept these old ramps: several objects have their stairs' name, so I can't tell which one they belong to. Delete them and add the walk surface again:\n- " + string.Join("\n- ", unclear));
+            return built;
         }
 
         /// <summary>Bakes every NavMeshSurface in the open scenes (characters left out) and saves each over its old file.</summary>
