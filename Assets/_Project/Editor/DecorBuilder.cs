@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 18.11.2026 (19.11.2026: stack prefab, piece 2 lattice screens), palace decor prefabs from the Blender-made models (piece 1: floor cushions). Reviewed by: pending.
+// AI-assisted: Claude Code, 18.11.2026 (19.11.2026: stack prefab, piece 2 lattice screens; 20.11.2026: piece 3 throne), palace decor prefabs from the Blender-made models (piece 1: floor cushions). Reviewed by: pending.
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -11,7 +11,7 @@ namespace Ashes.EditorTools
     /// <summary>
     /// Turns the decor FBX files from Art/Models/Decor into prefabs in Prefabs/Decor. The meshes are UV-mapped onto
     /// the Toon Deserted Temples atlas, so they use the pack's own TFD_Atlas_1A material (toon ramp shader) as is.
-    /// Menus: Ashes > Decor > Build Cushion Prefabs, Build Lattice Screen Prefabs (safe to run again; they overwrite the prefabs).
+    /// Menus: Ashes > Decor > Build Cushion / Lattice Screen / Throne Prefabs (safe to run again; they overwrite the prefabs).
     /// </summary>
     public static class DecorBuilder
     {
@@ -261,6 +261,129 @@ namespace Ashes.EditorTools
             camGo.transform.position = new Vector3(0.2f, 1.6f, -5.2f);
             camGo.transform.LookAt(new Vector3(0.2f, 1.1f, 0.3f));
             RenderTo(cam, LatticeRender);
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
+        // ---------------------------------------------------------------- piece 3: throne + footstool
+        private const string ThroneModel = "Assets/_Project/Art/Models/Decor/Decor_Throne.fbx";
+        private const string ThroneRender = "Assets/_Project/Art/Renders/Decor/Decor_03_Throne_unity.jpg";
+
+        /// <summary>
+        /// PF_Throne_A (gold and red, king), PF_Throne_B (sandstone) and PF_Footstool_A, with box colliders. Each throne
+        /// gets an empty child "SitPoint" on the seat cushion, facing out of the throne (for sitting later).
+        /// </summary>
+        [MenuItem("Ashes/Decor/Build Throne Prefabs")]
+        public static void BuildThrone()
+        {
+            var atlas = AssetDatabase.LoadAssetAtPath<Material>(AtlasMaterial);
+            if (atlas == null)
+            {
+                Debug.LogError("[Ashes Decor] Toon Deserted Temples material not found at " + AtlasMaterial + ". Import the pack first.");
+                return;
+            }
+            var importer = (ModelImporter)AssetImporter.GetAtPath(ThroneModel);
+            importer.importCameras = false;
+            importer.importLights = false;
+            importer.importAnimation = false;
+            importer.animationType = ModelImporterAnimationType.None;
+            importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "TFD_Atlas_1A"), atlas);
+            importer.SaveAndReimport();
+            if (!AssetDatabase.IsValidFolder(PrefabFolder)) AssetDatabase.CreateFolder("Assets/_Project/Prefabs", "Decor");
+
+            int made = 0;
+            foreach (Mesh mesh in AssetDatabase.LoadAllAssetsAtPath(ThroneModel).OfType<Mesh>())
+            {
+                if (!mesh.name.StartsWith("Throne_") && !mesh.name.StartsWith("Footstool_")) continue;
+                var go = new GameObject("PF_" + mesh.name);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                go.AddComponent<MeshRenderer>().sharedMaterial = atlas;
+                go.isStatic = true;
+                Bounds b = mesh.bounds;
+                if (mesh.name.StartsWith("Footstool_"))
+                {
+                    var box = go.AddComponent<BoxCollider>();
+                    box.center = b.center;
+                    box.size = b.size;
+                }
+                else
+                {
+                    // Which way does the seat face? The tall back sits on the opposite side.
+                    Vector3[] v = mesh.vertices;
+                    float backZ = v.Where(p => p.y > 1.6f).Select(p => p.z).DefaultIfEmpty(0f).Average();
+                    float front = backZ > 0f ? -1f : 1f;
+                    AddBox(go, new Vector3(0f, 0.15f, b.center.z), new Vector3(b.size.x, 0.3f, b.size.z));                // plinth
+                    AddBox(go, new Vector3(0f, 0.55f, 0.02f * -front), new Vector3(1.32f, 0.5f, 0.82f));                  // seat and arms
+                    AddBox(go, new Vector3(0f, 1.45f, backZ), new Vector3(1.2f, 1.9f, 0.2f));                               // high back
+                    var sit = new GameObject("SitPoint");
+                    sit.transform.SetParent(go.transform, false);
+                    sit.transform.localPosition = new Vector3(0f, 0.80f, 0.05f * front);
+                    sit.transform.localRotation = Quaternion.LookRotation(new Vector3(0f, 0f, front));
+                }
+                string path = PrefabFolder + "/" + go.name + ".prefab";
+                PrefabUtility.SaveAsPrefabAsset(go, path);
+                Object.DestroyImmediate(go);
+                Debug.Log("[Ashes Decor] " + path + "  size " + b.size.ToString("0.00") + ", " + mesh.triangles.Length / 3 + " tris");
+                made++;
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Ashes Decor] Throne prefabs built: " + made);
+        }
+
+        private static void AddBox(GameObject go, Vector3 center, Vector3 size)
+        {
+            var box = go.AddComponent<BoxCollider>();
+            box.center = center;
+            box.size = size;
+        }
+
+        /// <summary>Batch: build the throne prefabs and render them beside a Toon column, TFD_Altar_01A and a 1.7 m capsule.</summary>
+        public static void BuildAndRenderThrone()
+        {
+            BuildThrone();
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var floorGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            floorGo.transform.localScale = new Vector3(16f, 0.2f, 12f);
+            floorGo.transform.position = new Vector3(0f, -0.1f, 1f);
+            floorGo.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.62f, 0.50f, 0.38f) };
+
+            // Face the seats toward the camera (at -Z): read which way the SitPoint looks.
+            var throneA = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabFolder + "/PF_Throne_A.prefab");
+            float yaw = throneA != null && throneA.transform.Find("SitPoint").forward.z > 0f ? 180f : 0f;
+            Place(PrefabFolder + "/PF_Throne_A.prefab", new Vector3(-0.6f, 0f, 0.6f), yaw);
+            Place(PrefabFolder + "/PF_Throne_B.prefab", new Vector3(2.0f, 0f, 1.2f), yaw - 20f);
+            Place(PrefabFolder + "/PF_Footstool_A.prefab", new Vector3(-0.6f, 0.3f, -0.15f), yaw);
+            Place(ToonRoot + "/Prefabs/Buildings/Building Kit/TFD_Altar_01A.prefab", new Vector3(-3.4f, 0f, 1.5f), 20f);
+            string column = AssetDatabase.FindAssets("TFD_Column_01A_Module_01 t:Prefab").Select(AssetDatabase.GUIDToAssetPath).FirstOrDefault();
+            if (column != null) Place(column, new Vector3(3.9f, 0f, 2.6f), 0f);
+
+            var sahra = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            sahra.name = "Sahra size (1.7 m)";
+            sahra.transform.localScale = new Vector3(0.6f, 0.85f, 0.6f);
+            sahra.transform.position = new Vector3(0.75f, 0.85f, -0.6f);
+            sahra.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.35f, 0.55f, 0.75f) };
+
+            var sunGo = new GameObject("Sun");
+            var sun = sunGo.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.shadows = LightShadows.Soft;
+            sun.color = new Color(1f, 0.9f, 0.78f);
+            sun.intensity = 1.4f;
+            sunGo.transform.rotation = Quaternion.Euler(42f, -30f, 0f);
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.62f, 0.58f, 0.68f);
+            RenderSettings.ambientEquatorColor = new Color(0.55f, 0.45f, 0.40f);
+            RenderSettings.ambientGroundColor = new Color(0.25f, 0.18f, 0.15f);
+
+            var camGo = new GameObject("PreviewCamera");
+            var cam = camGo.AddComponent<Camera>();
+            camGo.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            cam.fieldOfView = 45f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.30f, 0.26f, 0.32f);
+            camGo.transform.position = new Vector3(0.2f, 2.0f, -6.4f);
+            camGo.transform.LookAt(new Vector3(0.2f, 1.25f, 0.8f));
+            RenderTo(cam, ThroneRender);
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
 
