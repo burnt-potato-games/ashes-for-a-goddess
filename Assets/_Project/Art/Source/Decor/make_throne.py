@@ -1,13 +1,16 @@
-# AI-assisted: Claude Code, 20.11.2026, palace decor piece 3 (throne for Vashir's Throne Hall + footstool) for Merve. Reviewed by: pending.
+# AI-assisted: Claude Code, 20.11.2026 (v2 same day: more realistic, pack wood/stone palette), palace decor piece 3 (throne for Vashir's Throne Hall + footstool) for Merve. Reviewed by: pending.
 # Builds the throne set in Blender (headless) in the Toon Deserted Temples style and exports it for Unity.
 #   blender -b --factory-startup --python make_throne.py -- <atlas.png> <out.fbx> <out.blend> <render.jpg>
-# The .blend is kept in Blender~/ (the ~ makes Unity skip it). Colours come from the Toon pack's atlas swatches,
-# so in Unity the meshes use the pack's TFD_Atlas_1A material unchanged (same approach as make_cushions.py).
+# The .blend is kept in Blender~/ (the ~ makes Unity skip it). Everything uses the pack's own TFD_Atlas_1A material,
+# with the same atlas swatches and shade ranges the pack's own pieces use (measured from the pack's models):
+#   wood   = wood swatch 2, shade 0.10-0.45 (TFD_Chair_01A) and wood swatch 4, 0.18-0.53 (TFD_Chair_01B)
+#   stone  = stone swatch 0, shade 0.25-0.45 (walls, altar, stairs, columns, building blocks, beams)
+#   gold   = metal swatch 10 / 9, shade 0.20-0.81 (TFD_Box_01A / 02A)
 # Pieces (pivot at the bottom centre, width along X, height along Z, the seat faces -Y; metres):
-#   Throne_A   king's throne: gold body and trim, deep red cushions, sunburst crest, on a sandstone plinth
-#   Throne_B   simpler sandstone version (a lesser seat): sandstone body, grey-blue cushions, no rays on the crest
-#   Footstool_A  small gold footstool with a red cushion
-# Throne: plinth 0.3 m, seat 0.5 m above the plinth, total about 2.7 m, 1.3 m wide (plinth 1.9 x 1.6 m).
+#   Throne_A     king's throne: carved dark wood frame with gold trim and sunburst crest, deep red cushions
+#   Throne_B     lesser seat: sandstone frame (pack stone), grey-blue cushions, simple crest
+#   Footstool_A  wooden footstool with gold feet and a red cushion
+# Throne: platform 0.3 m, seat about 0.5 m above it, about 2.7 m tall, 1.3 m wide (platform 2.0 x 1.75 m).
 import bpy, bmesh, math, random, sys
 from mathutils import Vector, Matrix
 
@@ -19,248 +22,346 @@ ROW_Y = {"cloth": 256, "metal": 192, "wood": 64, "stone": 0}
 def swatch(row, col):
     return (64 + 32 * col, ROW_Y[row])
 
-COLOURS = {
-    "gold": swatch("metal", 10),
-    "gold_dark": swatch("metal", 9),
-    "burgundy": swatch("cloth", 9),
-    "rust": swatch("cloth", 1),
-    "greyblue": swatch("cloth", 0),
-    "darkwood": swatch("wood", 0),
-    "sandstone": swatch("stone", 1),
-    "sandstone_dark": swatch("stone", 2),
+# name -> (swatch, shade at the bottom of the part, shade at its top)
+PALETTE = {
+    "wood":      (swatch("wood", 2), 0.10, 0.45),
+    "wood_lite": (swatch("wood", 4), 0.18, 0.53),
+    "stone":     (swatch("stone", 0), 0.25, 0.45),
+    "stone_alt": (swatch("stone", 1), 0.06, 0.42),
+    "gold":      (swatch("metal", 10), 0.25, 0.80),
+    "gold_dark": (swatch("metal", 9), 0.20, 0.70),
+    "red":       (swatch("cloth", 9), 0.12, 0.50),
+    "greyblue":  (swatch("cloth", 0), 0.50, 0.88),
 }
-# zone: 0 body, 1 trim, 2 cushion, 3 plinth  ->  (swatch, t at the bottom, t at the top)
+# zones: 0 frame, 1 panel / secondary, 2 trim (gold), 3 cushion, 4 platform, 5 piping / tassels
 VARIANTS = {
-    "A": {0: ("gold", 0.30, 0.80), 1: ("gold_dark", 0.35, 0.80), 2: ("burgundy", 0.10, 0.45), 3: ("sandstone_dark", 0.30, 0.70)},
-    "B": {0: ("sandstone", 0.30, 0.85), 1: ("sandstone_dark", 0.30, 0.75), 2: ("greyblue", 0.20, 0.60), 3: ("sandstone_dark", 0.25, 0.60)},
+    "A": {0: "wood", 1: "wood_lite", 2: "gold", 3: "red", 4: "stone", 5: "gold"},
+    "B": {0: "stone", 1: "stone_alt", 2: "stone_alt", 3: "greyblue", 4: "stone", 5: "stone_alt"},
 }
-rng = random.Random(23)
+rng = random.Random(31)
 
 PLINTH = 0.30
-SEAT_TOP = PLINTH + 0.42          # top of the seat base; the cushion brings the seat to ~0.5 m above the plinth
+SEAT = PLINTH + 0.40        # top of the seat frame; the cushion brings the seat to about 0.5 m above the platform
 
-# ---------------------------------------------------------------- helpers
-def tag(faces, zone, z):
-    for f in faces:
-        if f.is_valid:
-            f[zone] = z
+# ---------------------------------------------------------------- helpers: every part is built in its own bmesh and merged
+def merge(bm, pb):
+    tmp = bpy.data.meshes.new("tmp")
+    pb.to_mesh(tmp)
+    pb.free()
+    bm.from_mesh(tmp)
+    bpy.data.meshes.remove(tmp)
 
-def box(bm, zone, z, centre, size, bevel=0.0, segments=1):
-    res = bmesh.ops.create_cube(bm, size=1.0)
-    verts = res["verts"]
-    for v in verts:
-        v.co = Vector((v.co.x * size[0], v.co.y * size[1], v.co.z * size[2])) + Vector(centre)
+def new_part():
+    pb = bmesh.new()
+    return pb, pb.faces.layers.int.new("zone")
+
+def box_tagged(bm, _unused, z, centre, size, bevel=0.0, rot=None):
+    pb, pz = new_part()
+    bmesh.ops.create_cube(pb, size=1.0)
+    for v in pb.verts:
+        p = Vector((v.co.x * size[0], v.co.y * size[1], v.co.z * size[2]))
+        if rot is not None:
+            p = rot @ p
+        v.co = p + Vector(centre)
     if bevel > 0:
-        edges = list({e for v in verts for e in v.link_edges})
-        bmesh.ops.bevel(bm, geom=verts + edges, offset=bevel, segments=segments, affect="EDGES", profile=0.5)
-    faces = {f for v in verts if v.is_valid for f in v.link_faces}
-    # bevel faces are linked to the new verts; collect everything connected
-    grow = set(faces)
-    for f in list(faces):
-        for v in f.verts:
-            grow.update(v.link_faces)
-    tag(grow, zone, z)
-    return grow
+        bmesh.ops.bevel(pb, geom=list(pb.verts) + list(pb.edges), offset=bevel, segments=1, affect="EDGES", profile=0.5)
+    for f in pb.faces:
+        f[pz] = z
+    merge(bm, pb)
 
-def prism(bm, zone, z, outline, y0, y1):
-    """Extrude a 2D outline in the X/Z plane (counter-clockwise seen from -Y) from y0 (front) to y1 (back)."""
-    front = [bm.verts.new((x, y0, zz)) for x, zz in outline]
-    back = [bm.verts.new((x, y1, zz)) for x, zz in outline]
-    faces = [bm.faces.new(list(reversed(front))), bm.faces.new(back)]
+def lathe(bm, z, centre, profile, sides=10):
+    """Turned part around Z: profile = [(height, radius), ...] from bottom to top."""
+    pb, pz = new_part()
+    cx, cy, cz = centre
+    rings = []
+    for h, r in profile:
+        rings.append([pb.verts.new((cx + math.cos(a) * r, cy + math.sin(a) * r, cz + h))
+                      for a in (2 * math.pi * i / sides for i in range(sides))])
+    for k in range(len(rings) - 1):
+        for i in range(sides):
+            j = (i + 1) % sides
+            pb.faces.new((rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]))
+    pb.faces.new(list(reversed(rings[0])))
+    pb.faces.new(rings[-1])
+    for f in pb.faces:
+        f[pz] = z
+    bmesh.ops.recalc_face_normals(pb, faces=pb.faces)
+    merge(bm, pb)
+
+def prism(bm, z, outline, y0, y1):
+    """Extrude a 2D outline (X/Z plane) from y0 to y1."""
+    pb, pz = new_part()
+    front = [pb.verts.new((x, y0, zz)) for x, zz in outline]
+    back = [pb.verts.new((x, y1, zz)) for x, zz in outline]
+    pb.faces.new(front)
+    pb.faces.new(back)
     n = len(outline)
     for i in range(n):
         j = (i + 1) % n
-        faces.append(bm.faces.new((front[i], front[j], back[j], back[i])))
-    tag(faces, zone, z)
-    return faces
+        pb.faces.new((front[i], front[j], back[j], back[i]))
+    for f in pb.faces:
+        f[pz] = z
+    bmesh.ops.recalc_face_normals(pb, faces=pb.faces)
+    merge(bm, pb)
 
-def bar(bm, zone, z, a, b, y, width, depth):
-    """Flat bar in the X/Z plane from a to b (2D), centred at depth y."""
+def bar(bm, z, a, b, y, width, depth):
+    """Bar in the X/Z plane from 2D point a to b at depth y."""
     a3, b3 = Vector((a[0], y, a[1])), Vector((b[0], y, b[1]))
     d = b3 - a3
     if d.length < 1e-3:
         return
-    res = bmesh.ops.create_cube(bm, size=1.0)
-    ang = math.atan2(d.z, d.x)
-    rot = Matrix.Rotation(-ang, 4, "Y")
-    for v in res["verts"]:
-        p = Vector((v.co.x * (d.length + width * 0.5), v.co.y * depth, v.co.z * width))
-        v.co = rot @ p + (a3 + b3) / 2
-    tag({f for v in res["verts"] for f in v.link_faces}, zone, z)
+    rot = Matrix.Rotation(-math.atan2(d.z, d.x), 3, "Y")
+    box_tagged(bm, None, z, (a3 + b3) / 2, (d.length + width * 0.5, depth, width), rot=rot)
 
-def cylinder_x(bm, zone, z, centre, radius, length, sides=12):
-    """Cylinder along X (scroll ends of the armrests)."""
-    res = bmesh.ops.create_cone(bm, cap_ends=True, segments=sides, radius1=radius, radius2=radius, depth=length)
+def cylinder_x(bm, z, centre, radius, length, sides=12):
+    pb, pz = new_part()
+    bmesh.ops.create_cone(pb, cap_ends=True, segments=sides, radius1=radius, radius2=radius, depth=length)
     rot = Matrix.Rotation(math.radians(90), 4, "Y")
-    for v in res["verts"]:
+    for v in pb.verts:
         v.co = rot @ v.co + Vector(centre)
-    tag({f for v in res["verts"] for f in v.link_faces}, zone, z)
+    for f in pb.faces:
+        f[pz] = z
+    merge(bm, pb)
 
-def dome(bm, zone, z, at, axis, r, h, sides=8):
+def dome(bm, z, at, axis, r, h, sides=8):
+    pb, pz = new_part()
     axis = Vector(axis).normalized()
     t1 = axis.orthogonal().normalized()
     t2 = axis.cross(t1)
-    ring = [bm.verts.new(Vector(at) + (t1 * math.cos(a) + t2 * math.sin(a)) * r) for a in (2 * math.pi * i / sides for i in range(sides))]
-    mid = [bm.verts.new(Vector(at) + axis * h * 0.6 + (t1 * math.cos(a) + t2 * math.sin(a)) * r * 0.7) for a in (2 * math.pi * i / sides for i in range(sides))]
-    tip = bm.verts.new(Vector(at) + axis * h)
+    at = Vector(at)
+    ring = [pb.verts.new(at + (t1 * math.cos(a) + t2 * math.sin(a)) * r) for a in (2 * math.pi * i / sides for i in range(sides))]
+    mid = [pb.verts.new(at + axis * h * 0.6 + (t1 * math.cos(a) + t2 * math.sin(a)) * r * 0.75) for a in (2 * math.pi * i / sides for i in range(sides))]
+    tip = pb.verts.new(at + axis * h)
     for i in range(sides):
         j = (i + 1) % sides
-        bm.faces.new((ring[i], ring[j], mid[j], mid[i]))[zone] = z
-        bm.faces.new((mid[i], mid[j], tip))[zone] = z
-    bm.faces.new(list(reversed(ring)))[zone] = z
-
-def pillow(bm, zone, z, size, puff, matrix, cuts=5, buttons=None, button_zone=1):
-    """Puffy cushion: a subdivided box whose two big faces bulge out (thickness along local Z), placed with 'matrix'.
-    Built in its own temporary bmesh (so no other part can be caught by the shaping), then merged in."""
-    pb = bmesh.new()
-    pz = pb.faces.layers.int.new("zone")
-    bmesh.ops.create_cube(pb, size=1.0)
-    bmesh.ops.subdivide_edges(pb, edges=list(pb.edges), cuts=cuts, use_grid_fill=True)
-    sx, sy, sz = size
-    for v in pb.verts:
-        x, y, zz = v.co.x * 2, v.co.y * 2, v.co.z * 2          # -1..1
-        bulge = max(0.0, (1 - x * x) * (1 - y * y)) ** 0.6
-        corner = (abs(x) * abs(y)) ** 2
-        p = Vector((x * sx / 2 * (1 - 0.04 * corner), y * sy / 2 * (1 - 0.04 * corner), zz * (sz / 2) * (1 - 0.35 * corner)))
-        if abs(zz) > 0.99:
-            p.z += math.copysign(puff * bulge, zz)
-        v.co = matrix @ p
+        pb.faces.new((ring[i], ring[j], mid[j], mid[i]))
+        pb.faces.new((mid[i], mid[j], tip))
+    pb.faces.new(list(reversed(ring)))
     for f in pb.faces:
         f[pz] = z
-    tmp = bpy.data.meshes.new("pillow_tmp")
-    pb.to_mesh(tmp)
-    pb.free()
-    bm.from_mesh(tmp)          # appends the cushion to the piece being built
-    bpy.data.meshes.remove(tmp)
-    if buttons:
-        normal = (matrix.to_3x3() @ Vector((0, 0, 1))).normalized()
-        for bx, byy in buttons:
-            local_top = Vector((bx * sx / 2, byy * sy / 2, sz / 2 + puff * 0.55))
-            dome(bm, zone, button_zone, matrix @ local_top, normal, 0.022, 0.016, sides=6)
-def finial(bm, zone, z, at, size):
+    bmesh.ops.recalc_face_normals(pb, faces=pb.faces)
+    merge(bm, pb)
+
+def finial(bm, z, at, size):
     x, y, zz = at
-    box(bm, zone, z, (x, y, zz + size * 0.25), (size * 1.5, size * 1.5, size * 0.5), bevel=size * 0.12)
-    dome(bm, zone, z, (x, y, zz + size * 0.5), (0, 0, 1), size * 0.6, size * 1.3, sides=8)
+    lathe(bm, z, (x, y, zz), [(0, size * 0.75), (size * 0.25, size * 0.75), (size * 0.35, size * 0.45),
+                              (size * 0.9, size * 0.6), (size * 1.4, size * 0.35), (size * 1.9, size * 0.08), (size * 2.0, 0.0)], sides=8)
+
+def tassel(bm, zt, zn, at, out):
+    """Knot, wrapped neck (zone zn) and a fringe with uneven strand ends, hanging from 'at'."""
+    pb, pz = new_part()
+    sides = 8
+    def ring(ctr, rad, drop_odd=0.0, rad_odd=None):
+        vs = []
+        for i in range(sides):
+            a = 2 * math.pi * i / sides
+            rr = rad if (i % 2 == 0 or rad_odd is None) else rad_odd
+            vs.append(pb.verts.new(ctr + Vector((math.cos(a) * rr, math.sin(a) * rr, drop_odd if i % 2 else 0.0))))
+        return vs
+    at, out = Vector(at), Vector(out)
+    c0 = at
+    c1 = at + out * 0.004 + Vector((0, 0, -0.012))
+    c2 = at + out * 0.006 + Vector((0, 0, -0.022))
+    c3 = at + out * 0.012 + Vector((0, 0, -0.06))
+    r0, r1, r2 = ring(c0, 0.011), ring(c1, 0.009), ring(c2, 0.009)
+    r3 = ring(c3, 0.02, drop_odd=0.008, rad_odd=0.015)
+    top = pb.verts.new(c0 + Vector((0, 0, 0.012)))
+    zones = []
+    for i in range(sides):
+        j = (i + 1) % sides
+        zones.append((pb.faces.new((r0[j], r0[i], top)), zt))
+        zones.append((pb.faces.new((r0[i], r0[j], r1[j], r1[i])), zt))
+        zones.append((pb.faces.new((r1[i], r1[j], r2[j], r2[i])), zn))
+        zones.append((pb.faces.new((r2[i], r2[j], r3[j], r3[i])), zt))
+    hollow = pb.verts.new(c3 + Vector((0, 0, 0.01)))
+    for i in range(sides):
+        zones.append((pb.faces.new((r3[i], r3[(i + 1) % sides], hollow)), zt))
+    for f, zz in zones:
+        f[pz] = zz
+    bmesh.ops.recalc_face_normals(pb, faces=pb.faces)
+    merge(bm, pb)
+
+def cushion(bm, hx, hy, thick, matrix, z_body=3, z_trim=5, buttons=((0, 0),), tassels=(), m=10):
+    """Plump cushion like the floor cushions: puffy top and bottom meeting at a seam, button tufts with dimples,
+    a piping cord along the seam and optional corner tassels. Local: X/Y in the cushion plane, Z = thickness."""
+    pb, pz = new_part()
+    g = [-1 + 2 * i / m for i in range(m + 1)]
+    def mapxy(u, v):
+        dx = u * math.sqrt(max(0.0, 1 - v * v / 2)); dy = v * math.sqrt(max(0.0, 1 - u * u / 2))
+        return (0.75 * u + 0.25 * dx) * hx, (0.75 * v + 0.25 * dy) * hy
+    def puff(u, v):
+        return max(0.0, (1 - u * u) * (1 - v * v)) ** 0.45
+    def top(u, v):
+        h = thick * 0.5 + thick * 0.55 * puff(u, v)
+        for bu, bv in buttons:
+            h -= thick * 0.35 * math.exp(-((u - bu) ** 2 + (v - bv) ** 2) / 0.03) * puff(u, v)
+        return h
+    T, B = {}, {}
+    for i in range(m + 1):
+        for j in range(m + 1):
+            x, y = mapxy(g[i], g[j])
+            edge = i in (0, m) or j in (0, m)
+            T[i, j] = pb.verts.new((x, y, 0.0 if edge else top(g[i], g[j])))
+            B[i, j] = T[i, j] if edge else pb.verts.new((x, y, -thick * 0.45 * min(1.0, puff(g[i], g[j]) * 1.5)))
+    for i in range(m):
+        for j in range(m):
+            pb.faces.new((T[i, j], T[i + 1, j], T[i + 1, j + 1], T[i, j + 1]))[pz] = z_body
+            pb.faces.new((B[i, j + 1], B[i + 1, j + 1], B[i + 1, j], B[i, j]))[pz] = z_body
+    loop = [(i, 0) for i in range(m)] + [(m, j) for j in range(m)] + [(i, m) for i in range(m, 0, -1)] + [(0, j) for j in range(m, 0, -1)]
+    loop = loop[::2]
+    rings = []
+    r = min(thick * 0.18, 0.012)
+    for (i, j) in loop:
+        p = T[i, j].co.copy()
+        o = Vector((p.x, p.y, 0)).normalized()
+        c = p + o * r * 0.6
+        rings.append([pb.verts.new(c + o * r), pb.verts.new(c + Vector((0, 0, r))), pb.verts.new(c - o * r * 0.6), pb.verts.new(c - Vector((0, 0, r)))])
+    for k in range(len(rings)):
+        a, b = rings[k], rings[(k + 1) % len(rings)]
+        for s in range(4):
+            pb.faces.new((a[s], a[(s + 1) % 4], b[(s + 1) % 4], b[s]))[pz] = z_trim
+    for v in pb.verts:
+        v.co = matrix @ v.co
+    bmesh.ops.recalc_face_normals(pb, faces=pb.faces)
+    merge(bm, pb)
+    n = (matrix.to_3x3() @ Vector((0, 0, 1))).normalized()
+    for bu, bv in buttons:
+        x, y = mapxy(bu, bv)
+        dome(bm, z_trim, matrix @ Vector((x, y, top(bu, bv))), n, 0.018, 0.012, sides=6)
+    for (cu, cv) in tassels:
+        x, y = mapxy(cu, cv)
+        corner = matrix @ Vector((x, y, 0.0))
+        out = matrix.to_3x3() @ Vector((x, y, 0.0))
+        out.z = 0
+        out = out.normalized() if out.length > 0 else Vector((0, -1, 0))
+        tassel(bm, z_trim, z_body, corner + out * 0.012, out)
 
 def arch_outline(half_w, z_bottom, spring, apex, n=8):
-    """Pointed-arch panel outline (counter-clockwise seen from -Y)."""
     rise = apex - spring
     right = [(half_w * (1 - i / n), spring + rise * math.sqrt(i / n)) for i in range(n + 1)]
-    pts = [(-half_w, z_bottom), (half_w, z_bottom)] + right + [(-x, zz) for x, zz in reversed(right[:-1])]
-    return pts
+    return [(-half_w, z_bottom), (half_w, z_bottom)] + right + [(-x, zz) for x, zz in reversed(right[:-1])]
 
 def jitter(bm, amount):
     for v in bm.verts:
         v.co += Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))) * amount
 
 def finish(bm):
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0001)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     big = [f for f in bm.faces if len(f.verts) > 4]
     if big:
         bmesh.ops.triangulate(bm, faces=big)
 
 # ---------------------------------------------------------------- throne
-def build_throne(rays=True, paws=True):
+def build_throne(king=True):
     bm = bmesh.new()
-    zone = bm.faces.layers.int.new("zone")
-    # Two-tier plinth with a front step.
-    box(bm, zone, 3, (0, 0, 0.08), (1.9, 1.6, 0.16), bevel=0.03)
-    box(bm, zone, 3, (0, 0.05, 0.23), (1.7, 1.35, 0.14), bevel=0.025)
-    box(bm, zone, 1, (0, 0.05, PLINTH - 0.005), (1.62, 1.27, 0.02))              # thin trim line on the top tier
-    # Seat base with a front apron panel.
-    seat_w, seat_d = 1.0, 0.72
-    box(bm, zone, 0, (0, 0.0, (PLINTH + SEAT_TOP) / 2 + 0.03), (seat_w, seat_d, SEAT_TOP - PLINTH - 0.06), bevel=0.025)
-    box(bm, zone, 1, (0, -seat_d / 2 - 0.005, PLINTH + 0.24), (seat_w * 0.78, 0.03, 0.22), bevel=0.01)
-    box(bm, zone, 0, (0, -seat_d / 2 - 0.02, PLINTH + 0.24), (seat_w * 0.6, 0.02, 0.14))
-    box(bm, zone, 1, (0, -0.005, SEAT_TOP - 0.02), (seat_w + 0.04, seat_d + 0.04, 0.05), bevel=0.012)  # seat rim
-    # Feet: lion paws at the four corners (a block plus three toes), or plain blocks.
+    bm.faces.layers.int.new("zone")
+    gold = 2 if king else 1
+    # Platform: three moulded tiers, a front step and a trim line.
+    box_tagged(bm, None, 4, (0, 0.02, 0.06), (2.0, 1.75, 0.12), bevel=0.02)
+    box_tagged(bm, None, 4, (0, 0.04, 0.135), (1.88, 1.62, 0.05), bevel=0.012)
+    box_tagged(bm, None, 4, (0, 0.06, 0.215), (1.76, 1.48, 0.13), bevel=0.02)
+    for (cx, cyy, sx_, sy_) in ((0, 0.06 - 0.66, 1.62, 0.04), (0, 0.06 + 0.66, 1.62, 0.04), (-0.79, 0.06, 0.04, 1.36), (0.79, 0.06, 0.04, 1.36)):
+        box_tagged(bm, None, gold, (cx, cyy, 0.282), (sx_, sy_, 0.012))                          # inlay border
+    box_tagged(bm, None, 4, (0, -0.95, 0.075), (1.1, 0.32, 0.15), bevel=0.018)                 # front step
+    # Seat frame: rails with a carved apron and inset panel.
+    sw, sd = 0.98, 0.64
+    box_tagged(bm, None, 0, (0, 0, SEAT - 0.06), (sw, sd, 0.12), bevel=0.015)
+    box_tagged(bm, None, 0, (0, -sd / 2 - 0.012, SEAT - 0.16), (sw - 0.1, 0.03, 0.14), bevel=0.01)   # apron
+    box_tagged(bm, None, 1, (0, -sd / 2 - 0.03, SEAT - 0.16), (sw - 0.3, 0.02, 0.08), bevel=0.005)   # inset panel
+    dome(bm, gold, (0, -sd / 2 - 0.04, SEAT - 0.16), (0, -1, 0), 0.03, 0.02, sides=8)                # medallion
+    box_tagged(bm, None, gold, (0, -0.005, SEAT + 0.003), (sw + 0.03, sd + 0.03, 0.022), bevel=0.006)  # seat moulding
+    # Turned legs (front ones end in gold lion paws on the king's throne), with low stretchers.
+    leg = [(0.0, 0.05), (0.04, 0.055), (0.07, 0.04), (0.14, 0.032), (0.2, 0.045), (0.24, 0.032), (0.33, 0.028), (0.37, 0.04), (0.40, 0.04)]
     for sx in (-1, 1):
         for sy in (-1, 1):
-            fx, fy = sx * (seat_w / 2 + 0.17), sy * (seat_d / 2 - 0.02)
-            box(bm, zone, 1, (fx, fy, PLINTH + 0.05), (0.2, 0.2, 0.1), bevel=0.02)
-            if paws and sy < 0:
+            lx, ly = sx * (sw / 2 - 0.05), sy * (sd / 2 - 0.05)
+            lathe(bm, 0, (lx, ly, PLINTH), leg, sides=10)
+            if king and sy < 0:
                 for t in (-1, 0, 1):
-                    dome(bm, zone, 1, (fx + t * 0.055, fy - 0.1, PLINTH + 0.02), (0, -1, 0.35), 0.035, 0.05, sides=6)
-    # Armrests: side panels, a padded top rail and a scroll at the front.
+                    dome(bm, 2, (lx + t * 0.03, ly - 0.05, PLINTH + 0.012), (0, -1, 0.3), 0.022, 0.035, sides=6)
+        box_tagged(bm, None, 0, (sx * (sw / 2 - 0.05), 0, PLINTH + 0.1), (0.03, sd - 0.1, 0.03))
+    box_tagged(bm, None, 0, (0, 0, PLINTH + 0.1), (sw - 0.1, 0.03, 0.03))
+    # Armrests: turned front post, carved slanted supports, the rail with a trim strip, a scroll end, an arm pad.
+    arm_z = PLINTH + 0.70
     for sx in (-1, 1):
-        ax = sx * (seat_w / 2 + 0.11)
-        box(bm, zone, 0, (ax, 0.02, PLINTH + 0.4), (0.18, seat_d + 0.04, 0.6), bevel=0.02)
-        box(bm, zone, 1, (ax + sx * 0.092, 0.02, PLINTH + 0.4), (0.012, seat_d * 0.8, 0.42))   # outer trim panel
-        box(bm, zone, 1, (ax, 0.04, PLINTH + 0.73), (0.24, seat_d + 0.1, 0.06), bevel=0.015)   # arm top rail
-        pillow(bm, zone, 2, (0.16, seat_d * 0.85, 0.05), 0.012,
-               Matrix.Translation((ax, 0.05, PLINTH + 0.785)), cuts=3)
-        cylinder_x(bm, zone, 1, (ax, -seat_d / 2 - 0.05, PLINTH + 0.69), 0.1, 0.26, sides=12)  # scroll
-        cylinder_x(bm, zone, 0, (ax, -seat_d / 2 - 0.05, PLINTH + 0.69), 0.065, 0.28, sides=10)  # scroll core
-        dome(bm, zone, 1, (ax + sx * 0.14, -seat_d / 2 - 0.05, PLINTH + 0.69), (sx, 0, 0), 0.05, 0.03, sides=8)
-        box(bm, zone, 0, (ax, -seat_d / 2 - 0.02, PLINTH + 0.33), (0.16, 0.12, 0.6), bevel=0.02)  # front post
-    # Seat cushion with tufting.
-    pillow(bm, zone, 2, (seat_w - 0.04, seat_d - 0.06, 0.08), 0.025,
-           Matrix.Translation((0, -0.02, SEAT_TOP + 0.04)), cuts=5,
-           buttons=[(0, 0), (-0.5, 0), (0.5, 0)])
-    # High back: pointed-arch panel with a gold border band and a back cushion.
-    back_y0, back_y1 = seat_d / 2 - 0.06, seat_d / 2 + 0.1
-    half_w, spring, apex = 0.6, PLINTH + 1.5, PLINTH + 1.95
-    outline = arch_outline(half_w, SEAT_TOP - 0.02, spring, apex)
-    prism(bm, zone, 0, outline, back_y0, back_y1)
-    inner = arch_outline(half_w - 0.07, SEAT_TOP + 0.05, spring - 0.04, apex - 0.09)
-    band = inner[1:] + [inner[0]]
-    for (xa, za), (xb, zb) in zip(band[:-1], band[1:]):
-        bar(bm, zone, 1, (xa, za), (xb, zb), back_y0 - 0.012, 0.035, 0.03)
-    bar(bm, zone, 1, inner[-1], inner[0], back_y0 - 0.012, 0.035, 0.03)
-    pillow(bm, zone, 2, (0.82, 0.95, 0.09), 0.03,
-           Matrix.Translation((0, back_y0 - 0.06, SEAT_TOP + 0.58)) @ Matrix.Rotation(math.radians(-80), 4, "X"),
-           cuts=5, buttons=[(0, 0.35), (-0.45, -0.1), (0.45, -0.1), (0, -0.45)])
-    # Shoulder finials at the spring line.
+        ax = sx * (sw / 2 + 0.07)
+        lathe(bm, 0, (ax, -sd / 2 + 0.05, SEAT - 0.02),
+              [(0, 0.035), (0.05, 0.03), (0.12, 0.042), (0.2, 0.028), (0.27, 0.035), (0.30, 0.03)], sides=10)
+        for k, (yy, zz, h) in enumerate([(0.02, SEAT + 0.08, 0.16), (0.16, SEAT + 0.12, 0.2)]):
+            box_tagged(bm, None, 0, (ax, yy, zz), (0.05, 0.05, h), bevel=0.01,
+                       rot=Matrix.Rotation(math.radians(-25 + 30 * k), 3, "X"))
+        box_tagged(bm, None, 0, (ax, 0.0, arm_z), (0.11, sd + 0.04, 0.05), bevel=0.012)
+        box_tagged(bm, None, gold, (ax, 0.0, arm_z - 0.032), (0.12, sd + 0.05, 0.014))
+        cylinder_x(bm, 0, (ax, -sd / 2 - 0.03, arm_z - 0.01), 0.055, 0.12, sides=12)
+        cylinder_x(bm, gold, (ax, -sd / 2 - 0.03, arm_z - 0.01), 0.032, 0.13, sides=10)
+        cushion(bm, 0.045, sd * 0.42, 0.03, Matrix.Translation((ax, 0.02, arm_z + 0.03)), buttons=((0, 0),), m=6)
+    # Back: two tall stiles with finials, a two-layer pointed-arch crest rail, a carved panel with inset relief.
+    bx, back_y = sw / 2 - 0.03, sd / 2 - 0.02
+    spring, apex = PLINTH + 1.54, PLINTH + 1.95
     for sx in (-1, 1):
-        finial(bm, zone, 1, (sx * (half_w - 0.02), (back_y0 + back_y1) / 2, spring - 0.02), 0.08)
-    # Crest: sun disc (with rays on the king's throne) on top of the arch.
-    cy = (back_y0 + back_y1) / 2
-    cz = apex + 0.12
-    sides = 16
-    disc = [(math.cos(a) * 0.15, cz + math.sin(a) * 0.15) for a in (2 * math.pi * i / sides for i in range(sides))]
-    prism(bm, zone, 1, disc, cy - 0.05, cy + 0.05)
-    inner_disc = [(math.cos(a) * 0.09, cz + math.sin(a) * 0.09) for a in (2 * math.pi * i / sides for i in range(sides))]
-    prism(bm, zone, 0, inner_disc, cy - 0.065, cy - 0.04)
-    if rays:
-        n = 12
-        for i in range(n):
-            a = 2 * math.pi * (i + 0.5) / n
+        box_tagged(bm, None, 0, (sx * bx, back_y, (SEAT + spring) / 2), (0.085, 0.085, spring - SEAT), bevel=0.012)
+        finial(bm, gold, (sx * bx, back_y, spring), 0.06)
+    outer = arch_outline(bx + 0.02, spring, spring, apex)[2:]
+    inner = arch_outline(bx - 0.05, spring, spring - 0.03, apex - 0.08)[2:]
+    for poly, w, d, yy, zz in ((outer, 0.07, 0.08, back_y, 0), (inner, 0.03, 0.05, back_y - 0.035, gold)):
+        for (xa, za), (xb, zb) in zip(poly[:-1], poly[1:]):
+            bar(bm, zz, (xa, za), (xb, zb), yy, w, d)
+    panel = arch_outline(bx - 0.04, SEAT + 0.02, spring - 0.03, apex - 0.1)
+    prism(bm, 1, panel, back_y - 0.005, back_y + 0.025)
+    frame = arch_outline(bx - 0.1, SEAT + 0.1, spring - 0.08, apex - 0.18)
+    ring_pts = frame[1:] + [frame[0], frame[1]]
+    for (xa, za), (xb, zb) in zip(ring_pts[:-1], ring_pts[1:]):
+        bar(bm, gold if king else 0, (xa, za), (xb, zb), back_y - 0.02, 0.025, 0.02)
+    med_z = spring - 0.05
+    sides = 12
+    prism(bm, 0, [(math.cos(a) * 0.12, med_z + math.sin(a) * 0.15) for a in (2 * math.pi * i / sides for i in range(sides))], back_y - 0.03, back_y - 0.005)
+    prism(bm, gold, [(math.cos(a) * 0.07, med_z + math.sin(a) * 0.09) for a in (2 * math.pi * i / sides for i in range(sides))], back_y - 0.045, back_y - 0.03)
+    # Crest on the apex: layered sunburst (king) or a turned finial (lesser seat).
+    cy, cz = back_y, apex + 0.17
+    if king:
+        n = 16
+        prism(bm, 2, [(math.cos(a) * 0.15, cz + math.sin(a) * 0.15) for a in (2 * math.pi * i / n for i in range(n))], cy - 0.04, cy + 0.04)
+        prism(bm, 0, [(math.cos(a) * 0.1, cz + math.sin(a) * 0.1) for a in (2 * math.pi * i / n for i in range(n))], cy - 0.055, cy - 0.04)
+        prism(bm, 2, [(math.cos(a) * 0.05, cz + math.sin(a) * 0.05) for a in (2 * math.pi * i / n for i in range(n))], cy - 0.07, cy - 0.055)
+        for i in range(12):
+            a = 2 * math.pi * (i + 0.5) / 12
             if math.sin(a) < -0.45:
-                continue  # no rays pointing down into the back
-            r0, r1 = 0.15, 0.32 if i % 2 == 0 else 0.25
-            w = 0.05
+                continue
+            r0, r1, w = 0.15, (0.32 if i % 2 == 0 else 0.25), 0.05
             p = [(math.cos(a) * r0 - math.sin(a) * w / 2, cz + math.sin(a) * r0 + math.cos(a) * w / 2),
                  (math.cos(a) * r0 + math.sin(a) * w / 2, cz + math.sin(a) * r0 - math.cos(a) * w / 2),
                  (math.cos(a) * r1, cz + math.sin(a) * r1)]
-            # counter-clockwise check
-            area = (p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[2][0] - p[0][0]) * (p[1][1] - p[0][1])
-            if area < 0:
-                p = [p[1], p[0], p[2]]
-            prism(bm, zone, 1, p, cy - 0.03, cy + 0.03)
+            prism(bm, 2, p, cy - 0.025, cy + 0.025)
     else:
-        finial(bm, zone, 1, (0, cy, cz + 0.13), 0.07)
-    jitter(bm, 0.002)
+        finial(bm, 1, (0, cy, apex - 0.02), 0.08)
+    # Cushions: plump seat cushion with tufts and front tassels, and a tall back cushion.
+    cushion(bm, sw / 2 - 0.03, sd / 2 - 0.02, 0.1, Matrix.Translation((0, -0.02, SEAT + 0.045)),
+            buttons=((0, 0), (-0.5, 0.35), (0.5, 0.35), (-0.5, -0.35), (0.5, -0.35)), tassels=((-1, -1), (1, -1)))
+    cushion(bm, bx - 0.12, 0.42, 0.11,
+            Matrix.Translation((0, back_y - 0.09, SEAT + 0.58)) @ Matrix.Rotation(math.radians(-82), 4, "X"),
+            buttons=((0, 0.45), (-0.45, 0.0), (0.45, 0.0), (0, -0.45)), tassels=())
+    jitter(bm, 0.0015)
     finish(bm)
     return bm
 
 def build_footstool():
     bm = bmesh.new()
-    zone = bm.faces.layers.int.new("zone")
-    w, d, h = 0.52, 0.34, 0.16
-    box(bm, zone, 0, (0, 0, 0.06 + h / 2 - 0.03), (w, d, h - 0.06), bevel=0.02)
-    box(bm, zone, 1, (0, 0, 0.06 + h - 0.03), (w + 0.03, d + 0.03, 0.035), bevel=0.01)
+    bm.faces.layers.int.new("zone")
+    w, d, h = 0.52, 0.34, 0.2
+    box_tagged(bm, None, 0, (0, 0, h - 0.06), (w, d, 0.07), bevel=0.012)
+    box_tagged(bm, None, 2, (0, 0, h - 0.02), (w + 0.02, d + 0.02, 0.015), bevel=0.005)
+    box_tagged(bm, None, 1, (0, -d / 2 - 0.006, h - 0.06), (w * 0.7, 0.012, 0.04))
     for sx in (-1, 1):
         for sy in (-1, 1):
-            box(bm, zone, 1, (sx * (w / 2 - 0.05), sy * (d / 2 - 0.05), 0.035), (0.08, 0.08, 0.07), bevel=0.012)
-    box(bm, zone, 1, (0, -d / 2 - 0.005, 0.12), (w * 0.7, 0.02, 0.06))
-    pillow(bm, zone, 2, (w - 0.04, d - 0.04, 0.06), 0.02, Matrix.Translation((0, 0, 0.06 + h + 0.02)), cuts=4,
-           buttons=[(0, 0)])
-    jitter(bm, 0.0015)
+            lathe(bm, 0, (sx * (w / 2 - 0.05), sy * (d / 2 - 0.05), 0.0),
+                  [(0, 0.03), (0.03, 0.035), (0.06, 0.022), (0.1, 0.03), (0.13, 0.025), (0.165, 0.03)], sides=8)
+    cushion(bm, w / 2 - 0.02, d / 2 - 0.02, 0.07, Matrix.Translation((0, 0, h + 0.03)), buttons=((0, 0),),
+            tassels=((-1, -1), (1, -1)), m=8)
+    jitter(bm, 0.001)
     finish(bm)
     return bm
 
-# ---------------------------------------------------------------- UVs onto the atlas swatches
+# ---------------------------------------------------------------- UVs: each connected part gets the swatch of its zone
+# with its own bottom-to-top shade (the pack's pieces are shaded the same way).
 def apply_uvs(ob, variant):
     me = ob.data
     if not me.uv_layers:
@@ -269,16 +370,28 @@ def apply_uvs(ob, variant):
     bm.from_mesh(me)
     uv = bm.loops.layers.uv.active
     zone = bm.faces.layers.int.get("zone")
-    zmax = max(v.co.z for v in bm.verts)
-    for f in bm.faces:
-        name, t_low, t_high = VARIANTS[variant][f[zone] if zone else 0]
-        sx, sy = COLOURS[name]
-        for loop in f.loops:
-            hgt = loop.vert.co.z / max(1e-6, zmax)
-            t = t_low + (t_high - t_low) * hgt
-            u = (sx + 16 + ((loop.vert.co.x + loop.vert.co.y) * 8 % 8 - 4)) / ATLAS_PX
-            v = (sy + 4 + t * 56) / ATLAS_PX
-            loop[uv].uv = (u, v)
+    remaining = set(bm.faces)
+    while remaining:
+        seed = remaining.pop()
+        piece, stack = {seed}, [seed]
+        while stack:
+            f = stack.pop()
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g in remaining:
+                        remaining.discard(g)
+                        piece.add(g)
+                        stack.append(g)
+        zmin = min(v.co.z for f in piece for v in f.verts)
+        zmax = max(v.co.z for f in piece for v in f.verts)
+        for f in piece:
+            (sx, sy), t0, t1 = PALETTE[VARIANTS[variant][f[zone]]]
+            for loop in f.loops:
+                h = (loop.vert.co.z - zmin) / max(1e-6, zmax - zmin)
+                t = t0 + (t1 - t0) * h
+                u = (sx + 16 + ((loop.vert.co.x + loop.vert.co.y) * 9 % 8 - 4)) / ATLAS_PX
+                v = (sy + 2 + t * 60) / ATLAS_PX
+                loop[uv].uv = (u, v)
     bm.to_mesh(me)
     bm.free()
 
@@ -288,8 +401,6 @@ def new_object(name, bm):
     bm.free()
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
-    for p in me.polygons:
-        p.use_smooth = False
     return ob
 
 # ---------------------------------------------------------------- scene
@@ -315,14 +426,16 @@ nt.links.new(diff.outputs[0], s2r.inputs[0]); nt.links.new(s2r.outputs[0], ramp.
 nt.links.new(tex.outputs[0], mul.inputs[6]); nt.links.new(ramp.outputs[0], mul.inputs[7])
 nt.links.new(mul.outputs[2], emit.inputs[0]); nt.links.new(emit.outputs[0], out.inputs[0])
 
-pieces = [("Throne_A", lambda: build_throne(True, True), "A"),
-          ("Throne_B", lambda: build_throne(False, False), "B"),
+pieces = [("Throne_A", lambda: build_throne(True), "A"),
+          ("Throne_B", lambda: build_throne(False), "B"),
           ("Footstool_A", build_footstool, "A")]
 objects = []
 for name, make, variant in pieces:
     ob = new_object(name, make())
     ob.data.materials.append(mat)
     apply_uvs(ob, variant)
+    for p in ob.data.polygons:
+        p.use_smooth = False
     objects.append(ob)
 print("TRIS", {ob.name: sum(len(p.vertices) - 2 for p in ob.data.polygons) for ob in objects})
 print("SIZE", {ob.name: tuple(round(d, 2) for d in ob.dimensions) for ob in objects})
@@ -337,9 +450,9 @@ bpy.ops.export_scene.fbx(filepath=OUT_FBX, use_selection=True, object_types={"ME
                          mesh_smooth_type="FACE", add_leaf_bones=False, path_mode="STRIP")
 
 # ---------------------------------------------------------------- preview render
-bpy.data.objects["Throne_A"].location = (-1.1, 0, 0)
-bpy.data.objects["Throne_B"].location = (1.2, 0.3, 0)
-bpy.data.objects["Footstool_A"].location = (-1.1, -1.25, 0)
+bpy.data.objects["Throne_A"].location = (-1.15, 0, 0)
+bpy.data.objects["Throne_B"].location = (1.25, 0.3, 0)
+bpy.data.objects["Footstool_A"].location = (-1.15, -0.62, PLINTH)
 floor_me = bpy.data.meshes.new("Floor")
 bmf = bmesh.new(); bmesh.ops.create_grid(bmf, x_segments=1, y_segments=1, size=6.0); bmf.to_mesh(floor_me); bmf.free()
 floor = bpy.data.objects.new("Floor", floor_me); scene.collection.objects.link(floor)
@@ -351,7 +464,7 @@ sun = bpy.data.objects.new("Sun", sun_data); scene.collection.objects.link(sun)
 sun.rotation_euler = (math.radians(50), math.radians(10), math.radians(-30))
 cam_data = bpy.data.cameras.new("Cam"); cam_data.lens = 32
 cam = bpy.data.objects.new("Cam", cam_data); scene.collection.objects.link(cam)
-cam.location = (0.4, -5.6, 2.3)
+cam.location = (0.3, -5.4, 2.1)
 cam.rotation_euler = (Vector((0.0, 0.0, 1.15)) - cam.location).to_track_quat("-Z", "Y").to_euler()
 scene.camera = cam
 world = bpy.data.worlds.new("W"); world.use_nodes = True
