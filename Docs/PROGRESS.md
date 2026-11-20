@@ -3,6 +3,14 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 20.11.2026 (Merve: walk surfaces follow moved stairs)
+- **Problem (Merve):** after moving stairs, their invisible walk surfaces (and the baked NavMesh) stayed in the old place; deleting the ramp meshes didn't clear it.
+- **Cause:** the surfaces were built in world space and didn't know their stairs; the NavMesh is baked data and only changes when it is baked again. The saved Palace scene also had a surface made with "NavMesh (play area)" selected.
+- **Done:** each surface now carries `WalkSurfaceSource` (its stair pieces and where they were). In the editor (`WalkSurfaceAutoUpdate`), when those stairs move, turn or scale, the surface is rebuilt where they are now (after the drag ends), reusing its mesh file; when they are deleted, it is removed. New menus: **Ashes > Level > Rebuild Walk Surfaces And Bake NavMesh** (rebuilds all surfaces, removes orphans, bakes every NavMesh with the characters left out, saves over the old NavMesh file) and **Remove Walk Surface From Selected Stairs**. Adding a surface again for the same stairs replaces it. The tool now refuses the NavMesh object, walk surfaces, huge objects and objects without meshes.
+- **Verified (batch):** NavMesh object refused; moving and turning the stairs 10 m rebuilds the surface at the new place in the same file; re-adding keeps one surface; after the bake the NavMesh is on the moved stairs and nothing is left at the old place; deleting the stairs removes the surface. Edit Mode 108/108.
+- **Merve:** surfaces made before today don't know their stairs. In Palace, delete the old ones under "Walk Ramps (invisible)" (e.g. `WalkSurface_TFD_Circular_Stairs_01_L_MeshCollider`), select the stair pieces again, run Add Smooth Walk Surface, then Rebuild Walk Surfaces And Bake NavMesh, and save.
+- **Commit:** `Walk surfaces follow their stairs + rebuild and bake menu`
+
 ## 19.11.2026 (Merve: camera always third person)
 - **Problem (Merve, testing the stairs):** going up, the camera got stuck in odd places; going down, it switched between third and first person. She wants it always in third person, showing Sahra's whole body.
 - **Cause:** Cinemachine's "Avoid Obstacles" (Third Person Follow) also hit **Sahra's own CharacterController** (Default layer, no ignore tag), plus steps, railings and plants between her and the camera, and zoomed the camera into her. The framing also aimed 0.6 m above her head, so her feet were never in view.
