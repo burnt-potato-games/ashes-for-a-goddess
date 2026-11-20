@@ -317,7 +317,7 @@ namespace Ashes.EditorTools
                     AddBox(go, new Vector3(0f, 1.45f, backZ), new Vector3(1.2f, 1.9f, 0.2f));                               // high back
                     var sit = new GameObject("SitPoint");
                     sit.transform.SetParent(go.transform, false);
-                    sit.transform.localPosition = new Vector3(0f, 0.80f, 0.05f * front);
+                    sit.transform.localPosition = new Vector3(0f, 0.85f, 0.05f * front);   // on the seat cushion
                     sit.transform.localRotation = Quaternion.LookRotation(new Vector3(0f, 0f, front));
                 }
                 string path = PrefabFolder + "/" + go.name + ".prefab";

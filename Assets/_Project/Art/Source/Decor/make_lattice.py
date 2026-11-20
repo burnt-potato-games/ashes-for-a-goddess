@@ -8,7 +8,7 @@
 #   LatticeScreen_Half   1.0 x 1.1
 #   LatticeScreen_Arched 1.0 x 2.2   pointed arch top, lattice clipped to the arch
 #   LatticeScreen_Corner post (0.14 x 0.14 x 2.3) to join panels at a corner
-# Variants: A dark wood with gold beads, B sandstone.
+# Variants: A wood (the pack's wood) with gold beads, B the pack's sandstone.
 import bpy, bmesh, math, random, sys
 from mathutils import Vector
 
@@ -20,17 +20,20 @@ ROW_Y = {"cloth": 256, "metal": 192, "wood": 64, "stone": 0}
 def swatch(row, col):
     return (64 + 32 * col, ROW_Y[row])
 
+# Same swatches and shade ranges the pack's own pieces use (20.11.2026, Merve: "use the same material for wooden or
+# earthy parts"): wood = wood 2 (TFD_Chair_01A) / wood 4 (TFD_Chair_01B), stone = stone 0 (walls, altar, columns)
+# and stone 1 (TFD_Chest_01A), gold = metal 10 (TFD_Box_01A).
 COLOURS = {
-    "darkwood": swatch("wood", 0),
-    "wood": swatch("wood", 1),
+    "wood": swatch("wood", 2),
+    "wood_lite": swatch("wood", 4),
     "gold": swatch("metal", 10),
-    "sandstone": swatch("stone", 1),
-    "sandstone_dark": swatch("stone", 2),
+    "stone": swatch("stone", 0),
+    "stone_alt": swatch("stone", 1),
 }
 # zone 0 = frame, 1 = lattice bars, 2 = beads / finials
 VARIANTS = {
-    "A": {0: ("darkwood", 0.15, 0.55), 1: ("wood", 0.20, 0.55), 2: ("gold", 0.35, 0.85)},
-    "B": {0: ("sandstone_dark", 0.35, 0.85), 1: ("sandstone", 0.35, 0.85), 2: ("sandstone_dark", 0.50, 0.90)},
+    "A": {0: ("wood", 0.10, 0.45), 1: ("wood_lite", 0.18, 0.53), 2: ("gold", 0.25, 0.80)},
+    "B": {0: ("stone", 0.25, 0.45), 1: ("stone_alt", 0.06, 0.42), 2: ("stone", 0.30, 0.45)},
 }
 
 rng = random.Random(11)
