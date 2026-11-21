@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 18.11.2026 (19.11.2026: stack prefab, piece 2 lattice screens; 20.11.2026: piece 3 throne), palace decor prefabs from the Blender-made models (piece 1: floor cushions). Reviewed by: pending.
+// AI-assisted: Claude Code, 18.11.2026 (19.11.2026: stack prefab, piece 2 lattice screens; 20.11.2026: piece 3 throne; 21.11.2026: piece 4 mirrors), palace decor prefabs from the Blender-made models (piece 1: floor cushions). Reviewed by: pending.
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -11,7 +11,7 @@ namespace Ashes.EditorTools
     /// <summary>
     /// Turns the decor FBX files from Art/Models/Decor into prefabs in Prefabs/Decor. The meshes are UV-mapped onto
     /// the Toon Deserted Temples atlas, so they use the pack's own TFD_Atlas_1A material (toon ramp shader) as is.
-    /// Menus: Ashes > Decor > Build Cushion / Lattice Screen / Throne Prefabs (safe to run again; they overwrite the prefabs).
+    /// Menus: Ashes > Decor > Build Cushion / Lattice Screen / Throne / Mirror Prefabs (safe to run again; they overwrite the prefabs).
     /// </summary>
     public static class DecorBuilder
     {
@@ -384,6 +384,148 @@ namespace Ashes.EditorTools
             camGo.transform.position = new Vector3(0.2f, 2.0f, -6.4f);
             camGo.transform.LookAt(new Vector3(0.2f, 1.25f, 0.8f));
             RenderTo(cam, ThroneRender);
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
+        // ---------------------------------------------------------------- piece 4: mirrors
+        private const string MirrorModel = "Assets/_Project/Art/Models/Decor/Decor_Mirrors.fbx";
+        private const string MirrorGlassPath = "Assets/_Project/Prefabs/Decor/M_Decor_MirrorGlass.mat";
+        private const string MirrorRender = "Assets/_Project/Art/Renders/Decor/Decor_04_Mirror_unity.jpg";
+
+        /// <summary>
+        /// PF_Mirror_Tall (0.8 x 2 m, tiles side by side), PF_Mirror_Wall and PF_Mirror_Hand. Frames use the pack's
+        /// TFD_Atlas_1A; the glass uses M_Decor_MirrorGlass (URP Lit, metallic, very smooth, slight blue tint), which
+        /// reflects whatever Reflection Probe covers it. Without a probe in the room it only reflects the sky.
+        /// </summary>
+        [MenuItem("Ashes/Decor/Build Mirror Prefabs")]
+        public static void BuildMirrors()
+        {
+            var atlas = AssetDatabase.LoadAssetAtPath<Material>(AtlasMaterial);
+            if (atlas == null)
+            {
+                Debug.LogError("[Ashes Decor] Toon Deserted Temples material not found at " + AtlasMaterial + ". Import the pack first.");
+                return;
+            }
+            if (!AssetDatabase.IsValidFolder(PrefabFolder)) AssetDatabase.CreateFolder("Assets/_Project/Prefabs", "Decor");
+            var glass = AssetDatabase.LoadAssetAtPath<Material>(MirrorGlassPath);
+            if (glass == null)
+            {
+                glass = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "M_Decor_MirrorGlass" };
+                AssetDatabase.CreateAsset(glass, MirrorGlassPath);
+            }
+            glass.SetColor("_BaseColor", new Color(0.80f, 0.87f, 0.92f));
+            glass.SetFloat("_Metallic", 1f);
+            glass.SetFloat("_Smoothness", 0.96f);
+            glass.SetFloat("_EnvironmentReflections", 1f);
+            glass.SetFloat("_SpecularHighlights", 1f);
+            EditorUtility.SetDirty(glass);
+
+            var importer = (ModelImporter)AssetImporter.GetAtPath(MirrorModel);
+            importer.importCameras = false;
+            importer.importLights = false;
+            importer.importAnimation = false;
+            importer.animationType = ModelImporterAnimationType.None;
+            importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "TFD_Atlas_1A"), atlas);
+            importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "M_Decor_MirrorGlass"), glass);
+            importer.SaveAndReimport();
+
+            // The imported model knows which submesh is frame and which is glass: copy its renderer's material list.
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(MirrorModel);
+            int made = 0;
+            foreach (MeshFilter mf in model.GetComponentsInChildren<MeshFilter>())
+            {
+                Mesh mesh = mf.sharedMesh;
+                if (mesh == null || !mesh.name.StartsWith("Mirror_")) continue;
+                var go = new GameObject("PF_" + mesh.name);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                go.AddComponent<MeshRenderer>().sharedMaterials = mf.GetComponent<MeshRenderer>().sharedMaterials;
+                go.isStatic = true;
+                var box = go.AddComponent<BoxCollider>();
+                box.center = mesh.bounds.center;
+                box.size = mesh.bounds.size;
+                string path = PrefabFolder + "/" + go.name + ".prefab";
+                PrefabUtility.SaveAsPrefabAsset(go, path);
+                Object.DestroyImmediate(go);
+                Debug.Log("[Ashes Decor] " + path + "  size " + mesh.bounds.size.ToString("0.00") + ", " + mesh.triangles.Length / 3 + " tris, " + mesh.subMeshCount + " submeshes");
+                made++;
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Ashes Decor] Mirror prefabs built: " + made);
+        }
+
+        /// <summary>Batch: build the mirrors and render them in front of a Toon wall with a reflection probe.</summary>
+        public static void BuildAndRenderMirrors()
+        {
+            BuildMirrors();
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var floorGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            floorGo.transform.localScale = new Vector3(16f, 0.2f, 12f);
+            floorGo.transform.position = new Vector3(0f, -0.1f, 0f);
+            floorGo.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.62f, 0.50f, 0.38f) };
+
+            // A plain back wall to hang them on and a Toon wall piece beside. The glass faces +Z in the prefabs,
+            // so the mirrors are turned 180 degrees to face the camera at -Z.
+            var back = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            back.name = "Back wall";
+            back.transform.localScale = new Vector3(10f, 4f, 0.3f);
+            back.transform.position = new Vector3(0f, 2f, 2.4f);
+            back.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.78f, 0.62f, 0.48f) };
+            float wallFront = 2.25f;
+            var toonWall = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(ToonRoot + "/Prefabs/Buildings/Building Kit/TFD_Wall_01A.prefab"));
+            toonWall.transform.position = new Vector3(-3.6f, 0f, 1.6f);
+            const float yaw = 180f;
+            for (int i = 0; i < 3; i++) Place(PrefabFolder + "/PF_Mirror_Tall.prefab", new Vector3(-1.9f + i * 0.8f, 0f, wallFront - 0.09f), yaw);
+            Place(PrefabFolder + "/PF_Mirror_Wall.prefab", new Vector3(1.0f, 1.05f, wallFront - 0.03f), yaw);            string table = ToonRoot + "/Prefabs/Props/TFD_Table_01A.prefab";
+            var t = AssetDatabase.LoadAssetAtPath<GameObject>(table);
+            float tableTop = 0.75f;
+            if (t != null)
+            {
+                var tg = (GameObject)PrefabUtility.InstantiatePrefab(t);
+                tg.transform.position = new Vector3(2.2f, 0f, 0.4f);
+                tableTop = tg.GetComponentsInChildren<Renderer>().Max(r => r.bounds.max.y);
+            }
+            Place(PrefabFolder + "/PF_Mirror_Hand.prefab", new Vector3(2.2f, tableTop, 0.4f), 30f);
+
+            var sahra = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            sahra.name = "Sahra size (1.7 m)";
+            sahra.transform.localScale = new Vector3(0.6f, 0.85f, 0.6f);
+            sahra.transform.position = new Vector3(-1.3f, 0.85f, -1.1f);
+            sahra.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.35f, 0.55f, 0.75f) };
+
+            var sunGo = new GameObject("Sun");
+            var sun = sunGo.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.shadows = LightShadows.Soft;
+            sun.color = new Color(1f, 0.9f, 0.78f);
+            sun.intensity = 1.4f;
+            sunGo.transform.rotation = Quaternion.Euler(40f, -30f, 0f);
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.62f, 0.58f, 0.68f);
+            RenderSettings.ambientEquatorColor = new Color(0.55f, 0.45f, 0.40f);
+            RenderSettings.ambientGroundColor = new Color(0.25f, 0.18f, 0.15f);
+
+            // The mirrors reflect what a Reflection Probe sees: one in front of them, rendered now.
+            var probeGo = new GameObject("Reflection Probe");
+            probeGo.transform.position = new Vector3(-0.8f, 1.2f, -1.5f);
+            var probe = probeGo.AddComponent<ReflectionProbe>();
+            probe.mode = ReflectionProbeMode.Realtime;
+            probe.refreshMode = ReflectionProbeRefreshMode.ViaScripting;
+            probe.size = new Vector3(10f, 4f, 8f);
+            probe.boxProjection = true;
+            probe.resolution = 256;
+            probe.RenderProbe();
+
+            var camGo = new GameObject("PreviewCamera");
+            var cam = camGo.AddComponent<Camera>();
+            camGo.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            cam.fieldOfView = 45f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.30f, 0.26f, 0.32f);
+            camGo.transform.position = new Vector3(0.4f, 1.7f, -5.6f);
+            camGo.transform.LookAt(new Vector3(0.2f, 1.05f, 1.0f));
+            probe.RenderProbe();
+            RenderTo(cam, MirrorRender);
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
 
