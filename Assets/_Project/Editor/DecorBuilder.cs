@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 18.11.2026 (19.11.2026: stack prefab, piece 2 lattice screens; 20.11.2026: piece 3 throne; 21.11.2026: piece 4 mirrors), palace decor prefabs from the Blender-made models (piece 1: floor cushions). Reviewed by: pending.
+// AI-assisted: Claude Code, 18.11.2026 (19.11.2026: stack prefab, piece 2 lattice screens; 20.11.2026: piece 3 throne; 21.11.2026: piece 4 mirrors, piece 5 beds), palace decor prefabs from the Blender-made models (piece 1: floor cushions). Reviewed by: pending.
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -11,7 +11,7 @@ namespace Ashes.EditorTools
     /// <summary>
     /// Turns the decor FBX files from Art/Models/Decor into prefabs in Prefabs/Decor. The meshes are UV-mapped onto
     /// the Toon Deserted Temples atlas, so they use the pack's own TFD_Atlas_1A material (toon ramp shader) as is.
-    /// Menus: Ashes > Decor > Build Cushion / Lattice Screen / Throne / Mirror Prefabs (safe to run again; they overwrite the prefabs).
+    /// Menus: Ashes > Decor > Build Cushion / Lattice Screen / Throne / Mirror / Bed Prefabs (safe to run again; they overwrite the prefabs).
     /// </summary>
     public static class DecorBuilder
     {
@@ -526,6 +526,125 @@ namespace Ashes.EditorTools
             camGo.transform.LookAt(new Vector3(0.2f, 1.05f, 1.0f));
             probe.RenderProbe();
             RenderTo(cam, MirrorRender);
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
+        // ---------------------------------------------------------------- piece 5: beds
+        private const string BedModel = "Assets/_Project/Art/Models/Decor/Decor_Beds.fbx";
+        private const string BedRender = "Assets/_Project/Art/Renders/Decor/Decor_05_Beds_unity.jpg";
+
+        /// <summary>
+        /// PF_Bed_King (canopy bed on a stone step), PF_Bed_Dancer_A/B/C and PF_Bed_Mat. The head is at -Z, the foot at +Z.
+        /// Box colliders and an empty "LiePoint" in the middle of each mattress (for lying down later).
+        /// </summary>
+        [MenuItem("Ashes/Decor/Build Bed Prefabs")]
+        public static void BuildBeds()
+        {
+            var atlas = AssetDatabase.LoadAssetAtPath<Material>(AtlasMaterial);
+            if (atlas == null)
+            {
+                Debug.LogError("[Ashes Decor] Toon Deserted Temples material not found at " + AtlasMaterial + ". Import the pack first.");
+                return;
+            }
+            var importer = (ModelImporter)AssetImporter.GetAtPath(BedModel);
+            importer.importCameras = false;
+            importer.importLights = false;
+            importer.importAnimation = false;
+            importer.animationType = ModelImporterAnimationType.None;
+            importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "TFD_Atlas_1A"), atlas);
+            importer.SaveAndReimport();
+            if (!AssetDatabase.IsValidFolder(PrefabFolder)) AssetDatabase.CreateFolder("Assets/_Project/Prefabs", "Decor");
+
+            int made = 0;
+            foreach (Mesh mesh in AssetDatabase.LoadAllAssetsAtPath(BedModel).OfType<Mesh>())
+            {
+                if (!mesh.name.StartsWith("Bed_")) continue;
+                var go = new GameObject("PF_" + mesh.name);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                go.AddComponent<MeshRenderer>().sharedMaterial = atlas;
+                go.isStatic = true;
+                Bounds b = mesh.bounds;
+                float lieY;
+                if (mesh.name == "Bed_King")
+                {
+                    AddBox(go, new Vector3(0f, 0.07f, b.center.z), new Vector3(b.size.x, 0.14f, b.size.z));        // stone step
+                    AddBox(go, new Vector3(0f, 0.48f, 0f), new Vector3(2.3f, 0.68f, 2.56f));                     // frame + mattress
+                    AddBox(go, new Vector3(0f, 1.45f, -1.26f), new Vector3(2.2f, 2.2f, 0.12f));                  // headboard
+                    foreach (float sx in new[] { -1.12f, 1.12f })
+                        foreach (float sz in new[] { -1.27f, 1.27f })
+                            AddBox(go, new Vector3(sx, 1.55f, sz), new Vector3(0.16f, 2.85f, 0.16f));           // posts
+                    lieY = 0.83f;
+                }
+                else if (mesh.name == "Bed_Mat")
+                {
+                    AddBox(go, new Vector3(b.center.x, 0.06f, b.center.z), new Vector3(b.size.x, 0.12f, b.size.z));
+                    lieY = 0.12f;
+                }
+                else
+                {
+                    AddBox(go, new Vector3(0f, 0.22f, 0f), new Vector3(b.size.x, 0.44f, 2.06f));                 // frame + mattress
+                    AddBox(go, new Vector3(0f, 0.55f, -1.03f), new Vector3(b.size.x, 0.9f, 0.08f));              // headboard
+                    lieY = 0.44f;
+                }
+                var lie = new GameObject("LiePoint");
+                lie.transform.SetParent(go.transform, false);
+                lie.transform.localPosition = new Vector3(0f, lieY, mesh.name == "Bed_King" ? 0.1f : 0.05f);
+                lie.transform.localRotation = Quaternion.LookRotation(Vector3.forward);   // looking toward the foot (+Z)
+                string path = PrefabFolder + "/" + go.name + ".prefab";
+                PrefabUtility.SaveAsPrefabAsset(go, path);
+                Object.DestroyImmediate(go);
+                Debug.Log("[Ashes Decor] " + path + "  size " + b.size.ToString("0.00") + ", " + mesh.triangles.Length / 3 + " tris");
+                made++;
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Ashes Decor] Bed prefabs built: " + made);
+        }
+
+        /// <summary>Batch: build the beds and render them with a Toon chest and a 1.7 m capsule.</summary>
+        public static void BuildAndRenderBeds()
+        {
+            BuildBeds();
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var floorGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            floorGo.transform.localScale = new Vector3(18f, 0.2f, 14f);
+            floorGo.transform.position = new Vector3(0f, -0.1f, 1f);
+            floorGo.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.62f, 0.50f, 0.38f) };
+
+            // Foot of the beds toward the camera at -Z (the prefabs have the foot at +Z).
+            Place(PrefabFolder + "/PF_Bed_King.prefab", new Vector3(-2.3f, 0f, 1.2f), 180f);
+            for (int i = 0; i < 3; i++)
+                Place(PrefabFolder + "/PF_Bed_Dancer_" + (char)('A' + i) + ".prefab", new Vector3(0.6f + i * 1.3f, 0f, 1.4f), 180f);
+            Place(PrefabFolder + "/PF_Bed_Mat.prefab", new Vector3(2.4f, 0f, -1.1f), 90f);
+            Place(ToonRoot + "/Prefabs/Props/TFD_Chest_01A.prefab", new Vector3(-2.3f, 0f, -0.95f), 180f);
+
+            var sahra = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            sahra.name = "Sahra size (1.7 m)";
+            sahra.transform.localScale = new Vector3(0.6f, 0.85f, 0.6f);
+            sahra.transform.position = new Vector3(-0.35f, 0.85f, -0.6f);
+            sahra.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.35f, 0.55f, 0.75f) };
+
+            var sunGo = new GameObject("Sun");
+            var sun = sunGo.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.shadows = LightShadows.Soft;
+            sun.color = new Color(1f, 0.9f, 0.78f);
+            sun.intensity = 1.4f;
+            sunGo.transform.rotation = Quaternion.Euler(45f, -30f, 0f);
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.62f, 0.58f, 0.68f);
+            RenderSettings.ambientEquatorColor = new Color(0.55f, 0.45f, 0.40f);
+            RenderSettings.ambientGroundColor = new Color(0.25f, 0.18f, 0.15f);
+
+            var camGo = new GameObject("PreviewCamera");
+            var cam = camGo.AddComponent<Camera>();
+            camGo.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            cam.fieldOfView = 45f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.30f, 0.26f, 0.32f);
+            camGo.transform.position = new Vector3(0.2f, 3.4f, -6.6f);
+            camGo.transform.LookAt(new Vector3(0.1f, 0.9f, 0.9f));
+            RenderTo(cam, BedRender);
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
 
