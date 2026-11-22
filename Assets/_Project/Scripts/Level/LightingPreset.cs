@@ -50,13 +50,13 @@ namespace Ashes.Level
         /// <summary>Moonlit night in Night plum and cool blue (design.md 1.1), lanterns do the rest.</summary>
         public static LightingPreset DefaultNight => new LightingPreset
         {
-            SunColor = new Color(0.55f, 0.62f, 0.9f),
-            SunIntensity = 0.25f,
+            SunColor = new Color(0.6f, 0.68f, 0.95f),
+            SunIntensity = 0.55f,
             SunEuler = new Vector3(35f, 150f, 0f),
-            AmbientSky = new Color(0.12f, 0.1f, 0.22f),
-            AmbientEquator = new Color(0.1f, 0.07f, 0.14f),
-            AmbientGround = new Color(0.05f, 0.04f, 0.06f),
-            AmbientIntensity = 0.35f,
+            AmbientSky = new Color(0.24f, 0.22f, 0.4f),
+            AmbientEquator = new Color(0.18f, 0.14f, 0.26f),
+            AmbientGround = new Color(0.09f, 0.07f, 0.11f),
+            AmbientIntensity = 0.6f,
             FogColor = new Color(0.1f, 0.07f, 0.14f),
             NightVolumeWeight = 1f,
         };
