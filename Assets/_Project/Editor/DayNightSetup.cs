@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, one-click Phase 8 setup: flow prefabs, night Volume profile, HUD goal line, chapter card, title menu, Test scene wiring (Phase 8). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, one-click Phase 8 setup: flow prefabs, night Volume profile, HUD goal line, chapter card, title menu, Test scene wiring (Phase 8; readable night HUD, card without the verse gap: Phase 8 fix). Reviewed by: pending.
 using Ashes.Core;
 using Ashes.Gameplay;
 using Ashes.Level;
@@ -270,7 +270,7 @@ namespace Ashes.EditorTools
             profile = ScriptableObject.CreateInstance<VolumeProfile>();
             AssetDatabase.CreateAsset(profile, NightProfilePath);
             ColorAdjustments colour = profile.Add<ColorAdjustments>(true);
-            colour.postExposure.Override(-0.4f);
+            colour.postExposure.Override(-0.1f);
             colour.saturation.Override(-15f);
             colour.colorFilter.Override(new Color(0.78f, 0.8f, 1f));
             Vignette vignette = profile.Add<Vignette>(true);
@@ -288,6 +288,15 @@ namespace Ashes.EditorTools
         {
             GameObject root = Canvas("UI_HUD", 5);
             GoalLineView view = root.AddComponent<GoalLineView>();
+            // Night plum backing so the goal and the "Night 1" tag stay readable on the dark night palace.
+            var backing = new GameObject("GoalBacking", typeof(RectTransform), typeof(Image));
+            backing.transform.SetParent(root.transform, false);
+            var backingRect = backing.GetComponent<RectTransform>();
+            backingRect.anchorMin = backingRect.anchorMax = new Vector2(0, 1);
+            backingRect.offsetMin = new Vector2(40, -130);
+            backingRect.offsetMax = new Vector2(1120, -26);
+            backing.GetComponent<Image>().color = new Color32(0x2A, 0x14, 0x26, 0xB3);
+            backing.GetComponent<Image>().raycastTarget = false;
             TMP_Text tag = Text("TimeTag", root.transform, new Vector2(0, 1), new Vector2(60, -70), new Vector2(700, -36), 22, FontStyles.Bold, CorePrimary);
             TMP_Text goal = Text("Goal", root.transform, new Vector2(0, 1), new Vector2(60, -118), new Vector2(1100, -72), 28, FontStyles.Italic, CoreText);
             var so = new SerializedObject(view);
@@ -314,6 +323,16 @@ namespace Ashes.EditorTools
             TMP_Text heading = Centered("Heading", panel.transform, 110, 46, FontStyles.Bold, CorePrimary);
             TMP_Text verse = Centered("Verse", panel.transform, 20, 28, FontStyles.Italic, CoreText);
             TMP_Text question = Centered("Question", panel.transform, -100, 32, FontStyles.Normal, CoreText);
+            // A layout group closes the gap when the verse is empty (ChapterCardView hides it).
+            var layout = panel.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(40, 40, 50, 50);
+            layout.spacing = 24f;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            panel.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             ChapterCardView view = root.AddComponent<ChapterCardView>();
             var so = new SerializedObject(view);
             so.FindProperty("_headingText").objectReferenceValue = heading;

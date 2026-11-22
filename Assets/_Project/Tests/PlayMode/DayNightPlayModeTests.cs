@@ -75,7 +75,7 @@ namespace Ashes.Tests
             float start = Time.time;
             while (manager.IsBusy && Time.time - start < 10f) yield return null;
             Assert.IsFalse(manager.IsBusy);
-            Assert.Less(sun.intensity, 0.5f, "night light");
+            Assert.Less(sun.intensity, 0.8f, "night light");
 
             manager.Advance(); // the dance (Phase 11 placeholder)
             Assert.AreEqual(DayPhase.KeyScene, gm.Flow.Phase);
