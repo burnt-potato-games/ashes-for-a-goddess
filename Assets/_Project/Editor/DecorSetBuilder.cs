@@ -145,6 +145,60 @@ namespace Ashes.EditorTools
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
 
+        // ---------------------------------------------------------------- batch 8
+        [MenuItem("Ashes/Decor/Build Batch 8 (gates, doors, barrels, crates)")]
+        public static void BuildBatch8()
+        {
+            BuildSet("Decor_Batch8.fbx");
+            ComposeDoors("PF_Gate_Doors", "PF_Gate_Leaf_L", "PF_Gate_Leaf_R");
+            ComposeDoors("PF_GateNarrow_Doors", "PF_GateNarrow_Leaf_L", "PF_GateNarrow_Leaf_R");
+            ComposeDoors("PF_Door_Interior_Hinged", "PF_Door_Interior", null);
+        }
+
+        /// <summary>
+        /// A door prefab whose root sits at the bottom centre of the opening; each leaf is a child whose pivot is its
+        /// hinge at the outer edge, so rotating a leaf about its Y axis swings it open (e.g. -90 / +90 degrees).
+        /// </summary>
+        private static void ComposeDoors(string name, string leafA, string leafB)
+        {
+            var root = new GameObject(name);
+            float total = 0f;
+            var leaves = new List<(GameObject go, Bounds mb)>();
+            foreach (string leafName in new[] { leafA, leafB })
+            {
+                if (leafName == null) continue;
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabFolder + "/" + leafName + ".prefab");
+                if (prefab == null) { Debug.LogWarning("[Ashes Decor] Missing " + leafName); continue; }
+                Bounds mb = prefab.GetComponent<MeshFilter>().sharedMesh.bounds;
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root.transform);
+                go.name = leafName.Replace("PF_", "") + (leafB == null ? "" : (mb.center.x > 0 ? " (left hinge)" : " (right hinge)"));
+                leaves.Add((go, mb));
+                total += mb.center.x > 0 ? mb.max.x : -mb.min.x;   // hinge-to-meeting-edge width
+            }
+            foreach (var (go, mb) in leaves)
+            {
+                // A leaf that extends toward +X from its hinge has its hinge on the left of the opening and its meeting
+                // edge at the centre (or at the right edge for a single door), and the other way round.
+                bool towardPlusX = mb.center.x > 0;
+                float meetX = leaves.Count == 1 ? (towardPlusX ? total / 2f : -total / 2f) : 0f;
+                float pivot = towardPlusX ? meetX - mb.max.x : meetX - mb.min.x;
+                go.transform.localPosition = new Vector3(pivot, 0f, 0f);
+            }
+            string path = PrefabFolder + "/" + name + ".prefab";
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+            Debug.Log("[Ashes Decor] " + path + " (" + total.ToString("0.00") + " m wide)");
+        }
+
+        public static void BuildAndRenderBatch8()
+        {
+            BuildBatch8();
+            RenderSet(RenderFolder + "/Decor_08_Doors_Barrels_Crates_unity.jpg",
+                      new[] { "PF_Gate_Doors", "PF_GateNarrow_Doors", "PF_Door_Interior_Hinged", "PF_Barrel_Large", "PF_Barrel_Small", "PF_Crate_Large", "PF_Crate_Small", "PF_Crate_Stack" },
+                      rowWidth: 10f);
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
         // ---------------------------------------------------------------- rendering
         /// <summary>Lays prefabs out in rows (fronts toward the camera), adds the 1.7 m capsule and a Toon chest, renders.</summary>
         public static void RenderSet(string file, IEnumerable<string> prefabNames, float rowWidth = 9f, int width = 1920, int height = 1080)
