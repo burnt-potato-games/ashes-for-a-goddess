@@ -1,0 +1,77 @@
+// AI-assisted: Claude Code, 22.11.2026, Ashes > Debug > Flow menu to step the chapter flow in Play Mode and manage the save (Phase 8). Reviewed by: pending.
+using Ashes.Core;
+using UnityEditor;
+using UnityEngine;
+
+namespace Ashes.EditorTools
+{
+    public static class FlowDebugMenu
+    {
+        [MenuItem("Ashes/Debug/Flow/Next Phase")]
+        public static void NextPhase()
+        {
+            if (!Ready(out DayNightManager manager)) return;
+            manager.Advance();
+            Log();
+        }
+
+        [MenuItem("Ashes/Debug/Flow/Go To Perform (nightfall)")]
+        public static void Nightfall()
+        {
+            if (!Ready(out DayNightManager manager)) return;
+            if (!manager.GoToPerform()) Debug.Log("[Ashes Flow] Night can only fall by day.");
+            Log();
+        }
+
+        [MenuItem("Ashes/Debug/Flow/Restart Chapter (Caught)")]
+        public static void Restart()
+        {
+            if (!Ready(out _)) return;
+            GameManager.Instance.RestartChapter();
+            Log();
+        }
+
+        [MenuItem("Ashes/Debug/Flow/Start Chapter 1")] public static void Chapter1() => Start(1);
+        [MenuItem("Ashes/Debug/Flow/Start Chapter 2")] public static void Chapter2() => Start(2);
+        [MenuItem("Ashes/Debug/Flow/Start Chapter 3")] public static void Chapter3() => Start(3);
+        [MenuItem("Ashes/Debug/Flow/Start Chapter 4")] public static void Chapter4() => Start(4);
+        [MenuItem("Ashes/Debug/Flow/Start Chapter 5")] public static void Chapter5() => Start(5);
+        [MenuItem("Ashes/Debug/Flow/Start Chapter 6")] public static void Chapter6() => Start(6);
+        [MenuItem("Ashes/Debug/Flow/Start Chapter 7")] public static void Chapter7() => Start(7);
+
+        [MenuItem("Ashes/Debug/Flow/Show Save File")]
+        public static void ShowSave()
+        {
+            var saves = new SaveSystem(Application.persistentDataPath);
+            Debug.Log(saves.HasSave ? "[Ashes Save] " + saves.FilePath + "\n" + System.IO.File.ReadAllText(saves.FilePath) : "[Ashes Save] No save at " + saves.FilePath);
+        }
+
+        [MenuItem("Ashes/Debug/Flow/Delete Save File")]
+        public static void DeleteSave()
+        {
+            new SaveSystem(Application.persistentDataPath).Delete();
+            Debug.Log("[Ashes Save] Deleted the save in " + Application.persistentDataPath);
+        }
+
+        private static void Start(int chapter)
+        {
+            if (!Ready(out _)) return;
+            GameManager.Instance.Flow.StartChapter(chapter);
+            Log();
+        }
+
+        private static bool Ready(out DayNightManager manager)
+        {
+            manager = DayNightManager.Instance;
+            if (EditorApplication.isPlaying && manager != null && GameManager.Instance != null) return true;
+            Debug.Log("[Ashes Flow] Enter Play Mode in a scene with the day/night flow first (Ashes > Setup > Phase 8 Day Night Flow).");
+            return false;
+        }
+
+        private static void Log()
+        {
+            ChapterFlow flow = GameManager.Instance.Flow;
+            Debug.Log("[Ashes Flow] Now: Chapter " + flow.Chapter + " · " + flow.Phase + " · goal \"" + flow.GoalLine() + "\"");
+        }
+    }
+}
