@@ -2,9 +2,9 @@
 
 > **Canonical design source:** `gdd.md` (section 3 Level Design, Themes, Game Flow). This document turns the GDD levels into buildable detail. **Where this document and the GDD disagree, the GDD wins.**
 > **Companion documents:** `technical_design.md` and `production_pipeline.md`. Story and clue texts: the Master Lore document (tabs "Chapter Cards", "Scene Cards", "Clues", "Barks").
-> **Course:** Advanced Game Programming. **Owner:** Merve (level design). Version 2, updated 12.11.2026 for the 7-chapter story and the team of four.
+> **Course:** Game Design Studio-III. **Owner:** Merve (level design). Version 3: updated 12.11.2026 for the 7-chapter story and 17.11.2026 for the Unity remake (Unity 6.3 LTS, URP since 18.11.2026; units in metres) and the team of two. The grey-box layout made in Unreal Engine (10.11–16.11.2026) carries over and is rebuilt in the Unity `Palace` scene.
 
-**World overview:** One 3D level, the palace **Sama'zar**, about 60 × 30 m: a hub, the **Garden of Dusk** (its fountain still runs, because the palace pretends to be unaffected by the dying sun), with five rooms around it: the **Dancers' Quarters** (with the practice room; stairs up to the Rooftop Terrace), the **Throne Hall**, the **King's Chamber** (restricted; a servants' passage behind a curtain), the **Guard Post** (with the locked **City Gate**) and the **Rooftop Terrace**. Played in order: Prologue: Ash (2D) → Chapter 1: The Garden of Dusk → Chapter 2: The Practice Room → Chapter 3: The Private Dance → Chapter 4: The King's Favor → Chapter 5: Rooftop of Smoke → Chapter 6: The Trap → Chapter 7: The Pyre (3D spirit walk in the same palace) → Epilogue: The Long Flame (2D). In Unreal Engine 5.8, the palace is the level `L_Palace` (One File Per Actor, so several people can edit different actors at once; no World Partition streaming needed at this size). The 2D parts play as Level Sequences (`LS_Prologue`, `LS_Epilogue`) with `WBP_Cutscene` over them; the Chapter 6 trap is an in-engine sequence in `L_Palace` (`LS_Trap`); Chapter 7 reuses `L_Palace` with the ghost look. The title screen is `L_Title` and mechanics are tested in `L_Test`.
+**World overview:** One 3D level, the palace **Sama'zar**, about 60 × 30 m: a hub, the **Garden of Dusk** (its fountain still runs, because the palace pretends to be unaffected by the dying sun), with five rooms around it: the **Dancers' Quarters** (with the practice room; stairs up to the Rooftop Terrace), the **Throne Hall**, the **King's Chamber** (restricted; a servants' passage behind a curtain), the **Guard Post** (with the locked **City Gate**) and the **Rooftop Terrace**. Played in order: Prologue: Ash (2D) → Chapter 1: The Garden of Dusk → Chapter 2: The Practice Room → Chapter 3: The Private Dance → Chapter 4: The King's Favor → Chapter 5: Rooftop of Smoke → Chapter 6: The Trap → Chapter 7: The Pyre (3D spirit walk in the same palace) → Epilogue: The Long Flame (2D). In Unity, the palace is the scene `Palace` (each room is a prefab, so both of us can edit different rooms at once; only one person edits the scene itself at a time; no scene streaming needed at this size). The 2D parts play as Timelines (`TL_Prologue`, `TL_Epilogue`) with `UI_Cutscene` over them; the Chapter 6 trap is an in-engine Timeline in `Palace` (`TL_Trap`); Chapter 7 reuses `Palace` with the ghost look. The title screen is the `Title` scene and mechanics are tested in the `Test` scene.
 
 **How a chapter plays (10.11, 11.11):** the palace is **open** from Chapter 1 (everything except the restricted King's Chamber and the locked City Gate). Chapters 1–6 are each **a day and a night**: by day the player reads the main quest (the chapter question), finds the real characters where the chapter puts them, gathers clues for the Rumor Journal, completes two "do" objectives and avoids the guards (hiding spots, eavesdropping); at night Sahra dances; then comes the key conversation (needs 3 of the chapter's 6 clues, not in Chapters 6 and 7) and an in-engine ending where the player keeps control. NPC positions, guard routes and the palace's look (moon, banners, blossoms, lanterns) change per chapter and between day and night. Chapter 7 has no guards and no fail state.
 
@@ -15,7 +15,7 @@
 2. **Teaching structure:** Chapter 1 introduces walking, talking, clues, hiding and the garden patrol safely (one patrolling guard, friendly side characters, a 30 s dance) → Chapter 2 adds a timed threat (the search) and a second stealth stop → Chapter 3 adds Vashir's Suspicion in conversation, a restricted door to scout and a clue that needs another clue first (Aisha) → Chapter 4 adds following (tail Zafir) → Chapter 5 turns it around (being followed by the king's servant; doubled guards) → Chapter 6 drops the challenge for the story (fixed outcome) → Chapter 7 is a quiet walk with no fail state.
 3. **Layout style:** Hub and spokes, fully open. The Garden of Dusk is the hub; every route passes through it, so its guard patrol is the stealth challenge in every chapter. Each room has at least one hiding spot near its door, and each chapter has 1–2 eavesdrop stops (7 eavesdrops in the game). The palace changes with the month (11.11): the moon (full, waning half, dark, waxing half, almost full, full), the festival banners (from Chapter 4), plum blossoms (Chapter 5), more or fewer guards and lanterns, and in Chapter 7 a ghost version of the same level.
 
-**Scale standard:** Palace about 60 × 30 m (6000 × 3000 cm); walk 2.2 m/s, run 4.5 m/s (crossing 60 m takes about 27 s walking or 13 s running); guard sight 9 m in a 70° cone. No jumping. **Proposed (12.11, Merve to confirm):** player capsule 180 cm high (UE Third Person default, radius 42 cm); doors 160 cm wide and 300 cm high (the palace feels tall); corridors 300 cm wide so a guard and Sahra can pass with room to hide; stairs to the Rooftop Terrace 400 cm rise in two flights.
+**Scale standard:** Palace about 60 × 30 m (Unity units are metres: 60 × 30 units); walk 2.2 m/s, run 4.5 m/s (crossing 60 m takes about 27 s walking or 13 s running); guard sight 9 m in a 70° cone. No jumping. **Proposed (12.11, Merve to confirm):** player CharacterController 1.8 m high (radius 0.42 m); doors 1.6 m wide and 3 m high (the palace feels tall); corridors 3 m wide so a guard and Sahra can pass with room to hide; stairs to the Rooftop Terrace 4 m rise in two flights.
 
 ---
 
@@ -74,7 +74,7 @@
 **Threats:** One guard patrols the garden (plus a second guard who meets him at the lattice screen stop).
 **Main quest:** "Why does the other dancer carry a blade?" Find 3 of the 6 clues, dance, then confront Zafir in the garden.
 **Do 1:** learn the garden guard's patrol and reach the lattice screen unseen, then listen (gives `ch1_guards_blade`). This teaches hiding.
-**Do 2:** steal Zafir's knife during the key scene (it goes into the inventory for the whole game). A timed prompt "[E] Take his knife" shows for a few seconds when he is distracted (he leans close, or after `sahra_confronts_blade`); success → he says "Careful, Little Ember. Blades that small cut their owners first." and lets her keep it; a try at a bad moment → he catches her wrist, Trust down, then lets go: "Sloppy, Little Ember. Keep it. You clearly need the practice." She gets the knife either way; Sahra always ends Chapter 1 with it (12.11). *Open:* what happens if she never tries. Chapter 2: the knife is gone from the search until Zafir gives it back at the end of the rehearsal. The game sets beat `knife_taken`, not the LLM (Phase 7).
+**Do 2 (Merve 18.11.2026):** after the night dance, tail Zafir from the Dancers' Quarters to the fountain in the Garden of Dusk without being seen (keep distance, stay in shadow, mind the garden guard). At the fountain he unwinds his sash to wash; while his back is turned, "[E] Take his knife" lifts it (inventory for the whole game). Clean → he turns: "Careful, Little Ember. Blades that small cut their owners first."; seen by Zafir first → he catches her wrist, Trust down, then lets go: "Sloppy, Little Ember. Keep it. You clearly need the practice." She gets the knife either way; seen by a guard → checkpoint. Then the key scene starts with the knife in her hand. Chapter 2: the knife is gone from the search until Zafir gives it back at the end of the rehearsal. The game sets beat `knife_taken`, not the LLM (Phase 7).
 
 ### Layout (who is where)
 ```
@@ -92,7 +92,7 @@
 - **1. Introduce (day):** Sahra starts in the Dancers' Quarters (safe, no guard) and talks to Nura to learn talking and the Rumor Journal (`ch1_nura_disappears`). Aisha is here too.
 - **2. Combine (day):** cross the garden while the guard patrols; learn to hide behind the lattice screen and eavesdrop on the two guards (`ch1_guards_blade`, Do 1); question Omar in the Throne Hall (`ch1_omar_kings_door`) or Tariq by the fountain (`ch1_tariq_soldier_walk`); a second talk with Nura after any other clue gives `ch1_nura_lantern_house`. Zafir passes Sahra once in a corridor and says nothing.
 - **3. Twist (night):** a bell; dance 1 in the Throne Hall (30 s) before the court; Vashir watches from the throne but can't be talked to yet. A great dance gives `ch1_nobles_doors`.
-- **4. Final test (key scene):** with 3 clues, Zafir waits by the fountain: `Ch1_ZafirKeyScene`, 11 turns, beats `sahra_confronts_blade`, `uneasy_truce`; Sahra steals his knife (Do 2).
+- **4. Final test (key scene):** with 3 clues, Sahra tails Zafir to the fountain and takes his knife (Do 2), then `Ch1_ZafirKeyScene` opens: 11 turns, beats `sahra_confronts_blade`, `uneasy_truce`, Sahra holding his knife.
 - **In-engine ending:** Sahra walks back to the Dancers' Quarters with the knife in her hand; the next chapter card fades in over the moonlit garden.
 
 ### Clues
@@ -342,7 +342,7 @@
 - **2. Combine (day):** the plan checks (Do 1); Nura, Omar, Tariq and Ilyas each give one more "too easy" clue. The king's servant is nowhere to be found; Captain Idris is not at the Guard Post.
 - **3. Twist (night):** no court dance; the solo dance for Vashir in the King's Chamber (Do 2), with Zafir's knife under her silks and the mended cord on her ankle. As it ends, Vashir's eyes go to the cord; the curtain opens and guards come out of the passage with Zafir held between them; Idris stands at the door.
 - **4. Final test (key scene, fixed outcome):** `Ch6_VashirTrap`, 7 turns; beats `vashir_names_her`, `contract_revealed` (both forced by the Scene Director). Whatever Sahra says is saved as Zafir's memory.
-- **In-engine ending (played, not watched, `LS_Trap`):** Vashir orders her taken alive; she fights with Zafir's knife; a guard cuts her down; Zafir breaks free and catches her; she dies in his arms. "Take her to the temple." The camera stays low with Sahra; fade to the Chapter 7 card.
+- **In-engine ending (played, not watched, `TL_Trap`):** Vashir orders her taken alive; she fights with Zafir's knife; a guard cuts her down; Zafir breaks free and catches her; she dies in his arms. "Take her to the temple." The camera stays low with Sahra; fade to the Chapter 7 card.
 
 ### Clues
 | Clue id | Where and how |
@@ -363,7 +363,7 @@
 - Guard 1: garden loop (cannot fail the chapter; Suspicion is off in Chapter 6, *proposed*).
 - Guard 2: Guard Post and the guards' stop.
 - The corridors around the King's Chamber are emptied of guards.
-- Trap guards: 3 guards hidden in the servants' passage, holding Zafir (scripted, part of `LS_Trap`; *proposed* count).
+- Trap guards: 3 guards hidden in the servants' passage, holding Zafir (scripted, part of `TL_Trap`; *proposed* count).
 
 ---
 
@@ -385,15 +385,15 @@
 
 ### Progression
 - **1. Introduce:** the Chapter 7 card; Sahra's spirit stands in the Dancers' Quarters; the HUD shows only an ember counter.
-- **2. Combine:** each ember (`BP_SoulEmber`) replays one memory: a line the player actually said in that chapter, over a blurred glimpse of the scene; then one piece of Zafir's generated confession plays from the fire (6 pieces; pre-written if the AI fails).
+- **2. Combine:** each ember (`P_SoulEmber`) replays one memory: a line the player actually said in that chapter, over a blurred glimpse of the scene; then one piece of Zafir's generated confession plays from the fire (6 pieces; pre-written if the AI fails).
 - **3. Twist:** the City Gate and the King's Chamber are open in the ghost palace (no restricted volume, no lock).
 - **4. Final test:** with the last ember, the fire over the walls turns from red to gold and the sky lightens for one heartbeat. Cut to the Epilogue.
 
 ### Secrets & extras
-- Each ember glows Ember orange with rising ash particles (Niagara, Tala); the route between embers is lit by faint footprints of light (*proposed*).
+- Each ember glows Ember orange with rising ash particles (VFX Graph, Tuana); the route between embers is lit by faint footprints of light (*proposed*).
 
 ### Enemy / hazard notes
-- None. All `BP_Guard`, ambient NPCs and real characters are hidden in Chapter 7.
+- None. All `P_Guard`, ambient NPCs and real characters are hidden in Chapter 7.
 
 ---
 
@@ -417,10 +417,10 @@
 ---
 
 ## 13. Build Notes
-1. **Grey-box first** (pipeline Phase 8, Merve): block out the hub and all five rooms plus the practice room, the servants' passage and the City Gate at 60 × 30 m with BSP, Geometry Script or modeling-mode primitives in `L_Palace` (units in cm: about 6000 × 3000 cm); place doors, stairs, the running fountain, Player Start and the checkpoint; add a Nav Mesh Bounds Volume and check the green NavMesh with `P` in the viewport.
-2. **Mechanics next** (Phases 7–13, Baha codes, Merve places): restricted volume for the King's Chamber (`BP_RestrictedVolume`), character spawn points per chapter and phase (`BP_NPCSpawnPoint`, tagged `Ch<N>.Day` / `Ch<N>.Night`), guard patrol routes (Target Point actors referenced by each `BP_Guard`), hiding spots (`BP_HidingSpot`), eavesdrop zones (`BP_EavesdropZone`, one per stop, with the clue id), ambient NPC spots (`BP_AmbientNPC`), the king's servant (`BP_KingsServant`), the knife hiding places (Chapter 2), the tail route (Chapter 4), the soul embers (`BP_SoulEmber`, Chapter 7). Every mechanic is proven in `L_Test` first.
-3. **Look per chapter** (`UDayNightSubsystem`): moon phase, lantern count, banners (from Chapter 4), plum blossoms (Chapter 5), day and night Post Process Volumes, the Chapter 7 ghost post process. Actors that change per chapter carry a chapter tag so the subsystem can show or hide them.
-4. **Art last** (Phase 18, Tuana; VFX Tala; lighting Merve): licensed modular palace kit (Fab), lantern lights, moonlight (Directional Light + Sky Atmosphere), Lumen global illumination, Niagara fire, embers and ghost ash. Early warning: if the palace is still grey-box at the end of week 2, custom models are cut.
+1. **Grey-box first** (pipeline Phase 8, Merve): block out the hub and all five rooms plus the practice room, the servants' passage and the City Gate at 60 × 30 m with ProBuilder shapes or primitive cubes in the `Palace` scene (about 60 × 30 m), each room as its own prefab (`P_Room_<Name>`) so two people can work on different rooms; place doors, stairs, the running fountain, the player spawn and the checkpoint; add a NavMesh Surface (AI Navigation) and bake it, then check the blue NavMesh in the Scene view.
+2. **Mechanics next** (Phases 7–13, Merve codes and places): restricted volume for the King's Chamber (`P_RestrictedVolume`, a trigger collider), character spawn points per chapter and phase (`P_NPCSpawnPoint`, with a `Ch<N>.Day` / `Ch<N>.Night` field), guard patrol routes (empty GameObjects as waypoints referenced by each `P_Guard`), hiding spots (`P_HidingSpot`), eavesdrop zones (`P_EavesdropZone`, one per stop, with the clue id), ambient NPC spots (`P_AmbientNPC`), the king's servant (`P_KingsServant`), the knife hiding places (Chapter 2), the tail route (Chapter 4), the soul embers (`P_SoulEmber`, Chapter 7). Every mechanic is proven in the `Test` scene first.
+3. **Look per chapter** (`DayNightManager`): moon phase, lantern count, banners (from Chapter 4), plum blossoms (Chapter 5), day and night URP Volume profiles (post-processing: color adjustments, bloom, vignette), the Chapter 7 ghost Volume profile. GameObjects that change per chapter carry a `ChapterDressing` component so the manager can show or hide them.
+4. **Art last** (Phase 18, Tuana; VFX Tuana; lighting Merve): licensed modular palace kit (its license must allow Unity), lantern lights, moonlight (Directional Light + a skybox material, day and night versions), baked lighting with Light Probes or Adaptive Probe Volumes, VFX Graph fire, embers and ghost ash. Early warning: if the palace is still grey-box at the end of week 4 (06.12), custom models are cut.
 5. **Chapter content table:**
 
 | Chapter | Moon / look | Real characters by day | Guards | Key scene place |

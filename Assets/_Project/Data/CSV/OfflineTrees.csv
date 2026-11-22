@@ -1,0 +1,13 @@
+Scene,Node,Sahra,Answer,Emotion,Changes,Beats,Clues,Next,Closing
+Ch1_ZafirKeyScene,1,A dancer who carries a blade. Why?,"You're the one holding it, Little Ember. Someone's been listening at lattice screens.",teasing,trust+2,sahra_confronts_blade,,2,
+Ch1_ZafirKeyScene,1,"""Little Ember""? I never told you anything about me.",Didn't you? Then I must be guessing well.,teasing,affection+3,,,2,
+Ch1_ZafirKeyScene,1,"The guards talk about you, Zafir. About steel under your silks.",Guards talk about everyone. It passes the night.,neutral,,sahra_confronts_blade,,2,
+Ch1_ZafirKeyScene,2,"You walk heel first, with your back to the wall. Dancers don't.",And you stand like someone counting the exits. Shall we compare?,teasing,trust+4,sahra_confronts_blade,,3,
+Ch1_ZafirKeyScene,2,"Tell me the truth, or I tell Captain Idris.",Then I'd tell him about you. You think I didn't see how you move?,cold,trust-2,sahra_confronts_blade,,3,
+Ch1_ZafirKeyScene,2,"Dance with me sometime, and leave your blades at home.","You have my only one. ...Dance, yes. But you'd have to keep up.",teasing,affection+5,sahra_confronts_blade,,3,
+Ch1_ZafirKeyScene,3,You hid it badly. A child could have lifted it.,"A child didn't. Quick hands, Little Ember. Keep it; you'll need it more than me.",teasing,trust+3|affection+3,,,4,
+Ch1_ZafirKeyScene,3,Nura says you asked about dancers from the Lantern House.,Nura talks. I was curious who they'd send. Now I know.,neutral,trust+2,,,4,
+Ch1_ZafirKeyScene,3,I don't trust you.,Good. Don't. It'll keep you alive.,cold,trust+1,,,4,
+Ch1_ZafirKeyScene,4,"You keep my secret, I keep yours.",,teasing,trust+3,uneasy_truce,,end,full
+Ch1_ZafirKeyScene,4,"Get in my way, and I'll use your own knife.",Fair. Then we'd better stay out of each other's way.,angry,trust+1,uneasy_truce,,end,full
+Ch1_ZafirKeyScene,4,Why should I keep quiet about you?,,neutral,,uneasy_truce,,end,weaker
