@@ -70,3 +70,14 @@ apikey.txt
 /Source/
 /ThirdParty/
 *.uproject
+
+# ---- Third-party level packs: kept local, never pushed (GitHub LFS space). Teammates import them from the Asset Store / Fab (22.11.2026) ----
+/Assets/Toon Deserted Temples/
+/Assets/Toon Deserted Temples.meta
+/Assets/CGM_EgyptPack/
+/Assets/CGM_EgyptPack.meta
+
+# ---- Test run output ----
+*.log
+/results.xml
+/editmode-results.xml
