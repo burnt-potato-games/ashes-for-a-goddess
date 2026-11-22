@@ -199,9 +199,81 @@ namespace Ashes.EditorTools
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
 
+        // ---------------------------------------------------------------- batch 9
+        private const string LanternGlowPath = PrefabFolder + "/M_Decor_LanternGlow.mat";
+
+        [MenuItem("Ashes/Decor/Build Batch 9 (wardrobe, desk, clothes, lanterns)")]
+        public static void BuildBatch9()
+        {
+            // Warm glowing lantern glass (URP Lit with emission); the lanterns also get a small point light each.
+            var glow = AssetDatabase.LoadAssetAtPath<Material>(LanternGlowPath);
+            if (glow == null)
+            {
+                glow = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "M_Decor_LanternGlow" };
+                AssetDatabase.CreateAsset(glow, LanternGlowPath);
+            }
+            var warm = new Color(1f, 0.72f, 0.36f);
+            glow.SetColor("_BaseColor", warm);
+            glow.SetColor("_EmissionColor", warm * 2.2f);
+            glow.EnableKeyword("_EMISSION");
+            glow.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            EditorUtility.SetDirty(glow);
+
+            BuildSet("Decor_Batch9.fbx", new Dictionary<string, Material> { { "M_Decor_LanternGlow", glow } });
+            AddLight("PF_Lantern_Hanging", 0.22f, 4.5f, 1.3f);
+            AddLight("PF_Lantern_Standing", 1.18f, 5f, 1.5f);
+            AddLight("PF_Lantern_Table", 0.14f, 3f, 0.9f);
+        }
+
+        /// <summary>Puts a warm point light inside a lantern prefab (no shadows, cheap).</summary>
+        private static void AddLight(string prefab, float height, float range, float intensity)
+        {
+            string path = PrefabFolder + "/" + prefab + ".prefab";
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var old = root.transform.Find("Lantern Light");
+                if (old != null) Object.DestroyImmediate(old.gameObject);
+                var go = new GameObject("Lantern Light");
+                go.transform.SetParent(root.transform, false);
+                go.transform.localPosition = new Vector3(0f, height, 0f);
+                var l = go.AddComponent<Light>();
+                l.type = LightType.Point;
+                l.color = new Color(1f, 0.72f, 0.42f);
+                l.range = range;
+                l.intensity = intensity;
+                l.shadows = LightShadows.None;
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        public static void BuildAndRenderBatch9()
+        {
+            BuildBatch9();
+            RenderSet(RenderFolder + "/Decor_09_Wardrobe_Desk_Lanterns_unity.jpg",
+                      new[] { "PF_Wardrobe", "PF_ChestOfDrawers", "PF_ClothesRack_Dressed", "PF_ClothesRack", "PF_WritingDesk_Dressed", "PF_WritingDesk",
+                              "PF_Lantern_Standing", "PF_Lantern_Hanging", "PF_Lantern_Table", "PF_IncenseBurner" },
+                      rowWidth: 8f);
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
         // ---------------------------------------------------------------- rendering
         /// <summary>Lays prefabs out in rows (fronts toward the camera), adds the 1.7 m capsule and a Toon chest, renders.</summary>
-        public static void RenderSet(string file, IEnumerable<string> prefabNames, float rowWidth = 9f, int width = 1920, int height = 1080)
+        private static float Height(string prefabName)
+        {
+            var p = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabFolder + "/" + prefabName + ".prefab");
+            if (p == null) return 0f;
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(p);
+            float h = Bounds(go).size.y;
+            Object.DestroyImmediate(go);
+            return h;
+        }
+
+        public static void RenderSet(string file, IEnumerable<string> prefabNames, float rowWidth = 9f, int width = 1920, int height = 1080, bool tight = false)
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var placed = new List<GameObject>();
@@ -263,8 +335,9 @@ namespace Ashes.EditorTools
             cam.backgroundColor = new Color(0.30f, 0.26f, 0.32f);
             float span = Mathf.Max(all.size.x / cam.aspect, all.size.z * 1.4f, all.size.y);
             float dist = span / (2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad)) + all.size.z * 0.5f + 1.0f;
-            Vector3 look = new Vector3(all.center.x, all.size.y * 0.35f, all.center.z);
-            camGo.transform.position = look + new Vector3(0f, dist * 0.55f, -dist);
+            if (tight) dist *= 0.78f;
+            Vector3 look = new Vector3(all.center.x, all.size.y * 0.3f, all.center.z + (tight ? all.size.z * 0.05f : 0f));
+            camGo.transform.position = look + new Vector3(0f, dist * (tight ? 0.75f : 0.55f), -dist);
             camGo.transform.LookAt(look);
 
             var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
@@ -287,7 +360,11 @@ namespace Ashes.EditorTools
             var names = Directory.GetFiles(PrefabFolder, "PF_*.prefab").Select(Path.GetFileNameWithoutExtension).OrderBy(n => n).ToList();
             foreach (string dressed in names.Where(n => n.EndsWith("_Dressed")).ToList())
                 names.Remove(dressed.Substring(0, dressed.Length - "_Dressed".Length));
-            RenderSet(RenderFolder + "/Decor_All_unity.jpg", names, rowWidth: 16f, width: 2560, height: 1440);
+            // Single gate leaves and the bare interior door are shown by the hinged door prefabs.
+            names.RemoveAll(n => n.Contains("_Leaf_") || n == "PF_Door_Interior");
+            // Low pieces in the front rows, tall ones at the back, so nothing hides anything.
+            names = names.OrderBy(n => Height(n)).ThenBy(n => n).ToList();
+            RenderSet(RenderFolder + "/Decor_All_unity.jpg", names, rowWidth: 14f, width: 2560, height: 1440, tight: true);
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
     }
