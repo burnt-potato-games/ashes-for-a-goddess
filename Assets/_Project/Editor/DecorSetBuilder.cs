@@ -132,6 +132,19 @@ namespace Ashes.EditorTools
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
 
+        // ---------------------------------------------------------------- batch 7
+        [MenuItem("Ashes/Decor/Build Batch 7 (instruments, dining)")]
+        public static void BuildBatch7() => BuildSet("Decor_Batch7.fbx");
+
+        public static void BuildAndRenderBatch7()
+        {
+            BuildBatch7();
+            RenderSet(RenderFolder + "/Decor_07_Music_Dining_unity.jpg",
+                      new[] { "PF_Daf", "PF_Darbuka", "PF_Oud", "PF_Oud_On_Stand", "PF_Musician_Seat", "PF_DiningTable_Low", "PF_TeaSet", "PF_DiningTable_Low_Dressed" },
+                      rowWidth: 6f);
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
         // ---------------------------------------------------------------- rendering
         /// <summary>Lays prefabs out in rows (fronts toward the camera), adds the 1.7 m capsule and a Toon chest, renders.</summary>
         public static void RenderSet(string file, IEnumerable<string> prefabNames, float rowWidth = 9f, int width = 1920, int height = 1080)
