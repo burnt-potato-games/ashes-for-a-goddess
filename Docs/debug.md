@@ -1,7 +1,8 @@
-# Debug Log (debug.md) · Burnt Potato Games (Merve Özal, Tuana Tuna, Tala Alsayed, Ebrar Baha Özüpek)
+# Debug Log (debug.md) · Burnt Potato Games (Merve Özal, Tuana Tuna)
 
 > One block per bug. Newest on top. Write the member's name in each block.
-> Unreal Engine 5.8 project since 10.11.2026. Course: Advanced Game Programming. Anyone on the team who finds a bug adds a block (Baha owns the C++ fixes from Phase 7 on).
+> Unity 6.3 LTS (URP since 18.11.2026, HDRP before; C#) project since 17.11.2026. Course: Game Design Studio-III. Whoever finds a bug adds a block (Merve owns the code fixes).
+> Bugs 1–4 were found in the Unreal Engine version (10.11–16.11.2026). Their lessons carry over to the Unity remake: stream AI replies so a timeout stops the server, exactly one character line per player line with a per-line request serial, `cache_prompt` on every request, never use a request object after it was removed, and keep pronouns and markdown out of gestures.
 
 ## Bug 4: two or three Zafir lines per player line, real reply never arrives
 - **Found by:** Merve (play test of the timeout change, 12.11.2026)
@@ -48,7 +49,7 @@
 - **When I:** what you did
 - **I expected:** what should happen
 - **But:** what really happened
-- **Error from the Output Log:** paste the red error line from the Unreal Output Log (or the compiler error from Visual Studio / Rider, or the Blueprint compiler message)
+- **Error from the Console:** paste the red error line from the Unity Console (or the compiler error from Visual Studio / Rider)
 - **My prompt:** the prompt you wrote to fix it (also log it in `PromptLog.md`)
 - **The fix:** what changed (file, commit)
 - **Did it work?** yes / no, what else you tried

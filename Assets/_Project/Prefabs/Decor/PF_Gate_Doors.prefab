@@ -1,0 +1,159 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2667835311533881223
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1107343668086047610}
+  m_Layer: 0
+  m_Name: PF_Gate_Doors
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1107343668086047610
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2667835311533881223}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3807006690427269704}
+  - {fileID: 2904350850909341241}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &556226622701266465
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1107343668086047610}
+    m_Modifications:
+    - target: {fileID: 3705663426283607145, guid: 178f3c58e1560b441bcb33a95604ce93, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.6007216
+      objectReference: {fileID: 0}
+    - target: {fileID: 3705663426283607145, guid: 178f3c58e1560b441bcb33a95604ce93, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3705663426283607145, guid: 178f3c58e1560b441bcb33a95604ce93, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3705663426283607145, guid: 178f3c58e1560b441bcb33a95604ce93, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3705663426283607145, guid: 178f3c58e1560b441bcb33a95604ce93, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3705663426283607145, guid: 178f3c58e1560b441bcb33a95604ce93, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3705663426283607145, guid: 178f3c58e1560b441bcb33a95604ce93, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3705663426283607145, guid: 178f3c58e1560b441bcb33a95604ce93, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3705663426283607145, guid: 178f3c58e1560b441bcb33a95604ce93, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3705663426283607145, guid: 178f3c58e1560b441bcb33a95604ce93, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7437361311288223231, guid: 178f3c58e1560b441bcb33a95604ce93, type: 3}
+      propertyPath: m_Name
+      value: Gate_Leaf_L (right hinge)
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 178f3c58e1560b441bcb33a95604ce93, type: 3}
+--- !u!4 &3807006690427269704 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3705663426283607145, guid: 178f3c58e1560b441bcb33a95604ce93, type: 3}
+  m_PrefabInstance: {fileID: 556226622701266465}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &5548783489332122751
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1107343668086047610}
+    m_Modifications:
+    - target: {fileID: 7300175125788201542, guid: 0b8bbc85ed1f3f54cb0d525512b5a780, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.601087
+      objectReference: {fileID: 0}
+    - target: {fileID: 7300175125788201542, guid: 0b8bbc85ed1f3f54cb0d525512b5a780, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7300175125788201542, guid: 0b8bbc85ed1f3f54cb0d525512b5a780, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7300175125788201542, guid: 0b8bbc85ed1f3f54cb0d525512b5a780, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7300175125788201542, guid: 0b8bbc85ed1f3f54cb0d525512b5a780, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7300175125788201542, guid: 0b8bbc85ed1f3f54cb0d525512b5a780, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7300175125788201542, guid: 0b8bbc85ed1f3f54cb0d525512b5a780, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7300175125788201542, guid: 0b8bbc85ed1f3f54cb0d525512b5a780, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7300175125788201542, guid: 0b8bbc85ed1f3f54cb0d525512b5a780, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7300175125788201542, guid: 0b8bbc85ed1f3f54cb0d525512b5a780, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8105680687945044555, guid: 0b8bbc85ed1f3f54cb0d525512b5a780, type: 3}
+      propertyPath: m_Name
+      value: Gate_Leaf_R (left hinge)
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 0b8bbc85ed1f3f54cb0d525512b5a780, type: 3}
+--- !u!4 &2904350850909341241 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7300175125788201542, guid: 0b8bbc85ed1f3f54cb0d525512b5a780, type: 3}
+  m_PrefabInstance: {fileID: 5548783489332122751}
+  m_PrefabAsset: {fileID: 0}

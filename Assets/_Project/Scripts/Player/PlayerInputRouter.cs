@@ -1,0 +1,125 @@
+// AI-assisted: Claude Code, 17.11.2026, Input System router: enables one action map per mode and exposes the player's input (Phase 1). Reviewed by: pending.
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Ashes.Player
+{
+    /// <summary>Which action map of IA_Ashes is active.</summary>
+    public enum InputMode
+    {
+        Exploration,
+        Conversation,
+        Cutscene,
+        Dance,
+        None,
+    }
+
+    /// <summary>
+    /// Owns IA_Ashes. Other scripts read the current values or subscribe to the events;
+    /// nothing polls the keyboard directly.
+    /// </summary>
+    public class PlayerInputRouter : MonoBehaviour
+    {
+        [SerializeField] private InputActionAsset _actions;
+        [SerializeField] private bool _lockCursorInExploration = true;
+
+        private InputActionMap _exploration;
+        private InputAction _move;
+        private InputAction _look;
+        private InputAction _run;
+        private InputAction _interact;
+        private InputAction _pause;
+
+        /// <summary>The active mode.</summary>
+        public InputMode Mode { get; private set; } = InputMode.None;
+
+        /// <summary>W A S D as a vector (x = right, y = forward).</summary>
+        public Vector2 Move => _move != null && _exploration.enabled ? _move.ReadValue<Vector2>() : Vector2.zero;
+
+        /// <summary>Mouse movement since the last frame.</summary>
+        public Vector2 Look => _look != null && _exploration.enabled ? _look.ReadValue<Vector2>() : Vector2.zero;
+
+        /// <summary>True while Left Shift is held.</summary>
+        public bool RunHeld => _run != null && _exploration.enabled && _run.IsPressed();
+
+        /// <summary>E was pressed (talk, interact, hide, pick up an ember).</summary>
+        public event Action InteractPressed;
+
+        /// <summary>Esc was pressed.</summary>
+        public event Action PausePressed;
+
+        /// <summary>The mode changed.</summary>
+        public event Action<InputMode> ModeChanged;
+
+        private void Awake()
+        {
+            if (_actions == null)
+            {
+                Debug.LogError("[Ashes] PlayerInputRouter has no Input Actions asset (IA_Ashes).", this);
+                enabled = false;
+                return;
+            }
+            _exploration = _actions.FindActionMap("Exploration", true);
+            _move = _exploration.FindAction("Move", true);
+            _look = _exploration.FindAction("Look", true);
+            _run = _exploration.FindAction("Run", true);
+            _interact = _exploration.FindAction("Interact", true);
+            _pause = _exploration.FindAction("Pause", true);
+        }
+
+        private void OnEnable()
+        {
+            if (_interact == null)
+            {
+                return;
+            }
+            _interact.performed += OnInteract;
+            _pause.performed += OnPause;
+            SetMode(InputMode.Exploration);
+        }
+
+        private void OnDisable()
+        {
+            if (_interact == null)
+            {
+                return;
+            }
+            _interact.performed -= OnInteract;
+            _pause.performed -= OnPause;
+            SetMode(InputMode.None);
+        }
+
+        /// <summary>Turns on the action map for this mode and turns the others off.</summary>
+        public void SetMode(InputMode mode)
+        {
+            if (_actions == null)
+            {
+                return;
+            }
+            foreach (InputActionMap map in _actions.actionMaps)
+            {
+                map.Disable();
+            }
+            if (mode != InputMode.None)
+            {
+                _actions.FindActionMap(mode.ToString(), true).Enable();
+            }
+            Mode = mode;
+            bool lockCursor = _lockCursorInExploration && mode == InputMode.Exploration;
+            Cursor.lockState = lockCursor ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !lockCursor;
+            ModeChanged?.Invoke(mode);
+        }
+
+        private void OnInteract(InputAction.CallbackContext context)
+        {
+            InteractPressed?.Invoke();
+        }
+
+        private void OnPause(InputAction.CallbackContext context)
+        {
+            PausePressed?.Invoke();
+        }
+    }
+}

@@ -1,0 +1,3 @@
+Scene,Id,Rule,Required,FromTurn,ForceAtTurn
+Ch1_ZafirKeyScene,sahra_confronts_blade,"Sahra asks why a dancer carries this knife, or names the rumor about his blade. Any turn.",yes,0,0
+Ch1_ZafirKeyScene,uneasy_truce,"Both agree to keep quiet about each other. Only after sahra_confronts_blade, from turn 4.",yes,4,0

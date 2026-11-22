@@ -1,13 +1,13 @@
-# AI-assisted: Claude Code, 10.11.2026, downloads the pinned built-in AI (llama.cpp server + model) and checks SHA-256 (Phase 3). Reviewed by <pending>.
+# AI-assisted: Claude Code, 10.11.2026, downloads the pinned built-in AI (llama.cpp server + model) and checks SHA-256 (Phase 3; target moved to Assets/StreamingAssets/LLM for Unity 17.11.2026). Reviewed by <pending>.
 #
 # Usage (PowerShell, from the repo root):
-#   powershell -ExecutionPolicy Bypass -File Tools\GetLocalLLM.ps1                     # into ThirdParty\LLM (git-ignored)
+#   powershell -ExecutionPolicy Bypass -File Tools\GetLocalLLM.ps1                     # into Assets\StreamingAssets\LLM (git-ignored)
 #   powershell -ExecutionPolicy Bypass -File Tools\GetLocalLLM.ps1 -Target D:\AshesLLM # anywhere else; then set ASHES_LLM_DIR=D:\AshesLLM
 #
-# The files are NOT in git (too big). The packaged game ships them in <Game>\ThirdParty\LLM.
+# The files are NOT in git (too big). Unity copies Assets\StreamingAssets into the build, so the game ships them in <Game>_Data\StreamingAssets\LLM.
 
 param(
-    [string]$Target = (Join-Path $PSScriptRoot "..\ThirdParty\LLM")
+    [string]$Target = (Join-Path $PSScriptRoot "..\Assets\StreamingAssets\LLM")
 )
 
 $ErrorActionPreference = "Stop"
@@ -62,4 +62,4 @@ foreach ($d in $Downloads) {
 
 Write-Host ""
 Write-Host "Done: $Target"
-Write-Host "If this is not <repo>\ThirdParty\LLM, set the environment variable ASHES_LLM_DIR to it."
+Write-Host "If this is not <repo>\Assets\StreamingAssets\LLM, set the environment variable ASHES_LLM_DIR to it."
