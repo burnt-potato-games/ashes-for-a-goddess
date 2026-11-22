@@ -32,10 +32,51 @@ namespace Ashes.Tests
         public void FootTarget_SitsOnTheGroundAndFollowsItsTilt()
         {
             Vector3 normal = Quaternion.Euler(20f, 0f, 0f) * Vector3.up;
-            GroundingRules.FootTarget(new Vector3(1f, 2f, 3f), normal, Vector3.forward, 0.1f, out Vector3 pos, out Quaternion rot);
+            GroundingRules.FootTarget(new Vector3(1f, 2f, 3f), normal, Quaternion.identity, 0.1f, out Vector3 pos, out Quaternion rot);
             Assert.AreEqual(0f, Vector3.Distance(pos, new Vector3(1f, 2f, 3f) + normal * 0.1f), 1e-4f);
             Assert.Less(Vector3.Angle(rot * Vector3.up, normal), 0.1f);
             Assert.Greater(Vector3.Dot(rot * Vector3.forward, Vector3.forward), 0.9f);
+        }
+
+        [Test]
+        public void FootTarget_FlatGroundKeepsTheAnimatedFootRotation()
+        {
+            // A foot pointing backward in world space (as on a model turned 180 degrees) must stay pointing backward:
+            // the IK only tilts the foot to the ground, it never turns it (the 22.11.2026 "reversed feet" bug).
+            Quaternion animated = Quaternion.Euler(10f, 180f, 5f);
+            GroundingRules.FootTarget(Vector3.zero, Vector3.up, animated, 0.08f, out Vector3 _, out Quaternion rot);
+            Assert.Less(Quaternion.Angle(rot, animated), 0.01f);
+        }
+
+        [Test]
+        public void ModelGroundOffset_PutsTheFeetOnTheGround()
+        {
+            Assert.AreEqual(-0.08f, GroundingRules.ModelGroundOffset(0f, 0.08f), 1e-5f, "controller hovering by its skin width");
+            Assert.AreEqual(0f, GroundingRules.ModelGroundOffset(1.2f, 1.2f), 1e-5f);
+            Assert.AreEqual(-GroundingRules.MaxVisualOffset, GroundingRules.ModelGroundOffset(-5f, 0f), 1e-5f, "never drops far");
+        }
+
+        [Test]
+        public void PlantWeight_LiftedFootIsNotPinned_AndFlatGroundEasesOffWhileMoving()
+        {
+            Assert.AreEqual(1f, GroundingRules.PlantWeight(0f, 0f, false), 1e-5f, "standing foot on flat ground");
+            Assert.AreEqual(0f, GroundingRules.PlantWeight(0.2f, 0f, true), 1e-5f, "a foot in mid-step keeps its swing");
+            Assert.AreEqual(0.3f, GroundingRules.PlantWeight(0f, MovementRules.RunSpeed, false), 1e-5f, "running on flat ground");
+            Assert.AreEqual(1f, GroundingRules.PlantWeight(0f, MovementRules.RunSpeed, true), 1e-5f, "stairs keep full pinning");
+            Assert.AreEqual(1f, GroundingRules.PlantWeight(-0.03f, MovementRules.RunSpeed, false), 1e-5f, "a foot sinking into the floor is always lifted out");
+            Assert.Greater(GroundingRules.PlantWeight(0.03f, 0f, true), 0f);
+            Assert.Less(GroundingRules.PlantWeight(0.03f, 0f, true), 1f);
+        }
+
+        [Test]
+        public void FootTarget_SlopeTiltsButKeepsTheToesDirection()
+        {
+            Quaternion animated = Quaternion.Euler(0f, 180f, 0f);
+            Vector3 normal = Quaternion.Euler(0f, 0f, 15f) * Vector3.up;
+            GroundingRules.FootTarget(Vector3.zero, normal, animated, 0.08f, out Vector3 _, out Quaternion rot);
+            Vector3 toes = Vector3.ProjectOnPlane(rot * Vector3.forward, Vector3.up).normalized;
+            Assert.Greater(Vector3.Dot(toes, Vector3.back), 0.95f, "still pointing the animated way");
+            Assert.Less(Vector3.Angle(rot * Vector3.up, normal), 0.1f, "sole on the slope");
         }
 
         [Test]

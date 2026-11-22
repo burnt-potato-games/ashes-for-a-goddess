@@ -81,3 +81,10 @@ apikey.txt
 *.log
 /results.xml
 /editmode-results.xml
+
+# Quaternius character packs (CC0): the files are not in git (download from quaternius.com and extract with
+# Ashes > Characters > Import Quaternius Packs), but their .meta files are, so every PC gets the same asset IDs.
+/Assets/ThirdParty/**
+!/Assets/ThirdParty/**/
+!/Assets/ThirdParty/**/*.meta
+/_Incoming/

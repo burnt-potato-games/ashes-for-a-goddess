@@ -73,8 +73,11 @@ The story spans one month, full moon to full moon, before the Festival of the Lo
 1. `git lfs install`, then `git clone` this repo.
 2. In Unity Hub: **Add project from disk**, pick the repository folder, and open it with 6000.3.27f2. The first import takes a few minutes.
 3. Run `Tools/GetLocalLLM.ps1` once to download the built-in AI (llama-server + Qwen3.5-4B, about 2.7 GB, into the git-ignored `Assets/StreamingAssets/LLM`). On a PC with 4 GB of VRAM, set the user environment variable `ASHES_LLM_DEVICE=none` to run the AI on the CPU.
-4. Open `Assets/_Project/Scenes/Test.unity` and press **Play**.
-5. Before you edit a binary asset (model, texture, audio), lock it: `git lfs lock Assets/_Project/...`. Unlock after your pull request is merged.
+4. **Asset packs (not in git, each of us downloads them):**
+   - *Toon Deserted Temples* (Unity Asset Store, in your own account): import it from the Package Manager (My Assets) into `Assets/Toon Deserted Temples/`.
+   - *Quaternius characters* (free, CC0, https://quaternius.com): download **Universal Base Characters**, **Modular Character Outfits - Fantasy**, **Universal Animation Library** and **Universal Animation Library 2** (the "Standard" zips) into your **Downloads** folder, then in Unity click **Ashes > Characters > Import Quaternius Packs**. It extracts only the Unity parts into `Assets/ThirdParty/Quaternius/`; their `.meta` files are in git, so Sahra's and Zafir's prefabs find them.
+5. Open `Assets/_Project/Scenes/Test.unity` and press **Play**.
+6. Before you edit a binary asset (model, texture, audio), lock it: `git lfs lock Assets/_Project/...`. Unlock after your pull request is merged.
 
 > **Status (17.11.2026):** The teacher asked us to build the game in Unity, so it is remade in Unity 6.3 LTS with HDRP. The Unity project is created in Phase 0 of the remake on 17.11.2026; until then this repository still holds the Unreal Engine version (10.11–16.11.2026), which stays in Git history. The design, story, data and AI decisions carry over unchanged. See `Docs/PROGRESS.md`.
 

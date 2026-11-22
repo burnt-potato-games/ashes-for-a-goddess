@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 19.11.2026, foot IK for natural stepping on stairs (Merve: "the stepping anim should look natural"). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, reads the animated foot from the IK goals, keeps the animated foot rotation, plants only feet the animation puts on the ground, measured ankle height (Merve: "her feet is reverse", "feet get buried when I walk"). Reviewed by: pending.
 using UnityEngine;
 
 namespace Ashes.Player
@@ -35,6 +36,14 @@ namespace Ashes.Player
         private bool _hasLeftCurve, _hasRightCurve;
         private float _pelvisOffset, _pelvisVelocity;
         private float _leftWeight, _rightWeight, _leftWeightVel, _rightWeightVel;
+        private bool _ankleMeasured;
+
+        /// <summary>Last IK weights and foot targets (for debugging and tests).</summary>
+        public float LeftWeight { get; private set; }
+        public float RightWeight { get; private set; }
+        public Vector3 LeftTarget { get; private set; }
+        public Vector3 RightTarget { get; private set; }
+        public float PelvisOffset => _pelvisOffset;
 
         private void Awake()
         {
@@ -55,43 +64,63 @@ namespace Ashes.Player
         {
             if (_animator == null || !_animator.isHuman) return;
             bool grounded = _movement == null || _movement.IsGrounded;
+            float speed = _movement != null ? _movement.CurrentSpeed : 0f;
+            float groundY = transform.position.y;   // the model's pivot is at the soles (it is sunk by the skin width)
+
+            // The real ankle-to-sole height of this model, measured once from the animated pose while standing.
+            if (!_ankleMeasured && grounded && speed < 0.01f)
+            {
+                float lowest = Mathf.Min(_animator.GetIKPosition(AvatarIKGoal.LeftFoot).y, _animator.GetIKPosition(AvatarIKGoal.RightFoot).y) - groundY;
+                if (lowest > 0.02f && lowest < 0.2f) _ankleHeight = lowest;
+                _ankleMeasured = true;
+            }
 
             float leftTarget = grounded ? (_hasLeftCurve ? _animator.GetFloat(LeftCurve) : 1f) : 0f;
             float rightTarget = grounded ? (_hasRightCurve ? _animator.GetFloat(RightCurve) : 1f) : 0f;
             _leftWeight = Mathf.SmoothDamp(_leftWeight, leftTarget, ref _leftWeightVel, _weightSmoothTime);
             _rightWeight = Mathf.SmoothDamp(_rightWeight, rightTarget, ref _rightWeightVel, _weightSmoothTime);
 
-            bool leftHit = Solve(AvatarIKGoal.LeftFoot, out Vector3 leftPos, out Quaternion leftRot, out float leftDelta);
-            bool rightHit = Solve(AvatarIKGoal.RightFoot, out Vector3 rightPos, out Quaternion rightRot, out float rightDelta);
+            bool leftHit = Solve(AvatarIKGoal.LeftFoot, groundY, speed, out Vector3 leftPos, out Quaternion leftRot, out float leftDelta, out float leftPlant, out bool leftUneven);
+            bool rightHit = Solve(AvatarIKGoal.RightFoot, groundY, speed, out Vector3 rightPos, out Quaternion rightRot, out float rightDelta, out float rightPlant, out bool rightUneven);
+            float lw = _leftWeight * leftPlant, rw = _rightWeight * rightPlant;
 
-            // Lower the hips toward the lower foot so it can reach its step without stretching the leg.
-            float drop = GroundingRules.PelvisDrop(leftHit ? leftDelta * _leftWeight : 0f,
-                                                   rightHit ? rightDelta * _rightWeight : 0f, _maxPelvisDrop);
+            // Lower the hips toward a planted foot that has to reach a lower step; never on flat ground (there the
+            // animation already has the right height, and lowering the hips would push the feet into the floor).
+            float drop = GroundingRules.PelvisDrop(leftHit && leftUneven ? leftDelta * lw : 0f,
+                                                   rightHit && rightUneven ? rightDelta * rw : 0f, _maxPelvisDrop);
             _pelvisOffset = Mathf.SmoothDamp(_pelvisOffset, drop, ref _pelvisVelocity, _pelvisSmoothTime);
             _animator.bodyPosition += Vector3.up * _pelvisOffset;
 
-            Apply(AvatarIKGoal.LeftFoot, leftHit, leftPos, leftRot, _leftWeight);
-            Apply(AvatarIKGoal.RightFoot, rightHit, rightPos, rightRot, _rightWeight);
+            LeftWeight = leftHit ? lw : 0f; RightWeight = rightHit ? rw : 0f; LeftTarget = leftPos; RightTarget = rightPos;
+            Apply(AvatarIKGoal.LeftFoot, leftHit, leftPos, leftRot, lw);
+            Apply(AvatarIKGoal.RightFoot, rightHit, rightPos, rightRot, rw);
         }
 
-        private bool Solve(AvatarIKGoal goal, out Vector3 position, out Quaternion rotation, out float delta)
+        private bool Solve(AvatarIKGoal goal, float groundY, float speed, out Vector3 position, out Quaternion rotation,
+                           out float delta, out float plant, out bool uneven)
         {
-            // The animated foot this frame (bone pose before IK).
-            Transform foot = _animator.GetBoneTransform(goal == AvatarIKGoal.LeftFoot ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
-            Vector3 animated = foot != null ? foot.position : _animator.GetIKPosition(goal);
-            Quaternion animatedRot = foot != null ? foot.rotation : _animator.GetIKRotation(goal);
+            // The animated foot this frame: at the start of the IK pass the IK goals hold the animation's own foot pose
+            // (the bone transforms would still show last frame's IK result and the hips would never be lowered).
+            Vector3 animated = _animator.GetIKPosition(goal);
+            Quaternion animatedRot = _animator.GetIKRotation(goal);
             position = animated;
             rotation = animatedRot;
             delta = 0f;
+            plant = 0f;
+            uneven = false;
             if (!Physics.Raycast(animated + Vector3.up * _rayUp, Vector3.down, out RaycastHit hit,
                                  _rayUp + _rayDown, _groundLayers, QueryTriggerInteraction.Ignore))
             {
                 return false;
             }
-            // Humanoid IK goal rotations are normalised: identity = foot pointing along the character's forward.
-            GroundingRules.FootTarget(hit.point, hit.normal, transform.forward, _ankleHeight,
+            GroundingRules.FootTarget(hit.point, hit.normal, animatedRot, _ankleHeight,
                                       out position, out rotation);
             delta = position.y - animated.y;
+            uneven = Mathf.Abs(hit.point.y - groundY) > GroundingRules.FlatTolerance;
+            // Only a foot the animation puts (almost) on the ground under it is planted; a lifted foot keeps its swing,
+            // and a foot that would sink into the floor or a step is always lifted out.
+            float heightInAnimation = animated.y - _ankleHeight - hit.point.y;
+            plant = GroundingRules.PlantWeight(heightInAnimation, speed, uneven);
             return true;
         }
 

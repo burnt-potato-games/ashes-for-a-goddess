@@ -45,16 +45,44 @@ namespace Ashes.Player
 
         /// <summary>
         /// Foot IK target: the ground point under the foot, lifted by the ankle height, and a rotation that
-        /// keeps the foot's forward direction but lays its sole on the ground normal.
+        /// keeps the animated foot rotation, tilted from straight up to the ground normal.
         /// </summary>
-        public static void FootTarget(Vector3 hitPoint, Vector3 hitNormal, Vector3 footForward, float ankleHeight,
+        public static void FootTarget(Vector3 hitPoint, Vector3 hitNormal, Quaternion animatedRotation, float ankleHeight,
                                       out Vector3 position, out Quaternion rotation)
         {
+            // Keep the animation's own foot rotation (which way the toes point) and only tilt it by the slope.
+            // (22.11.2026: building the rotation from a forward vector flipped the feet when the model was turned.)
             Vector3 normal = hitNormal.sqrMagnitude > 0f ? hitNormal.normalized : Vector3.up;
             position = hitPoint + normal * ankleHeight;
-            Vector3 forward = Vector3.ProjectOnPlane(footForward, normal);
-            if (forward.sqrMagnitude < 1e-6f) forward = Vector3.ProjectOnPlane(Vector3.forward, normal);
-            rotation = Quaternion.LookRotation(forward.normalized, normal);
+            rotation = Quaternion.FromToRotation(Vector3.up, normal) * animatedRotation;
+        }
+
+        /// <summary>
+        /// Local height for the character model so its feet stand on the ground under the character: the ground
+        /// height minus the controller's height, limited so a missing or far-away ground never moves it much.
+        /// </summary>
+        public static float ModelGroundOffset(float groundY, float controllerY)
+        {
+            return Mathf.Clamp(groundY - controllerY, -MaxVisualOffset, MaxVisualOffset);
+        }
+
+        /// <summary>Ground closer to the character's own level than this counts as flat (metres).</summary>
+        public const float FlatTolerance = 0.03f;
+
+        /// <summary>A foot more than this above the ground in the animation is in mid-step and is not planted (metres).</summary>
+        public const float PlantFadeHeight = 0.08f;
+
+        /// <summary>
+        /// How strongly a foot is pinned to the ground under it. A foot the animation would put BELOW that ground
+        /// (inside a step or the floor) is always lifted out (1). Otherwise 1 while it is on the ground, fading to 0 as
+        /// it lifts (PlantFadeHeight); on flat ground, while moving, the pinning eases down to 30% (stairs keep it full).
+        /// </summary>
+        public static float PlantWeight(float footHeightInAnimation, float speed, bool unevenGround)
+        {
+            if (footHeightInAnimation < 0f) return 1f;
+            float plant = Mathf.Clamp01(1f - footHeightInAnimation / PlantFadeHeight);
+            if (!unevenGround) plant *= Mathf.Lerp(1f, 0.3f, Mathf.Clamp01(speed / MovementRules.WalkSpeed));
+            return plant;
         }
 
         /// <summary>

@@ -1,23 +1,32 @@
 // AI-assisted: Claude Code, 19.11.2026, smooths the visible body and camera target height on stairs so the view does not bob. Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, stands the character model on the real ground under her (Merve: "her feet get buried in the ground"). Reviewed by: pending.
 using UnityEngine;
 
 namespace Ashes.Player
 {
     /// <summary>
     /// Sits on P_Sahra next to PlayerMovement. The CharacterController may still step up and down on stairs,
-    /// but the visible body and the camera target follow its height smoothly (about 0.1 s), so neither Sahra's
-    /// model nor the camera bobs. Horizontal movement is untouched. Runs before Cinemachine reads the target.
+    /// but the camera target follows its height smoothly (about 0.1 s), so the camera does not bob.
+    /// The character model is stood on the REAL ground right under her (the visible floor or step, not the invisible
+    /// walk surface, and not wherever the controller's skin width leaves the capsule), also smoothed, so her feet
+    /// are neither buried nor floating. Horizontal movement is untouched. Runs before Cinemachine reads the target.
     /// </summary>
     [DefaultExecutionOrder(-50)]
     public class StepSmoothing : MonoBehaviour
     {
-        [Tooltip("Children whose height is smoothed: the visible body (model) and the CameraTarget.")]
+        [Tooltip("Children whose height follows the controller smoothly (the CameraTarget).")]
         [SerializeField] private Transform[] _smoothed = new Transform[0];
+        [Tooltip("The character model: stood on the real ground under the character.")]
+        [SerializeField] private Transform _groundedModel;
+        [Tooltip("The real ground and steps (Default). Leave WalkSurface out.")]
+        [SerializeField] private LayerMask _groundLayers = 1;
         [SerializeField] private float _smoothTime = GroundingRules.VisualSmoothTime;
 
         private float[] _baseHeights;
         private float _smoothedY;
         private float _velocity;
+        private float _groundY, _groundVelocity;
+        private bool _hasGround;
 
         /// <summary>Current visual offset (smoothed minus real height) in metres; for debugging and tests.</summary>
         public float CurrentOffset { get; private set; }
@@ -30,6 +39,7 @@ namespace Ashes.Player
                 if (_smoothed[i] != null) _baseHeights[i] = _smoothed[i].localPosition.y;
             }
             _smoothedY = transform.position.y;
+            _groundY = transform.position.y;
         }
 
         /// <summary>Jumps the smoothing to the current height (after a teleport or a cutscene cut).</summary>
@@ -37,6 +47,7 @@ namespace Ashes.Player
         {
             _smoothedY = transform.position.y;
             _velocity = 0f;
+            _hasGround = false;
             Apply(0f);
         }
 
@@ -56,6 +67,7 @@ namespace Ashes.Player
                 _smoothedY = y + offset; // keep the lag inside the clamp
             }
             Apply(offset);
+            StandModelOnGround(y);
         }
 
         private void Apply(float offset)
@@ -69,6 +81,29 @@ namespace Ashes.Player
                 p.y = _baseHeights[i] + offset;
                 t.localPosition = p;
             }
+        }
+
+        /// <summary>The model's feet level = the real ground right under the character (smoothed), within reach.</summary>
+        private void StandModelOnGround(float rootY)
+        {
+            if (_groundedModel == null) return;
+            // Cast from inside the capsule (so it is not hit) down to just below the feet.
+            bool hit = Physics.Raycast(transform.position + Vector3.up * 0.4f, Vector3.down, out RaycastHit info,
+                                       0.4f + GroundingRules.SnapDistance, _groundLayers, QueryTriggerInteraction.Ignore);
+            float target = hit ? info.point.y : rootY;
+            if (!_hasGround || Mathf.Abs(target - _groundY) > GroundingRules.TeleportHeight)
+            {
+                _groundY = target;
+                _groundVelocity = 0f;
+                _hasGround = true;
+            }
+            else
+            {
+                _groundY = Mathf.SmoothDamp(_groundY, target, ref _groundVelocity, _smoothTime);
+            }
+            Vector3 p = _groundedModel.localPosition;
+            p.y = GroundingRules.ModelGroundOffset(_groundY, rootY);
+            _groundedModel.localPosition = p;
         }
     }
 }
