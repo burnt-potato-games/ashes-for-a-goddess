@@ -1,0 +1,312 @@
+// AI-assisted: Claude Code, 22.11.2026, shows the chapter flow in the Palace: spawns, dressing, restricted rooms, locked doors, nightfall bell and light fade, ending → next chapter (Phase 8). Reviewed by: pending.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using Ashes.Dialogue;
+using Ashes.Gameplay;
+using Ashes.Level;
+using Ashes.Player;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Ashes.Core
+{
+    /// <summary>
+    /// In the Palace scene (and Test). Listens to GameManager.Flow and makes the palace match it:
+    /// Sahra to the checkpoint at chapter start, NPCSpawnPoint / ChapterDressing / RestrictedZone / LockedDoor
+    /// per chapter and phase, the goal line, the nightfall bell and a smooth day → night light fade, the key
+    /// scene's end (ConversationController) → in-engine ending → next chapter. Creates a GameManager when the
+    /// scene is played without one.
+    /// </summary>
+    [DefaultExecutionOrder(-50)]
+    public class DayNightManager : MonoBehaviour
+    {
+        [Header("Player")]
+        [SerializeField] private PlayerMovement _player;
+
+        [Header("Sky")]
+        [SerializeField] private Light _sun;
+
+        [Tooltip("Take the day look from the scene as it is when Play starts (keeps the level's own lighting).")]
+        [SerializeField] private bool _dayFromScene = true;
+
+        [SerializeField] private LightingPreset _day = LightingPreset.DefaultDay;
+        [SerializeField] private LightingPreset _night = LightingPreset.DefaultNight;
+
+        [Tooltip("Volume with the night profile (colour adjustments, vignette); its weight follows the fade.")]
+        [SerializeField] private Volume _nightVolume;
+
+        [SerializeField, Min(0f)] private float _fadeSeconds = 4f;
+
+        [Header("Sound")]
+        [Tooltip("Bell from the Throne Hall at nightfall (put the AudioSource there so the player can follow it).")]
+        [SerializeField] private AudioSource _bell;
+
+        [Header("Placeholders until the cutscenes exist")]
+        [Tooltip("How long the in-engine ending lasts before the next chapter card.")]
+        [SerializeField, Min(0f)] private float _endingSeconds = 3f;
+
+        private readonly List<NPCSpawnPoint> _spawnPoints = new List<NPCSpawnPoint>();
+        private readonly List<ChapterDressing> _dressing = new List<ChapterDressing>();
+        private readonly List<RestrictedZone> _zones = new List<RestrictedZone>();
+        private readonly List<LockedDoor> _doors = new List<LockedDoor>();
+        private Coroutine _fade;
+        private Coroutine _ending;
+        private GameManager _game;
+
+        public static DayNightManager Instance { get; private set; }
+
+        public ChapterFlow Flow => _game != null ? _game.Flow : null;
+
+        /// <summary>True while the night fade or the ending runs (placeholder triggers wait).</summary>
+        public bool IsBusy => _fade != null || _ending != null;
+
+        /// <summary>Goal line and time tag changed (goal, "Day 1 · Morning" / "Night 1").</summary>
+        public event Action<string, string> GoalChanged;
+
+        /// <summary>A chapter started: show its card (UI_ChapterCard).</summary>
+        public event Action<ChapterInfo> ChapterCardRequested;
+
+        /// <summary>The phase the palace now shows.</summary>
+        public event Action<DayPhase> PhaseShown;
+
+        public string Goal { get; private set; } = "";
+        public string TimeTag { get; private set; } = "";
+
+        private void Awake()
+        {
+            Instance = this;
+            if (_player == null) _player = FindAnyObjectByType<PlayerMovement>();
+            if (_sun == null) _sun = RenderSettings.sun != null ? RenderSettings.sun : FindDirectionalLight();
+            if (_dayFromScene) _day = CaptureScene(_day);
+            CollectSceneObjects();
+        }
+
+        private void Start()
+        {
+            _game = GameManager.Instance;
+            if (_game == null)
+            {
+                _game = new GameObject("P_GameManager").AddComponent<GameManager>();
+                Debug.Log("[Ashes Flow] No P_GameManager in the scene: made one (Continue or New Game).");
+            }
+            _game.Flow.ChapterStarted += OnChapterStarted;
+            _game.Flow.PhaseChanged += OnPhaseChanged;
+            ConversationController.SceneFinished += OnSceneFinished;
+            if (_game.Flow.IsRunning) OnChapterStarted(_game.Flow.Info);
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+            ConversationController.SceneFinished -= OnSceneFinished;
+            if (_game == null || _game.Flow == null) return;
+            _game.Flow.ChapterStarted -= OnChapterStarted;
+            _game.Flow.PhaseChanged -= OnPhaseChanged;
+        }
+
+        /// <summary>"Go to perform": the player ends the day.</summary>
+        public bool GoToPerform()
+        {
+            return Flow != null && !IsBusy && Flow.TryNightfall(0, true);
+        }
+
+        /// <summary>ClueJournal (Phase 9) reports the clue count; night falls at the chapter's required count.</summary>
+        public bool ReportClues(int foundClues)
+        {
+            return Flow != null && !IsBusy && Flow.TryNightfall(foundClues, false);
+        }
+
+        /// <summary>Placeholder triggers and the debug menu: the next step of the chapter.</summary>
+        public void Advance()
+        {
+            if (Flow == null) return;
+            if (_ending != null)
+            {
+                StopCoroutine(_ending);
+                _ending = null;
+                Flow.CompleteEnding();
+                return;
+            }
+            Flow.Advance();
+        }
+
+        /// <summary>Finds spawn points, dressing, zones and doors again (after the level was changed at runtime).</summary>
+        public void CollectSceneObjects()
+        {
+            Collect(_spawnPoints);
+            Collect(_dressing);
+            Collect(_zones);
+            Collect(_doors);
+        }
+
+        private void OnChapterStarted(ChapterInfo info)
+        {
+            StopRunning();
+            ApplyLighting(info.FirstPhase == DayPhase.Day ? _day : _night);
+            PlacePlayer(info.Number);
+            ApplyWorld(info.Number, info.FirstPhase);
+            ChapterCardRequested?.Invoke(info);
+            Debug.Log("[Ashes Flow] " + info.Heading + " · " + info.FirstPhase);
+        }
+
+        private void OnPhaseChanged(DayPhase old, DayPhase phase)
+        {
+            ChapterFlow flow = Flow;
+            if (flow == null) return;
+            ApplyWorld(flow.Chapter, phase);
+            if (old == DayPhase.Day && phase != DayPhase.Day)
+            {
+                if (_bell != null) _bell.Play();
+                if (_fade != null) StopCoroutine(_fade);
+                _fade = StartCoroutine(FadeToNight());
+            }
+            if (phase == DayPhase.Ending)
+            {
+                if (_ending != null) StopCoroutine(_ending);
+                _ending = StartCoroutine(PlayEnding());
+            }
+            if (old != phase) Debug.Log("[Ashes Flow] Chapter " + flow.Chapter + ": " + old + " → " + phase);
+        }
+
+        private void OnSceneFinished(string sceneId, SceneOutcome outcome)
+        {
+            ChapterFlow flow = Flow;
+            if (flow == null || !flow.IsRunning) return;
+            if (outcome == SceneOutcome.Caught)
+            {
+                _game.RestartChapter();
+                return;
+            }
+            if (outcome == SceneOutcome.Resolved || outcome == SceneOutcome.ForcedClose)
+            {
+                flow.CompleteKeyScene(sceneId);
+            }
+        }
+
+        private IEnumerator FadeToNight()
+        {
+            for (float time = 0f; time < _fadeSeconds; time += Time.deltaTime)
+            {
+                ApplyLighting(LightingPreset.Lerp(_day, _night, LightingPreset.Ease(time / _fadeSeconds)));
+                yield return null;
+            }
+            ApplyLighting(_night);
+            _fade = null;
+        }
+
+        private IEnumerator PlayEnding()
+        {
+            // Sahra reads the closing line and leaves the conversation first.
+            while (ConversationController.AnyOpen) yield return null;
+            // The real in-engine ending (Timeline cutscene) replaces this wait in Phase 12.
+            yield return new WaitForSeconds(_endingSeconds);
+            _ending = null;
+            Flow?.CompleteEnding();
+        }
+
+        private void StopRunning()
+        {
+            if (_fade != null) StopCoroutine(_fade);
+            if (_ending != null) StopCoroutine(_ending);
+            _fade = null;
+            _ending = null;
+        }
+
+        private void PlacePlayer(int chapter)
+        {
+            if (_player == null) return;
+            PlayerSpawnPoint spawn = PlayerSpawnPoint.For(chapter);
+            if (spawn != null) spawn.Place(_player.transform);
+        }
+
+        private void ApplyWorld(int chapter, DayPhase phase)
+        {
+            var byCharacter = new Dictionary<GameObject, List<NPCSpawnPoint>>();
+            foreach (NPCSpawnPoint point in _spawnPoints)
+            {
+                if (point == null || point.Character == null) continue;
+                if (!byCharacter.TryGetValue(point.Character, out List<NPCSpawnPoint> list)) byCharacter[point.Character] = list = new List<NPCSpawnPoint>();
+                list.Add(point);
+            }
+            foreach (KeyValuePair<GameObject, List<NPCSpawnPoint>> pair in byCharacter)
+            {
+                NPCSpawnPoint best = ChapterRules.Pick(pair.Value, chapter, phase);
+                if (best != null) best.Place();
+                else pair.Key.SetActive(false);
+            }
+            foreach (ChapterDressing item in _dressing) if (item != null) item.Apply(chapter, phase);
+            foreach (RestrictedZone zone in _zones) if (zone != null) zone.Apply(chapter, phase);
+            foreach (LockedDoor door in _doors) if (door != null) door.Apply(chapter);
+
+            ChapterFlow flow = Flow;
+            Goal = flow != null ? flow.GoalLine() : "";
+            TimeTag = flow != null ? flow.TimeTag() : "";
+            GoalChanged?.Invoke(Goal, TimeTag);
+            PhaseShown?.Invoke(phase);
+        }
+
+        private void ApplyLighting(LightingPreset preset)
+        {
+            if (_sun != null)
+            {
+                _sun.color = preset.SunColor;
+                _sun.intensity = preset.SunIntensity;
+                _sun.transform.rotation = Quaternion.Euler(preset.SunEuler);
+            }
+            if (RenderSettings.ambientMode == AmbientMode.Skybox)
+            {
+                RenderSettings.ambientIntensity = preset.AmbientIntensity;
+            }
+            else
+            {
+                RenderSettings.ambientSkyColor = preset.AmbientSky;
+                RenderSettings.ambientEquatorColor = preset.AmbientEquator;
+                RenderSettings.ambientGroundColor = preset.AmbientGround;
+                RenderSettings.ambientLight = preset.AmbientSky;
+            }
+            RenderSettings.fogColor = preset.FogColor;
+            if (preset.Skybox != null && RenderSettings.skybox != preset.Skybox)
+            {
+                RenderSettings.skybox = preset.Skybox;
+                DynamicGI.UpdateEnvironment();
+            }
+            if (_nightVolume != null) _nightVolume.weight = preset.NightVolumeWeight;
+        }
+
+        private LightingPreset CaptureScene(LightingPreset fallback)
+        {
+            LightingPreset preset = fallback;
+            if (_sun != null)
+            {
+                preset.SunColor = _sun.color;
+                preset.SunIntensity = _sun.intensity;
+                preset.SunEuler = _sun.transform.rotation.eulerAngles;
+            }
+            preset.AmbientSky = RenderSettings.ambientMode == AmbientMode.Flat ? RenderSettings.ambientLight : RenderSettings.ambientSkyColor;
+            preset.AmbientEquator = RenderSettings.ambientEquatorColor;
+            preset.AmbientGround = RenderSettings.ambientGroundColor;
+            preset.AmbientIntensity = RenderSettings.ambientIntensity;
+            preset.FogColor = RenderSettings.fogColor;
+            preset.Skybox = RenderSettings.skybox;
+            preset.NightVolumeWeight = 0f;
+            if (_night.Skybox == null) _night.Skybox = RenderSettings.skybox;
+            return preset;
+        }
+
+        private static Light FindDirectionalLight()
+        {
+            foreach (Light light in FindObjectsByType<Light>(FindObjectsSortMode.None))
+            {
+                if (light.type == LightType.Directional) return light;
+            }
+            return null;
+        }
+
+        private static void Collect<T>(List<T> list) where T : Component
+        {
+            list.Clear();
+            list.AddRange(FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID));
+        }
+    }
+}

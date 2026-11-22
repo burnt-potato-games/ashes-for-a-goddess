@@ -1,0 +1,129 @@
+// AI-assisted: Claude Code, 22.11.2026, Play Mode run of one chapter: spawns and dressing per phase, nightfall fade, ending → Chapter 2, checkpoint and Continue (Phase 8). Reviewed by: pending.
+using System.Collections;
+using System.IO;
+using Ashes.Core;
+using Ashes.Level;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Ashes.Tests
+{
+    public class DayNightPlayModeTests
+    {
+        private string _folder;
+        private GameObject _root;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _folder = Path.Combine(Path.GetTempPath(), "AshesFlowTests_" + System.Guid.NewGuid().ToString("N"));
+            _root = new GameObject("FlowTestRoot");
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (DayNightManager.Instance != null) Object.Destroy(DayNightManager.Instance.gameObject);
+            if (GameManager.Instance != null) Object.Destroy(GameManager.Instance.gameObject);
+            Object.Destroy(_root);
+            if (Directory.Exists(_folder)) Directory.Delete(_folder, true);
+        }
+
+        [UnityTest]
+        public IEnumerator Chapter1_DayToNightToNextChapter_SavesAndContinues()
+        {
+            var zafir = new GameObject("Zafir");
+            zafir.transform.SetParent(_root.transform);
+            NPCSpawnPoint dayPoint = Point("Zafir_Ch1_Day", zafir, new Vector3(0f, 0f, 5f), 1, 1, DayPhaseMask.Day);
+            NPCSpawnPoint nightPoint = Point("Zafir_Ch1_Night", zafir, new Vector3(10f, 0f, 5f), 1, 1, DayPhaseMask.Night | DayPhaseMask.KeyScene);
+
+            var lanterns = new GameObject("NightLanterns");
+            lanterns.transform.SetParent(_root.transform);
+            var lantern = new GameObject("Lantern");
+            lantern.transform.SetParent(lanterns.transform);
+            lanterns.AddComponent<ChapterDressing>().Configure(0, 0, DayPhaseMask.Night | DayPhaseMask.KeyScene);
+
+            var sunGo = new GameObject("Sun");
+            sunGo.transform.SetParent(_root.transform);
+            Light sun = sunGo.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.intensity = 1.5f;
+
+            var gm = new GameObject("P_GameManager").AddComponent<GameManager>();
+            gm.Mode = StartMode.WaitForTitle;
+            gm.UseSaveFolder(_folder);
+            var manager = new GameObject("DayNight").AddComponent<DayNightManager>();
+            yield return null; // Start
+
+            string goal = "";
+            manager.GoalChanged += (g, _) => goal = g;
+            gm.NewGame();
+            Assert.AreEqual(1, gm.Flow.Chapter);
+            Assert.AreEqual(DayPhase.Day, gm.Flow.Phase);
+            Assert.AreEqual(dayPoint.transform.position, zafir.transform.position);
+            Assert.IsFalse(lantern.activeSelf, "night lanterns are off by day");
+            Assert.AreEqual("Why does the other dancer carry a blade?", goal);
+            Assert.IsTrue(gm.HasSave, "checkpoint written at chapter start");
+
+            Assert.IsTrue(manager.GoToPerform());
+            Assert.AreEqual(DayPhase.Night, gm.Flow.Phase);
+            Assert.AreEqual(nightPoint.transform.position, zafir.transform.position);
+            Assert.IsTrue(lantern.activeSelf);
+            Assert.AreEqual("Perform in the Throne Hall", goal);
+            Assert.IsTrue(manager.IsBusy, "the light fades");
+            float start = Time.time;
+            while (manager.IsBusy && Time.time - start < 10f) yield return null;
+            Assert.IsFalse(manager.IsBusy);
+            Assert.Less(sun.intensity, 0.5f, "night light");
+
+            manager.Advance(); // the dance (Phase 11 placeholder)
+            Assert.AreEqual(DayPhase.KeyScene, gm.Flow.Phase);
+            manager.Advance(); // the key scene resolved
+            Assert.AreEqual(DayPhase.Ending, gm.Flow.Phase);
+            start = Time.time;
+            while (gm.Flow.Chapter == 1 && Time.time - start < 10f) yield return null;
+            Assert.AreEqual(2, gm.Flow.Chapter);
+            Assert.AreEqual(DayPhase.Day, gm.Flow.Phase);
+            Assert.IsFalse(zafir.activeSelf, "Zafir has no Chapter 2 spawn point yet, so he is hidden");
+            Assert.Greater(sun.intensity, 1f, "day light again");
+
+            // Quit and Continue: a fresh flow starts at the Chapter 2 checkpoint.
+            gm.Flow.StartChapter(5);
+            Assert.IsTrue(gm.Continue());
+            Assert.AreEqual(5, gm.Flow.Chapter, "Continue reads the last checkpoint (Chapter 5 was just saved)");
+            var saves = new SaveSystem(_folder);
+            Assert.IsTrue(saves.TryLoad(out AshesSaveData data));
+            Assert.AreEqual(5, data.Chapter);
+        }
+
+        [UnityTest]
+        public IEnumerator Caught_RestoresTheCheckpointState()
+        {
+            var gm = new GameObject("P_GameManager").AddComponent<GameManager>();
+            gm.Mode = StartMode.WaitForTitle;
+            gm.UseSaveFolder(_folder);
+            new GameObject("DayNight").AddComponent<DayNightManager>();
+            yield return null;
+
+            gm.NewGame();
+            gm.SetFlag("knife_taken");
+            gm.Flow.TryNightfall(0, true);
+            gm.State.FoundClues.Add("ch1_found_after_checkpoint");
+            gm.RestartChapter();
+            Assert.AreEqual(DayPhase.Day, gm.Flow.Phase);
+            Assert.IsFalse(gm.State.FoundClues.Contains("ch1_found_after_checkpoint"));
+            Assert.IsFalse(gm.HasFlag("knife_taken"), "flags set after the checkpoint are gone too");
+        }
+
+        private NPCSpawnPoint Point(string name, GameObject character, Vector3 position, int from, int to, DayPhaseMask phases)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(_root.transform);
+            go.transform.position = position;
+            NPCSpawnPoint point = go.AddComponent<NPCSpawnPoint>();
+            point.Configure(character, from, to, phases);
+            return point;
+        }
+    }
+}

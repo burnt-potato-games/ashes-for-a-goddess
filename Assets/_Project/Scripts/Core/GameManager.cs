@@ -1,0 +1,205 @@
+// AI-assisted: Claude Code, 22.11.2026, persistent game state: chapter flow, checkpoint save at chapter start, New Game / Continue / restart (Phase 8). Reviewed by: pending.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Ashes.Core
+{
+    /// <summary>How the game starts when a scene is played directly in the editor.</summary>
+    public enum StartMode
+    {
+        /// <summary>Wait for the title screen (New Game / Continue).</summary>
+        WaitForTitle,
+
+        /// <summary>Continue from the checkpoint if there is one, else a new game (play Palace directly).</summary>
+        ContinueOrNewGame,
+
+        /// <summary>Always start Chapter 1 (the old save is kept until the first checkpoint).</summary>
+        NewGame,
+    }
+
+    /// <summary>
+    /// The persistent object (P_GameManager, DontDestroyOnLoad). Owns the ChapterFlow and the save data;
+    /// writes the checkpoint at the start of every chapter. DayNightManager in the Palace scene shows the flow.
+    /// Values, clues and memories are added to State by their systems (Phase 9 ClueJournal, NPCBrain).
+    /// </summary>
+    [DefaultExecutionOrder(-100)]
+    public class GameManager : MonoBehaviour
+    {
+        [SerializeField] private StartMode _startMode = StartMode.ContinueOrNewGame;
+
+        [Tooltip("Chapter for a new game (1 normally; another number to test a later chapter).")]
+        [SerializeField, Range(1, 7)] private int _newGameChapter = 1;
+
+        [Tooltip("Write the checkpoint at each chapter start (off for throwaway tests).")]
+        [SerializeField] private bool _saveCheckpoints = true;
+
+        [Tooltip("Chapter facts until SO_Chapters exists; empty = the defaults from level-design.md.")]
+        [SerializeField] private List<ChapterInfo> _chapters = new List<ChapterInfo>();
+
+        private SaveSystem _saveSystem;
+        private string _saveFolder;
+
+        /// <summary>The one GameManager; null before the first scene with P_GameManager loaded.</summary>
+        public static GameManager Instance { get; private set; }
+
+        public ChapterFlow Flow { get; private set; }
+
+        /// <summary>The live state of this run; copied into the checkpoint at each chapter start.</summary>
+        public AshesSaveData State { get; private set; } = new AshesSaveData();
+
+        /// <summary>The state as it was at the last chapter start (restored on Caught).</summary>
+        public AshesSaveData Checkpoint { get; private set; }
+
+        public SaveSystem Saves => _saveSystem ??= new SaveSystem(string.IsNullOrEmpty(_saveFolder) ? Application.persistentDataPath : _saveFolder);
+
+        /// <summary>How the game starts in Start (set before the first frame, e.g. by Play Mode tests).</summary>
+        public StartMode Mode
+        {
+            get => _startMode;
+            set => _startMode = value;
+        }
+
+        /// <summary>Tests: write the save into another folder instead of Application.persistentDataPath.</summary>
+        public void UseSaveFolder(string folder)
+        {
+            _saveFolder = folder;
+            _saveSystem = null;
+        }
+
+        public bool HasSave => Saves.HasSave;
+
+        /// <summary>New game or Continue started (the Palace scene can now show the chapter).</summary>
+        public event Action GameStarted;
+
+        /// <summary>A checkpoint was written for this chapter.</summary>
+        public event Action<int> CheckpointSaved;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+            if (transform.parent == null) DontDestroyOnLoad(gameObject);
+            Flow = new ChapterFlow(_chapters.Count > 0 ? _chapters : null);
+            Flow.ChapterStarted += OnChapterStarted;
+            Flow.Finished += OnFinished;
+        }
+
+        private void Start()
+        {
+            if (Flow.IsRunning) return;
+            switch (_startMode)
+            {
+                case StartMode.ContinueOrNewGame:
+                    if (!Continue()) NewGame();
+                    break;
+                case StartMode.NewGame:
+                    NewGame();
+                    break;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance != this) return;
+            Flow.ChapterStarted -= OnChapterStarted;
+            Flow.Finished -= OnFinished;
+            Instance = null;
+        }
+
+        /// <summary>Title screen: New Game. Starts the first chapter with an empty state.</summary>
+        public void NewGame()
+        {
+            State = new AshesSaveData();
+            Flow.StartChapter(_newGameChapter);
+            GameStarted?.Invoke();
+        }
+
+        /// <summary>Title screen: Continue. Returns false when there is no readable save.</summary>
+        public bool Continue()
+        {
+            if (!Saves.TryLoad(out AshesSaveData data))
+            {
+                if (Saves.HasSave) Debug.LogWarning("[Ashes Save] " + Saves.LastError);
+                return false;
+            }
+            State = data;
+            if (data.Chapter > Flow.LastChapter)
+            {
+                Debug.Log("[Ashes Save] The save is after the last chapter (Epilogue); starting Chapter " + Flow.LastChapter + " again.");
+                State.Chapter = Flow.LastChapter;
+            }
+            Flow.StartChapter(State.Chapter);
+            GameStarted?.Invoke();
+            return true;
+        }
+
+        /// <summary>
+        /// Title screen: loads the scene (the Palace), then Continue (or New Game when there is no save).
+        /// Runs on this persistent object, so it survives the title scene being unloaded; the chapter starts
+        /// after the load, so the scene's DayNightManager hears ChapterStarted.
+        /// </summary>
+        public void StartInScene(string sceneName, bool continueGame)
+        {
+            StartCoroutine(LoadThenStart(sceneName, continueGame));
+        }
+
+        private IEnumerator LoadThenStart(string sceneName, bool continueGame)
+        {
+            AsyncOperation load = SceneManager.LoadSceneAsync(sceneName);
+            while (load != null && !load.isDone) yield return null;
+            if (!continueGame || !Continue()) NewGame();
+        }
+
+        /// <summary>Caught or a failed tail: back to this chapter's checkpoint with the state it had then.</summary>
+        public void RestartChapter()
+        {
+            if (Checkpoint != null) State = Checkpoint.Clone();
+            Flow.RestartChapter();
+        }
+
+        /// <summary>Removes the save file (debug menu).</summary>
+        public void DeleteSave()
+        {
+            Saves.Delete();
+            Debug.Log("[Ashes Save] Save deleted: " + Saves.FilePath);
+        }
+
+        public bool HasFlag(string flag) => State.StoryFlags.Contains(flag);
+
+        public void SetFlag(string flag)
+        {
+            if (!string.IsNullOrEmpty(flag) && !State.StoryFlags.Contains(flag)) State.StoryFlags.Add(flag);
+        }
+
+        private void OnChapterStarted(ChapterInfo info)
+        {
+            State.Chapter = info.Number;
+            Checkpoint = State.Clone();
+            if (!_saveCheckpoints) return;
+            try
+            {
+                Saves.Save(State);
+                Debug.Log("[Ashes Save] Checkpoint: Chapter " + info.Number + " → " + Saves.FilePath);
+                CheckpointSaved?.Invoke(info.Number);
+            }
+            catch (Exception e) when (e is System.IO.IOException || e is UnauthorizedAccessException)
+            {
+                Debug.LogWarning("[Ashes Save] Could not write the checkpoint: " + e.Message);
+            }
+        }
+
+        private void OnFinished()
+        {
+            State.Chapter = ChapterDefaults.Epilogue;
+            if (_saveCheckpoints) Saves.Save(State);
+            Debug.Log("[Ashes Flow] Chapter " + Flow.LastChapter + " finished: the Epilogue comes next.");
+        }
+    }
+}

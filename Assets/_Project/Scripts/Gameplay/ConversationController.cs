@@ -1,5 +1,7 @@
-// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026). Reviewed by: pending.
+using System;
 using System.Collections.Generic;
+using Ashes.Core;
 using Ashes.Data;
 using Ashes.Dialogue;
 using Ashes.Player;
@@ -38,6 +40,12 @@ namespace Ashes.Gameplay
         private LocalModelService _service;
         private LocalModelService _clientService;
 
+        /// <summary>A conversation scene ended (scene id, outcome); DayNightManager ends the key scene phase on it.</summary>
+        public static event Action<string, SceneOutcome> SceneFinished;
+
+        /// <summary>True while any conversation screen is open (the chapter ending waits for it).</summary>
+        public static bool AnyOpen { get; private set; }
+
         // One brain per character for this play session, so values carry over between talks (GameManager later).
         private readonly Dictionary<string, NPCBrain> _brains = new Dictionary<string, NPCBrain>(System.StringComparer.OrdinalIgnoreCase);
         private readonly FirstWordsLog _firstWords = new FirstWordsLog();
@@ -52,6 +60,7 @@ namespace Ashes.Gameplay
         {
             TalkableNPC.SceneStarted -= OnSceneStarted;
             if (_view != null) _view.Closed -= Close;
+            if (_npc != null) AnyOpen = false;
         }
 
         private void OnSceneStarted(TalkableNPC npc)
@@ -78,13 +87,20 @@ namespace Ashes.Gameplay
             _director = new SceneDirector(Client(), card, scene, _loreBible != null ? _loreBible.Text : "", _clues != null ? _clues.Rows : null,
                 brain, _offlineTrees != null ? _offlineTrees.ForScene(scene.Id) : null);
             SceneDirector director = _director;
-            director.SceneEnded += outcome => Debug.Log("[Ashes Talk] Scene " + scene.Id + " ended: " + outcome + ", turns " + director.TurnsUsed +
-                                                         ", beats " + string.Join(", ", director.BeatsMet) + ", values " + ValuesText(brain));
+            director.SceneEnded += outcome =>
+            {
+                Debug.Log("[Ashes Talk] Scene " + scene.Id + " ended: " + outcome + ", turns " + director.TurnsUsed +
+                          ", beats " + string.Join(", ", director.BeatsMet) + ", values " + ValuesText(brain));
+                SceneFinished?.Invoke(scene.Id, outcome);
+            };
             director.StateChanged += state => Debug.Log("[Ashes Talk] Director: " + state);
             director.ThresholdReached += id => Debug.Log("[Ashes Talk] Unlocked: " + id);
             director.ReplyReady += OnReplyReady;
             SetPlayerInConversation(true);
-            _view.Show(_director, _chapterTitle, _chapterGoal);
+            AnyOpen = true;
+            ChapterFlow flow = GameManager.Instance != null ? GameManager.Instance.Flow : null;
+            bool running = flow != null && flow.IsRunning;
+            _view.Show(_director, running ? flow.Info.Heading : _chapterTitle, running ? flow.Info.Question : _chapterGoal);
             _service = LocalModelService.Instance;
             if (_service != null)
             {
@@ -125,6 +141,7 @@ namespace Ashes.Gameplay
             _npc = null;
             _director = null;
             SetPlayerInConversation(false);
+            AnyOpen = false;
             npc.EndScene();
         }
 
