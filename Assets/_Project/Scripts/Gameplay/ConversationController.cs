@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026; clues into the Rumor Journal, key scene gate: Phase 9, 23.11.2026; one talk per day with a repeat line: Phase 9 fix, 23.11.2026; AnyOpenChanged for the HUD, side characters' clues only from written lines, chapter intro (Nura first) and clue questions locked until then: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026; clues into the Rumor Journal, key scene gate: Phase 9, 23.11.2026; one talk per day with a repeat line: Phase 9 fix, 23.11.2026; AnyOpenChanged for the HUD, side characters' clues only from written lines, chapter intro (Nura first) and clue questions locked until then: Phase 9 playtest fix, 23.11.2026; a short line for characters without a scene yet: 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -86,6 +86,14 @@ namespace Ashes.Gameplay
             }
             CharacterCard card = _characters != null ? _characters.Find(npc.CharacterId) : null;
             SceneCard scene = _scenes != null ? _scenes.Find(npc.SceneId) : null;
+            if (scene == null && !string.IsNullOrWhiteSpace(npc.UnavailableLine))
+            {
+                // No scene with this character yet (Vashir in Chapter 1): one short line, no conversation.
+                Debug.Log("[Ashes Talk] " + npc.DisplayName + " (no scene yet): " + npc.UnavailableLine);
+                ToastView.Show(npc.DisplayName + ": " + npc.UnavailableLine);
+                npc.EndScene();
+                return;
+            }
             if (card == null || scene == null || _view == null)
             {
                 Debug.LogWarning("[Ashes Talk] No card or scene for " + npc.CharacterId + " / " + npc.SceneId + "; run Ashes > Data > Import.");
