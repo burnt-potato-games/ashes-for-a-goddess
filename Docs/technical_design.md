@@ -283,7 +283,7 @@ Text entry uses a TextMeshPro Input Field; the Exploration map is disabled while
 
 ## 8. Save & Progress
 - **What is saved:** current chapter (checkpoint), relationship values, found clues, memories, the stored player line per chapter (for Chapter 7), the Chapter 2 hiding place (for the closing line), settings (text speed, volume, AI mode). The full conversation log is kept for the current chapter only (*proposed*).
-- **When:** at the start of each chapter (checkpoint, Figure 3 "Next chapter: save").
+- **When:** at the start of each chapter (checkpoint, Figure 3 "Next chapter: save") and each time a clue is found (Merve 23.11.2026: Continue keeps the day's clues; Caught still restarts from the chapter-start checkpoint).
 - **Class:** `SaveSystem` writes `AshesSaveData` as JSON (Newtonsoft Json) to `Application.persistentDataPath/save.json`; settings in a separate `settings.json` **(derived)**.
 
 ---
