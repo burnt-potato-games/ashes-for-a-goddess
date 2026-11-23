@@ -56,3 +56,131 @@ MonoBehaviour:
     - Dancers aren't allowed knives. Who are you?
     - What are you doing out here so late?
     - Keep my secret and I'll keep yours.
+  - Id: Ch1_NuraDay
+    Chapter: 1
+    Place: Dancers' Quarters
+    Time: Day, Chapter 1; full moon; 30 nights to the festival
+    GoalText: Sahra, the new dancer from the Lantern House, comes to you on her first
+      day. Size her up, gossip, and trade a secret for a secret. Give your clues
+      only as the hints say.
+    Facts: Sahra arrived today and dances tonight in the Throne Hall for the first
+      time.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Nura
+    Opener: Where did you learn to dance like that? I know every dancer in this city,
+      and I've never seen you. New, are you?
+    ClosingFull: Go and stretch. Tonight the king is watching, and so am I.
+    ClosingWeaker: Enough chatter. Rehearsal doesn't wait for new girls.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - What can you tell me about Zafir?
+    - Who leads the dances here?
+    - What does the king like to see?
+  - Id: Ch1_OmarDay
+    Chapter: 1
+    Place: Throne Hall
+    Time: Day, Chapter 1; full moon; 30 nights to the festival
+    GoalText: Sahra, the new dancer, speaks to you while you set out the wine for
+      tonight. Be polite and brief, warm up if she is kind. Give your clue only as
+      the hint says.
+    Facts: The court gathers in the Throne Hall tonight for the dance.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Omar
+    Opener: Forgive me, the wine must be ready before the court comes. Did you need
+      something?
+    ClosingFull: Thank you for the kindness. Few here offer it.
+    ClosingWeaker: I should get back to the wine, before someone notices.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Can I help you carry that?
+    - Have you seen anything odd at night?
+    - What do the nobles talk about?
+  - Id: Ch1_TariqDay
+    Chapter: 1
+    Place: Garden of Dusk, by the fountain
+    Time: Day, Chapter 1; full moon; 30 nights to the festival
+    GoalText: Sahra, the new dancer, finds you off duty by the fountain. Grumble,
+      and sell gossip only for a price. Give your clue only as the hint says.
+    Facts: The garden guard walks his route around the fountain.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Tariq
+    Opener: Another dancer. You're not supposed to be out here, you know. Unless
+      you've got something for me.
+    ClosingFull: Off with you, then. And you never saw me.
+    ClosingWeaker: Shift bell's about to ring. Go bother someone else.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - What do you know about the other dancer, Zafir?
+    - What would you want for a bit of gossip?
+    - When do the guards change shifts?
+  - Id: Ch1_IdrisDay
+    Chapter: 1
+    Place: Guard Post
+    Time: Day, Chapter 1; full moon; 30 nights to the festival
+    GoalText: Sahra, the new dancer, wanders to the Guard Post. Be short, formal
+      and suspicious; send dancers back where they belong.
+    Facts: Captain Idris sets the patrols and keeps the key to the City Gate.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Idris
+    Opener: Dancers walk. They don't run, and they don't wander. What are you doing
+      at my post?
+    ClosingFull: Hm. At least one of you knows the rules.
+    ClosingWeaker: Back to your quarters. Now.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - I'm new here. I got lost.
+    - Who is allowed near the King's Chamber?
+    - Are the guards always this strict?
+  - Id: Ch1_IlyasDay
+    Chapter: 1
+    Place: Rooftop Terrace
+    Time: Day, Chapter 1; full moon; 30 nights to the festival
+    GoalText: Sahra, the new dancer, finds you praying on the Rooftop Terrace. Bless
+      her, speak of the faith, and let a small worry slip.
+    Facts: The sun has paled for years; the festival is 30 nights away.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Ilyas
+    Opener: May she rise, child. Have you come to pray, or only to look at the sky?
+    ClosingFull: Go with her light, child. May she rise.
+    ClosingWeaker: The dusk bell will ring soon. I must go to the temple.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Do the fires really help the sun?
+    - What happens at the festival?
+    - Will you bless me before I dance?
+  - Id: Ch1_AishaDay
+    Chapter: 1
+    Place: Dancers' Quarters
+    Time: Day, Chapter 1; full moon; 30 nights to the festival
+    GoalText: Sahra, the new dancer, speaks to you in the Dancers' Quarters. Be sweet
+      if anyone can hear and sharp when you are alone with her.
+    Facts: Aisha was the king's favorite this year until he sent her away.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Aisha
+    Opener: Oh, the new one from the Lantern House. Everyone's talking about you.
+      Don't let it go to your head.
+    ClosingFull: Good luck tonight. You'll need it.
+    ClosingWeaker: I have better things to do than babysit you.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Why does everyone stare at me?
+    - What is the king like?
+    - Do you know Zafir well?
