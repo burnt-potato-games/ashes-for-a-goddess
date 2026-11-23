@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, persistent game state: chapter flow, checkpoint save at chapter start, New Game / Continue / restart (Phase 8; ClueJournal kept in the save state, saved on each new clue: Phase 9, 23.11.2026; spent day conversations: Phase 9 fix, 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, persistent game state: chapter flow, checkpoint save at chapter start, New Game / Continue / restart (Phase 8; ClueJournal kept in the save state, saved on each new clue: Phase 9, 23.11.2026; spent day conversations: Phase 9 fix, 23.11.2026; editor Start Fresh On Play, chapter intro: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -69,6 +69,12 @@ namespace Ashes.Core
             set => _startMode = value;
         }
 
+        /// <summary>
+        /// Editor only (set by the Ashes > Debug > Flow > Start Fresh On Play menu from EditorPrefs): a level played
+        /// directly starts a new game instead of continuing the save. Ignored in builds.
+        /// </summary>
+        public static bool StartFreshInEditor { get; set; }
+
         /// <summary>Tests: write the save into another folder instead of Application.persistentDataPath.</summary>
         public void UseSaveFolder(string folder)
         {
@@ -106,7 +112,14 @@ namespace Ashes.Core
             switch (_startMode)
             {
                 case StartMode.ContinueOrNewGame:
-                    if (!Continue()) NewGame();
+                    // Editor only: Ashes > Debug > Flow > Start Fresh On Play (on by default) starts every Play at the
+                    // Chapter 1 morning, so a tester is not stuck in yesterday's save. Builds and the Title's Continue are unchanged.
+                    if (Application.isEditor && StartFreshInEditor)
+                    {
+                        Debug.Log("[Ashes Save] Start Fresh On Play is on: new game (the save is ignored and overwritten).");
+                        NewGame();
+                    }
+                    else if (!Continue()) NewGame();
                     break;
                 case StartMode.NewGame:
                     NewGame();
@@ -207,6 +220,26 @@ namespace Ashes.Core
             if (State.SpentScenes.Contains(sceneId)) return;
             State.SpentScenes.Add(sceneId);
             if (_saveCheckpoints && Flow.IsRunning) TrySave();
+        }
+
+        /// <summary>
+        /// True by day while the chapter's intro conversation has not been held yet (Chapter 1: meet Nura first).
+        /// The goal line shows the intro goal, and the other characters keep their clue questions back.
+        /// </summary>
+        public bool IntroPending => Flow != null && Flow.IsRunning && Flow.Phase == DayPhase.Day && Flow.Info.HasIntro && !HasFlag(Flow.Info.IntroFlag);
+
+        /// <summary>The intro conversation closed: the chapter question opens (goal line, toast, clue questions).</summary>
+        public event Action<ChapterInfo> IntroCompleted;
+
+        /// <summary>Ends the intro (saved as a story flag, so Continue keeps it; New Game and Caught bring it back).</summary>
+        public void CompleteIntro()
+        {
+            if (!IntroPending) return;
+            ChapterInfo info = Flow.Info;
+            SetFlag(info.IntroFlag);
+            if (_saveCheckpoints) TrySave();
+            Debug.Log("[Ashes Flow] Intro done: Chapter " + info.Number + " question \"" + info.Question + "\"");
+            IntroCompleted?.Invoke(info);
         }
 
         public bool HasFlag(string flag) => State.StoryFlags.Contains(flag);

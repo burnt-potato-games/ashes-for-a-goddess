@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, shows the chapter flow in the Palace: spawns, dressing, restricted rooms, locked doors, nightfall bell and light fade, ending → next chapter (Phase 8; night falls when the journal reaches the required clues: Phase 9, 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, shows the chapter flow in the Palace: spawns, dressing, restricted rooms, locked doors, nightfall bell and light fade, ending → next chapter (Phase 8; night falls when the journal reaches the required clues: Phase 9, 23.11.2026; intro goal before the chapter question: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -95,6 +95,7 @@ namespace Ashes.Core
             _game.Flow.PhaseChanged += OnPhaseChanged;
             ConversationController.SceneFinished += OnSceneFinished;
             _game.Journal.ClueAdded += OnClueAdded;
+            _game.IntroCompleted += OnIntroCompleted;
             if (_game.Flow.IsRunning) OnChapterStarted(_game.Flow.Info);
         }
 
@@ -104,6 +105,7 @@ namespace Ashes.Core
             ConversationController.SceneFinished -= OnSceneFinished;
             if (_game == null || _game.Flow == null) return;
             _game.Journal.ClueAdded -= OnClueAdded;
+            _game.IntroCompleted -= OnIntroCompleted;
             _game.Flow.ChapterStarted -= OnChapterStarted;
             _game.Flow.PhaseChanged -= OnPhaseChanged;
         }
@@ -182,6 +184,16 @@ namespace Ashes.Core
                 _ending = StartCoroutine(PlayEnding());
             }
             if (old != phase) Debug.Log("[Ashes Flow] Chapter " + flow.Chapter + ": " + old + " → " + phase);
+        }
+
+        // The intro conversation closed: the goal line switches from the intro goal to the chapter question.
+        private void OnIntroCompleted(ChapterInfo info)
+        {
+            ChapterFlow flow = Flow;
+            if (flow == null) return;
+            Goal = flow.GoalLine(_game != null && _game.IntroPending);
+            TimeTag = flow.TimeTag();
+            GoalChanged?.Invoke(Goal, TimeTag);
         }
 
         // Night falls by itself at the required count, after the conversation that gave the clue is closed.
@@ -274,7 +286,7 @@ namespace Ashes.Core
             foreach (LockedDoor door in _doors) if (door != null) door.Apply(chapter);
 
             ChapterFlow flow = Flow;
-            Goal = flow != null ? flow.GoalLine() : "";
+            Goal = flow != null ? flow.GoalLine(_game != null && _game.IntroPending) : "";
             TimeTag = flow != null ? flow.TimeTag() : "";
             GoalChanged?.Invoke(Goal, TimeTag);
             PhaseShown?.Invoke(phase);

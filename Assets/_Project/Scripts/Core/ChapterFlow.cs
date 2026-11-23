@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, plain C# chapter state machine: Day → Night → KeyScene → Ending → next chapter (Phase 8; nightfall needs the required clues: Phase 9, 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, plain C# chapter state machine: Day → Night → KeyScene → Ending → next chapter (Phase 8; nightfall needs the required clues: Phase 9, 23.11.2026; intro goal before the question: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 
@@ -151,13 +151,13 @@ namespace Ashes.Core
             }
         }
 
-        /// <summary>The goal line for the current phase.</summary>
-        public string GoalLine()
+        /// <summary>The goal line for the current phase; by day the intro goal while the intro is still to do.</summary>
+        public string GoalLine(bool introPending = false)
         {
             ChapterInfo info = Info;
             switch (Phase)
             {
-                case DayPhase.Day: return info.Question;
+                case DayPhase.Day: return introPending && info.HasIntro && !string.IsNullOrEmpty(info.IntroGoal) ? info.IntroGoal : info.Question;
                 case DayPhase.Night: return info.NightGoal;
                 case DayPhase.KeyScene: return info.Question;
                 default: return "";
