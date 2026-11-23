@@ -1,7 +1,8 @@
-// AI-assisted: Claude Code, 22.11.2026, persistent game state: chapter flow, checkpoint save at chapter start, New Game / Continue / restart (Phase 8). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, persistent game state: chapter flow, checkpoint save at chapter start, New Game / Continue / restart (Phase 8; ClueJournal kept in the save state: Phase 9, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Ashes.Data;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -36,6 +37,9 @@ namespace Ashes.Core
         [Tooltip("Write the checkpoint at each chapter start (off for throwaway tests).")]
         [SerializeField] private bool _saveCheckpoints = true;
 
+        [Tooltip("SO_Clues: the clues the Rumor Journal accepts.")]
+        [SerializeField] private ClueTable _clues;
+
         [Tooltip("Chapter facts until SO_Chapters exists; empty = the defaults from level-design.md.")]
         [SerializeField] private List<ChapterInfo> _chapters = new List<ChapterInfo>();
 
@@ -46,6 +50,9 @@ namespace Ashes.Core
         public static GameManager Instance { get; private set; }
 
         public ChapterFlow Flow { get; private set; }
+
+        /// <summary>The Rumor Journal's clues (saved in State.FoundClues).</summary>
+        public ClueJournal Journal { get; } = new ClueJournal();
 
         /// <summary>The live state of this run; copied into the checkpoint at each chapter start.</summary>
         public AshesSaveData State { get; private set; } = new AshesSaveData();
@@ -89,6 +96,8 @@ namespace Ashes.Core
             Flow = new ChapterFlow(_chapters.Count > 0 ? _chapters : null);
             Flow.ChapterStarted += OnChapterStarted;
             Flow.Finished += OnFinished;
+            if (_clues != null) Journal.SetCatalog(_clues.Rows);
+            Journal.ClueAdded += OnClueAdded;
         }
 
         private void Start()
@@ -110,6 +119,7 @@ namespace Ashes.Core
             if (Instance != this) return;
             Flow.ChapterStarted -= OnChapterStarted;
             Flow.Finished -= OnFinished;
+            Journal.ClueAdded -= OnClueAdded;
             Instance = null;
         }
 
@@ -117,6 +127,7 @@ namespace Ashes.Core
         public void NewGame()
         {
             State = new AshesSaveData();
+            Journal.Load(State.FoundClues);
             Flow.StartChapter(_newGameChapter);
             GameStarted?.Invoke();
         }
@@ -130,6 +141,7 @@ namespace Ashes.Core
                 return false;
             }
             State = data;
+            Journal.Load(State.FoundClues);
             if (data.Chapter > Flow.LastChapter)
             {
                 Debug.Log("[Ashes Save] The save is after the last chapter (Epilogue); starting Chapter " + Flow.LastChapter + " again.");
@@ -161,6 +173,7 @@ namespace Ashes.Core
         public void RestartChapter()
         {
             if (Checkpoint != null) State = Checkpoint.Clone();
+            Journal.Load(State.FoundClues);
             Flow.RestartChapter();
         }
 
@@ -169,6 +182,18 @@ namespace Ashes.Core
         {
             Saves.Delete();
             Debug.Log("[Ashes Save] Save deleted: " + Saves.FilePath);
+        }
+
+        /// <summary>Gives the journal the clue table when the scene has one and the prefab has none.</summary>
+        public void UseClues(ClueTable clues)
+        {
+            if (clues != null && !Journal.HasCatalog) Journal.SetCatalog(clues.Rows);
+        }
+
+        /// <summary>Adds a clue found in the current chapter; holder = the character who gave it (talk clues).</summary>
+        public ClueAddResult AddClue(string id, string holder = null)
+        {
+            return Journal.TryAdd(id, Flow.IsRunning ? Flow.Chapter : ChapterDefaults.FirstChapter, holder);
         }
 
         public bool HasFlag(string flag) => State.StoryFlags.Contains(flag);
@@ -193,6 +218,12 @@ namespace Ashes.Core
             {
                 Debug.LogWarning("[Ashes Save] Could not write the checkpoint: " + e.Message);
             }
+        }
+
+        private void OnClueAdded(ClueData clue)
+        {
+            if (!State.FoundClues.Contains(clue.Id)) State.FoundClues.Add(clue.Id);
+            Debug.Log("[Ashes Clue] " + clue.Id + " (" + Journal.CountIn(clue.Chapter) + " found in Chapter " + clue.Chapter + ")");
         }
 
         private void OnFinished()

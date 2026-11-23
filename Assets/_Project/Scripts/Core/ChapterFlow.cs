@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, plain C# chapter state machine: Day → Night → KeyScene → Ending → next chapter (Phase 8). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, plain C# chapter state machine: Day → Night → KeyScene → Ending → next chapter (Phase 8; nightfall needs the required clues: Phase 9, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 
@@ -72,13 +72,22 @@ namespace Ashes.Core
         }
 
         /// <summary>
-        /// Nightfall rule: only by day; when the required clues are found (if the chapter needs any)
-        /// or when the player chooses "Go to perform".
+        /// Nightfall rule (Phase 9): only by day and only once the required clues are found, so the key scene
+        /// is always open at night. Chapters that need clues fall by themselves at the required count;
+        /// chapters without (6, 7) wait for the player's "Go to perform".
         /// </summary>
         public static bool CanNightfall(DayPhase phase, int foundClues, int requiredClues, bool playerChose)
         {
-            if (phase != DayPhase.Day) return false;
-            return playerChose || (requiredClues > 0 && foundClues >= requiredClues);
+            if (phase != DayPhase.Day || foundClues < requiredClues) return false;
+            return playerChose || requiredClues > 0;
+        }
+
+        /// <summary>Debug menu and tests: night falls whatever the clues say.</summary>
+        public bool ForceNightfall()
+        {
+            if (!IsRunning || Phase != DayPhase.Day) return false;
+            MoveTo(After(DayPhase.Day));
+            return true;
         }
 
         /// <summary>Tries to end the day. Returns true when night fell.</summary>
@@ -135,7 +144,7 @@ namespace Ashes.Core
             }
             switch (Phase)
             {
-                case DayPhase.Day: TryNightfall(0, true); break;
+                case DayPhase.Day: ForceNightfall(); break;
                 case DayPhase.Night: CompleteNight(); break;
                 case DayPhase.KeyScene: CompleteKeyScene(Info.KeySceneId); break;
                 default: CompleteEnding(); break;

@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, Ashes > Debug > Flow menu to step the chapter flow in Play Mode and manage the save (Phase 8). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, Ashes > Debug > Flow menu to step the chapter flow in Play Mode and manage the save (Phase 8; Give Next Clue: Phase 9, 23.11.2026). Reviewed by: pending.
 using Ashes.Core;
 using UnityEditor;
 using UnityEngine;
@@ -19,7 +19,7 @@ namespace Ashes.EditorTools
         public static void Nightfall()
         {
             if (!Ready(out DayNightManager manager)) return;
-            if (!manager.GoToPerform()) Debug.Log("[Ashes Flow] Night can only fall by day.");
+            if (!manager.ForceNightfall()) Debug.Log("[Ashes Flow] Night can only fall by day.");
             Log();
         }
 
@@ -38,6 +38,22 @@ namespace Ashes.EditorTools
         [MenuItem("Ashes/Debug/Flow/Start Chapter 5")] public static void Chapter5() => Start(5);
         [MenuItem("Ashes/Debug/Flow/Start Chapter 6")] public static void Chapter6() => Start(6);
         [MenuItem("Ashes/Debug/Flow/Start Chapter 7")] public static void Chapter7() => Start(7);
+
+        [MenuItem("Ashes/Debug/Flow/Give Next Clue")]
+        public static void GiveClue()
+        {
+            if (!Ready(out _)) return;
+            GameManager game = GameManager.Instance;
+            foreach (var clue in game.Journal.CluesIn(game.Flow.Chapter))
+            {
+                if (game.Journal.Check(clue.Id, game.Flow.Chapter) == ClueAddResult.Added)
+                {
+                    game.AddClue(clue.Id);
+                    return;
+                }
+            }
+            Debug.Log("[Ashes Clue] No more clues to give in Chapter " + game.Flow.Chapter + (game.Journal.HasCatalog ? "." : " (the journal has no SO_Clues; run Ashes > Setup > Phase 9 Clues)."));
+        }
 
         [MenuItem("Ashes/Debug/Flow/Show Save File")]
         public static void ShowSave()

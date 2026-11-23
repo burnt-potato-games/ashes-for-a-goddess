@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026; clues into the Rumor Journal, key scene gate: Phase 9, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using Ashes.Core;
@@ -78,6 +78,17 @@ namespace Ashes.Gameplay
                 return;
             }
 
+            GameManager game = GameManager.Instance;
+            if (game != null) game.UseClues(_clues);
+            string refusal = KeySceneRefusal(game, npc, scene);
+            if (refusal != null)
+            {
+                Debug.Log("[Ashes Talk] " + npc.DisplayName + " refuses: " + refusal);
+                ToastView.Show(refusal);
+                npc.EndScene();
+                return;
+            }
+
             _npc = npc;
             if (!_brains.TryGetValue(card.Id, out NPCBrain brain))
             {
@@ -85,8 +96,14 @@ namespace Ashes.Gameplay
                 _brains[card.Id] = brain;
             }
             _director = new SceneDirector(Client(), card, scene, _loreBible != null ? _loreBible.Text : "", _clues != null ? _clues.Rows : null,
-                brain, _offlineTrees != null ? _offlineTrees.ForScene(scene.Id) : null);
+                brain, _offlineTrees != null ? _offlineTrees.ForScene(scene.Id) : null, game != null ? game.Journal.FoundIds : null);
             SceneDirector director = _director;
+            string holder = card.Id;
+            director.ClueFound += id =>
+            {
+                ClueAddResult result = GameManager.Instance != null ? GameManager.Instance.AddClue(id, holder) : ClueAddResult.Unknown;
+                if (result != ClueAddResult.Added) Debug.Log("[Ashes Clue] " + id + " from " + holder + " not added: " + result);
+            };
             director.SceneEnded += outcome =>
             {
                 Debug.Log("[Ashes Talk] Scene " + scene.Id + " ended: " + outcome + ", turns " + director.TurnsUsed +
@@ -106,6 +123,27 @@ namespace Ashes.Gameplay
             {
                 _service.StateChanged += OnModelStateChanged;
             }
+        }
+
+        /// <summary>
+        /// The chapter's key scene opens only in the KeyScene phase, which comes after nightfall, and night falls
+        /// only with the required clues (Phase 9 gate: Zafir refuses with 2 clues and talks with 3).
+        /// Null = the scene may start. Scenes that are not the current key scene are never refused.
+        /// </summary>
+        public static string KeySceneRefusal(GameManager game, TalkableNPC npc, SceneCard scene)
+        {
+            if (game == null || !game.Flow.IsRunning || scene == null) return null;
+            ChapterFlow flow = game.Flow;
+            ChapterInfo info = flow.Info;
+            if (!string.Equals(scene.Id, info.KeySceneId, StringComparison.OrdinalIgnoreCase)) return null;
+            if (flow.Phase == DayPhase.KeyScene) return null;
+            int missing = info.RequiredClues - game.Journal.CountIn(flow.Chapter);
+            if (flow.Phase == DayPhase.Day && missing > 0)
+            {
+                return npc.DisplayName + " brushes you off. Learn more first (" + missing + (missing == 1 ? " more clue)." : " more clues).");
+            }
+            if (flow.Phase == DayPhase.Ending) return npc.DisplayName + " has said enough for tonight.";
+            return npc.DisplayName + " is not ready to talk yet. " + (flow.Phase == DayPhase.Day ? "Go to perform first." : "Finish the night first.");
         }
 
         // 13.11 playtest fix 6: when the model finishes loading mid-scene, warm it up at once and let Sahra type.

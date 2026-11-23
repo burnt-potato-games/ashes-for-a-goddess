@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, Input System router: enables one action map per mode and exposes the player's input (Phase 1). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, Input System router: enables one action map per mode and exposes the player's input (Phase 1; Tab for the Rumor Journal: Phase 9, 23.11.2026). Reviewed by: pending.
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -30,6 +30,7 @@ namespace Ashes.Player
         private InputAction _run;
         private InputAction _interact;
         private InputAction _pause;
+        private InputAction _journal;
 
         /// <summary>The active mode.</summary>
         public InputMode Mode { get; private set; } = InputMode.None;
@@ -49,6 +50,9 @@ namespace Ashes.Player
         /// <summary>Esc was pressed.</summary>
         public event Action PausePressed;
 
+        /// <summary>Tab in exploration: open or close the Rumor Journal (Phase 9).</summary>
+        public event Action JournalPressed;
+
         /// <summary>The mode changed.</summary>
         public event Action<InputMode> ModeChanged;
 
@@ -66,6 +70,7 @@ namespace Ashes.Player
             _run = _exploration.FindAction("Run", true);
             _interact = _exploration.FindAction("Interact", true);
             _pause = _exploration.FindAction("Pause", true);
+            _journal = _exploration.FindAction("OpenJournal", false);
         }
 
         private void OnEnable()
@@ -76,6 +81,7 @@ namespace Ashes.Player
             }
             _interact.performed += OnInteract;
             _pause.performed += OnPause;
+            if (_journal != null) _journal.performed += OnJournal;
             SetMode(InputMode.Exploration);
         }
 
@@ -87,6 +93,7 @@ namespace Ashes.Player
             }
             _interact.performed -= OnInteract;
             _pause.performed -= OnPause;
+            if (_journal != null) _journal.performed -= OnJournal;
             SetMode(InputMode.None);
         }
 
@@ -120,6 +127,11 @@ namespace Ashes.Player
         private void OnPause(InputAction.CallbackContext context)
         {
             PausePressed?.Invoke();
+        }
+
+        private void OnJournal(InputAction.CallbackContext context)
+        {
+            JournalPressed?.Invoke();
         }
     }
 }

@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, shows the chapter flow in the Palace: spawns, dressing, restricted rooms, locked doors, nightfall bell and light fade, ending → next chapter (Phase 8). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, shows the chapter flow in the Palace: spawns, dressing, restricted rooms, locked doors, nightfall bell and light fade, ending → next chapter (Phase 8; night falls when the journal reaches the required clues: Phase 9, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -52,6 +52,7 @@ namespace Ashes.Core
         private readonly List<LockedDoor> _doors = new List<LockedDoor>();
         private Coroutine _fade;
         private Coroutine _ending;
+        private Coroutine _nightfallWait;
         private GameManager _game;
 
         public static DayNightManager Instance { get; private set; }
@@ -93,6 +94,7 @@ namespace Ashes.Core
             _game.Flow.ChapterStarted += OnChapterStarted;
             _game.Flow.PhaseChanged += OnPhaseChanged;
             ConversationController.SceneFinished += OnSceneFinished;
+            _game.Journal.ClueAdded += OnClueAdded;
             if (_game.Flow.IsRunning) OnChapterStarted(_game.Flow.Info);
         }
 
@@ -101,14 +103,27 @@ namespace Ashes.Core
             if (Instance == this) Instance = null;
             ConversationController.SceneFinished -= OnSceneFinished;
             if (_game == null || _game.Flow == null) return;
+            _game.Journal.ClueAdded -= OnClueAdded;
             _game.Flow.ChapterStarted -= OnChapterStarted;
             _game.Flow.PhaseChanged -= OnPhaseChanged;
         }
 
-        /// <summary>"Go to perform": the player ends the day.</summary>
+        /// <summary>"Go to perform": the player ends the day (only once the chapter's required clues are found).</summary>
         public bool GoToPerform()
         {
-            return Flow != null && !IsBusy && Flow.TryNightfall(0, true);
+            return Flow != null && !IsBusy && Flow.TryNightfall(FoundThisChapter, true);
+        }
+
+        /// <summary>Clues found in the current chapter.</summary>
+        public int FoundThisChapter => _game != null && Flow != null ? _game.Journal.CountIn(Flow.Chapter) : 0;
+
+        /// <summary>Clues still needed before night can fall (0 when enough).</summary>
+        public int CluesMissing => Flow != null ? Math.Max(0, Flow.Info.RequiredClues - FoundThisChapter) : 0;
+
+        /// <summary>Debug menu: night falls whatever the clues say.</summary>
+        public bool ForceNightfall()
+        {
+            return Flow != null && !IsBusy && Flow.ForceNightfall();
         }
 
         /// <summary>ClueJournal (Phase 9) reports the clue count; night falls at the chapter's required count.</summary>
@@ -169,6 +184,23 @@ namespace Ashes.Core
             if (old != phase) Debug.Log("[Ashes Flow] Chapter " + flow.Chapter + ": " + old + " → " + phase);
         }
 
+        // Night falls by itself at the required count, after the conversation that gave the clue is closed.
+        private void OnClueAdded(Ashes.Data.ClueData clue)
+        {
+            if (_nightfallWait == null && Flow != null && Flow.Phase == DayPhase.Day && CluesMissing == 0 && Flow.Info.RequiredClues > 0)
+            {
+                _nightfallWait = StartCoroutine(NightfallWhenFree());
+            }
+        }
+
+        private IEnumerator NightfallWhenFree()
+        {
+            while (ConversationController.AnyOpen || IsBusy) yield return null;
+            yield return new WaitForSeconds(1.5f); // let the "New clue" toast be read first
+            _nightfallWait = null;
+            ReportClues(FoundThisChapter);
+        }
+
         private void OnSceneFinished(string sceneId, SceneOutcome outcome)
         {
             ChapterFlow flow = Flow;
@@ -209,8 +241,10 @@ namespace Ashes.Core
         {
             if (_fade != null) StopCoroutine(_fade);
             if (_ending != null) StopCoroutine(_ending);
+            if (_nightfallWait != null) StopCoroutine(_nightfallWait);
             _fade = null;
             _ending = null;
+            _nightfallWait = null;
         }
 
         private void PlacePlayer(int chapter)

@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, Edit Mode tests for the chapter flow, the checkpoint save, spawn / dressing rules and the light blend (Phase 8). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, Edit Mode tests for the chapter flow, the checkpoint save, spawn / dressing rules and the light blend (Phase 8; nightfall needs the clues: Phase 9). Reviewed by: pending.
 using System.Collections.Generic;
 using System.IO;
 using Ashes.Core;
@@ -24,7 +24,7 @@ namespace Ashes.Tests
             Assert.AreEqual("Why does the other dancer carry a blade?", flow.GoalLine());
             Assert.AreEqual("Day 1 · Morning", flow.TimeTag());
 
-            Assert.IsTrue(flow.TryNightfall(0, true));
+            Assert.IsTrue(flow.TryNightfall(3, true));
             Assert.AreEqual(DayPhase.Night, flow.Phase);
             Assert.AreEqual("Perform in the Throne Hall", flow.GoalLine());
             Assert.AreEqual("Night 1", flow.TimeTag());
@@ -47,7 +47,9 @@ namespace Ashes.Tests
         {
             Assert.IsFalse(ChapterFlow.CanNightfall(DayPhase.Day, 2, 3, false));
             Assert.IsTrue(ChapterFlow.CanNightfall(DayPhase.Day, 3, 3, false));
-            Assert.IsTrue(ChapterFlow.CanNightfall(DayPhase.Day, 0, 3, true), "Go to perform");
+            Assert.IsFalse(ChapterFlow.CanNightfall(DayPhase.Day, 2, 3, true), "Go to perform needs the clues too (Phase 9)");
+            Assert.IsTrue(ChapterFlow.CanNightfall(DayPhase.Day, 3, 3, true), "Go to perform");
+            Assert.IsTrue(ChapterFlow.CanNightfall(DayPhase.Day, 0, 0, true), "Chapters 6-7: Go to perform at once");
             Assert.IsFalse(ChapterFlow.CanNightfall(DayPhase.Day, 0, 0, false), "chapters without clues never fall by themselves");
             Assert.IsFalse(ChapterFlow.CanNightfall(DayPhase.Night, 6, 3, true));
 
@@ -107,7 +109,7 @@ namespace Ashes.Tests
         {
             var flow = new ChapterFlow();
             flow.StartChapter(3);
-            flow.TryNightfall(0, true);
+            Assert.IsTrue(flow.ForceNightfall());
             int starts = 0;
             flow.ChapterStarted += _ => starts++;
             flow.RestartChapter();
