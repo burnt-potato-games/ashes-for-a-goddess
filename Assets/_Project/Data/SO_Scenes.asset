@@ -61,17 +61,20 @@ MonoBehaviour:
     Chapter: 1
     Place: Dancers' Quarters
     Time: Day, Chapter 1; full moon; 30 nights to the festival
-    GoalText: Sahra, the new dancer from the Lantern House, comes to you on her first
-      day. Size her up, gossip, and trade a secret for a secret. Give your clues
-      only as the hints say.
-    Facts: Sahra arrived today and dances tonight in the Throne Hall for the first
-      time.
+    GoalText: 'Sahra, the new dancer from the Lantern House, arrives on her first
+      day. Welcome her, show her the quarters and gossip about the troupe: Aisha,
+      the king''s old favorite, and Zafir, charming and strange. Size her up and
+      trade a secret for a secret.'
+    Facts: Sahra arrived this morning and dances tonight in the Throne Hall for the
+      first time. She has not met Zafir yet. Rehearsal is at noon.
     Beats: []
     TurnLimit: 5
     Characters:
     - Nura
-    Opener: Where did you learn to dance like that? I know every dancer in this city,
-      and I've never seen you. New, are you?
+    Opener: So you're the new one from the Lantern House. Welcome to the Dancers'
+      Quarters, little star. I'm Nura, I lead the dancers here. That's Aisha, the
+      king's old favorite, still sulking. And that's Zafir, the prettiest of us,
+      and the strangest. Rehearsal at noon, and the king watches tonight.
     ClosingFull: Go and stretch. Tonight the king is watching, and so am I.
     ClosingWeaker: Enough chatter. Rehearsal doesn't wait for new girls.
     ClosingRomance: 

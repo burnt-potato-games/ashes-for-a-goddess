@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, chapter card: number and title, one line of verse and the chapter question for 3 seconds (Phase 8). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, chapter card: number and title, one line of verse and the chapter question for 3 seconds (Phase 8; no question when the chapter opens with an intro goal: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections;
 using Ashes.Core;
@@ -60,7 +60,13 @@ namespace Ashes.UI
                 _verseText.text = info.Verse;
                 _verseText.gameObject.SetActive(!string.IsNullOrWhiteSpace(info.Verse));
             }
-            if (_questionText != null) _questionText.text = info.Question;
+            if (_questionText != null)
+            {
+                // A chapter with an intro (Chapter 1: meet Nura first) shows only its heading; the question comes after the intro.
+                bool showQuestion = !info.HasIntro && !string.IsNullOrWhiteSpace(info.Question);
+                _questionText.text = showQuestion ? info.Question : "";
+                _questionText.gameObject.SetActive(showQuestion);
+            }
             if (_showing != null) StopCoroutine(_showing);
             _showing = StartCoroutine(Play());
         }

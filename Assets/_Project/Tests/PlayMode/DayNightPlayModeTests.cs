@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, Play Mode run of one chapter: spawns and dressing per phase, nightfall fade, ending → Chapter 2, checkpoint and Continue (Phase 8; nightfall needs the clues: Phase 9). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, Play Mode run of one chapter: spawns and dressing per phase, nightfall fade, ending → Chapter 2, checkpoint and Continue (Phase 8; nightfall needs the clues: Phase 9; Chapter 1 intro goal first: Phase 9 playtest fix). Reviewed by: pending.
 using System.Collections;
 using System.IO;
 using Ashes.Core;
@@ -63,6 +63,9 @@ namespace Ashes.Tests
             Assert.AreEqual(DayPhase.Day, gm.Flow.Phase);
             Assert.AreEqual(dayPoint.transform.position, zafir.transform.position);
             Assert.IsFalse(lantern.activeSelf, "night lanterns are off by day");
+            // Chapter 1 opens with the intro goal; the question comes once the intro (Nura's talk) is done.
+            StringAssert.StartsWith("Find Nura", goal);
+            gm.CompleteIntro();
             Assert.AreEqual("Why does the other dancer carry a blade?", goal);
             Assert.IsTrue(gm.HasSave, "checkpoint written at chapter start");
 

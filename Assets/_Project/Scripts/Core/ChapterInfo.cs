@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, chapter facts for the chapter card, goal line and day/night flow until SO_Chapters exists (Phase 8). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, chapter facts for the chapter card, goal line and day/night flow until SO_Chapters exists (Phase 8; intro goal and moment before the chapter question: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 
@@ -35,7 +35,24 @@ namespace Ashes.Core
         /// <summary>Moon on the HUD tag (proposed: full, waning half, dark, waxing half, almost full).</summary>
         public string Moon = "";
 
+        /// <summary>
+        /// Optional first goal of the day, shown instead of the question until the intro conversation was held
+        /// (Chapter 1: meet Nura first; Merve's 23.11 playtest: the day started "so randomly").
+        /// </summary>
+        public string IntroGoal = "";
+
+        /// <summary>The conversation that ends the intro (any close counts, even without a turn).</summary>
+        public string IntroSceneId = "";
+
+        /// <summary>The short moment shown when the intro ends, before the question appears (camera and sound come with the cutscenes).</summary>
+        public string IntroMoment = "";
+
         public bool HasKeyScene => !string.IsNullOrEmpty(KeySceneId);
+
+        public bool HasIntro => !string.IsNullOrEmpty(IntroSceneId);
+
+        /// <summary>Story flag set when the intro is done (saved; New Game and Caught bring it back).</summary>
+        public string IntroFlag => "intro_done_ch" + Number;
 
         /// <summary>"Chapter 1 · The Garden of Dusk".</summary>
         public string Heading => "Chapter " + Number + " · " + Title;
@@ -62,7 +79,13 @@ namespace Ashes.Core
         {
             return new List<ChapterInfo>
             {
-                new ChapterInfo { Number = 1, Title = "The Garden of Dusk", Question = "Why does the other dancer carry a blade?", KeySceneId = "Ch1_ZafirKeyScene", Moon = "full" },
+                new ChapterInfo
+                {
+                    Number = 1, Title = "The Garden of Dusk", Question = "Why does the other dancer carry a blade?", KeySceneId = "Ch1_ZafirKeyScene", Moon = "full",
+                    IntroGoal = "Find Nura in the Dancers' Quarters. She shows the new dancers around.",
+                    IntroSceneId = "Ch1_NuraDay",
+                    IntroMoment = "Zafir brushes past you on his way out. Was that... a blade under his silks?",
+                },
                 new ChapterInfo { Number = 2, Title = "The Practice Room", Question = "Why are the guards searching the dancers?", KeySceneId = "Ch2_ZafirRehearsal", Moon = "waning half" },
                 new ChapterInfo { Number = 3, Title = "The Private Dance", Question = "How does a dancer get a private audience with the king?", NightGoal = "Dance for the king", KeySceneId = "Ch3_ZafirFountain", Moon = "dark" },
                 new ChapterInfo { Number = 4, Title = "The King's Favor", Question = "Who is Zafir writing to?", KeySceneId = "Ch4_ZafirKnife", Moon = "waxing half" },

@@ -3,6 +3,15 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 23.11.2026 (Phase 9 playtest fix: Start Fresh On Play and a natural Chapter 1 start)
+- **Merve's playtest:** "the game still saves my rumor log, the day did not restart" and "it starts so randomly? I am new to the palace and the first thing I do is gathering info about someone I don't know". Merve chose the small fix now; camera, animation and sound for the moment come with the cutscenes.
+- **Done:**
+  - `Ashes > Debug > Flow > Start Fresh On Play` (checkmark, EditorPrefs `Ashes.StartFreshOnPlay`, on by default): `FlowDebugMenu` sets `GameManager.StartFreshInEditor` on every script reload; in the editor a level played directly (`ContinueOrNewGame`) then starts a new game instead of continuing the save. Builds and the Title's Continue are unchanged.
+  - Chapter intro (`ChapterInfo.IntroGoal`, `IntroSceneId`, `IntroMoment`, story flag `intro_done_ch1`): Chapter 1 starts with the goal "Find Nura in the Dancers' Quarters. She shows the new dancers around."; the chapter card shows only the heading. Nura's new opener welcomes the new girl and introduces Aisha and Zafir ("the prettiest of us, and the strangest"), without the blade. When her conversation closes: toast "Zafir brushes past you on his way out. Was that... a blade under his silks?", then "New question: Why does the other dancer carry a blade?", and the goal line switches (`GameManager.CompleteIntro` → `IntroCompleted` → `DayNightManager`). Until then the other side characters keep their clue questions back (`SceneDirector.CluesLocked`). Saved, so New Game and Caught bring the intro back.
+  - `Scenes.csv` `Ch1_NuraDay`: new Opener, GoalText (welcome and gossip about the troupe) and Facts (Sahra has not met Zafir yet). `level-design.md` Chapter 1 progression: steps 0 (arrival) and 0b (the spark).
+- **Verified:** Edit Mode 157/157 (4 new in `ChapterIntroTests`), Play Mode 5/5 (2 new in `StartFreshPlayModeTests`; `DayNightPlayModeTests` now expects the intro goal first). Batch run in Palace with yesterday's save on disk (3 clues, intro done): a fresh Chapter 1 started; goal "Find Nura"; Omar kept his clue question back; Nura's welcome; closing her talk showed the spark and the new question; Omar then offered "Have you seen Zafir at night?" and gave his clue.
+- **For the GDD (handled in the project files):** Chapter 1 now opens with the arrival and the spark before the chapter question.
+
 ## 23.11.2026 (Phase 9 playtest fix: no invented clue facts, answer-first prompt, HUD hidden while talking)
 - **Merve's playtest:** "sometimes they give random information" (Nura's AI turned the Lantern House clue hint into the wrong fact), replies "without really context", the goal line showed twice during conversations, 30–40 s per answer.
 - **Done:**

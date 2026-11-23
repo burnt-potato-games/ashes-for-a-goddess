@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, Ashes > Debug > Flow menu to step the chapter flow in Play Mode and manage the save (Phase 8; Give Next Clue: Phase 9, 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, Ashes > Debug > Flow menu to step the chapter flow in Play Mode and manage the save (Phase 8; Give Next Clue: Phase 9, 23.11.2026; Start Fresh On Play toggle: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
 using Ashes.Core;
 using UnityEditor;
 using UnityEngine;
@@ -60,6 +60,42 @@ namespace Ashes.EditorTools
         {
             var saves = new SaveSystem(Application.persistentDataPath);
             Debug.Log(saves.HasSave ? "[Ashes Save] " + saves.FilePath + "\n" + System.IO.File.ReadAllText(saves.FilePath) : "[Ashes Save] No save at " + saves.FilePath);
+        }
+
+        // ---------------------------------------------------------------- Start Fresh On Play (Phase 9 playtest fix, 23.11.2026)
+        private const string StartFreshKey = "Ashes.StartFreshOnPlay";
+        private const string StartFreshMenu = "Ashes/Debug/Flow/Start Fresh On Play";
+
+        /// <summary>On (default): every Play in the editor starts a new game at the Chapter 1 morning instead of continuing the save.</summary>
+        public static bool StartFreshOnPlay
+        {
+            get => EditorPrefs.GetBool(StartFreshKey, true);
+            set
+            {
+                EditorPrefs.SetBool(StartFreshKey, value);
+                GameManager.StartFreshInEditor = value;
+            }
+        }
+
+        // Runs after every script reload and before Play, so GameManager sees the setting without polling.
+        [InitializeOnLoadMethod]
+        private static void ApplyStartFresh()
+        {
+            GameManager.StartFreshInEditor = StartFreshOnPlay;
+        }
+
+        [MenuItem(StartFreshMenu)]
+        public static void ToggleStartFresh()
+        {
+            StartFreshOnPlay = !StartFreshOnPlay;
+            Debug.Log("[Ashes Save] Start Fresh On Play: " + (StartFreshOnPlay ? "on (every Play starts a new game)" : "off (Play continues the save)"));
+        }
+
+        [MenuItem(StartFreshMenu, true)]
+        private static bool ToggleStartFreshValidate()
+        {
+            Menu.SetChecked(StartFreshMenu, StartFreshOnPlay);
+            return true;
         }
 
         [MenuItem("Ashes/Debug/Flow/Delete Save File")]

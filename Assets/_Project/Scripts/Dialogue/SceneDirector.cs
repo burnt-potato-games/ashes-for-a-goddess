@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, Scene Director: opener, turns, validated replies, beats, values, closing line (Phase 5; stock suggestions, warm-up when ready, offline flag: Phase 6 fixes 4, 6, 7; state machine, NPCBrain, nudge, forced beats, offline trees: Phase 7, 18.11.2026; emotion and choices shown while the reply streams: Phase 7 playtest fix; journal clues known from the start, ClueFound, clue topics as suggestions: Phase 9, 23.11.2026; own clue topic as a choice and the authored clue answer, online and offline: Phase 9 fix, 23.11.2026; side characters give clues only from written lines: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, Scene Director: opener, turns, validated replies, beats, values, closing line (Phase 5; stock suggestions, warm-up when ready, offline flag: Phase 6 fixes 4, 6, 7; state machine, NPCBrain, nudge, forced beats, offline trees: Phase 7, 18.11.2026; emotion and choices shown while the reply streams: Phase 7 playtest fix; journal clues known from the start, ClueFound, clue topics as suggestions: Phase 9, 23.11.2026; own clue topic as a choice and the authored clue answer, online and offline: Phase 9 fix, 23.11.2026; side characters give clues only from written lines, clue questions locked until the chapter intro: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -94,6 +94,12 @@ namespace Ashes.Dialogue
         /// a small model rephrased a hint into the wrong fact). Key scenes keep the model / offline tree path.
         /// </summary>
         public bool AuthoredCluesOnly { get; set; }
+
+        /// <summary>
+        /// Set before Start while the chapter intro is not done (Chapter 1: Sahra has not met Nura yet): this character
+        /// keeps the clue question back and gives no clue; they just chat.
+        /// </summary>
+        public bool CluesLocked { get; set; }
 
         private bool _givingTopicClue;
 
@@ -311,6 +317,7 @@ namespace Ashes.Dialogue
         /// </summary>
         public List<ClueData> HeldTopicClues()
         {
+            if (CluesLocked) return new List<ClueData>();
             return PromptBuilder.AvailableTalkClues(_card.Id, _scene.Chapter, _clues, _foundClues)
                 .Where(c => !string.IsNullOrWhiteSpace(c.Topic))
                 .ToList();
@@ -424,7 +431,7 @@ namespace Ashes.Dialogue
                     newBeat = true;
                 }
             }
-            if (!AuthoredCluesOnly || _givingTopicClue)
+            if ((!AuthoredCluesOnly || _givingTopicClue) && !CluesLocked)
             {
                 foreach (string clue in r.Clues)
                 {

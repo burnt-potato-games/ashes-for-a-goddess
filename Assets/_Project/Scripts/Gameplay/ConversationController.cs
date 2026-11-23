@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026; clues into the Rumor Journal, key scene gate: Phase 9, 23.11.2026; one talk per day with a repeat line: Phase 9 fix, 23.11.2026; AnyOpenChanged for the HUD, side characters' clues only from written lines: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026; clues into the Rumor Journal, key scene gate: Phase 9, 23.11.2026; one talk per day with a repeat line: Phase 9 fix, 23.11.2026; AnyOpenChanged for the HUD, side characters' clues only from written lines, chapter intro (Nura first) and clue questions locked until then: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -123,6 +123,8 @@ namespace Ashes.Gameplay
                 brain, _offlineTrees != null ? _offlineTrees.ForScene(scene.Id) : null, game != null ? game.Journal.FoundIds : null);
             // Side characters give clues only from their written lines; key scenes keep the model / offline tree path.
             _director.AuthoredCluesOnly = !IsKeyScene(game, scene);
+            // Before the chapter intro (Chapter 1: meet Nura first) the others keep their clue questions back.
+            _director.CluesLocked = ClueQuestionsLocked(game, scene);
             SceneDirector director = _director;
             string holder = card.Id;
             director.ClueFound += id =>
@@ -236,6 +238,7 @@ namespace Ashes.Gameplay
             }
             _director?.End();
             _view.Hide();
+            SceneCard closedScene = _director?.Scene;
             TalkableNPC npc = _npc;
             _npc = null;
             _director = null;
@@ -243,6 +246,33 @@ namespace Ashes.Gameplay
             // End the NPC's scene before the Interactor comes back on, so its first scan reads "Talk", not "Leave".
             npc.EndScene();
             SetPlayerInConversation(false);
+            CompleteIntroIfThisWasIt(closedScene);
+        }
+
+        /// <summary>
+        /// The intro conversation was closed (any close counts): the short moment shows (Chapter 1: Sahra glimpses
+        /// Zafir's blade), then the chapter question, and the clue questions open for everyone.
+        /// </summary>
+        private static void CompleteIntroIfThisWasIt(SceneCard scene)
+        {
+            GameManager game = GameManager.Instance;
+            if (game == null || scene == null || !game.IntroPending || !IsIntroScene(game, scene)) return;
+            ChapterInfo info = game.Flow.Info;
+            game.CompleteIntro();
+            if (!string.IsNullOrWhiteSpace(info.IntroMoment)) ToastView.Show(info.IntroMoment);
+            ToastView.Show("New question: " + info.Question);
+        }
+
+        /// <summary>True while the chapter intro is not done and this is not the intro conversation (or a key scene).</summary>
+        public static bool ClueQuestionsLocked(GameManager game, SceneCard scene)
+        {
+            return game != null && scene != null && game.IntroPending && !IsIntroScene(game, scene) && !IsKeyScene(game, scene);
+        }
+
+        private static bool IsIntroScene(GameManager game, SceneCard scene)
+        {
+            return game != null && game.Flow.IsRunning && scene != null
+                   && string.Equals(scene.Id, game.Flow.Info.IntroSceneId, StringComparison.OrdinalIgnoreCase);
         }
 
         // GDD 13.5 early warning number: time to the first words of each model reply.
