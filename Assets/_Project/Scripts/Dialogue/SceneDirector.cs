@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, Scene Director: opener, turns, validated replies, beats, values, closing line (Phase 5; stock suggestions, warm-up when ready, offline flag: Phase 6 fixes 4, 6, 7; state machine, NPCBrain, nudge, forced beats, offline trees: Phase 7, 18.11.2026; emotion and choices shown while the reply streams: Phase 7 playtest fix). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, Scene Director: opener, turns, validated replies, beats, values, closing line (Phase 5; stock suggestions, warm-up when ready, offline flag: Phase 6 fixes 4, 6, 7; state machine, NPCBrain, nudge, forced beats, offline trees: Phase 7, 18.11.2026; emotion and choices shown while the reply streams: Phase 7 playtest fix; journal clues known from the start, ClueFound, clue topics as suggestions: Phase 9, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -65,7 +65,7 @@ namespace Ashes.Dialogue
         private int _streamedSuggestions;
 
         public SceneDirector(LLMClient client, CharacterCard card, SceneCard scene, string loreBible, IReadOnlyList<ClueData> clues,
-            NPCBrain brain = null, IEnumerable<OfflineNode> offlineTree = null)
+            NPCBrain brain = null, IEnumerable<OfflineNode> offlineTree = null, IEnumerable<string> knownClueIds = null)
         {
             _client = client ?? throw new ArgumentNullException(nameof(client));
             _card = card ?? throw new ArgumentNullException(nameof(card));
@@ -76,7 +76,17 @@ namespace Ashes.Dialogue
             _tree = new OfflineTreeWalker(offlineTree);
             _brain.HintShown += OnHint;
             _brain.ThresholdReached += OnThreshold;
+            if (knownClueIds != null)
+            {
+                foreach (string id in knownClueIds)
+                {
+                    if (!string.IsNullOrWhiteSpace(id)) _foundClues.Add(id);
+                }
+            }
         }
+
+        /// <summary>A clue id came in a validated reply or an offline answer (the journal checks and keeps it).</summary>
+        public event Action<string> ClueFound;
 
         public CharacterCard Card => _card;
         public SceneCard Scene => _scene;
@@ -312,7 +322,7 @@ namespace Ashes.Dialogue
             }
             foreach (string clue in r.Clues)
             {
-                _foundClues.Add(clue);
+                if (_foundClues.Add(clue)) ClueFound?.Invoke(clue);
             }
             if (!string.IsNullOrWhiteSpace(r.Reply))
             {
@@ -437,7 +447,9 @@ namespace Ashes.Dialogue
                 return;
             }
             var list = new List<string>();
-            foreach (string text in fromReply.Concat(_scene.StockSuggestions))
+            List<string> reply = fromReply.ToList();
+            // Phase 9: one topic from a clue someone else gave comes in as the third choice.
+            foreach (string text in reply.Take(2).Concat(ClueTopics()).Concat(reply.Skip(2)).Concat(_scene.StockSuggestions))
             {
                 if (list.Count >= 3)
                 {
@@ -451,6 +463,16 @@ namespace Ashes.Dialogue
             }
             Suggestions = list;
             SuggestionsChanged?.Invoke(Suggestions);
+        }
+
+        /// <summary>Topics of clues found this chapter that another character gave (suggested replies).</summary>
+        public List<string> ClueTopics()
+        {
+            return _clues
+                .Where(c => c.Chapter == _scene.Chapter && _foundClues.Contains(c.Id) && !string.IsNullOrWhiteSpace(c.Topic)
+                            && !string.Equals(c.Holder, _card.Id, StringComparison.OrdinalIgnoreCase))
+                .Select(c => c.Topic)
+                .ToList();
         }
 
         /// <summary>
@@ -486,6 +508,13 @@ namespace Ashes.Dialogue
                 state.Values[value.Key] = value.Value;
             }
             state.ClueHints.AddRange(PromptBuilder.ClueHintsFor(_card.Id, _scene.Chapter, _clues, _foundClues));
+            foreach (ClueData clue in _clues)
+            {
+                if (clue.Chapter == _scene.Chapter && _foundClues.Contains(clue.Id) && !string.IsNullOrWhiteSpace(clue.JournalText))
+                {
+                    state.KnownClues.Add(clue.JournalText);
+                }
+            }
             if (State == DirectorState.Nudge)
             {
                 state.DirectorNote = NudgeText();

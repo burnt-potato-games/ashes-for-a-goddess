@@ -1,6 +1,7 @@
-// AI-assisted: Claude Code, 22.11.2026, placeholder trigger that moves the chapter on ("Go to perform", finish the dance) until the real systems exist (Phase 8). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, placeholder trigger that moves the chapter on ("Go to perform", finish the dance) until the real systems exist (Phase 8; clue count on "Go to perform": Phase 9, 23.11.2026). Reviewed by: pending.
 using Ashes.Core;
 using Ashes.Player;
+using Ashes.UI;
 using UnityEngine;
 
 namespace Ashes.Level
@@ -52,11 +53,26 @@ namespace Ashes.Level
         {
             if (!Ready()) return;
             DayNightManager manager = DayNightManager.Instance;
-            if (_phase == DayPhase.Day) manager.GoToPerform();
-            else manager.Advance();
+            if (_phase != DayPhase.Day)
+            {
+                manager.Advance();
+                return;
+            }
+            if (!manager.GoToPerform())
+            {
+                int missing = manager.CluesMissing;
+                ToastView.Show(missing > 0
+                    ? "Not yet. You need " + missing + (missing == 1 ? " more clue" : " more clues") + " before tonight."
+                    : "Not yet.");
+            }
         }
 
-        public string GetInteractPrompt() => _prompt;
+        public string GetInteractPrompt()
+        {
+            DayNightManager manager = DayNightManager.Instance;
+            if (_phase != DayPhase.Day || manager == null || manager.Flow == null || manager.Flow.Info.RequiredClues <= 0) return _prompt;
+            return _prompt + " (" + manager.FoundThisChapter + "/" + manager.Flow.Info.RequiredClues + " clues)";
+        }
 
         public bool CanInteract(GameObject interactor) => _mode == TriggerMode.PressE && isActiveAndEnabled && Ready();
 

@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, Play Mode run of one chapter: spawns and dressing per phase, nightfall fade, ending → Chapter 2, checkpoint and Continue (Phase 8). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, Play Mode run of one chapter: spawns and dressing per phase, nightfall fade, ending → Chapter 2, checkpoint and Continue (Phase 8; nightfall needs the clues: Phase 9). Reviewed by: pending.
 using System.Collections;
 using System.IO;
 using Ashes.Core;
@@ -66,7 +66,9 @@ namespace Ashes.Tests
             Assert.AreEqual("Why does the other dancer carry a blade?", goal);
             Assert.IsTrue(gm.HasSave, "checkpoint written at chapter start");
 
-            Assert.IsTrue(manager.GoToPerform());
+            Assert.IsFalse(manager.GoToPerform(), "no clues yet (Phase 9)");
+            Assert.AreEqual(3, manager.CluesMissing);
+            Assert.IsTrue(manager.ForceNightfall());
             Assert.AreEqual(DayPhase.Night, gm.Flow.Phase);
             Assert.AreEqual(nightPoint.transform.position, zafir.transform.position);
             Assert.IsTrue(lantern.activeSelf);
@@ -108,7 +110,7 @@ namespace Ashes.Tests
 
             gm.NewGame();
             gm.SetFlag("knife_taken");
-            gm.Flow.TryNightfall(0, true);
+            gm.Flow.ForceNightfall();
             gm.State.FoundClues.Add("ch1_found_after_checkpoint");
             gm.RestartChapter();
             Assert.AreEqual(DayPhase.Day, gm.Flow.Phase);
