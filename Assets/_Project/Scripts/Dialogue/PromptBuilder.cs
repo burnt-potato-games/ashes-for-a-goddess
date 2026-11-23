@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, builds the model request from card, lore, scene, state, clue hints and the last 8 turns (Phase 4; ported from the UE era PromptBuilder of 11.–12.11.2026; state after the history, scene facts, plainer replies: Phase 6 playtest fixes 18.11.2026; Director nudge note: Phase 7; key order emotion, reply, suggestions first: Phase 7 playtest fix). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, builds the model request from card, lore, scene, state, clue hints and the last 8 turns (Phase 4; ported from the UE era PromptBuilder of 11.–12.11.2026; state after the history, scene facts, plainer replies: Phase 6 playtest fixes 18.11.2026; Director nudge note: Phase 7; key order emotion, reply, suggestions first: Phase 7 playtest fix; answer Sahra's last line first, no invented facts for side characters: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -77,7 +77,14 @@ namespace Ashes.Dialogue
             return (over + HistoryBlock - 1) / HistoryBlock * HistoryBlock;
         }
 
-        public static string BuildSystemPrompt(CharacterCard card, string loreBible, SceneCard scene)
+        /// <summary>
+        /// For side characters (clues only from their written lines): the model is told not to invent facts. A small
+        /// model rephrased a clue hint into the wrong fact in Merve's 23.11 playtest.
+        /// </summary>
+        public const string NoInventedFactsRule =
+            "Do not invent facts about Zafir, the king or the palace that are not written above. If you do not know, say so in character and turn to gossip or small talk.";
+
+        public static string BuildSystemPrompt(CharacterCard card, string loreBible, SceneCard scene, bool authoredCluesOnly = false)
         {
             string pronounNote = string.IsNullOrWhiteSpace(card.Pronouns) ? "" : " (" + card.Pronouns + ")";
             var sb = new StringBuilder();
@@ -92,6 +99,10 @@ namespace Ashes.Dialogue
             cardText.Append("Speech rules: ").Append(card.SpeechRules).Append('\n');
             cardText.Append("Knows: ").Append(card.Knows).Append('\n');
             cardText.Append("Never say or reveal: ").Append(card.MustNotSay).Append('\n');
+            if (authoredCluesOnly)
+            {
+                cardText.Append(NoInventedFactsRule).Append('\n');
+            }
             foreach (ChapterSecret secret in card.Secrets)
             {
                 // Spoiler rule: a secret exists for the model only from its chapter on.
@@ -160,11 +171,14 @@ namespace Ashes.Dialogue
         }
 
         /// <summary>System prompt, the history window, then one user message with the State and Sahra's new line.</summary>
+        /// <summary>Said right above Sahra's line in the last message, so a small model answers it and not something older.</summary>
+        public const string AnswerFirstNote = "(Answer this line directly first, then stay on it.)";
+
         public static LLMRequest Build(CharacterCard card, string loreBible, SceneCard scene, PromptState state,
-            IList<ConversationTurn> history, string playerLine)
+            IList<ConversationTurn> history, string playerLine, bool authoredCluesOnly = false)
         {
             var request = new LLMRequest { CharacterId = card.Id, SceneId = scene.Id };
-            request.Messages.Add(new LLMMessage("system", BuildSystemPrompt(card, loreBible, scene)));
+            request.Messages.Add(new LLMMessage("system", BuildSystemPrompt(card, loreBible, scene, authoredCluesOnly)));
             if (history != null)
             {
                 for (int i = HistoryStart(history.Count); i < history.Count; i++)
@@ -173,9 +187,8 @@ namespace Ashes.Dialogue
                 }
             }
             string stateText = BuildStateText(card, state);
-            string last = stateText.Length > 0
-                ? "## State (for you only)\n" + stateText + "\n\n## Sahra says\n" + CutInput(playerLine)
-                : CutInput(playerLine);
+            string last = (stateText.Length > 0 ? "## State (for you only)\n" + stateText + "\n\n" : "")
+                          + AnswerFirstNote + "\n## Sahra says\n" + CutInput(playerLine);
             request.Messages.Add(new LLMMessage("user", last));
             return request;
         }
@@ -237,7 +250,7 @@ namespace Ashes.Dialogue
                              ", e.g. tilts " + PossessiveFromPronouns(card.Pronouns) + " head, smiling; never describe Sahra), ";
 
             return "## Reply format\n" +
-                   "Answer in 1-3 short sentences (at most " + ResponseValidator.MaxWords + " words), plain everyday words, plain text without * or _ markup. " +
+                   "Answer what Sahra just said, directly and first, in 1-2 short sentences (at most " + ResponseValidator.MaxWords + " words), and stay on it; plain everyday words, plain text without * or _ markup. " +
                    // Key order matters for the screen (Phase 7 playtest fix): emotion first so the portrait changes with the
                    // first words, then the reply, then the 3 suggestions so the choices appear right after the words.
                    "Reply ONLY with one JSON object, with the keys in exactly this order: " +

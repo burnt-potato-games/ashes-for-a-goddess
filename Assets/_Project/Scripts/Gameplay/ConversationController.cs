@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026; clues into the Rumor Journal, key scene gate: Phase 9, 23.11.2026; one talk per day with a repeat line: Phase 9 fix, 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026; clues into the Rumor Journal, key scene gate: Phase 9, 23.11.2026; one talk per day with a repeat line: Phase 9 fix, 23.11.2026; AnyOpenChanged for the HUD, side characters' clues only from written lines: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -45,7 +45,21 @@ namespace Ashes.Gameplay
         public static event Action<string, SceneOutcome> SceneFinished;
 
         /// <summary>True while any conversation screen is open (the chapter ending waits for it).</summary>
-        public static bool AnyOpen { get; private set; }
+        public static bool AnyOpen
+        {
+            get => _anyOpen;
+            private set
+            {
+                if (_anyOpen == value) return;
+                _anyOpen = value;
+                AnyOpenChanged?.Invoke(value);
+            }
+        }
+
+        private static bool _anyOpen;
+
+        /// <summary>A conversation screen opened (true) or closed (false); the HUD goal line hides while one is open.</summary>
+        public static event Action<bool> AnyOpenChanged;
 
         // One brain per character for this play session, so values carry over between talks (GameManager later).
         private readonly Dictionary<string, NPCBrain> _brains = new Dictionary<string, NPCBrain>(System.StringComparer.OrdinalIgnoreCase);
@@ -107,6 +121,8 @@ namespace Ashes.Gameplay
             }
             _director = new SceneDirector(Client(), card, scene, _loreBible != null ? _loreBible.Text : "", _clues != null ? _clues.Rows : null,
                 brain, _offlineTrees != null ? _offlineTrees.ForScene(scene.Id) : null, game != null ? game.Journal.FoundIds : null);
+            // Side characters give clues only from their written lines; key scenes keep the model / offline tree path.
+            _director.AuthoredCluesOnly = !IsKeyScene(game, scene);
             SceneDirector director = _director;
             string holder = card.Id;
             director.ClueFound += id =>
