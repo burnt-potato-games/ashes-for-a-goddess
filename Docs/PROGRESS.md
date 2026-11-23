@@ -3,6 +3,17 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 23.11.2026 (Phase 9 fix: talk clues and one talk per day; placeholder NPCs)
+- **Merve's bug report:** "I was not able to get not even one clue, and I can talk to NPCs again and again."
+- **Causes:** a talk clue only counted when the model flagged its id, and the local 4B model almost never did (no side-character offline clue nodes exist yet). Nothing remembered a finished conversation, so every E opened a fresh 5-turn scene.
+- **Done (branch `feature/merve-npcs`):**
+  - Placeholder NPCs: `Ashes > Level > Add Placeholder NPCs To Palace` (`Editor/PlaceholderNpcSetup.cs`, a partial of `CharacterSetup`) builds `P_Nura`, `P_Aisha`, `P_Omar`, `P_Tariq`, `P_Idris`, `P_Ilyas` from the Quaternius bodies (own outfit and colours, `AC_NPC`), sets `TalkableNPC` to the card id and `Ch1_<Name>Day`, and places them in Palace under `NPCs` with `Spawn_<Id>_Ch1` (Chapter 1, every phase). Positions are placeholders for Merve to move. The 6 new rows in `Scenes.csv` had one extra empty column (fixed).
+  - `SceneDirector`: the character's own available talk clue (respecting `RequiresClue`) is the first reply choice. Picking it, or typing a line with its topic words (2 key words, or the only one), gives the authored clue line (the journal text without "Name:") and the clue goes through `ClueFound` → `GameManager.AddClue`. Same online and offline, no model wait. Model-flagged clues still count.
+  - One talk per day: a day conversation with at least one turn is stored in `AshesSaveData.SpentScenes` (saved, copied by the checkpoint, so Caught brings the morning back). E on that character then shows its `RepeatLine` (new `Scenes.csv` column, generic line if empty) as a toast. It opens again only when the character has a newly unlocked clue (level-design: Nura's second talk gives `ch1_nura_lantern_house`). Key scenes keep their own rules.
+  - `ConversationController.Close` ends the NPC's scene before the Interactor comes back on, so the prompt reads "E: Talk" again after a conversation (it showed "E: Leave").
+- **Verified:** Edit Mode 151/151 (12 new in `ClueTopicAndSceneLockTests`), Play Mode 3/3. A batch run in Palace: Nura's first choice "Where does Zafir go after the dance?" → clue 1; second talk "Why would Zafir ask about the Lantern House?" → clue 2; a third E gives "Go and stretch, new girl. I've said all I'm saying today."; Omar → clue 3; night fell 0.8 s after his conversation closed; `RestartChapter` cleared the clues and the spent talks.
+- **Next:** Merve moves the NPC spawn points and rewrites the repeat lines in `Scenes.csv` if she likes. Later: offline small-talk nodes for side characters, and the HUD goal line should hide during conversations (it shows through under the conversation title).
+
 ## 23.11.2026 (Phase 9: clues and Rumor Journal)
 - **Done (branch `feature/merve-clues`):**
   - `ClueJournal` (plain C#, held by `GameManager` with `SO_Clues`). A clue is added only if it exists and belongs to the current chapter, the character giving it holds it (talk clues), and its "requires clue" link is met ("any" = any other clue of the chapter). Duplicates are ignored. Found ids go into the save state, so Continue and Caught reload them from the checkpoint.

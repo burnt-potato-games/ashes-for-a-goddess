@@ -56,6 +56,7 @@ MonoBehaviour:
     - Dancers aren't allowed knives. Who are you?
     - What are you doing out here so late?
     - Keep my secret and I'll keep yours.
+    RepeatLine: 
   - Id: Ch1_NuraDay
     Chapter: 1
     Place: Dancers' Quarters
@@ -79,6 +80,7 @@ MonoBehaviour:
     - What can you tell me about Zafir?
     - Who leads the dances here?
     - What does the king like to see?
+    RepeatLine: Go and stretch, new girl. I've said all I'm saying today.
   - Id: Ch1_OmarDay
     Chapter: 1
     Place: Throne Hall
@@ -101,6 +103,7 @@ MonoBehaviour:
     - Can I help you carry that?
     - Have you seen anything odd at night?
     - What do the nobles talk about?
+    RepeatLine: Forgive me, the trays won't carry themselves. Another day, perhaps.
   - Id: Ch1_TariqDay
     Chapter: 1
     Place: Garden of Dusk, by the fountain
@@ -122,6 +125,7 @@ MonoBehaviour:
     - What do you know about the other dancer, Zafir?
     - What would you want for a bit of gossip?
     - When do the guards change shifts?
+    RepeatLine: Gossip isn't free twice in one day, dancer.
   - Id: Ch1_IdrisDay
     Chapter: 1
     Place: Guard Post
@@ -143,6 +147,7 @@ MonoBehaviour:
     - I'm new here. I got lost.
     - Who is allowed near the King's Chamber?
     - Are the guards always this strict?
+    RepeatLine: You have your answer. Move along.
   - Id: Ch1_IlyasDay
     Chapter: 1
     Place: Rooftop Terrace
@@ -163,6 +168,7 @@ MonoBehaviour:
     - Do the fires really help the sun?
     - What happens at the festival?
     - Will you bless me before I dance?
+    RepeatLine: The fires need me now. Come back when the sun is new.
   - Id: Ch1_AishaDay
     Chapter: 1
     Place: Dancers' Quarters
@@ -184,3 +190,4 @@ MonoBehaviour:
     - Why does everyone stare at me?
     - What is the king like?
     - Do you know Zafir well?
+    RepeatLine: I have to practise. Talk to me tomorrow?

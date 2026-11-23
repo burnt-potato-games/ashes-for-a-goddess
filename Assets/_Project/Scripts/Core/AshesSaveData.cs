@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, what the chapter checkpoint saves (Phase 8). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, what the chapter checkpoint saves (Phase 8; spent day conversations: Phase 9 fix, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 
@@ -39,6 +39,9 @@ namespace Ashes.Core
         /// <summary>Where Sahra hid the knife in Chapter 2 (for the closing line).</summary>
         public string Ch2HidingPlace = "";
 
+        /// <summary>Day conversations already held (scene ids): talking again gives the repeat line, not a new scene.</summary>
+        public List<string> SpentScenes = new List<string>();
+
         /// <summary>A deep copy, so the checkpoint is not changed by play after it was taken.</summary>
         public AshesSaveData Clone()
         {
@@ -51,6 +54,7 @@ namespace Ashes.Core
                 StoryFlags = new List<string>(StoryFlags ?? new List<string>()),
                 PlayerLines = new Dictionary<int, string>(PlayerLines ?? new Dictionary<int, string>()),
                 Ch2HidingPlace = Ch2HidingPlace,
+                SpentScenes = new List<string>(SpentScenes ?? new List<string>()),
             };
             if (Values != null)
             {

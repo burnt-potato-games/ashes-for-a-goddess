@@ -268,7 +268,7 @@ MonoBehaviour:
     UsesLLM: 1
   - Id: Tariq
     DisplayName: Tariq
-    Pronouns: they/them
+    Pronouns: he/him
     Voice: Bored and blunt. You complain about every shift.
     Wants: Coin. A quiet shift.
     Fears: The captain finding out what you sell. The men you owe money.

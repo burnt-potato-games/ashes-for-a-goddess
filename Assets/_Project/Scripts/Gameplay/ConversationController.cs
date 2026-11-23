@@ -1,6 +1,7 @@
-// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026; clues into the Rumor Journal, key scene gate: Phase 9, 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026; clues into the Rumor Journal, key scene gate: Phase 9, 23.11.2026; one talk per day with a repeat line: Phase 9 fix, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Ashes.Core;
 using Ashes.Data;
 using Ashes.Dialogue;
@@ -80,6 +81,15 @@ namespace Ashes.Gameplay
 
             GameManager game = GameManager.Instance;
             if (game != null) game.UseClues(_clues);
+            if (game != null && game.IsSceneSpent(scene.Id)
+                && !HasNewClueFor(card.Id, scene.Chapter, _clues != null ? _clues.Rows : null, game.Journal.FoundIds.ToList()))
+            {
+                string line = RepeatLine(scene);
+                Debug.Log("[Ashes Talk] " + npc.DisplayName + " (already talked today): " + line);
+                ToastView.Show(npc.DisplayName + ": " + line);
+                npc.EndScene();
+                return;
+            }
             string refusal = KeySceneRefusal(game, npc, scene);
             if (refusal != null)
             {
@@ -108,6 +118,8 @@ namespace Ashes.Gameplay
             {
                 Debug.Log("[Ashes Talk] Scene " + scene.Id + " ended: " + outcome + ", turns " + director.TurnsUsed +
                           ", beats " + string.Join(", ", director.BeatsMet) + ", values " + ValuesText(brain));
+                GameManager gm = GameManager.Instance;
+                if (gm != null && ShouldLockScene(outcome, director.TurnsUsed, IsKeyScene(gm, scene))) gm.MarkSceneSpent(scene.Id);
                 SceneFinished?.Invoke(scene.Id, outcome);
             };
             director.StateChanged += state => Debug.Log("[Ashes Talk] Director: " + state);
@@ -123,6 +135,39 @@ namespace Ashes.Gameplay
             {
                 _service.StateChanged += OnModelStateChanged;
             }
+        }
+
+        /// <summary>Said when Sahra comes back to a day conversation already held, if the scene card has no line.</summary>
+        public const string GenericRepeatLine = "I've told you what I know. Come back another day.";
+
+        /// <summary>The scene's repeat line, or the generic one.</summary>
+        public static string RepeatLine(SceneCard scene)
+        {
+            return scene != null && !string.IsNullOrWhiteSpace(scene.RepeatLine) ? scene.RepeatLine.Trim() : GenericRepeatLine;
+        }
+
+        /// <summary>
+        /// A day conversation is used up once at least one turn was spoken (Leave before talking keeps it open).
+        /// Key scenes keep their own rules (they end the chapter's day/night loop).
+        /// </summary>
+        public static bool ShouldLockScene(SceneOutcome outcome, int turnsUsed, bool isKeyScene)
+        {
+            return !isKeyScene && turnsUsed > 0 && outcome != SceneOutcome.None && outcome != SceneOutcome.Left;
+        }
+
+        /// <summary>
+        /// A held conversation opens again when the character now has a clue to give that unlocked since
+        /// (level-design: a second talk with Nura after any other clue gives ch1_nura_lantern_house).
+        /// </summary>
+        public static bool HasNewClueFor(string characterId, int chapter, IEnumerable<ClueData> clues, ICollection<string> foundClueIds)
+        {
+            return PromptBuilder.AvailableTalkClues(characterId, chapter, clues, foundClueIds).Any(c => !string.IsNullOrWhiteSpace(c.Topic));
+        }
+
+        private static bool IsKeyScene(GameManager game, SceneCard scene)
+        {
+            return game != null && game.Flow.IsRunning && scene != null
+                   && string.Equals(scene.Id, game.Flow.Info.KeySceneId, StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>
@@ -178,9 +223,10 @@ namespace Ashes.Gameplay
             TalkableNPC npc = _npc;
             _npc = null;
             _director = null;
-            SetPlayerInConversation(false);
             AnyOpen = false;
+            // End the NPC's scene before the Interactor comes back on, so its first scan reads "Talk", not "Leave".
             npc.EndScene();
+            SetPlayerInConversation(false);
         }
 
         // GDD 13.5 early warning number: time to the first words of each model reply.
