@@ -12,7 +12,7 @@
   - Editor: `Ashes > Setup > Phase 9 Clues` (UI prefabs, SO_Clues on `P_GameManager`, Test and Palace) and `Ashes > Debug > Flow > Give Next Clue`.
 - **Verified:** Edit Mode 139/139 (8 new `ClueJournalTests`: unknown clue rejected, duplicate, holder and chapter, required-clue link, gate opens at 3, topics, reload, journal text), Play Mode 2/2. In a Palace Play Mode run, 0 clues: "Go to perform" and Zafir both refuse. With 3 clues, each found clue showed its toast and night fell by itself. Renders: `Art/Renders/Journal/Journal_Toast.png`, `Journal_Ch1_3clues.png`.
 - **Next:** Tuana writes the cards of the Chapter 1 clue holders (Nura, Omar, Tariq; Aisha, Idris, Ilyas), because the GDD says cards are written by the team. Then Merve places them in Palace with spawn points. Until then, `Give Next Clue` stands in. Also to do: the other 30 clues from the Master Lore doc, and Tuana's journal and toast look.
-- **Problems / open:** progress inside a chapter is not saved (checkpoint only at chapter start, as `technical_design.md` says). Quitting mid-day loses the clues found that day.
+- **Decided (Merve, 23.11):** the game also saves each time a clue is found, so Continue keeps the day's clues. Being caught still restarts at the morning checkpoint (kept in memory). Play Mode 3/3 with the new save test.
 - **Commit:** `Phase 9: ClueJournal, clues from conversations, key scene gate, toast and Rumor Journal` + `Phase 9: compile fixes, toast and journal UI, Test and Palace wired`.
 
 ## 22.11.2026 (Phase 8: day / night chapter flow)
