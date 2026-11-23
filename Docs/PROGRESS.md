@@ -3,6 +3,17 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 23.11.2026 (Trial: Tuana's VRoid Sahra; branch `feature/merve-vroid-sahra`, not merged)
+- **Asked (Merve):** "this was the character Tuana made, please have a look and help me place her as Sahra, let's try first."
+- **First file (ImageToStl.com VRM → FBX):** unusable. The converter put a 1000× scale on the root and wrote broken bind poses (the mesh came out ~3.5 km tall and tore into spikes when animated); the textures were embedded so Unity could not extract them; blendshapes, MToon and spring bones were lost. Removed; nothing of it was committed.
+- **Done with the original `Sahra_ver1.vrm` (VRM 1.0, VRoid Studio 2.16, author "luna"):**
+  - UniVRM v0.131.4 (MIT, vrm-c/UniVRM) via UPM git URLs in `Packages/manifest.json`: `com.vrmc.gltf` + `com.vrmc.vrm` (VRM 1.0). Merve approved the download ("okay").
+  - `Art/Characters/Sahra_VRoid/Sahra_VRoid.vrm` (Git LFS: `*.vrm` added to `.gitattributes`): 15 URP MToon10 materials, a valid Humanoid avatar, 18 expressions (blink, aa/ih/ou/ee/oh, emotions), 103 spring-bone joints (hair, skirt).
+  - `P_Sahra_VRoid` (`Ashes > Characters > Set Up VRoid Sahra (trial)`, `Editor/VRoidSahraSetup.cs`): a copy of `P_Sahra` with the VRM as a nested prefab (turned 180°), Sahra's animator `AC_Sahra` (Quaternius humanoid clips), foot placement, camera target; `VRoidBlink` (`Scripts/Characters/VRoid`, own assembly `Ashes.VRoid` referencing UniVRM) blinks every 2.5–5.5 s with the model's own blink expression. `P_Sahra` is unchanged.
+  - `Ashes > Debug > Use VRoid Sahra / Use Base Sahra` switches the Palace player (prefab replace that keeps the scene's references). Palace is set to the VRoid Sahra for the trial.
+- **Checked in Palace (batch Play Mode):** idle, walk and run animate correctly; hair and skirt physics stay calm; feet on the ground; the gameplay camera shows her whole body from behind; readable at night. She is a little taller than Nura (head bone 1.47 m vs 1.35 m). Screenshots in `Screenshots/VRoid_*.png` (not committed). Edit Mode 157/157, Play Mode 5/5.
+- **Open:** Merve and Tuana decide if they like her (and whether the other characters should get the VRoid style too, since the Quaternius NPCs look different). Mouth movement while she talks is not wired yet. Merge into the main line only after Merve likes her.
+
 ## 23.11.2026 (Phase 9 playtest fix: Start Fresh On Play and a natural Chapter 1 start)
 - **Merve's playtest:** "the game still saves my rumor log, the day did not restart" and "it starts so randomly? I am new to the palace and the first thing I do is gathering info about someone I don't know". Merve chose the small fix now; camera, animation and sound for the moment come with the cutscenes.
 - **Done:**
