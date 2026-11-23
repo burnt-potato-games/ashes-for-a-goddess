@@ -3,6 +3,18 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 23.11.2026 (Phase 9: clues and Rumor Journal)
+- **Done (branch `feature/merve-clues`):**
+  - `ClueJournal` (plain C#, held by `GameManager` with `SO_Clues`). A clue is added only if it exists and belongs to the current chapter, the character giving it holds it (talk clues), and its "requires clue" link is met ("any" = any other clue of the chapter). Duplicates are ignored. Found ids go into the save state, so Continue and Caught reload them from the checkpoint.
+  - Conversations: `SceneDirector` starts with the journal's clues. `ClueFound` passes each validated clue id to the journal. Clues found this chapter are in the prompt ("Sahra has learned: …"), and one topic from a clue another character gave becomes the third suggested reply.
+  - Gate: the chapter's key scene opens only in the KeyScene phase. By day Zafir refuses with a toast ("Zafir brushes you off. Learn more first (3 more clues)."). Nightfall now needs the required clues: "Go to perform" shows "(n/3 clues)" and refuses with "Not yet. You need N more clues before tonight.". At the required count night falls by itself once the conversation (and the journal) is closed. Chapters 6–7 (0 clues) wait for "Go to perform".
+  - UI (placeholder look for Tuana): `UI_Toast` (queued lines, "New clue · Tab: journal" plus the clue text; hidden while the journal is open), `UI_RumorJournal` (Tab in exploration: chapter heading, question, found clues with who said them, "?" slots, "n of 3 clues needed"; Sahra stands still while it is open). Tab is the `OpenJournal` action (`PlayerInputRouter.JournalPressed`).
+  - Editor: `Ashes > Setup > Phase 9 Clues` (UI prefabs, SO_Clues on `P_GameManager`, Test and Palace) and `Ashes > Debug > Flow > Give Next Clue`.
+- **Verified:** Edit Mode 139/139 (8 new `ClueJournalTests`: unknown clue rejected, duplicate, holder and chapter, required-clue link, gate opens at 3, topics, reload, journal text), Play Mode 2/2. In a Palace Play Mode run, 0 clues: "Go to perform" and Zafir both refuse. With 3 clues, each found clue showed its toast and night fell by itself. Renders: `Art/Renders/Journal/Journal_Toast.png`, `Journal_Ch1_3clues.png`.
+- **Next:** Tuana writes the cards of the Chapter 1 clue holders (Nura, Omar, Tariq; Aisha, Idris, Ilyas), because the GDD says cards are written by the team. Then Merve places them in Palace with spawn points. Until then, `Give Next Clue` stands in. Also to do: the other 30 clues from the Master Lore doc, and Tuana's journal and toast look.
+- **Problems / open:** progress inside a chapter is not saved (checkpoint only at chapter start, as `technical_design.md` says). Quitting mid-day loses the clues found that day.
+- **Commit:** `Phase 9: ClueJournal, clues from conversations, key scene gate, toast and Rumor Journal` + `Phase 9: compile fixes, toast and journal UI, Test and Palace wired`.
+
 ## 22.11.2026 (Phase 8: day / night chapter flow)
 - **Done (code, branch `feature/merve-daynight`):**
   - `ChapterFlow` (plain C#): chapters 1–7 with Day → Night → KeyScene → Ending → next chapter. Phases a chapter lacks are skipped (Chapter 7 starts at night and has no key scene). After Chapter 7 the flow finishes (Epilogue). Nightfall needs the chapter's required clues (3; 0 in Chapters 6–7) or the player's "Go to perform". Only the chapter's own key scene ends the KeyScene phase.
