@@ -3,6 +3,15 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 23.11.2026 (UI kit and character portraits; branch `feature/merve-ui-kit`)
+- **Asked (Merve):** "here are all the character portraits with a massive UI kit, can you help me edit all the stuff… we only see the NPC's last text, if the player clicks on history they see all chat" (structure like a visual-novel reference, look from the kit).
+- **Done:**
+  - Cut the 3 UI kit sheets into 38 sprites in `Assets/_Project/UI/Kit` (alpha below 60 cleared, 9-slice borders for the dialogue frame, kit buttons and parchment) plus `UI_Mask_Arch` / `UI_Mask_Round` made from the frames. Cut 42 portraits (600×800, top-anchored) into `Assets/_Project/Art/Portraits` as `T_Portrait_<Id>_<emotion>`: Nura, Aisha, Omar, Tariq, Idris, Ilyas (their card emotions), Zafir (teasing, neutral, cold, angry, tender, jealous), Vashir (neutral, speaking, smirk, amused, cold), Sahra (neutral, smirk, annoyed, suspicious, soft, sad).
+  - `Ashes > UI > Apply UI Kit` (`Editor/UiKitSetup.cs`) rebuilds `UI_Conversation`: chapter plaque top left, turns with the hourglass, the character in the arch frame (face by emotion, masked to the arch), one framed dialogue box with the name plate that shows only the character's latest line (word by word while the model writes; "… is thinking" stays), kit bar buttons for the 3 choices (hover glow, grey when disabled), the typing row, History (book icon) and Leave (door icon). History opens a parchment panel with the whole conversation. It also restyles `UI_HUD` (framed goal plaque, moon icon by chapter), `UI_ChapterCard`, `UI_Toast` and `UI_RumorJournal` (parchment, dark ink), and rewires Palace and Test. Run it again after the Phase 5/8/9 setups.
+  - `ConversationView`: `_lineText` (latest line), `_hintText`, History panel and buttons; the old full log is now the History text. `GoalLineView`: moon sprite per chapter (full, waning half, dark, waxing half, almost full).
+- **Verified:** Edit Mode 157/157, Play Mode 5/5. Palace batch run: Nura's welcome shows alone in the box, her clue line replaces it, History shows the whole talk, journal and toast in the new look. Screenshots `Screenshots/UI_*.png` (not committed).
+- **Open:** the 2D Sahra (dark hair, orange veil) differs from Tuana's VRoid Sahra. Sahra's portraits are imported but not shown yet (History is text only). The kit pieces are small (300–600 px), so frames look a little soft at full HD; a higher-resolution export of the kit would sharpen them.
+
 ## 23.11.2026 (Phase 9 playtest fix: Start Fresh On Play and a natural Chapter 1 start)
 - **Merve's playtest:** "the game still saves my rumor log, the day did not restart" and "it starts so randomly? I am new to the palace and the first thing I do is gathering info about someone I don't know". Merve chose the small fix now; camera, animation and sound for the moment come with the cutscenes.
 - **Done:**
