@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, persistent game state: chapter flow, checkpoint save at chapter start, New Game / Continue / restart (Phase 8; ClueJournal kept in the save state: Phase 9, 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, persistent game state: chapter flow, checkpoint save at chapter start, New Game / Continue / restart (Phase 8; ClueJournal kept in the save state, saved on each new clue: Phase 9, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -208,21 +208,32 @@ namespace Ashes.Core
             State.Chapter = info.Number;
             Checkpoint = State.Clone();
             if (!_saveCheckpoints) return;
-            try
+            if (TrySave())
             {
-                Saves.Save(State);
                 Debug.Log("[Ashes Save] Checkpoint: Chapter " + info.Number + " → " + Saves.FilePath);
                 CheckpointSaved?.Invoke(info.Number);
             }
+        }
+
+        private bool TrySave()
+        {
+            try
+            {
+                Saves.Save(State);
+                return true;
+            }
             catch (Exception e) when (e is System.IO.IOException || e is UnauthorizedAccessException)
             {
-                Debug.LogWarning("[Ashes Save] Could not write the checkpoint: " + e.Message);
+                Debug.LogWarning("[Ashes Save] Could not write the save: " + e.Message);
+                return false;
             }
         }
 
         private void OnClueAdded(ClueData clue)
         {
             if (!State.FoundClues.Contains(clue.Id)) State.FoundClues.Add(clue.Id);
+            // Continue keeps the clues found today; Caught still goes back to the morning checkpoint (in memory).
+            if (_saveCheckpoints && Flow.IsRunning) TrySave();
             Debug.Log("[Ashes Clue] " + clue.Id + " (" + Journal.CountIn(clue.Chapter) + " found in Chapter " + clue.Chapter + ")");
         }
 
