@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 23.11.2026, short messages at the top of the screen: "New clue", refusals, "not yet" (Phase 9). Reviewed by: pending.
+// AI-assisted: Claude Code, 23.11.2026, short messages at the top of the screen: "New clue", refusals, "not yet" (Phase 9; hidden while the journal is open: Phase 9 fix). Reviewed by: pending.
 using System.Collections;
 using System.Collections.Generic;
 using Ashes.Core;
@@ -65,6 +65,13 @@ namespace Ashes.UI
         private void OnClueAdded(ClueData clue)
         {
             Enqueue("New clue · Tab: journal\n<i>" + clue.JournalText + "</i>");
+        }
+
+        /// <summary>Hides the toast while a full-screen panel (the Rumor Journal) is open; the queue waits.</summary>
+        public void Suspend(bool suspended)
+        {
+            var canvas = GetComponent<Canvas>();
+            if (canvas != null) canvas.enabled = !suspended;
         }
 
         public void Enqueue(string message)

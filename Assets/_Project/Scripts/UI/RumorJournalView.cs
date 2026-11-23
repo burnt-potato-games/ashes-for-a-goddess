@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 23.11.2026, Rumor Journal (Tab): chapter question, found clues with who said them, "?" slots for the missing ones (Phase 9). Reviewed by: pending.
+// AI-assisted: Claude Code, 23.11.2026, Rumor Journal (Tab): chapter question, found clues with who said them, "?" slots for the missing ones (Phase 9; toast hidden while open: Phase 9 fix). Reviewed by: pending.
 using System.Collections.Generic;
 using System.Text;
 using Ashes.Core;
@@ -64,6 +64,7 @@ namespace Ashes.UI
             if (_panel == null || (_input != null && _input.Mode != InputMode.Exploration)) return;
             Refresh();
             _panel.SetActive(true);
+            if (ToastView.Instance != null) ToastView.Instance.Suspend(true);
             if (_player != null) _player.SetGameplayInputEnabled(false);
         }
 
@@ -71,6 +72,7 @@ namespace Ashes.UI
         {
             if (_panel == null || !IsOpen) return;
             _panel.SetActive(false);
+            if (ToastView.Instance != null) ToastView.Instance.Suspend(false);
             if (_player != null) _player.SetGameplayInputEnabled(true);
         }
 
