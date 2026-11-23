@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, Scene Director: opener, turns, validated replies, beats, values, closing line (Phase 5; stock suggestions, warm-up when ready, offline flag: Phase 6 fixes 4, 6, 7; state machine, NPCBrain, nudge, forced beats, offline trees: Phase 7, 18.11.2026; emotion and choices shown while the reply streams: Phase 7 playtest fix; journal clues known from the start, ClueFound, clue topics as suggestions: Phase 9, 23.11.2026; own clue topic as a choice and the authored clue answer, online and offline: Phase 9 fix, 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, Scene Director: opener, turns, validated replies, beats, values, closing line (Phase 5; stock suggestions, warm-up when ready, offline flag: Phase 6 fixes 4, 6, 7; state machine, NPCBrain, nudge, forced beats, offline trees: Phase 7, 18.11.2026; emotion and choices shown while the reply streams: Phase 7 playtest fix; journal clues known from the start, ClueFound, clue topics as suggestions: Phase 9, 23.11.2026; own clue topic as a choice and the authored clue answer, online and offline: Phase 9 fix, 23.11.2026; side characters give clues only from written lines: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -88,6 +88,15 @@ namespace Ashes.Dialogue
         /// <summary>A clue id came in a validated reply or an offline answer (the journal checks and keeps it).</summary>
         public event Action<string> ClueFound;
 
+        /// <summary>
+        /// Side characters (set before Start): clues only from the clue question with the written line. The model gets
+        /// no clue hints, is told not to invent facts, and model-flagged clue ids are ignored (Merve's 23.11 playtest:
+        /// a small model rephrased a hint into the wrong fact). Key scenes keep the model / offline tree path.
+        /// </summary>
+        public bool AuthoredCluesOnly { get; set; }
+
+        private bool _givingTopicClue;
+
         public CharacterCard Card => _card;
         public SceneCard Scene => _scene;
         public NPCBrain Brain => _brain;
@@ -174,7 +183,7 @@ namespace Ashes.Dialogue
         {
             if (!IsEnded && _client.WillUseModel)
             {
-                _ = _client.WarmUpAsync(PromptBuilder.Build(_card, _lore, _scene, BuildState(), _history, "..."));
+                _ = _client.WarmUpAsync(PromptBuilder.Build(_card, _lore, _scene, BuildState(), _history, "...", AuthoredCluesOnly));
             }
         }
 
@@ -213,8 +222,10 @@ namespace Ashes.Dialogue
             _streamedSuggestions = 0;
             _cancel = new CancellationTokenSource();
 
-            List<ClueData> available = PromptBuilder.AvailableTalkClues(_card.Id, _scene.Chapter, _clues, _foundClues);
-            LLMRequest request = PromptBuilder.Build(_card, _lore, _scene, BuildState(), _history, line);
+            List<ClueData> available = AuthoredCluesOnly
+                ? new List<ClueData>()
+                : PromptBuilder.AvailableTalkClues(_card.Id, _scene.Chapter, _clues, _foundClues);
+            LLMRequest request = PromptBuilder.Build(_card, _lore, _scene, BuildState(), _history, line, AuthoredCluesOnly);
             request.CurrentEmotion = Emotion;
             request.PushedBeat = NextRequiredBeat()?.Id ?? "";
             ValidationContext context = ValidationContext.FromCard(_card, _scene, available.Select(c => c.Id));
@@ -355,7 +366,9 @@ namespace Ashes.Dialogue
             response.Clues.Add(clue.Id);
             var reply = new TurnReply { Response = response, FromFallback = !_client.WillUseModel, Attempts = 0 };
             reply.Notes.Add("clue topic " + clue.Id);
-            Apply(line, reply);
+            _givingTopicClue = true;
+            try { Apply(line, reply); }
+            finally { _givingTopicClue = false; }
             SetThinking(false);
             ReplyReady?.Invoke(reply);
             AfterTurn(OfflineClosing.None, false);
@@ -411,9 +424,12 @@ namespace Ashes.Dialogue
                     newBeat = true;
                 }
             }
-            foreach (string clue in r.Clues)
+            if (!AuthoredCluesOnly || _givingTopicClue)
             {
-                if (_foundClues.Add(clue)) ClueFound?.Invoke(clue);
+                foreach (string clue in r.Clues)
+                {
+                    if (_foundClues.Add(clue)) ClueFound?.Invoke(clue);
+                }
             }
             if (!string.IsNullOrWhiteSpace(r.Reply))
             {
@@ -600,7 +616,10 @@ namespace Ashes.Dialogue
             {
                 state.Values[value.Key] = value.Value;
             }
-            state.ClueHints.AddRange(PromptBuilder.ClueHintsFor(_card.Id, _scene.Chapter, _clues, _foundClues));
+            if (!AuthoredCluesOnly)
+            {
+                state.ClueHints.AddRange(PromptBuilder.ClueHintsFor(_card.Id, _scene.Chapter, _clues, _foundClues));
+            }
             foreach (ClueData clue in _clues)
             {
                 if (clue.Chapter == _scene.Chapter && _foundClues.Contains(clue.Id) && !string.IsNullOrWhiteSpace(clue.JournalText))

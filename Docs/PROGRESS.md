@@ -3,6 +3,17 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 23.11.2026 (Phase 9 playtest fix: no invented clue facts, answer-first prompt, HUD hidden while talking)
+- **Merve's playtest:** "sometimes they give random information" (Nura's AI turned the Lantern House clue hint into the wrong fact), replies "without really context", the goal line showed twice during conversations, 30–40 s per answer.
+- **Done:**
+  - Side characters (`SceneDirector.AuthoredCluesOnly`, set by `ConversationController` for every scene that is not the chapter's key scene): no clue hints go to the model, the validator allows no clue ids and model-flagged clues are ignored; clues come only from the clue question / topic words with the written line. The system prompt adds `PromptBuilder.NoInventedFactsRule` ("Do not invent facts about Zafir, the king or the palace … turn to gossip or small talk"). Key scenes keep the model / offline-tree path.
+  - Every prompt: "Answer what Sahra just said, directly and first, in 1-2 short sentences, and stay on it" in the reply rules, and `AnswerFirstNote` right above her line in the last message.
+  - HUD: `ConversationController.AnyOpenChanged` (event); `GoalLineView` turns the HUD canvas off while a conversation is open and on again when it closes.
+- **Checked:** a dumped Nura prompt (system ~6,800 characters ≈ 1,800 tokens; then opener and every earlier turn in order with the right roles; then the State and Sahra's line) fits the 4,096 context; temperature is already 0.6. No clue hint text in the prompt.
+- **AI speed (Merve's laptop):** the user variable `ASHES_LLM_DEVICE=none` still forces the CPU. Without it the game picks the NVIDIA RTX 3050 Ti (`Vulkan1`, the integrated Intel is skipped). But with the Unreal Editor open on the same 4 GB GPU, llama.cpp got only 3.4 prompt / 1.9 reply tokens per second and timed out (with the GPU free on 18.11: 47 tokens per second, first words under 2 s). A llama-server left over from a closed Unity session was still running on port 8731 (CPU).
+- **Verified:** Edit Mode 153/153 (2 new), Play Mode 3/3. Batch run in Palace (GPU, model online): HUD hidden during the talk and back after it; the model's replies gave no clue; the clue question was still the first choice after two typed turns and gave `ch1_nura_disappears`.
+- **Next:** Merve removes `ASHES_LLM_DEVICE` (or keeps it while Unreal is open) and closes the Unreal Editor while playing Ashes; then measure first words again.
+
 ## 23.11.2026 (Phase 9 fix: talk clues and one talk per day; placeholder NPCs)
 - **Merve's bug report:** "I was not able to get not even one clue, and I can talk to NPCs again and again."
 - **Causes:** a talk clue only counted when the model flagged its id, and the local 4B model almost never did (no side-character offline clue nodes exist yet). Nothing remembered a finished conversation, so every E opened a fresh 5-turn scene.

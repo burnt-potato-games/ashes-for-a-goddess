@@ -132,6 +132,48 @@ namespace Ashes.Tests
         }
 
         [Test]
+        public void SideCharacter_ModelGetsNoClueHints_AndItsFlaggedCluesAreIgnored()
+        {
+            var model = new CountingModel("{\"reply\":\"He slips away.\",\"emotion\":\"neutral\",\"clues\":[\"ch1_nura_disappears\"],\"suggestions\":[\"a\",\"b\",\"c\"]}");
+            SceneDirector d = Director(model);
+            d.AuthoredCluesOnly = true;
+            var found = new List<string>();
+            d.ClueFound += id => found.Add(id);
+            d.Start();
+            Say(d, "Anything strange about the new dancers?");
+            CollectionAssert.IsEmpty(found, "model-flagged clue ids do not count for side characters");
+            string system = model.Last.Messages[0].Content;
+            string last = model.Last.Messages[model.Last.Messages.Count - 1].Content;
+            StringAssert.Contains(PromptBuilder.NoInventedFactsRule, system);
+            StringAssert.DoesNotContain("Something you can reveal", last);
+            StringAssert.DoesNotContain("HINT", last);
+            // The clue question is still offered after a free-typed turn, and still gives the clue.
+            Assert.AreEqual("Where does Zafir go after the dance?", d.Suggestions[0]);
+            d.PickSuggestionAsync(0).GetAwaiter().GetResult();
+            CollectionAssert.AreEqual(new[] { "ch1_nura_disappears" }, found);
+        }
+
+        [Test]
+        public void Prompt_AsksToAnswerSahrasLastLineFirst_WithTheWholeHistoryInOrder()
+        {
+            var model = new CountingModel();
+            SceneDirector d = Director(model);
+            d.AuthoredCluesOnly = true;
+            d.Start();
+            Say(d, "Hello Nura.");
+            Say(d, "but he does not look like a dancer");
+            List<LLMMessage> messages = model.Last.Messages;
+            Assert.AreEqual("system", messages[0].Role);
+            StringAssert.Contains("Answer what Sahra just said, directly and first", messages[0].Content);
+            // opener (assistant), Sahra's first line (user), Nura's reply (assistant), then the new line (user).
+            CollectionAssert.AreEqual(new[] { "system", "assistant", "user", "assistant", "user" }, messages.Select(m => m.Role).ToArray());
+            StringAssert.StartsWith("Following me after the dance", messages[1].Content);
+            Assert.AreEqual("Model line.", messages[3].Content);
+            Assert.AreEqual("Hello Nura.", messages[2].Content);
+            StringAssert.EndsWith(PromptBuilder.AnswerFirstNote + "\n## Sahra says\nbut he does not look like a dancer", messages[4].Content);
+        }
+
+        [Test]
         public void SpokenLine_DropsTheSpeakerName()
         {
             var clue = new ClueData { Holder = "Omar", JournalText = "Omar: Zafir has been seen near the King's Chamber at night." };
@@ -193,6 +235,7 @@ namespace Ashes.Tests
         {
             private readonly string _json;
             public int Calls;
+            public LLMRequest Last;
 
             public CountingModel(string json = "{\"reply\":\"Model line.\",\"emotion\":\"neutral\",\"suggestions\":[\"a\",\"b\",\"c\"]}")
             {
@@ -209,6 +252,7 @@ namespace Ashes.Tests
                     return System.Threading.Tasks.Task.FromResult(new LLMResult { Success = true, Text = "" }); // warm-up
                 }
                 Calls++;
+                Last = request;
                 onToken?.Invoke(_json);
                 return System.Threading.Tasks.Task.FromResult(new LLMResult { Success = true, Text = _json });
             }
