@@ -3,6 +3,12 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 23.11.2026 (Phase 9 add-on: placeholder NPCs from the character cards)
+- The Master Lore character cards for Nura, Idris, Omar, Ilyas, Tariq (he/him) and Aisha are now in Characters.csv, CharacterSecrets.csv, SpoilerKeywords.csv and Scenes.csv, each with a Chapter 1 day conversation (Ch1_<Name>Day, 5 turns). Import and Validate: 7 characters, 7 scenes, 0 errors (8 old warnings: Vashir has fallback lines but no card yet).
+- New menu Ashes > Level > Add Placeholder NPCs To Palace (Editor/PlaceholderNpcSetup.cs) builds P_Nura, P_Aisha, P_Omar, P_Tariq, P_Idris and P_Ilyas from the Quaternius bodies (own outfit and colours each, AC_NPC) and places them in Palace with spawn points Spawn_<Id>_Ch1 (Chapter 1, every phase). Positions are placeholders; Merve moves them. Running the menu again rebuilds without duplicates.
+- Checked in Palace: talking to Nura opens her own opener, offline and online replies work, the conversation ends after 5 turns. Edit Mode 139/139, Play Mode 3/3.
+- Open: Palace has no fountain or City Gate yet, so Ilyas, Tariq and Idris stand near Sahra's start. The HUD goal line shows under the conversation title (HUD should hide while talking). Portraits are empty panels. The local model needs 27 to 42 s for the first words on this PC (CPU).
+
 ## 23.11.2026 (Phase 9: clues and Rumor Journal)
 - **Done (branch `feature/merve-clues`):**
   - `ClueJournal` (plain C#, held by `GameManager` with `SO_Clues`). A clue is added only if it exists and belongs to the current chapter, the character giving it holds it (talk clues), and its "requires clue" link is met ("any" = any other clue of the chapter). Duplicates are ignored. Found ids go into the save state, so Continue and Caught reload them from the checkpoint.
