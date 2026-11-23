@@ -118,6 +118,25 @@ namespace Ashes.Tests
             Assert.IsFalse(gm.HasFlag("knife_taken"), "flags set after the checkpoint are gone too");
         }
 
+        [UnityTest]
+        public IEnumerator NewClue_IsSaved_ButCaughtGoesBackToTheMorning()
+        {
+            var gm = new GameObject("P_GameManager").AddComponent<GameManager>();
+            gm.Mode = StartMode.WaitForTitle;
+            gm.UseSaveFolder(_folder);
+            gm.Journal.SetCatalog(new[] { new Ashes.Data.ClueData { Id = "ch1_test_clue", Chapter = 1, Holder = "Nura", JournalText = "j" } });
+            yield return null;
+
+            gm.NewGame();
+            Assert.AreEqual(ClueAddResult.Added, gm.AddClue("ch1_test_clue", "Nura"));
+            Assert.IsTrue(new SaveSystem(_folder).TryLoad(out AshesSaveData saved));
+            CollectionAssert.Contains(saved.FoundClues, "ch1_test_clue", "Continue keeps today's clue");
+            Assert.AreEqual(1, saved.Chapter);
+
+            gm.RestartChapter();
+            Assert.IsFalse(gm.Journal.Has("ch1_test_clue"), "Caught: back to the morning checkpoint");
+        }
+
         private NPCSpawnPoint Point(string name, GameObject character, Vector3 position, int from, int to, DayPhaseMask phases)
         {
             var go = new GameObject(name);
