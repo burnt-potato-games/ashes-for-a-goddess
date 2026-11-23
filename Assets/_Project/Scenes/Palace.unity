@@ -259099,6 +259099,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: UI_Toast
       objectReference: {fileID: 0}
+    - target: {fileID: 6966025064365579572, guid: 7c5bf129a3faf034cb01bed19e729fdf, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -320470,7 +320474,7 @@ Light:
   serializedVersion: 12
   m_Type: 1
   m_Color: {r: 1, g: 0.959498, b: 0.8820755, a: 1}
-  m_Intensity: 1.4
+  m_Intensity: 1
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -341959,6 +341963,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1943141558059052588, guid: e60c9e25d9cb41a4bb81ba8bf31228bc, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1943141558059052588, guid: e60c9e25d9cb41a4bb81ba8bf31228bc, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
@@ -341995,6 +342003,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3757891910095820103, guid: e60c9e25d9cb41a4bb81ba8bf31228bc, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3757891910095820103, guid: e60c9e25d9cb41a4bb81ba8bf31228bc, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
@@ -342020,6 +342032,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4162440308204261870, guid: e60c9e25d9cb41a4bb81ba8bf31228bc, type: 3}
       propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4162440308204261870, guid: e60c9e25d9cb41a4bb81ba8bf31228bc, type: 3}
+      propertyPath: m_AnchoredPosition.x
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4162440308204261870, guid: e60c9e25d9cb41a4bb81ba8bf31228bc, type: 3}

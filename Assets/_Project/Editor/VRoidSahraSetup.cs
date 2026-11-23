@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 23.11.2026, trial of Tuana's VRoid Sahra from her VRM 1.0 file (UniVRM v0.131.4 import with URP MToon10 materials, expressions and spring bones): P_Sahra_VRoid built like P_Sahra with Sahra's animator and a blink, and a menu to switch the Palace player between the VRoid and the base Sahra. Reviewed by: pending.
+// AI-assisted: Claude Code, 23.11.2026, trial of Tuana's VRoid Sahra from her VRM 1.0 file (UniVRM v0.131.4 import with URP MToon10 materials, expressions and spring bones): P_Sahra_VRoid built like P_Sahra with Sahra's animator and a blink, and a menu to switch the Palace player between the VRoid and the base Sahra; skirt kept out of the legs (leg colliders, tuned skirt springs) after Merve's playtest. Reviewed by: pending.
 using System.Linq;
 using System.Text;
 using Ashes.Gameplay;
@@ -63,6 +63,17 @@ namespace Ashes.EditorTools
                 System.Type blink = System.Type.GetType("Ashes.Characters.VRoidBlink, Ashes.VRoid");
                 if (blink != null && model.GetComponent(blink) == null) model.AddComponent(blink);
                 log.AppendLine("Blink component: " + (blink != null ? "added" : "MISSING (Ashes.VRoid not compiled)"));
+
+                // Skirt vs legs (Merve 23.11: "her clothes clip through her legs a bit as she moves"): leg and hip
+                // colliders for the spring bones, and stiffer, more damped skirt springs.
+                System.Type skirtFix = System.Type.GetType("Ashes.Characters.VRoidSkirtFix, Ashes.VRoid");
+                if (skirtFix != null)
+                {
+                    log.AppendLine("Springs before:\n" + skirtFix.GetMethod("Describe").Invoke(null, new object[] { model }));
+                    log.AppendLine("Skirt fix: " + skirtFix.GetMethod("Apply").Invoke(null, new object[] { model, null }));
+                    log.AppendLine("Springs after:\n" + skirtFix.GetMethod("Describe").Invoke(null, new object[] { model }));
+                }
+                else log.AppendLine("Skirt fix: MISSING (Ashes.VRoid not compiled)");
 
                 var talk = root.GetComponent<CharacterTalkAnimation>();
                 if (talk == null) talk = root.AddComponent<CharacterTalkAnimation>();
