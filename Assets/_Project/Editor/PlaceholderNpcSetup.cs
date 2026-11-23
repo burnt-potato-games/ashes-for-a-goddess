@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 23.11.2026, placeholder NPCs for the Chapter 1 character cards (Nura, Omar, Tariq, Idris, Ilyas, Aisha): Quaternius bodies with their own outfit and colours, TalkableNPC wired to their card and day scene, one spawn point each in Palace at placeholder spots Merve moves later (Phase 9). Reviewed by: pending.
+// AI-assisted: Claude Code, 23.11.2026, placeholder NPCs for the Chapter 1 character cards (Nura, Omar, Tariq, Idris, Ilyas, Aisha): Quaternius bodies with their own outfit and colours, TalkableNPC wired to their card and day scene, one spawn point each in Palace at placeholder spots Merve moves later (Phase 9; King Vashir on the throne with a "not yet" line: 23.11.2026). Reviewed by: pending.
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -34,6 +34,8 @@ namespace Ashes.EditorTools
             public Look Look;
             public Vector3 Spot;      // placeholder position (snapped to the NavMesh or the floor)
             public Vector3 FaceTo;    // the point the character looks at
+            public string SceneId;    // empty = Ch1_<Id>Day
+            public string UnavailableLine = "";   // said instead of a conversation while there is no scene (Vashir in Chapter 1)
         }
 
         // Shared texture paths.
@@ -95,7 +97,17 @@ namespace Ashes.EditorTools
                     Look = NpcLook("Tariq", false, true, "Male_Ranger", false, false, new Color(0.9f, 0.55f, 0.5f), "Hair_Buzzed", new Color(0.2f, 0.15f, 0.12f), 1.8f) },
                 new NpcSpec { Id = "Idris", DisplayName = "Captain Idris", Spot = new Vector3(-2f, -3.9f, 62f), FaceTo = start,
                     Look = NpcLook("Idris", false, false, "Male_Ranger", false, true, new Color(0.62f, 0.66f, 0.78f), "Hair_Buzzed", new Color(0.1f, 0.08f, 0.07f), 1.86f) },
+                VashirSpec(),
             };
+        }
+
+        // King Vashir on the throne spot (top of the courtyard steps): deep red and gold robes, long fair hair, tall.
+        // Level-design: he cannot be talked to in Chapter 1; his conversations start in Chapter 3.
+        private static NpcSpec VashirSpec()
+        {
+            return new NpcSpec { Id = "Vashir", DisplayName = "King Vashir", Spot = new Vector3(0f, 3.1f, 112.5f), FaceTo = new Vector3(0f, 2.1f, 102f),
+                SceneId = "Ch3_VashirAudience", UnavailableLine = "The king does not speak to dancers. Not yet.",
+                Look = NpcLook("Vashir", false, false, "Male_Peasant", true, true, new Color(0.62f, 0.12f, 0.16f), "Hair_Long", new Color(0.86f, 0.68f, 0.42f), 1.9f) };
         }
 
         [MenuItem("Ashes/Level/Add Placeholder NPCs To Palace")]
@@ -106,7 +118,17 @@ namespace Ashes.EditorTools
         }
 
         /// <summary>Batch entry: -executeMethod Ashes.EditorTools.CharacterSetup.AddPlaceholderNpcs</summary>
-        public static void AddPlaceholderNpcs()
+        public static void AddPlaceholderNpcs() => AddNpcs(NpcSpecs());
+
+        /// <summary>Ashes &gt; Level &gt; Add Vashir To Palace: only King Vashir, so the others keep the spots Merve gave them.</summary>
+        [MenuItem("Ashes/Level/Add Vashir To Palace")]
+        public static void AddVashir()
+        {
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            AddNpcs(new List<NpcSpec> { VashirSpec() });
+        }
+
+        private static void AddNpcs(List<NpcSpec> specs)
         {
             if (!File.Exists(BaseChars + "/Unity/Superhero_Female_FullBody.fbx"))
             {
@@ -118,7 +140,6 @@ namespace Ashes.EditorTools
             Directory.CreateDirectory(AnimFolder);
             AnimatorController ac = AssetDatabase.LoadAssetAtPath<AnimatorController>(AnimFolder + "/" + NpcIdleController + ".controller")
                                     ?? BuildController(NpcIdleController, "Idle_Loop");
-            List<NpcSpec> specs = NpcSpecs();
             var log = new StringBuilder("[Ashes NPCs] Placeholder NPCs\n");
 
             foreach (NpcSpec spec in specs)
@@ -134,7 +155,8 @@ namespace Ashes.EditorTools
                     var so = new SerializedObject(npc);
                     so.FindProperty("_displayName").stringValue = spec.DisplayName;
                     so.FindProperty("_characterId").stringValue = spec.Id;
-                    so.FindProperty("_sceneId").stringValue = "Ch1_" + spec.Id + "Day";
+                    so.FindProperty("_sceneId").stringValue = string.IsNullOrEmpty(spec.SceneId) ? "Ch1_" + spec.Id + "Day" : spec.SceneId;
+                    so.FindProperty("_unavailableLine").stringValue = spec.UnavailableLine ?? "";
                     so.FindProperty("_usesLLM").boolValue = true;
                     so.ApplyModifiedPropertiesWithoutUndo();
                     foreach (var smr in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))

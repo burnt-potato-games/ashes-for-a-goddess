@@ -48,6 +48,7 @@ namespace Ashes.EditorTools
         {
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             ConfigureImports();
+            MakeFonts();
             BuildConversation();
             SkinHud();
             SkinChapterCard();
@@ -108,72 +109,77 @@ namespace Ashes.EditorTools
             RectTransform screen = Box("Screen", root.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             Img(screen.gameObject, null, new Color(0f, 0f, 0f, 0.25f));
 
+            // Visual-novel layout (Merve 23.11, round 2): smaller, nothing overlaps, choices under the text box.
             // Top left: chapter heading and the question on a framed plaque.
-            RectTransform head = Box("Heading", screen, new Vector2(0, 1), new Vector2(0, 1), new Vector2(36, -150), new Vector2(980, -24));
+            RectTransform head = Box("Heading", screen, new Vector2(0, 1), new Vector2(0, 1), new Vector2(30, -112), new Vector2(760, -20));
             Img(head.gameObject, Kit("UI_Frame_Dialogue"), Color.white, Image.Type.Sliced);
-            TMP_Text title = Label("Title", head, Vector2.zero, Vector2.one, new Vector2(48, 58), new Vector2(-40, -22), 32, FontStyles.Bold, CorePrimary);
-            TMP_Text goal = Label("Goal", head, Vector2.zero, Vector2.one, new Vector2(48, 20), new Vector2(-40, -66), 24, FontStyles.Italic, CoreText);
+            TMP_Text title = Label("Title", head, Vector2.zero, Vector2.one, new Vector2(40, 44), new Vector2(-34, -16), 22, FontStyles.Bold, CorePrimary, true);
+            TMP_Text goal = Label("Goal", head, Vector2.zero, Vector2.one, new Vector2(40, 16), new Vector2(-34, -52), 18, FontStyles.Italic, CoreText);
 
-            // Top right: hourglass + turns left.
-            RectTransform turnsBox = Box("Turns", screen, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-940, -100), new Vector2(-560, -30));
-            Icon("Hourglass", turnsBox, "UI_Icon_Hourglass", new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, -36), new Vector2(46, 36));
-            TMP_Text turns = Label("TurnsText", turnsBox, Vector2.zero, Vector2.one, new Vector2(58, 0), Vector2.zero, 28, FontStyles.Bold, CoreText);
+            // Next to it: hourglass + turns left.
+            RectTransform turnsBox = Box("Turns", screen, new Vector2(0, 1), new Vector2(0, 1), new Vector2(780, -92), new Vector2(1060, -40));
+            Icon("Hourglass", turnsBox, "UI_Icon_Hourglass", new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, -24), new Vector2(30, 24));
+            TMP_Text turns = Label("TurnsText", turnsBox, Vector2.zero, Vector2.one, new Vector2(40, 0), Vector2.zero, 20, FontStyles.Bold, CoreText, true);
             turns.alignment = TextAlignmentOptions.MidlineLeft;
 
-            // Portrait in the arch frame (behind the dialogue box), its face changes with the emotion.
-            RectTransform arch = Box("PortraitArch", screen, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-520, 200), new Vector2(-60, 1000));
+            // Portrait: the whole arch frame is visible above the text box; the face fills the arch opening.
+            RectTransform arch = Box("PortraitArch", screen, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-350, 332), new Vector2(-50, 844));
             RectTransform mask = Box("Mask", arch, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            Image maskImage = Img(mask.gameObject, Kit("UI_Mask_Arch"), Color.white);
+            Img(mask.gameObject, Kit("UI_Mask_Arch"), Color.white);
             mask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
             Img(Box("Backing", mask, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject, null, PortraitBacking);
-            // 600x800 portraits: full height, centred, sides cut by the arch.
-            RectTransform portraitRect = Box("Portrait", mask, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
-            portraitRect.pivot = new Vector2(0.5f, 1f);
-            portraitRect.sizeDelta = new Vector2(600, 800);
-            portraitRect.anchoredPosition = new Vector2(0, -40);
+            // 600x800 portraits scaled to the frame height, centred at the bottom; the arch trims the sides.
+            RectTransform portraitRect = Box("Portrait", mask, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, Vector2.zero);
+            portraitRect.pivot = new Vector2(0.5f, 0f);
+            portraitRect.sizeDelta = new Vector2(354, 472);
+            portraitRect.anchoredPosition = new Vector2(0, 12);
             Image portrait = Img(portraitRect.gameObject, null, Color.white);
             portrait.preserveAspect = true;
             Img(Box("Frame", arch, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject, Kit("UI_Frame_Portrait"), Color.white);
 
-            // Bottom: the dialogue box with the name plate, only the latest line.
-            RectTransform box = Box("DialogueBox", screen, new Vector2(0, 0), new Vector2(1, 0), new Vector2(40, 120), new Vector2(-40, 360));
+            // The text box with the name plate on its top edge: only the latest line.
+            RectTransform box = Box("DialogueBox", screen, new Vector2(0, 0), new Vector2(1, 0), new Vector2(40, 150), new Vector2(-40, 322));
             Img(box.gameObject, Kit("UI_Frame_Dialogue"), Color.white, Image.Type.Sliced);
-            Img(Box("Inner", box, Vector2.zero, Vector2.one, new Vector2(34, 30), new Vector2(-34, -30)).gameObject, null, InnerPanel);
-            RectTransform plate = Box("NamePlate", box, new Vector2(0, 1), new Vector2(0, 1), new Vector2(70, -30), new Vector2(470, 108));
+            Img(Box("Inner", box, Vector2.zero, Vector2.one, new Vector2(30, 26), new Vector2(-30, -26)).gameObject, null, InnerPanel);
+            RectTransform plate = Box("NamePlate", box, new Vector2(0, 1), new Vector2(0, 1), new Vector2(60, -24), new Vector2(320, 66));
             Image plateImage = Img(plate.gameObject, Kit("UI_Plate_Name"), Color.white);
             plateImage.preserveAspect = true;
-            TMP_Text nameText = Label("Name", plate, Vector2.zero, Vector2.one, new Vector2(60, 18), new Vector2(-60, -18), 32, FontStyles.Bold, CorePrimary);
+            TMP_Text nameText = Label("Name", plate, Vector2.zero, Vector2.one, new Vector2(40, 12), new Vector2(-40, -12), 22, FontStyles.Bold, CorePrimary, true);
             nameText.alignment = TextAlignmentOptions.Center;
-            TMP_Text line = Label("Line", box, Vector2.zero, Vector2.one, new Vector2(80, 40), new Vector2(-80, -56), 31, FontStyles.Normal, CoreText);
+            TMP_Text line = Label("Line", box, Vector2.zero, Vector2.one, new Vector2(64, 34), new Vector2(-64, -50), 23, FontStyles.Normal, CoreText);
             line.alignment = TextAlignmentOptions.TopLeft;
             line.richText = true;
-            line.lineSpacing = 6f;
-            TMP_Text thinking = Label("Thinking", box, new Vector2(0, 0), new Vector2(1, 0), new Vector2(80, 26), new Vector2(-80, 62), 22, FontStyles.Italic, CorePrimary);
+            line.lineSpacing = 4f;
+            TMP_Text thinking = Label("Thinking", box, new Vector2(0, 0), new Vector2(1, 0), new Vector2(64, 22), new Vector2(-64, 48), 16, FontStyles.Italic, CorePrimary);
             thinking.alignment = TextAlignmentOptions.BottomRight;
-            TMP_Text hint = Label("Hint", screen, new Vector2(0, 0), new Vector2(1, 0), new Vector2(60, 366), new Vector2(-560, 410), 24, FontStyles.Italic, CoreText);
+            TMP_Text hint = Label("Hint", screen, new Vector2(0, 0), new Vector2(1, 0), new Vector2(360, 330), new Vector2(-380, 362), 17, FontStyles.Italic, CoreText);
             hint.alignment = TextAlignmentOptions.BottomLeft;
 
-            // Reply choices: kit bars, stacked above the box on the left.
+            // Reply choices: three kit bars in a row under the text box.
             var buttons = new Button[3];
             var labels = new TMP_Text[3];
             for (int i = 0; i < 3; i++)
             {
-                float y = 720 - i * 84;
-                buttons[i] = KitButton("Reply" + (i + 1), screen, new Vector2(60, y - 36), new Vector2(980, y + 36), "", 24, out labels[i]);
+                float x = 40 + i * 620;
+                buttons[i] = KitButton("Reply" + (i + 1), screen, new Vector2(x, 88), new Vector2(x + 600, 138), "", 17, out labels[i]);
                 labels[i].alignment = TextAlignmentOptions.MidlineLeft;
-                labels[i].margin = new Vector4(56, 0, 48, 0);
+                labels[i].margin = new Vector4(40, 0, 34, 0);
+                labels[i].textWrappingMode = TextWrappingModes.Normal;
+                labels[i].enableAutoSizing = true;
+                labels[i].fontSizeMin = 13;
+                labels[i].fontSizeMax = 17;
             }
 
-            // Typing row under the box, History and Leave on the right.
-            RectTransform inputRect = Box("Input", screen, Vector2.zero, Vector2.zero, new Vector2(60, 34), new Vector2(1060, 102));
+            // Bottom row: typing box, Send, History and Leave.
+            RectTransform inputRect = Box("Input", screen, Vector2.zero, Vector2.zero, new Vector2(40, 22), new Vector2(1060, 72));
             Img(inputRect.gameObject, Kit("UI_Button_Pressed"), Color.white, Image.Type.Sliced);
             TMP_InputField input = inputRect.gameObject.AddComponent<TMP_InputField>();
-            RectTransform area = Box("Text Area", inputRect, Vector2.zero, Vector2.one, new Vector2(52, 8), new Vector2(-48, -8));
+            RectTransform area = Box("Text Area", inputRect, Vector2.zero, Vector2.one, new Vector2(42, 6), new Vector2(-40, -6));
             area.gameObject.AddComponent<RectMask2D>();
-            TMP_Text placeholder = Label("Placeholder", area, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, 24, FontStyles.Italic, new Color(CoreText.r, CoreText.g, CoreText.b, 0.55f));
+            TMP_Text placeholder = Label("Placeholder", area, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, 17, FontStyles.Italic, new Color(CoreText.r, CoreText.g, CoreText.b, 0.55f));
             placeholder.text = "Say something, or type 1, 2 or 3...";
             placeholder.textWrappingMode = TextWrappingModes.NoWrap;
-            TMP_Text typed = Label("Text", area, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, 24, FontStyles.Normal, CoreText);
+            TMP_Text typed = Label("Text", area, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, 17, FontStyles.Normal, CoreText);
             typed.textWrappingMode = TextWrappingModes.NoWrap;
             input.textViewport = area;
             input.textComponent = typed;
@@ -183,29 +189,29 @@ namespace Ashes.EditorTools
             input.caretColor = CoreText;
             input.customCaretColor = true;
             input.fontAsset = typed.font;
-            TMP_Text counter = Label("Counter", screen, Vector2.zero, Vector2.zero, new Vector2(1070, 34), new Vector2(1200, 102), 18, FontStyles.Normal, CoreText);
+            TMP_Text counter = Label("Counter", screen, Vector2.zero, Vector2.zero, new Vector2(1066, 22), new Vector2(1160, 72), 13, FontStyles.Normal, CoreText);
             counter.text = "0 / 200";
-            Button send = KitButton("Send", screen, new Vector2(1200, 34), new Vector2(1400, 102), "Send", 24, out _);
-            Button history = KitButton("History", screen, new Vector2(1420, 34), new Vector2(1640, 102), "History", 24, out TMP_Text historyLabel);
-            historyLabel.margin = new Vector4(46, 0, 10, 0);
-            Icon("Icon", history.transform, "UI_Icon_Book", new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(26, -24), new Vector2(66, 24));
-            Button leave = KitButton("Leave", screen, new Vector2(1660, 34), new Vector2(1880, 102), "Leave", 24, out TMP_Text leaveLabel);
-            leaveLabel.margin = new Vector4(46, 0, 10, 0);
-            Icon("Icon", leave.transform, "UI_Icon_Door", new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(28, -24), new Vector2(64, 24));
+            Button send = KitButton("Send", screen, new Vector2(1170, 22), new Vector2(1340, 72), "Send", 17, out _);
+            Button history = KitButton("History", screen, new Vector2(1380, 22), new Vector2(1620, 72), "History", 17, out TMP_Text historyLabel);
+            historyLabel.margin = new Vector4(34, 0, 8, 0);
+            Icon("Icon", history.transform, "UI_Icon_Book", new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(22, -17), new Vector2(50, 17));
+            Button leave = KitButton("Leave", screen, new Vector2(1640, 22), new Vector2(1880, 72), "Leave", 17, out TMP_Text leaveLabel);
+            leaveLabel.margin = new Vector4(34, 0, 8, 0);
+            Icon("Icon", leave.transform, "UI_Icon_Door", new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(24, -17), new Vector2(48, 17));
 
-            // History: the whole conversation on parchment.
+            // History: the whole conversation on parchment (below the toasts, above the bottom row).
             RectTransform historyPanel = Box("HistoryPanel", screen, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             Img(historyPanel.gameObject, null, new Color(0f, 0f, 0f, 0.6f));
-            RectTransform sheet = Box("Parchment", historyPanel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-620, -500), new Vector2(620, 300));
+            RectTransform sheet = Box("Parchment", historyPanel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-520, -380), new Vector2(520, 290));
             Img(sheet.gameObject, Kit("UI_Panel_Parchment"), Color.white, Image.Type.Sliced);
-            TMP_Text historyTitle = Label("Title", sheet, new Vector2(0, 1), new Vector2(1, 1), new Vector2(80, -110), new Vector2(-80, -40), 38, FontStyles.Bold, CoreSecondary);
+            TMP_Text historyTitle = Label("Title", sheet, new Vector2(0, 1), new Vector2(1, 1), new Vector2(70, -86), new Vector2(-70, -34), 28, FontStyles.Bold, CoreSecondary, true);
             historyTitle.alignment = TextAlignmentOptions.Center;
             historyTitle.text = "History";
             var scrollGo = new GameObject("Scroll", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
             scrollGo.transform.SetParent(sheet, false);
             var scrollRect = scrollGo.GetComponent<RectTransform>();
             scrollRect.anchorMin = Vector2.zero; scrollRect.anchorMax = Vector2.one;
-            scrollRect.offsetMin = new Vector2(90, 110); scrollRect.offsetMax = new Vector2(-90, -120);
+            scrollRect.offsetMin = new Vector2(76, 92); scrollRect.offsetMax = new Vector2(-76, -96);
             scrollGo.GetComponent<Image>().color = new Color(0, 0, 0, 0.01f);
             scrollGo.AddComponent<RectMask2D>();
             RectTransform content = Box("Content", scrollGo.transform, new Vector2(0, 1), new Vector2(1, 1), Vector2.zero, Vector2.zero);
@@ -214,7 +220,7 @@ namespace Ashes.EditorTools
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.childControlHeight = true; layout.childControlWidth = true; layout.childForceExpandHeight = false;
-            TMP_Text log = Label("Log", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, 26, FontStyles.Normal, Ink);
+            TMP_Text log = Label("Log", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, 20, FontStyles.Normal, Ink);
             log.alignment = TextAlignmentOptions.TopLeft;
             log.richText = true;
             ScrollRect scroll = scrollGo.GetComponent<ScrollRect>();
@@ -222,12 +228,11 @@ namespace Ashes.EditorTools
             scroll.horizontal = false;
             scroll.movementType = ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity = 30f;
-            Button close = KitButton("Close", sheet, new Vector2(0, 0), new Vector2(0, 0), "Close", 24, out _);
+            Button close = KitButton("Close", sheet, new Vector2(0, 0), new Vector2(0, 0), "Close", 18, out _);
             var closeRect = close.GetComponent<RectTransform>();
             closeRect.anchorMin = closeRect.anchorMax = new Vector2(0.5f, 0f);
-            closeRect.offsetMin = new Vector2(-120, 40); closeRect.offsetMax = new Vector2(120, 104);
+            closeRect.offsetMin = new Vector2(-95, 30); closeRect.offsetMax = new Vector2(95, 80);
             historyPanel.gameObject.SetActive(false);
-
             var so = new SerializedObject(view);
             Set(so, "_root", screen.gameObject);
             Set(so, "_titleText", title);
@@ -278,7 +283,7 @@ namespace Ashes.EditorTools
             Debug.Log("[Ashes UI] " + scene.name + ": UI_Conversation replaced and wired.");
         }
 
-        // ---------------------------------------------------------------- HUD, card, toast, journal
+        // ---------------------------------------------------------------- HUD, card, toast, journal (smaller, VN style, round 2)
         private static void SkinHud()
         {
             Edit("Assets/_Project/UI/UI_HUD.prefab", root =>
@@ -289,14 +294,16 @@ namespace Ashes.EditorTools
                     var image = backing.GetComponent<Image>();
                     image.sprite = Kit("UI_Frame_Dialogue"); image.type = Image.Type.Sliced; image.color = Color.white;
                     var rect = (RectTransform)backing;
-                    rect.offsetMin = new Vector2(24, -150); rect.offsetMax = new Vector2(1140, -14);
+                    rect.offsetMin = new Vector2(20, -112); rect.offsetMax = new Vector2(780, -16);
                 }
                 Transform tag = root.transform.Find("TimeTag");
-                if (tag != null) { var r = (RectTransform)tag; r.offsetMin = new Vector2(118, -76); r.offsetMax = new Vector2(760, -40); }
+                if (tag != null) { var r = (RectTransform)tag; r.offsetMin = new Vector2(92, -60); r.offsetMax = new Vector2(740, -32); ((TMP_Text)tag.GetComponent<TMP_Text>()).fontSize = 17; }
                 Transform goal = root.transform.Find("Goal");
-                if (goal != null) { var r = (RectTransform)goal; r.offsetMin = new Vector2(70, -128); r.offsetMax = new Vector2(1100, -80); }
+                if (goal != null) { var r = (RectTransform)goal; r.offsetMin = new Vector2(52, -100); r.offsetMax = new Vector2(750, -62); ((TMP_Text)goal.GetComponent<TMP_Text>()).fontSize = 19; }
                 Transform moonT = root.transform.Find("Moon");
-                Image moon = moonT != null ? moonT.GetComponent<Image>() : Icon("Moon", root.transform, "UI_Moon_Full", new Vector2(0, 1), new Vector2(0, 1), new Vector2(70, -82), new Vector2(110, -42));
+                Image moon = moonT != null ? moonT.GetComponent<Image>() : Icon("Moon", root.transform, "UI_Moon_Full", new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, Vector2.zero);
+                var moonRect = (RectTransform)moon.transform;
+                moonRect.offsetMin = new Vector2(54, -64); moonRect.offsetMax = new Vector2(84, -30);
                 moon.raycastTarget = false;
                 if (backing != null) moon.transform.SetSiblingIndex(backing.GetSiblingIndex() + 1);
                 var view = root.GetComponent<GoalLineView>();
@@ -304,6 +311,7 @@ namespace Ashes.EditorTools
                 so.FindProperty("_moonImage").objectReferenceValue = moon;
                 SetArray(so, "_moonSprites", new Object[] { Kit("UI_Moon_Full"), Kit("UI_Moon_WaningHalf"), Kit("UI_Moon_Dark"), Kit("UI_Moon_WaxingHalf"), Kit("UI_Moon_AlmostFull") });
                 so.ApplyModifiedPropertiesWithoutUndo();
+                ApplyFonts(root);
             });
         }
 
@@ -315,11 +323,17 @@ namespace Ashes.EditorTools
                 {
                     image.sprite = Kit("UI_Frame_Dialogue"); image.type = Image.Type.Sliced; image.color = Color.white;
                     var layout = image.GetComponent<VerticalLayoutGroup>();
-                    if (layout != null) layout.padding = new RectOffset(80, 80, 70, 70);
+                    if (layout != null) { layout.padding = new RectOffset(70, 70, 50, 50); layout.spacing = 14f; }
                 }
+                foreach (TMP_Text t in root.GetComponentsInChildren<TMP_Text>(true))
+                {
+                    t.fontSize = t.name == "Heading" ? 34 : t.name == "Question" ? 22 : 20;
+                }
+                ApplyFonts(root);
             });
         }
 
+        // The toast sits below the HUD plaque (top left) and the conversation heading, so they never overlap.
         private static void SkinToast()
         {
             Edit("Assets/_Project/UI/UI_Toast.prefab", root =>
@@ -328,9 +342,18 @@ namespace Ashes.EditorTools
                 if (panel == null) return;
                 var image = panel.GetComponent<Image>();
                 image.sprite = Kit("UI_Frame_Dialogue"); image.type = Image.Type.Sliced; image.color = Color.white;
-                ((RectTransform)panel).sizeDelta = new Vector2(1180, 130);
+                var rect = (RectTransform)panel;
+                rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
+                rect.sizeDelta = new Vector2(860, 88);
+                rect.anchoredPosition = new Vector2(80, -180);
                 Transform text = panel.Find("Text");
-                if (text != null) { var r = (RectTransform)text; r.offsetMin = new Vector2(56, 20); r.offsetMax = new Vector2(-56, -20); }
+                if (text != null)
+                {
+                    var r = (RectTransform)text; r.offsetMin = new Vector2(44, 14); r.offsetMax = new Vector2(-44, -14);
+                    var tmp = text.GetComponent<TMP_Text>();
+                    tmp.fontSize = 19; tmp.enableAutoSizing = true; tmp.fontSizeMin = 14; tmp.fontSizeMax = 19;
+                }
+                ApplyFonts(root);
             });
         }
 
@@ -342,20 +365,29 @@ namespace Ashes.EditorTools
                 if (panel == null) return;
                 var image = panel.GetComponent<Image>();
                 image.sprite = Kit("UI_Panel_Parchment"); image.type = Image.Type.Sliced; image.color = Color.white;
+                ((RectTransform)panel).sizeDelta = new Vector2(1040, 660);
                 var outline = panel.GetComponent<Outline>();
                 if (outline != null) Object.DestroyImmediate(outline);
                 foreach (TMP_Text t in panel.GetComponentsInChildren<TMP_Text>(true))
                 {
                     t.color = t.name == "Title" || t.name == "Footer" ? CoreSecondary : Ink;
                     var r = t.rectTransform;
-                    r.offsetMin = new Vector2(Mathf.Max(r.offsetMin.x, 90), r.offsetMin.y);
-                    r.offsetMax = new Vector2(Mathf.Min(r.offsetMax.x, -90), r.offsetMax.y);
+                    switch (t.name)
+                    {
+                        case "Title": t.fontSize = 28; r.offsetMin = new Vector2(120, -96); r.offsetMax = new Vector2(-80, -40); break;
+                        case "Question": t.fontSize = 22; r.offsetMin = new Vector2(80, -146); r.offsetMax = new Vector2(-80, -100); break;
+                        case "Clues": t.fontSize = 20; t.lineSpacing = 12f; r.offsetMin = new Vector2(80, 90); r.offsetMax = new Vector2(-80, -160); break;
+                        case "Footer": t.fontSize = 17; r.offsetMin = new Vector2(80, 34); r.offsetMax = new Vector2(-110, 80); break;
+                    }
                 }
                 Transform title = panel.Find("Title");
-                if (title != null && title.Find("Icon") == null)
+                if (title != null)
                 {
-                    Icon("Icon", title, "UI_Icon_Book", new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(-70, -28), new Vector2(-14, 28));
+                    Transform icon = title.Find("Icon");
+                    Image img = icon != null ? icon.GetComponent<Image>() : Icon("Icon", title, "UI_Icon_Book", new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, Vector2.zero);
+                    var ir = (RectTransform)img.transform; ir.offsetMin = new Vector2(-50, -20); ir.offsetMax = new Vector2(-12, 20);
                 }
+                ApplyFonts(root);
             });
         }
 
@@ -395,10 +427,54 @@ namespace Ashes.EditorTools
             return image;
         }
 
-        private static TMP_Text Label(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax, float size, FontStyles style, Color colour)
+        // ---------------------------------------------------------------- fonts (Cinzel for names and titles, EB Garamond for text)
+        public const string FontFolder = "Assets/_Project/UI/Fonts";
+        public const string HeadingFontPath = FontFolder + "/F_Cinzel SDF.asset";
+        public const string BodyFontPath = FontFolder + "/F_EBGaramond SDF.asset";
+
+        /// <summary>The game's TMP font (heading or body), or null while the fonts are not in the project yet (TMP default then).</summary>
+        public static TMP_FontAsset GameFont(bool heading)
+        {
+            return AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(heading ? HeadingFontPath : BodyFontPath);
+        }
+
+        /// <summary>Builds the TMP font assets from the .ttf files in UI/Fonts (dynamic atlas, so any character works).</summary>
+        public static void MakeFonts()
+        {
+            foreach ((string ttf, string asset) in new[] { (FontFolder + "/Cinzel.ttf", HeadingFontPath), (FontFolder + "/EBGaramond.ttf", BodyFontPath) })
+            {
+                var font = AssetDatabase.LoadAssetAtPath<Font>(ttf);
+                if (font == null) { Debug.Log("[Ashes UI] No " + ttf + " yet; TMP's default font stays."); continue; }
+                if (AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(asset) != null) continue;
+                TMP_FontAsset fa = TMP_FontAsset.CreateFontAsset(font, 90, 9, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, true);
+                fa.name = System.IO.Path.GetFileNameWithoutExtension(asset);
+                AssetDatabase.CreateAsset(fa, asset);
+                if (fa.atlasTextures != null) foreach (Texture2D tex in fa.atlasTextures) { if (tex != null) { tex.name = fa.name + " Atlas"; AssetDatabase.AddObjectToAsset(tex, fa); } }
+                if (fa.material != null) { fa.material.name = fa.name + " Material"; AssetDatabase.AddObjectToAsset(fa.material, fa); }
+                AssetDatabase.SaveAssets();
+                Debug.Log("[Ashes UI] Font asset " + asset);
+            }
+        }
+
+        // Text objects that use the heading font (names, titles, tags); everything else uses the body font.
+        private static readonly HashSet<string> HeadingNames = new HashSet<string> { "Title", "Heading", "Name", "TimeTag", "TurnsText" };
+
+        private static void ApplyFonts(GameObject root)
+        {
+            TMP_FontAsset heading = GameFont(true), body = GameFont(false);
+            foreach (TMP_Text t in root.GetComponentsInChildren<TMP_Text>(true))
+            {
+                TMP_FontAsset f = HeadingNames.Contains(t.name) ? heading : body;
+                if (f != null) t.font = f;
+            }
+        }
+
+        private static TMP_Text Label(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax, float size, FontStyles style, Color colour, bool heading = false)
         {
             RectTransform rect = Box(name, parent, anchorMin, anchorMax, offsetMin, offsetMax);
             var text = rect.gameObject.AddComponent<TextMeshProUGUI>();
+            TMP_FontAsset font = GameFont(heading);
+            if (font != null) text.font = font;
             text.fontSize = size;
             text.fontStyle = style;
             text.color = colour;
@@ -408,7 +484,6 @@ namespace Ashes.EditorTools
             text.text = "";
             return text;
         }
-
         /// <summary>A kit bar button with sprite swap: normal, glowing on hover, dark when pressed, grey when disabled.</summary>
         private static Button KitButton(string name, Transform parent, Vector2 min, Vector2 max, string label, float size, out TMP_Text labelText)
         {

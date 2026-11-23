@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, talkable character placeholder: "E: Talk" starts a scene event and stops Sahra (Phase 2; the real conversation comes in Phase 5). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, talkable character placeholder: "E: Talk" starts a scene event and stops Sahra (Phase 2; the real conversation comes in Phase 5; unavailable line for characters without a scene yet: 23.11.2026). Reviewed by: pending.
 using System;
 using Ashes.Player;
 using UnityEngine;
@@ -17,6 +17,9 @@ namespace Ashes.Gameplay
         [SerializeField] private bool _usesLLM = true;
         [SerializeField] private float _promptHeight = 2.1f;
 
+        [Tooltip("Said (as a toast) while this character has no scene yet, e.g. Vashir in Chapter 1.")]
+        [SerializeField] private string _unavailableLine = "";
+
         private PlayerMovement _talkingWith;
 
         /// <summary>Name shown to the player.</summary>
@@ -27,6 +30,9 @@ namespace Ashes.Gameplay
 
         /// <summary>Row id in SO_Scenes.</summary>
         public string SceneId => _sceneId;
+
+        /// <summary>The short line shown when there is no scene with this character yet (empty = none).</summary>
+        public string UnavailableLine => _unavailableLine;
 
         /// <summary>False for the king's servant and ambient NPCs (fixed lines).</summary>
         public bool UsesLLM => _usesLLM;
