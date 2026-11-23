@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, Scene Director: opener, turns, validated replies, beats, values, closing line (Phase 5; stock suggestions, warm-up when ready, offline flag: Phase 6 fixes 4, 6, 7; state machine, NPCBrain, nudge, forced beats, offline trees: Phase 7, 18.11.2026; emotion and choices shown while the reply streams: Phase 7 playtest fix; journal clues known from the start, ClueFound, clue topics as suggestions: Phase 9, 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, Scene Director: opener, turns, validated replies, beats, values, closing line (Phase 5; stock suggestions, warm-up when ready, offline flag: Phase 6 fixes 4, 6, 7; state machine, NPCBrain, nudge, forced beats, offline trees: Phase 7, 18.11.2026; emotion and choices shown while the reply streams: Phase 7 playtest fix; journal clues known from the start, ClueFound, clue topics as suggestions: Phase 9, 23.11.2026; own clue topic as a choice and the authored clue answer, online and offline: Phase 9 fix, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -200,6 +200,11 @@ namespace Ashes.Dialogue
                     return PickTreeReply(choice);
                 }
             }
+            ClueData topicClue = TopicClueFor(line);
+            if (topicClue != null)
+            {
+                return GiveTopicClue(line, topicClue);
+            }
 
             LinePosted?.Invoke("Sahra", line);
             SetThinking(true);
@@ -279,6 +284,92 @@ namespace Ashes.Dialogue
                 note = (note.Length > 0 ? note + " " : "") + "Move toward this now: " + next.Rule.Trim();
             }
             return note;
+        }
+
+        // ---------------------------------------------------------------- clue topics (Phase 9 fix, 23.11.2026)
+        private static readonly HashSet<string> TopicStopWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "what", "when", "where", "which", "while", "does", "doesn", "have", "been", "seen", "your", "about", "tell", "know",
+            "there", "this", "that", "with", "from", "would", "could", "should", "they", "them", "their", "like", "into", "were",
+            "will", "just", "some", "anything", "something", "ever", "very", "really",
+        };
+
+        /// <summary>
+        /// The talk clues this character can give now (their own, this chapter, not found yet, unlocked), each with a topic.
+        /// Their topics come first in the reply choices, so a clue never depends on the model flagging it.
+        /// </summary>
+        public List<ClueData> HeldTopicClues()
+        {
+            return PromptBuilder.AvailableTalkClues(_card.Id, _scene.Chapter, _clues, _foundClues)
+                .Where(c => !string.IsNullOrWhiteSpace(c.Topic))
+                .ToList();
+        }
+
+        /// <summary>
+        /// The held clue Sahra's line asks about: the topic itself (a picked choice), or a typed line with the
+        /// topic's key words (two of them, or the only one). Null = a normal turn for the model or the offline line.
+        /// </summary>
+        public ClueData TopicClueFor(string line)
+        {
+            if (string.IsNullOrWhiteSpace(line)) return null;
+            string said = Normalise(line);
+            List<string> words = Words(line);
+            foreach (ClueData clue in HeldTopicClues())
+            {
+                if (Normalise(clue.Topic) == said) return clue;
+                List<string> keys = Words(clue.Topic).Where(w => w.Length >= 4 && !TopicStopWords.Contains(w)).Distinct().ToList();
+                if (keys.Count == 0) continue;
+                int hits = keys.Count(k => words.Any(w => w.StartsWith(k.Substring(0, Math.Min(k.Length, 5)), StringComparison.Ordinal)));
+                if (hits >= Math.Min(2, keys.Count)) return clue;
+            }
+            return null;
+        }
+
+        /// <summary>What the holder says when the clue is given: the journal text without the "Name:" in front.</summary>
+        public static string SpokenClueLine(ClueData clue, CharacterCard card)
+        {
+            string text = (clue.JournalText ?? "").Trim();
+            int colon = text.IndexOf(':');
+            if (colon > 0 && colon < 30)
+            {
+                string who = text.Substring(0, colon).Trim();
+                if (string.Equals(who, clue.Holder, StringComparison.OrdinalIgnoreCase) || string.Equals(who, card.DisplayName, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(who, card.Id, StringComparison.OrdinalIgnoreCase))
+                {
+                    text = text.Substring(colon + 1).Trim();
+                }
+            }
+            return text;
+        }
+
+        // The authored clue answer, the same online and offline; it goes into the journal like a model-flagged clue.
+        private TurnReply GiveTopicClue(string line, ClueData clue)
+        {
+            LinePosted?.Invoke("Sahra", line);
+            SetThinking(true);
+            var response = new LLMResponse
+            {
+                Reply = SpokenClueLine(clue, _card),
+                Emotion = string.IsNullOrWhiteSpace(Emotion) ? _card.FallbackEmotion : Emotion,
+            };
+            response.Clues.Add(clue.Id);
+            var reply = new TurnReply { Response = response, FromFallback = !_client.WillUseModel, Attempts = 0 };
+            reply.Notes.Add("clue topic " + clue.Id);
+            Apply(line, reply);
+            SetThinking(false);
+            ReplyReady?.Invoke(reply);
+            AfterTurn(OfflineClosing.None, false);
+            return reply;
+        }
+
+        private static string Normalise(string text)
+        {
+            return new string((text ?? "").ToLowerInvariant().Where(ch => char.IsLetterOrDigit(ch) || ch == ' ').ToArray()).Trim();
+        }
+
+        private static List<string> Words(string text)
+        {
+            return Normalise(text).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).ToList();
         }
 
         private TurnReply PickTreeReply(int index)
@@ -448,8 +539,10 @@ namespace Ashes.Dialogue
             }
             var list = new List<string>();
             List<string> reply = fromReply.ToList();
-            // Phase 9: one topic from a clue someone else gave comes in as the third choice.
-            foreach (string text in reply.Take(2).Concat(ClueTopics()).Concat(reply.Skip(2)).Concat(_scene.StockSuggestions))
+            // Phase 9: this character's own clue topic comes first (picking it gives the clue), then the model's
+            // choices, then a topic from a clue someone else gave, then the scene's stock lines.
+            IEnumerable<string> held = HeldTopicClues().Take(1).Select(c => c.Topic);
+            foreach (string text in held.Concat(reply.Take(2)).Concat(ClueTopics()).Concat(reply.Skip(2)).Concat(_scene.StockSuggestions))
             {
                 if (list.Count >= 3)
                 {

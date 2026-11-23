@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, turns the CSV tables in Assets/_Project/Data/CSV into data rows (Phase 4; plain C# so Edit Mode tests can run it; value unlocks, hint lines, beat turns, nudge notes, offline trees: Phase 7, 18.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, turns the CSV tables in Assets/_Project/Data/CSV into data rows (Phase 4; plain C# so Edit Mode tests can run it; value unlocks, hint lines, beat turns, nudge notes, offline trees: Phase 7, 18.11.2026; scene repeat line: Phase 9 fix, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -98,6 +98,7 @@ namespace Ashes.Data
                     ClosingRomance = row["ClosingRomance"],
                     NudgeNote = row["NudgeNote"],
                     StockSuggestions = SplitList(row["StockSuggestions"]),
+                    RepeatLine = row["RepeatLine"],
                 });
             }
             foreach (CsvRow row in CsvReader.Read(beatsCsv))

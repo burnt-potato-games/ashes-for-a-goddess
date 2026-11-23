@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, persistent game state: chapter flow, checkpoint save at chapter start, New Game / Continue / restart (Phase 8; ClueJournal kept in the save state, saved on each new clue: Phase 9, 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, persistent game state: chapter flow, checkpoint save at chapter start, New Game / Continue / restart (Phase 8; ClueJournal kept in the save state, saved on each new clue: Phase 9, 23.11.2026; spent day conversations: Phase 9 fix, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -194,6 +194,19 @@ namespace Ashes.Core
         public ClueAddResult AddClue(string id, string holder = null)
         {
             return Journal.TryAdd(id, Flow.IsRunning ? Flow.Chapter : ChapterDefaults.FirstChapter, holder);
+        }
+
+        /// <summary>True when this day conversation was already held (it gives its repeat line instead).</summary>
+        public bool IsSceneSpent(string sceneId) => State.SpentScenes != null && State.SpentScenes.Contains(sceneId);
+
+        /// <summary>A day conversation was held (at least one turn); saved, so Continue keeps it. Caught restores the checkpoint.</summary>
+        public void MarkSceneSpent(string sceneId)
+        {
+            if (string.IsNullOrEmpty(sceneId)) return;
+            if (State.SpentScenes == null) State.SpentScenes = new List<string>();
+            if (State.SpentScenes.Contains(sceneId)) return;
+            State.SpentScenes.Add(sceneId);
+            if (_saveCheckpoints && Flow.IsRunning) TrySave();
         }
 
         public bool HasFlag(string flag) => State.StoryFlags.Contains(flag);
