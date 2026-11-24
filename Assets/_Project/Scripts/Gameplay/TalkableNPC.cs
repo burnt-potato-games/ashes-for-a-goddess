@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, talkable character placeholder: "E: Talk" starts a scene event and stops Sahra (Phase 2; the real conversation comes in Phase 5; unavailable line for characters without a scene yet: 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, talkable character placeholder: "E: Talk" starts a scene event and stops Sahra (Phase 2; the real conversation comes in Phase 5; unavailable line for characters without a scene yet: 23.11.2026; talk gate before the chapter intro: 24.11.2026). Reviewed by: pending.
 using System;
 using Ashes.Player;
 using UnityEngine;
@@ -53,9 +53,16 @@ namespace Ashes.Gameplay
             return InConversation ? "Leave" : "Talk";
         }
 
+        /// <summary>
+        /// Set by ConversationController: false hides the "E: Talk" prompt for a character (Chapter 1: only Nura
+        /// can be talked to until Sahra has met her). Null = everyone can be talked to.
+        /// </summary>
+        public static Func<TalkableNPC, bool> TalkAllowed;
+
         public bool CanInteract(GameObject interactor)
         {
-            return isActiveAndEnabled;
+            if (!isActiveAndEnabled) return false;
+            return InConversation || TalkAllowed == null || TalkAllowed(this);
         }
 
         public void Interact(GameObject interactor)

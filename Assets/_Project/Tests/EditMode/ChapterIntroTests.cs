@@ -44,6 +44,15 @@ namespace Ashes.Tests
         }
 
         [Test]
+        public void BeforeTheIntro_OnlyTheIntroCharacterCanBeTalkedTo()
+        {
+            Assert.IsTrue(Ashes.Gameplay.ConversationController.TalkAllowedDuringIntro(true, "Ch1_NuraDay", "Ch1_NuraDay"));
+            Assert.IsFalse(Ashes.Gameplay.ConversationController.TalkAllowedDuringIntro(true, "Ch1_NuraDay", "Ch1_OmarDay"));
+            Assert.IsFalse(Ashes.Gameplay.ConversationController.TalkAllowedDuringIntro(true, "Ch1_NuraDay", "Ch1_ZafirKeyScene"));
+            Assert.IsTrue(Ashes.Gameplay.ConversationController.TalkAllowedDuringIntro(false, "", "Ch1_OmarDay"), "after the intro everyone opens up");
+        }
+
+        [Test]
         public void LockedCharacter_OffersNoClueQuestion_AndGivesNoClue()
         {
             var clues = new List<ClueData>
