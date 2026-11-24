@@ -3,6 +3,15 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 24.11.2026 (UI round 4: frameless portraits; branch `feature/merve-ui-kit`)
+- **Asked (Merve):** "look her portrait looks weird… you can make the border bigger or remove the border for portraits make it better somehow"; then sent Zafir and Vashir without a background.
+- **Done:**
+  - No arch frame. The whole 600×800 art at its own aspect, about 55% of the screen high on the right, bottom tucked behind the text box. New shader `Art/Shaders/UI_FeatheredPortrait.shader` (material `UI/M_UI_FeatheredPortrait.mat`, `_FeatherSide` 0.12, `_FeatherTop` 0.1, tunable in the Inspector) softens the left, right and top edges into the scene.
+  - Zafir (6) and Vashir (5) portraits replaced with Merve's transparent versions (trimmed, 600×800, top-anchored, same emotion names).
+  - `ConversationView`: a missing emotion falls back to the character's neutral face, then any of theirs (no colour block).
+  - The mood hint line ends before the portrait.
+- **Verified:** Edit Mode 158/158, Play Mode 5/5. Palace batch run: all 9 portraits shown at 16:9 (Nura, Zafir and Vashir also at 16:10); nothing covers the text, the answers or the turns counter. Screenshots `Screenshots/UI5_*.png` (not committed).
+
 ## 24.11.2026 (UI round 3: talk gate before Nura, VN portrait, goal font, Tab hint; branch `feature/merve-ui-kit`)
 - **Asked (Merve):** "until we find nura we should not be able to talk with other npcs maybe? and the ui for portraits its placement and size looks weird. i love the fonts but the italic on main quest on top looks kinda off. maybe we can show a small book icon that has tab written underneath so player knows its rumor journal etc."
 - **Done:**
