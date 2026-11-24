@@ -357,6 +357,27 @@ namespace Ashes.EditorTools
                 key.text = "Tab";
                 key.outlineWidth = 0.2f;
                 key.outlineColor = new Color32(0x1A, 0x0B, 0x16, 0xFF);
+
+                // Phase 10: the guards' Suspicion eye under the goal plaque (hidden at 0, a gold bar fills under it).
+                Transform oldEye = root.transform.Find("Suspicion");
+                if (oldEye != null) Object.DestroyImmediate(oldEye.gameObject);
+                RectTransform eyeBox = Box("Suspicion", root.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(30, -176), new Vector2(230, -124));
+                CanvasGroup eyeGroup = eyeBox.gameObject.AddComponent<CanvasGroup>();
+                eyeGroup.alpha = 0f; eyeGroup.blocksRaycasts = false; eyeGroup.interactable = false;
+                Image eye = Icon("Eye", eyeBox, "UI_Icon_Eye", new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, -22), new Vector2(44, 22));
+                eye.raycastTarget = false;
+                Image track = Img(Box("Track", eyeBox, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(54, -5), new Vector2(0, 5)).gameObject, null, new Color32(0x1A, 0x0B, 0x16, 0xC8));
+                track.raycastTarget = false;
+                Image fill = Img(Box("Fill", track.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject, null, CorePrimary);
+                fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Horizontal; fill.fillAmount = 0f; fill.raycastTarget = false;
+                var suspicion = eyeBox.gameObject.AddComponent<SuspicionView>();
+                var eyeSo = new SerializedObject(suspicion);
+                Set(eyeSo, "_group", eyeGroup);
+                Set(eyeSo, "_icon", eye);
+                Set(eyeSo, "_fill", fill);
+                Set(eyeSo, "_calm", Kit("UI_Icon_Eye"));
+                Set(eyeSo, "_alert", Kit("UI_Icon_EyeAlert"));
+                eyeSo.ApplyModifiedPropertiesWithoutUndo();
                 ApplyFonts(root);
                 key.font = GameFont(true) ?? key.font;
             });

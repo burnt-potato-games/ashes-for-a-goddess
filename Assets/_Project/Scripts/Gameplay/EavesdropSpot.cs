@@ -1,0 +1,87 @@
+// AI-assisted: Claude Code, 24.11.2026, eavesdrop stop next to a hiding spot: while Sahra hides there and a guard waits at the stop, the guards' exchange plays line by line (from SO_Barks) and gives its clue (Phase 10). Reviewed by: pending.
+using System.Collections;
+using System.Linq;
+using Ashes.Core;
+using Ashes.Data;
+using Ashes.UI;
+using UnityEngine;
+
+namespace Ashes.Gameplay
+{
+    /// <summary>
+    /// P_EavesdropSpot. Linked to one HidingSpot. Hide there while a guard stands at the stop: the exchange
+    /// (about 10 s) plays in the toast; stay hidden until it ends and the clue goes into the journal. Leave early
+    /// and it stops.
+    /// </summary>
+    public class EavesdropSpot : MonoBehaviour
+    {
+        [SerializeField] private HidingSpot _spot;
+        [SerializeField] private BarkTable _barks;
+        [SerializeField] private string _barkId = "ch1_guards_lattice";
+        [Tooltip("Guards who can be overheard here; at least one must be waiting within the range.")]
+        [SerializeField] private GuardAI[] _speakers = new GuardAI[0];
+        [SerializeField, Min(1f)] private float _range = 5f;
+        [SerializeField, Min(0.5f)] private float _lineSeconds = 3.5f;
+        [SerializeField] private string _holder = "Guards at the lattice screen";
+
+        private Coroutine _listening;
+
+        private void OnEnable() => HidingSpot.HiddenChanged += OnHiddenChanged;
+
+        private void OnDisable()
+        {
+            HidingSpot.HiddenChanged -= OnHiddenChanged;
+            _listening = null;
+        }
+
+        private void OnHiddenChanged(HidingSpot spot, bool hidden)
+        {
+            if (spot != _spot) return;
+            if (hidden && _listening == null) _listening = StartCoroutine(Listen());
+            else if (!hidden && _listening != null)
+            {
+                StopCoroutine(_listening);
+                _listening = null;
+                ToastView.Show("You slip out before they finish.");
+            }
+        }
+
+        private IEnumerator Listen()
+        {
+            BarkData bark = _barks != null ? _barks.Find(_barkId) : null;
+            GameManager game = GameManager.Instance;
+            int chapter = game != null && game.Flow.IsRunning ? game.Flow.Chapter : 1;
+            if (bark == null || bark.Chapter != chapter || bark.Lines.Count == 0 || (game != null && game.Journal.FoundIds.Contains(bark.ClueId)))
+            {
+                _listening = null;
+                yield break;
+            }
+            var poll = new WaitForSeconds(0.25f);
+            while (!GuardHere()) yield return poll;
+            foreach (string line in bark.Lines)
+            {
+                ToastView.Show(line);
+                yield return new WaitForSeconds(_lineSeconds);
+            }
+            if (game != null && !string.IsNullOrWhiteSpace(bark.ClueId)) game.AddClue(bark.ClueId, _holder);
+            _listening = null;
+        }
+
+        private bool GuardHere()
+        {
+            foreach (GuardAI guard in _speakers)
+            {
+                if (guard == null || !guard.isActiveAndEnabled) continue;
+                bool waiting = guard.IsStationary || guard.WaitingAt != null;
+                if (waiting && (guard.transform.position - transform.position).sqrMagnitude <= _range * _range) return true;
+            }
+            return false;
+        }
+
+        private void OnDrawGizmos()
+        {
+            Gizmos.color = new Color(0.42f, 0.12f, 0.18f, 0.5f); // Burgundy
+            Gizmos.DrawWireSphere(transform.position, _range);
+        }
+    }
+}
