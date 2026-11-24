@@ -3,6 +3,16 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 24.11.2026 (UI round 3: talk gate before Nura, VN portrait, goal font, Tab hint; branch `feature/merve-ui-kit`)
+- **Asked (Merve):** "until we find nura we should not be able to talk with other npcs maybe? and the ui for portraits its placement and size looks weird. i love the fonts but the italic on main quest on top looks kinda off. maybe we can show a small book icon that has tab written underneath so player knows its rumor journal etc."
+- **Done:**
+  - Talk gate: `TalkableNPC.TalkAllowed` (static check, set by `ConversationController`); while the chapter intro is pending only the intro scene's character (Nura) shows "E: Talk", everyone else (Zafir included) has no prompt. After the intro everyone opens up. `ConversationController.TalkAllowedDuringIntro` is the testable rule.
+  - Portrait: visual-novel size (about half the screen high) on the right, head and shoulders filling the arch, its lower edge tucked behind the dialogue box with no gap.
+  - Goal line on the HUD and the conversation plaque: regular EB Garamond (no italic), lighter colour `GoalText` (#E6D6BA).
+  - HUD key hint: book icon with "Tab" under it, top right; clicking it opens the Rumor Journal (`UI/KeyHintButton.cs`). Hidden during conversations with the rest of the HUD. Only Tab for now (there is no pause menu yet).
+  - The answer row now takes thirds of the width and Send / History / Leave hold to the right edge, so nothing runs off at 16:10.
+- **Verified:** Edit Mode 158/158 (new `BeforeTheIntro_OnlyTheIntroCharacterCanBeTalkedTo`), Play Mode 5/5. Palace batch run: before the intro Omar and Zafir had no focus, Nura showed "Talk"; after her talk Omar showed "Talk"; clicking the Tab hint opened the journal; conversation checked at 1920×1080 and 1920×1200. Screenshots `Screenshots/UI4_*.png` (not committed).
+
 ## 23.11.2026 (UI kit and character portraits; branch `feature/merve-ui-kit`)
 - **Asked (Merve):** "here are all the character portraits with a massive UI kit, can you help me edit all the stuff… we only see the NPC's last text, if the player clicks on history they see all chat" (structure like a visual-novel reference, look from the kit).
 - **Done:**

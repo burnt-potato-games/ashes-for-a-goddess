@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026; clues into the Rumor Journal, key scene gate: Phase 9, 23.11.2026; one talk per day with a repeat line: Phase 9 fix, 23.11.2026; AnyOpenChanged for the HUD, side characters' clues only from written lines, chapter intro (Nura first) and clue questions locked until then: Phase 9 playtest fix, 23.11.2026; a short line for characters without a scene yet: 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026; clues into the Rumor Journal, key scene gate: Phase 9, 23.11.2026; one talk per day with a repeat line: Phase 9 fix, 23.11.2026; AnyOpenChanged for the HUD, side characters' clues only from written lines, chapter intro (Nura first) and clue questions locked until then: Phase 9 playtest fix, 23.11.2026; a short line for characters without a scene yet: 23.11.2026; only the intro character can be talked to before the intro: 24.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -68,12 +68,14 @@ namespace Ashes.Gameplay
         private void OnEnable()
         {
             TalkableNPC.SceneStarted += OnSceneStarted;
+            TalkableNPC.TalkAllowed = CanTalkNow;
             if (_view != null) _view.Closed += Close;
         }
 
         private void OnDisable()
         {
             TalkableNPC.SceneStarted -= OnSceneStarted;
+            if (TalkableNPC.TalkAllowed == (System.Func<TalkableNPC, bool>)CanTalkNow) TalkableNPC.TalkAllowed = null;
             if (_view != null) _view.Closed -= Close;
             if (_npc != null) AnyOpen = false;
         }
@@ -269,6 +271,20 @@ namespace Ashes.Gameplay
             game.CompleteIntro();
             if (!string.IsNullOrWhiteSpace(info.IntroMoment)) ToastView.Show(info.IntroMoment);
             ToastView.Show("New question: " + info.Question);
+        }
+
+        // Merve 24.11: until Sahra has found Nura, nobody else can be talked to (no "E: Talk" prompt at all).
+        private static bool CanTalkNow(TalkableNPC npc)
+        {
+            GameManager game = GameManager.Instance;
+            bool introPending = game != null && game.IntroPending;
+            return TalkAllowedDuringIntro(introPending, introPending ? game.Flow.Info.IntroSceneId : "", npc != null ? npc.SceneId : "");
+        }
+
+        /// <summary>While the chapter intro is pending, only the intro conversation (Chapter 1: Nura) can be started.</summary>
+        public static bool TalkAllowedDuringIntro(bool introPending, string introSceneId, string npcSceneId)
+        {
+            return !introPending || string.Equals(npcSceneId, introSceneId, StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>True while the chapter intro is not done and this is not the intro conversation (or a key scene).</summary>
