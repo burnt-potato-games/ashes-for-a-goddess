@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 23.11.2026, placeholder NPCs for the Chapter 1 character cards (Nura, Omar, Tariq, Idris, Ilyas, Aisha): Quaternius bodies with their own outfit and colours, TalkableNPC wired to their card and day scene, one spawn point each in Palace at placeholder spots Merve moves later (Phase 9; King Vashir on the throne with a "not yet" line: 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 23.11.2026, placeholder NPCs for the Chapter 1 character cards (Nura, Omar, Tariq, Idris, Ilyas, Aisha): Quaternius bodies with their own outfit and colours, TalkableNPC wired to their card and day scene, one spawn point each in Palace at placeholder spots Merve moves later (Phase 9; King Vashir on the throne, only present in Chapter 1: 23.–24.11.2026). Reviewed by: pending.
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -35,7 +35,8 @@ namespace Ashes.EditorTools
             public Vector3 Spot;      // placeholder position (snapped to the NavMesh or the floor)
             public Vector3 FaceTo;    // the point the character looks at
             public string SceneId;    // empty = Ch1_<Id>Day
-            public string UnavailableLine = "";   // said instead of a conversation while there is no scene (Vashir in Chapter 1)
+            public string UnavailableLine = "";   // said instead of a conversation while there is no scene
+            public bool PresentOnly;              // only stands there: no TalkableNPC, no E prompt (Vashir in Chapter 1, Merve 24.11)
         }
 
         // Shared texture paths.
@@ -102,11 +103,11 @@ namespace Ashes.EditorTools
         }
 
         // King Vashir on the throne spot (top of the courtyard steps): deep red and gold robes, long fair hair, tall.
-        // Level-design: he cannot be talked to in Chapter 1; his conversations start in Chapter 3.
+        // Chapter 1: only present (Merve 24.11: "I just want him present in the scene"); his conversations start in Chapter 3.
         private static NpcSpec VashirSpec()
         {
             return new NpcSpec { Id = "Vashir", DisplayName = "King Vashir", Spot = new Vector3(0f, 3.1f, 112.5f), FaceTo = new Vector3(0f, 2.1f, 102f),
-                SceneId = "Ch3_VashirAudience", UnavailableLine = "The king does not speak to dancers. Not yet.",
+                SceneId = "Ch3_VashirAudience", PresentOnly = true,
                 Look = NpcLook("Vashir", false, false, "Male_Peasant", true, true, new Color(0.62f, 0.12f, 0.16f), "Hair_Long", new Color(0.86f, 0.68f, 0.42f), 1.9f) };
         }
 
@@ -151,7 +152,7 @@ namespace Ashes.EditorTools
                 try
                 {
                     root.name = "P_" + spec.Id;
-                    var npc = root.GetComponent<TalkableNPC>();
+                    var npc = root.GetComponent<TalkableNPC>() ?? root.AddComponent<TalkableNPC>();   // present-only runs removed it
                     var so = new SerializedObject(npc);
                     so.FindProperty("_displayName").stringValue = spec.DisplayName;
                     so.FindProperty("_characterId").stringValue = spec.Id;
@@ -159,6 +160,13 @@ namespace Ashes.EditorTools
                     so.FindProperty("_unavailableLine").stringValue = spec.UnavailableLine ?? "";
                     so.FindProperty("_usesLLM").boolValue = true;
                     so.ApplyModifiedPropertiesWithoutUndo();
+                    if (spec.PresentOnly)
+                    {
+                        // No interaction: without TalkableNPC the Interactor finds nothing, so no "E" prompt.
+                        var talkAnim = root.GetComponent<CharacterTalkAnimation>();
+                        if (talkAnim != null) Object.DestroyImmediate(talkAnim, true);
+                        Object.DestroyImmediate(npc, true);
+                    }
                     foreach (var smr in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                         foreach (Material m in smr.sharedMaterials)
                             if (m != null && !m.name.StartsWith("M_")) log.AppendLine("  " + spec.Id + ": pack material kept: " + m.name + " on " + smr.name);
@@ -192,7 +200,9 @@ namespace Ashes.EditorTools
                 Quaternion rot = look.sqrMagnitude > 0.01f ? Quaternion.LookRotation(look) : Quaternion.identity;
 
                 // The character in the scene (one instance, moved on later runs).
-                GameObject npcGo = palace.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<TalkableNPC>(true))
+                GameObject npcGo = palace.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true))
+                    .Select(t => t.gameObject).FirstOrDefault(g => g.name == "P_" + spec.Id && PrefabUtility.IsOutermostPrefabInstanceRoot(g))
+                    ?? palace.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<TalkableNPC>(true))
                     .Select(n => n.gameObject).FirstOrDefault(n => n.GetComponent<TalkableNPC>().CharacterId == spec.Id);
                 if (npcGo == null)
                 {
