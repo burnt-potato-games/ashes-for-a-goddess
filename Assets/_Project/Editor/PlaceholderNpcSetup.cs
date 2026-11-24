@@ -152,7 +152,7 @@ namespace Ashes.EditorTools
                 try
                 {
                     root.name = "P_" + spec.Id;
-                    var npc = root.GetComponent<TalkableNPC>() ?? root.AddComponent<TalkableNPC>();   // present-only runs removed it
+                    var npc = (root.TryGetComponent(out TalkableNPC existingTalkableNPC) ? existingTalkableNPC : root.AddComponent<TalkableNPC>());   // present-only runs removed it
                     var so = new SerializedObject(npc);
                     so.FindProperty("_displayName").stringValue = spec.DisplayName;
                     so.FindProperty("_characterId").stringValue = spec.Id;

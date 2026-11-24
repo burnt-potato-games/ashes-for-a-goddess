@@ -480,7 +480,7 @@ namespace Ashes.EditorTools
 
         private static Image Img(GameObject go, Sprite sprite, Color colour, Image.Type type = Image.Type.Simple)
         {
-            var image = go.GetComponent<Image>() ?? go.AddComponent<Image>();
+            var image = (go.TryGetComponent(out Image existingImage) ? existingImage : go.AddComponent<Image>());
             image.sprite = sprite;
             image.color = colour;
             image.type = sprite != null ? type : Image.Type.Simple;
