@@ -1,20 +1,32 @@
-// AI-assisted: Claude Code, 24.11.2026, plain rules for guard sight and the Suspicion meter (Phase 10; numbers from production_pipeline.md row 10 and level-design.md). Reviewed by: pending.
+// AI-assisted: Claude Code, 24.11.2026, plain rules for guard sight and the Suspicion meter (Phase 10; reworked after Merve's playtest 24.11: the meter fills by distance and movement, a close catch is quick). Reviewed by: pending.
 using UnityEngine;
 
 namespace Ashes.Gameplay
 {
+    /// <summary>How Sahra moves while a guard sees her.</summary>
+    public enum SahraMotion { Standing, Walking, Running }
+
     /// <summary>
-    /// Guard sight: a 70° cone (35° half-angle), 9 m. Suspicion: +12/s running in view, +20/s in a restricted
-    /// room in view (the higher one counts), −5/s otherwise; Caught at 100.
+    /// Guard sight: a 70° cone (35° half-angle), 9 m. Suspicion fills while a guard sees her: faster the closer
+    /// she is and the faster she moves (walking at mid range ≈ 3.3 s to full, running ≈ 2 s, standing ≈ 6.5 s),
+    /// ×1.5 in a restricted room, and within 1.2 m about 0.75 s. Out of sight it falls 8 per second. Caught at 100.
     /// </summary>
     public static class StealthRules
     {
         public const float ViewRange = 9f;
         public const float ViewHalfAngle = 35f;
-        public const float RunInView = 12f;
-        public const float RestrictedInView = 20f;
-        public const float Decay = 5f;
         public const float Max = 100f;
+        public const float Decay = 8f;
+        public const float StandingRate = 15f;
+        public const float WalkingRate = 30f;
+        public const float RunningRate = 50f;
+        public const float NearFactor = 1.6f;
+        public const float FarFactor = 0.5f;
+        public const float RestrictedFactor = 1.5f;
+        public const float CloseRange = 1.2f;
+        public const float CloseCatchSeconds = 0.75f;
+        public const float WalkSpeed = 0.2f;
+        public const float RunSpeed = 3.2f;
 
         /// <summary>True when the target is within range and inside the cone (height ignored).</summary>
         public static bool InViewCone(Vector3 eye, Vector3 forward, Vector3 target, float range = ViewRange, float halfAngle = ViewHalfAngle)
@@ -27,16 +39,26 @@ namespace Ashes.Gameplay
             return Vector3.Angle(forward, to) <= halfAngle;
         }
 
-        /// <summary>Suspicion per second while a guard sees Sahra (0 = walking where she may be).</summary>
-        public static float RateWhileSeen(bool running, bool trespassing)
+        /// <summary>Standing, walking or running from her speed (m/s) and the run button.</summary>
+        public static SahraMotion MotionFrom(float speed, bool runHeld)
         {
-            return Mathf.Max(running ? RunInView : 0f, trespassing ? RestrictedInView : 0f);
+            if (speed < WalkSpeed) return SahraMotion.Standing;
+            return runHeld || speed >= RunSpeed ? SahraMotion.Running : SahraMotion.Walking;
         }
 
-        /// <summary>One tick of the meter: rises while seen doing something suspicious, falls otherwise; 0..100.</summary>
+        /// <summary>Suspicion per second while a guard sees Sahra at this distance.</summary>
+        public static float RateWhileSeen(float distance, SahraMotion motion, bool trespassing)
+        {
+            if (distance <= CloseRange) return Max / CloseCatchSeconds;
+            float baseRate = motion == SahraMotion.Running ? RunningRate : motion == SahraMotion.Walking ? WalkingRate : StandingRate;
+            float factor = Mathf.Lerp(NearFactor, FarFactor, Mathf.InverseLerp(CloseRange, ViewRange, distance));
+            return baseRate * factor * (trespassing ? RestrictedFactor : 1f);
+        }
+
+        /// <summary>One tick of the meter: rises while seen, falls otherwise; 0..100.</summary>
         public static float Step(float value, bool seen, float rate, float seconds)
         {
-            float next = seen && rate > 0f ? value + rate * seconds : value - Decay * seconds;
+            float next = seen ? value + rate * seconds : value - Decay * seconds;
             return Mathf.Clamp(next, 0f, Max);
         }
 

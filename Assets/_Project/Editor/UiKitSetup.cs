@@ -361,12 +361,12 @@ namespace Ashes.EditorTools
                 // Phase 10: the guards' Suspicion eye under the goal plaque (hidden at 0, a gold bar fills under it).
                 Transform oldEye = root.transform.Find("Suspicion");
                 if (oldEye != null) Object.DestroyImmediate(oldEye.gameObject);
-                RectTransform eyeBox = Box("Suspicion", root.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(30, -176), new Vector2(230, -124));
+                RectTransform eyeBox = Box("Suspicion", root.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(30, -186), new Vector2(330, -122));
                 CanvasGroup eyeGroup = eyeBox.gameObject.AddComponent<CanvasGroup>();
                 eyeGroup.alpha = 0f; eyeGroup.blocksRaycasts = false; eyeGroup.interactable = false;
-                Image eye = Icon("Eye", eyeBox, "UI_Icon_Eye", new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, -22), new Vector2(44, 22));
+                Image eye = Icon("Eye", eyeBox, "UI_Icon_Eye", new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, -30), new Vector2(60, 30));
                 eye.raycastTarget = false;
-                Image track = Img(Box("Track", eyeBox, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(54, -5), new Vector2(0, 5)).gameObject, null, new Color32(0x1A, 0x0B, 0x16, 0xC8));
+                Image track = Img(Box("Track", eyeBox, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(70, -8), new Vector2(0, 8)).gameObject, null, new Color32(0x1A, 0x0B, 0x16, 0xC8));
                 track.raycastTarget = false;
                 Image fill = Img(Box("Fill", track.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject, null, CorePrimary);
                 fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Horizontal; fill.fillAmount = 0f; fill.raycastTarget = false;
