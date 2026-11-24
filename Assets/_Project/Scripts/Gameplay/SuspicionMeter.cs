@@ -18,6 +18,7 @@ namespace Ashes.Gameplay
     {
         public const float TickSeconds = 0.1f;
         public const string CaughtLine = "The guard drags you back to the Dancers' Quarters.";
+        public const string CaughtAtNightLine = "The guard marches you back to the Throne Hall. Try again, quieter.";
 
         public static SuspicionMeter Instance { get; private set; }
 
@@ -64,7 +65,11 @@ namespace Ashes.Gameplay
         private void OnDisable()
         {
             RestrictedZone.TrespassChanged -= OnTrespass;
-            if (_game != null) _game.Flow.ChapterStarted -= OnChapterStarted;
+            if (_game != null)
+            {
+                _game.Flow.ChapterStarted -= OnChapterStarted;
+                _game.Flow.PhaseChanged -= OnPhaseChanged;
+            }
             _game = null;
             if (Instance == this) Instance = null;
         }
@@ -72,6 +77,19 @@ namespace Ashes.Gameplay
         private void OnTrespass(RestrictedZone zone, bool inside) => Trespassing = inside;
 
         private void OnChapterStarted(ChapterInfo info) => ResetMeter();
+
+        private Vector3 _nightSpot;
+        private Quaternion _nightRotation;
+
+        // Nightfall pauses the guards (meter to 0); when the dance is over, the night checkpoint is taken where Sahra stands.
+        private void OnPhaseChanged(DayPhase old, DayPhase phase)
+        {
+            if (!StealthRules.GuardsActive(phase)) ResetMeter();
+            if (phase != DayPhase.KeyScene || _game == null) return;
+            _game.TakeNightCheckpoint();
+            PlayerMovement player = FindFirstObjectByType<PlayerMovement>();
+            if (player != null) { _nightSpot = player.transform.position; _nightRotation = player.transform.rotation; }
+        }
 
         private IEnumerator Tick()
         {
@@ -83,6 +101,7 @@ namespace Ashes.Gameplay
                 {
                     _game = GameManager.Instance;
                     _game.Flow.ChapterStarted += OnChapterStarted;
+                    _game.Flow.PhaseChanged += OnPhaseChanged;
                 }
                 float before = Value;
                 Value = StealthRules.Step(Value, _seen, _rate, TickSeconds);
@@ -110,10 +129,19 @@ namespace Ashes.Gameplay
             yield return Fade(black, 0f, 1f, 0.6f);
             ResetMeter();
             if (Watched) { Watched = false; WatchedChanged?.Invoke(false); }
-            if (_game != null) _game.RestartChapter();
+            // Checkpoints: by day back to the morning; after the dance back to where Sahra stood when it ended.
+            bool night = _game != null && _game.Flow.IsRunning && !StealthRules.CaughtRestartsTheDay(_game.Flow.Phase) && _game.RestoreNightCheckpoint();
+            if (night && player != null)
+            {
+                var body = player.GetComponent<CharacterController>();
+                if (body != null) body.enabled = false;
+                player.transform.SetPositionAndRotation(_nightSpot, _nightRotation);
+                if (body != null) body.enabled = true;
+            }
+            else if (_game != null) _game.RestartChapter();
             GuardAI.ResetAll();
             yield return new WaitForSeconds(0.5f);
-            ToastView.Show(CaughtLine);
+            ToastView.Show(night ? CaughtAtNightLine : CaughtLine);
             yield return Fade(black, 1f, 0f, 0.8f);
             if (player != null) player.SetGameplayInputEnabled(true);
             _seen = false;

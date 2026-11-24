@@ -66,6 +66,24 @@ namespace Ashes.Tests
         }
 
         [Test]
+        public void Guards_PauseFromNightfallUntilTheDanceEnds_CheckpointsByPhase()
+        {
+            Assert.IsTrue(StealthRules.GuardsActive(Ashes.Core.DayPhase.Day));
+            Assert.IsFalse(StealthRules.GuardsActive(Ashes.Core.DayPhase.Night), "on the way to the Throne Hall and the dance");
+            Assert.IsTrue(StealthRules.GuardsActive(Ashes.Core.DayPhase.KeyScene), "after the dance");
+            Assert.IsFalse(StealthRules.GuardsActive(Ashes.Core.DayPhase.Ending));
+            Assert.IsTrue(StealthRules.CaughtRestartsTheDay(Ashes.Core.DayPhase.Day));
+            Assert.IsFalse(StealthRules.CaughtRestartsTheDay(Ashes.Core.DayPhase.KeyScene), "caught at night: back to just after the dance");
+        }
+
+        [Test]
+        public void SideCharacterPrompt_KnowsVashirIsTheKing()
+        {
+            StringAssert.Contains("Vashir is the King", Ashes.Dialogue.PromptBuilder.NoInventedFactsRule);
+            StringAssert.Contains("Zafir is a dancer", Ashes.Dialogue.PromptBuilder.NoInventedFactsRule);
+        }
+
+        [Test]
         public void BarksCsv_LinesAndClue_AreImported()
         {
             string csv = "Id,Speaker,Chapter,Lines,ClueId\n" +

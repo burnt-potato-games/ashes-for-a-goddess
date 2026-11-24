@@ -63,5 +63,14 @@ namespace Ashes.Gameplay
         }
 
         public static bool IsCaught(float value) => value >= Max;
+
+        /// <summary>
+        /// Guards watch by day and after the dance (KeyScene). From nightfall until the dance is over Sahra is
+        /// expected at the Throne Hall, so the stealth pauses; during the ending too (Merve 24.11).
+        /// </summary>
+        public static bool GuardsActive(Ashes.Core.DayPhase phase) => phase == Ashes.Core.DayPhase.Day || phase == Ashes.Core.DayPhase.KeyScene;
+
+        /// <summary>Caught by day: back to the morning. Caught after the dance: back to just after the dance.</summary>
+        public static bool CaughtRestartsTheDay(Ashes.Core.DayPhase phase) => phase == Ashes.Core.DayPhase.Day;
     }
 }
