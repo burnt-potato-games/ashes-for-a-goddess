@@ -334,7 +334,7 @@ namespace Ashes.Dialogue
             List<string> words = Words(line);
             foreach (ClueData clue in HeldTopicClues())
             {
-                if (Normalise(clue.Topic) == said) return clue;
+                if (Normalise(clue.Topic) == said || Normalise(clue.TopicFor(_card.Id)) == said) return clue;
                 List<string> keys = Words(clue.Topic).Where(w => w.Length >= 4 && !TopicStopWords.Contains(w)).Distinct().ToList();
                 if (keys.Count == 0) continue;
                 int hits = keys.Count(k => words.Any(w => w.StartsWith(k.Substring(0, Math.Min(k.Length, 5)), StringComparison.Ordinal)));
@@ -564,7 +564,10 @@ namespace Ashes.Dialogue
             List<string> reply = fromReply.ToList();
             // Phase 9: this character's own clue topic comes first (picking it gives the clue), then the model's
             // choices, then a topic from a clue someone else gave, then the scene's stock lines.
-            IEnumerable<string> held = HeldTopicClues().Take(1).Select(c => c.Topic);
+            // Merve 24.11: at most one clue topic among the 3 choices (Zafir's key scene showed three at once).
+            IEnumerable<string> held = HeldTopicClues().Take(1).Select(c => c.TopicFor(_card.Id));
+            var topics = new HashSet<string>(held.Concat(ClueTopics()), StringComparer.OrdinalIgnoreCase);
+            bool topicShown = false;
             foreach (string text in held.Concat(reply.Take(2)).Concat(ClueTopics()).Concat(reply.Skip(2)).Concat(_scene.StockSuggestions))
             {
                 if (list.Count >= 3)
@@ -572,22 +575,26 @@ namespace Ashes.Dialogue
                     break;
                 }
                 bool said = _history.Any(t => t.FromPlayer && string.Equals(t.Text, text, StringComparison.OrdinalIgnoreCase));
-                if (!string.IsNullOrWhiteSpace(text) && !said && !list.Contains(text, StringComparer.OrdinalIgnoreCase))
-                {
-                    list.Add(text);
-                }
+                if (string.IsNullOrWhiteSpace(text) || said || list.Contains(text, StringComparer.OrdinalIgnoreCase)) continue;
+                bool isTopic = topics.Contains(text);
+                if (isTopic && topicShown) continue;
+                list.Add(text);
+                if (isTopic) topicShown = true;
             }
             Suggestions = list;
             SuggestionsChanged?.Invoke(Suggestions);
         }
 
-        /// <summary>Topics of clues found this chapter that another character gave (suggested replies).</summary>
+        /// <summary>
+        /// Topics of clues found this chapter that another character gave (suggested replies). Said to the subject
+        /// of the clue (Zafir), they use the second-person line ("Where do you go after the dance?").
+        /// </summary>
         public List<string> ClueTopics()
         {
             return _clues
                 .Where(c => c.Chapter == _scene.Chapter && _foundClues.Contains(c.Id) && !string.IsNullOrWhiteSpace(c.Topic)
                             && !string.Equals(c.Holder, _card.Id, StringComparison.OrdinalIgnoreCase))
-                .Select(c => c.Topic)
+                .Select(c => c.TopicFor(_card.Id))
                 .ToList();
         }
 

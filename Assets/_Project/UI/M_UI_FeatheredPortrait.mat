@@ -30,9 +30,9 @@ Material:
     m_Ints: []
     m_Floats:
     - _ColorMask: 15
-    - _FeatherBottom: 0
-    - _FeatherSide: 0.12
-    - _FeatherTop: 0.1
+    - _FeatherBottom: 0.3
+    - _FeatherSide: 0.22
+    - _FeatherTop: 0
     - _Stencil: 0
     - _StencilComp: 8
     - _StencilOp: 0

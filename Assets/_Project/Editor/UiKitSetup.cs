@@ -88,15 +88,24 @@ namespace Ashes.EditorTools
             }
         }
 
-        /// <summary>The soft-edged portrait material (made once, values kept if Merve tunes them in the Inspector).</summary>
+        /// <summary>
+        /// The soft-edged portrait material. Merve 24.11: strong fade on the left and right, soft fade at the bottom
+        /// into the dialogue box, top crisp. Apply UI Kit sets these values each run.
+        /// </summary>
         private static Material PortraitMaterial()
         {
             var mat = AssetDatabase.LoadAssetAtPath<Material>(PortraitMaterialPath);
-            if (mat != null) return mat;
-            Shader shader = Shader.Find(PortraitShader);
-            if (shader == null) { Debug.LogWarning("[Ashes UI] Missing shader " + PortraitShader); return null; }
-            mat = new Material(shader);
-            AssetDatabase.CreateAsset(mat, PortraitMaterialPath);
+            if (mat == null)
+            {
+                Shader shader = Shader.Find(PortraitShader);
+                if (shader == null) { Debug.LogWarning("[Ashes UI] Missing shader " + PortraitShader); return null; }
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, PortraitMaterialPath);
+            }
+            mat.SetFloat("_FeatherSide", 0.22f);
+            mat.SetFloat("_FeatherTop", 0f);
+            mat.SetFloat("_FeatherBottom", 0.3f);
+            EditorUtility.SetDirty(mat);
             return mat;
         }
 
