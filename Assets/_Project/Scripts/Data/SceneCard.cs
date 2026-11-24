@@ -48,5 +48,8 @@ namespace Ashes.Data
 
         /// <summary>What the character says when Sahra comes back after this conversation was held (empty = a generic line).</summary>
         public string RepeatLine = "";
+
+        /// <summary>What a side character says at night instead of talking: a nudge to the Throne Hall (empty = a generic line). Merve 24.11.</summary>
+        public string NightLine = "";
     }
 }

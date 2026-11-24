@@ -3,6 +3,15 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 24.11.2026 (round 5: night lines, Zafir "you" choices, portrait fade; branch `feature/merve-ui-kit`)
+- **Asked (Merve):** "when its night npcs should not talk to me or just say you need to go throne hall before king gets mad"; in Zafir's key scene the choices named him ("Where does Zafir go after the dance?") and showed three clue topics at once; "fade out around the portraits more", then "remove the fade out on top, bottom can stay". Merve tests this round herself in the editor (no batch run or screenshots).
+- **Done:**
+  - Night rule: `ConversationController.NightRefusal`. In the Night phase side characters don't open a conversation; E shows their `NightLine` in the toast (new `Scenes.csv` column, Chapter 1 lines for Nura, Aisha, Omar, Tariq, Idris, Ilyas), or `GenericNightLine`. After the dance (KeyScene, Ending): "It's late, dancer. Go and rest." The key scene (Zafir) keeps its own rules; Vashir stays present only.
+  - Clue topics said to their subject: `Clues.csv` columns `Subject` and `ToSubject` (Chapter 1: Subject Zafir with a second-person line for each clue); `ClueData.TopicFor(characterId)`. `SceneDirector`: at most one clue topic among the 3 choices, the others from the model or the scene's stock lines. The offline tree choices are unchanged.
+  - Portrait fade (`UI_FeatheredPortrait`): sides 0.22, bottom 0.3 (into the dialogue box), top 0 (head crisp). Apply UI Kit sets these values each run.
+- **Checked:** runtime, Editor and Edit Mode test code compile with Unity's compiler outside the editor (0 errors). New Edit Mode tests: `NightTalkTests` (5), `ClueTopicToSubjectTests` (4). Not run yet; Merve runs them in the Test Runner.
+- **Merve, in the editor:** Ashes > Data > Import, then Ashes > UI > Apply UI Kit, then Test Runner > EditMode > Run All.
+
 ## 24.11.2026 (UI round 4: frameless portraits; branch `feature/merve-ui-kit`)
 - **Asked (Merve):** "look her portrait looks weird… you can make the border bigger or remove the border for portraits make it better somehow"; then sent Zafir and Vashir without a background.
 - **Done:**

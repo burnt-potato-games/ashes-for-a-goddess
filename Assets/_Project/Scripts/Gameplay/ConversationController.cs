@@ -104,6 +104,15 @@ namespace Ashes.Gameplay
             }
 
             GameManager game = GameManager.Instance;
+            // Merve 24.11: at night the side characters don't talk; they send Sahra to the Throne Hall (or to bed later on).
+            string nightLine = game != null && game.Flow.IsRunning ? NightRefusal(game.Flow.Phase, IsKeyScene(game, scene), scene) : null;
+            if (nightLine != null)
+            {
+                Debug.Log("[Ashes Talk] " + npc.DisplayName + " (night): " + nightLine);
+                ToastView.Show(npc.DisplayName + ": " + nightLine);
+                npc.EndScene();
+                return;
+            }
             if (game != null) game.UseClues(_clues);
             if (game != null && game.IsSceneSpent(scene.Id)
                 && !HasNewClueFor(card.Id, scene.Chapter, _clues != null ? _clues.Rows : null, game.Journal.FoundIds.ToList()))
@@ -172,6 +181,26 @@ namespace Ashes.Gameplay
         public static string RepeatLine(SceneCard scene)
         {
             return scene != null && !string.IsNullOrWhiteSpace(scene.RepeatLine) ? scene.RepeatLine.Trim() : GenericRepeatLine;
+        }
+
+        /// <summary>Said at night by a side character whose scene card has no NightLine.</summary>
+        public const string GenericNightLine = "The bell has rung. Go to the Throne Hall before the king notices you're missing.";
+
+        /// <summary>Said by side characters after the dance (key scene and chapter end), when the night is nearly over.</summary>
+        public const string LateNightLine = "It's late, dancer. Go and rest.";
+
+        /// <summary>
+        /// Side characters don't hold conversations at night (Merve 24.11). Night: the scene's NightLine (a nudge to
+        /// the Throne Hall) or the generic one. After the dance (KeyScene, Ending): a short "go and rest".
+        /// The chapter's key scene keeps its own rules (KeySceneRefusal). Null = the conversation may start.
+        /// </summary>
+        public static string NightRefusal(DayPhase phase, bool isKeyScene, SceneCard scene)
+        {
+            if (isKeyScene) return null;
+            if (phase == DayPhase.Night)
+                return scene != null && !string.IsNullOrWhiteSpace(scene.NightLine) ? scene.NightLine.Trim() : GenericNightLine;
+            if (phase == DayPhase.KeyScene || phase == DayPhase.Ending) return LateNightLine;
+            return null;
         }
 
         /// <summary>

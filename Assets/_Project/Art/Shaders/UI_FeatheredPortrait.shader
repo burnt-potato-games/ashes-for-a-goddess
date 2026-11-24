@@ -1,13 +1,13 @@
-// AI-assisted: Claude Code, 24.11.2026, frameless visual-novel portrait: the UI default shader plus a soft fade on the left, right and top edges of the sprite, so the edges of the portrait art (and the black backgrounds of Zafir and Vashir) melt into the scene. The bottom stays solid; it tucks behind the dialogue box (Merve 24.11). Reviewed by: pending.
+// AI-assisted: Claude Code, 24.11.2026, frameless visual-novel portrait: the UI default shader plus a soft fade on the left, right and bottom edges of the sprite (top stays crisp, Merve 24.11), so the edges of the portrait art (and the black backgrounds of Zafir and Vashir) melt into the scene. The bottom fades where it meets the dialogue box. Reviewed by: pending.
 Shader "Ashes/UI/FeatheredPortrait"
 {
     Properties
     {
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
-        _FeatherSide ("Feather left/right (0-0.5 of the width)", Range(0, 0.5)) = 0.12
-        _FeatherTop ("Feather top (0-0.5 of the height)", Range(0, 0.5)) = 0.1
-        _FeatherBottom ("Feather bottom (0-0.5 of the height)", Range(0, 0.5)) = 0
+        _FeatherSide ("Feather left/right (0-0.5 of the width)", Range(0, 0.5)) = 0.22
+        _FeatherTop ("Feather top (0-0.5 of the height)", Range(0, 0.5)) = 0
+        _FeatherBottom ("Feather bottom (0-0.5 of the height)", Range(0, 0.5)) = 0.3
 
         _StencilComp ("Stencil Comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
@@ -97,8 +97,8 @@ Shader "Ashes/UI/FeatheredPortrait"
                 // Soft edges in sprite space (portraits are whole textures, not atlased).
                 float2 uv = IN.texcoord;
                 float fade = smoothstep(0, max(_FeatherSide, 1e-4), uv.x)
-                           * smoothstep(0, max(_FeatherSide, 1e-4), 1 - uv.x)
-                           * smoothstep(0, max(_FeatherTop, 1e-4), 1 - uv.y);
+                           * smoothstep(0, max(_FeatherSide, 1e-4), 1 - uv.x);
+                if (_FeatherTop > 0) fade *= smoothstep(0, _FeatherTop, 1 - uv.y);
                 if (_FeatherBottom > 0) fade *= smoothstep(0, _FeatherBottom, uv.y);
                 color.a *= fade;
 

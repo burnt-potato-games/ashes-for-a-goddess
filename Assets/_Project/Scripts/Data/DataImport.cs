@@ -12,10 +12,10 @@ namespace Ashes.Data
     /// CharacterSecrets.csv: Character, Chapter, Text
     /// CharacterValues.csv: Character, Name, Start, MaxIncrease, MaxDecrease, Unlocks ("30:one_true_thing|50:..."), HintUp, HintDown
     /// SpoilerKeywords.csv: Character, Keyword, UnlockChapter
-    /// Scenes.csv: Id, Chapter, Place, Time, GoalText, Facts, TurnLimit, Characters, Opener, ClosingFull, ClosingWeaker, ClosingRomance, NudgeNote, StockSuggestions
+    /// Scenes.csv: Id, Chapter, Place, Time, GoalText, Facts, TurnLimit, Characters, Opener, ClosingFull, ClosingWeaker, ClosingRomance, NudgeNote, StockSuggestions, RepeatLine, NightLine
     /// SceneBeats.csv: Scene, Id, Rule, Required, FromTurn, ForceAtTurn
     /// OfflineTrees.csv: Scene, Node, Sahra, Answer, Emotion, Changes ("trust+2|affection+3"), Beats, Clues, Next (node id or "end"), Closing (full, weaker)
-    /// Clues.csv: Id, Chapter, Holder, Source, JournalText, Topic, PromptHint, RequiresClue
+    /// Clues.csv: Id, Chapter, Holder, Source, JournalText, Topic, PromptHint, RequiresClue, Subject, ToSubject
     /// FallbackLines.csv: Id, Character, Type, Scene, Beat, Emotion, Clue, Line, AIAssisted
     /// LoreBible.csv: Id, Text
     /// </summary>
@@ -99,6 +99,7 @@ namespace Ashes.Data
                     NudgeNote = row["NudgeNote"],
                     StockSuggestions = SplitList(row["StockSuggestions"]),
                     RepeatLine = row["RepeatLine"],
+                    NightLine = row["NightLine"],
                 });
             }
             foreach (CsvRow row in CsvReader.Read(beatsCsv))
@@ -140,6 +141,8 @@ namespace Ashes.Data
                     Topic = row["Topic"],
                     PromptHint = row["PromptHint"],
                     RequiresClue = row["RequiresClue"].ToLowerInvariant(),
+                    Subject = row["Subject"],
+                    ToSubject = row["ToSubject"],
                 });
             }
             return clues;
