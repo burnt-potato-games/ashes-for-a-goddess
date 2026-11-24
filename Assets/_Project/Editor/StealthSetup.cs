@@ -108,7 +108,9 @@ namespace Ashes.EditorTools
             }
             guard.name = name;
             guard.transform.position = position;
-            NavMeshAgent agent = guard.GetComponent<NavMeshAgent>() ?? guard.AddComponent<NavMeshAgent>();
+            // Unity's "missing component" object is not C# null, so no ?? here.
+            NavMeshAgent agent = guard.GetComponent<NavMeshAgent>();
+            if (agent == null) agent = guard.AddComponent<NavMeshAgent>();
             agent.radius = 0.35f;
             agent.height = 1.8f;
             agent.speed = 1.6f;
