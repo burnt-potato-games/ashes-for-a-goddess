@@ -114,7 +114,7 @@ namespace Ashes.EditorTools
             RectTransform head = Box("Heading", screen, new Vector2(0, 1), new Vector2(0, 1), new Vector2(30, -112), new Vector2(760, -20));
             Img(head.gameObject, Kit("UI_Frame_Dialogue"), Color.white, Image.Type.Sliced);
             TMP_Text title = Label("Title", head, Vector2.zero, Vector2.one, new Vector2(40, 44), new Vector2(-34, -16), 22, FontStyles.Bold, CorePrimary, true);
-            TMP_Text goal = Label("Goal", head, Vector2.zero, Vector2.one, new Vector2(40, 16), new Vector2(-34, -52), 18, FontStyles.Italic, CoreText);
+            TMP_Text goal = Label("Goal", head, Vector2.zero, Vector2.one, new Vector2(40, 14), new Vector2(-34, -50), 20, FontStyles.Italic, CoreText);
 
             // Next to it: hourglass + turns left.
             RectTransform turnsBox = Box("Turns", screen, new Vector2(0, 1), new Vector2(0, 1), new Vector2(780, -92), new Vector2(1060, -40));
@@ -146,7 +146,7 @@ namespace Ashes.EditorTools
             plateImage.preserveAspect = true;
             TMP_Text nameText = Label("Name", plate, Vector2.zero, Vector2.one, new Vector2(40, 12), new Vector2(-40, -12), 22, FontStyles.Bold, CorePrimary, true);
             nameText.alignment = TextAlignmentOptions.Center;
-            TMP_Text line = Label("Line", box, Vector2.zero, Vector2.one, new Vector2(64, 34), new Vector2(-64, -50), 23, FontStyles.Normal, CoreText);
+            TMP_Text line = Label("Line", box, Vector2.zero, Vector2.one, new Vector2(64, 34), new Vector2(-64, -50), 26, FontStyles.Normal, CoreText);
             line.alignment = TextAlignmentOptions.TopLeft;
             line.richText = true;
             line.lineSpacing = 4f;
@@ -161,13 +161,13 @@ namespace Ashes.EditorTools
             for (int i = 0; i < 3; i++)
             {
                 float x = 40 + i * 620;
-                buttons[i] = KitButton("Reply" + (i + 1), screen, new Vector2(x, 88), new Vector2(x + 600, 138), "", 17, out labels[i]);
+                buttons[i] = KitButton("Reply" + (i + 1), screen, new Vector2(x, 88), new Vector2(x + 600, 138), "", 20, out labels[i]);
                 labels[i].alignment = TextAlignmentOptions.MidlineLeft;
                 labels[i].margin = new Vector4(40, 0, 34, 0);
                 labels[i].textWrappingMode = TextWrappingModes.Normal;
                 labels[i].enableAutoSizing = true;
-                labels[i].fontSizeMin = 13;
-                labels[i].fontSizeMax = 17;
+                labels[i].fontSizeMin = 15;
+                labels[i].fontSizeMax = 20;
             }
 
             // Bottom row: typing box, Send, History and Leave.
@@ -191,11 +191,11 @@ namespace Ashes.EditorTools
             input.fontAsset = typed.font;
             TMP_Text counter = Label("Counter", screen, Vector2.zero, Vector2.zero, new Vector2(1066, 22), new Vector2(1160, 72), 13, FontStyles.Normal, CoreText);
             counter.text = "0 / 200";
-            Button send = KitButton("Send", screen, new Vector2(1170, 22), new Vector2(1340, 72), "Send", 17, out _);
-            Button history = KitButton("History", screen, new Vector2(1380, 22), new Vector2(1620, 72), "History", 17, out TMP_Text historyLabel);
+            Button send = KitButton("Send", screen, new Vector2(1170, 22), new Vector2(1340, 72), "Send", 19, out _);
+            Button history = KitButton("History", screen, new Vector2(1380, 22), new Vector2(1620, 72), "History", 19, out TMP_Text historyLabel);
             historyLabel.margin = new Vector4(34, 0, 8, 0);
             Icon("Icon", history.transform, "UI_Icon_Book", new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(22, -17), new Vector2(50, 17));
-            Button leave = KitButton("Leave", screen, new Vector2(1640, 22), new Vector2(1880, 72), "Leave", 17, out TMP_Text leaveLabel);
+            Button leave = KitButton("Leave", screen, new Vector2(1640, 22), new Vector2(1880, 72), "Leave", 19, out TMP_Text leaveLabel);
             leaveLabel.margin = new Vector4(34, 0, 8, 0);
             Icon("Icon", leave.transform, "UI_Icon_Door", new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(24, -17), new Vector2(48, 17));
 
@@ -220,7 +220,7 @@ namespace Ashes.EditorTools
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.childControlHeight = true; layout.childControlWidth = true; layout.childForceExpandHeight = false;
-            TMP_Text log = Label("Log", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, 20, FontStyles.Normal, Ink);
+            TMP_Text log = Label("Log", content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, 23, FontStyles.Normal, Ink);
             log.alignment = TextAlignmentOptions.TopLeft;
             log.richText = true;
             ScrollRect scroll = scrollGo.GetComponent<ScrollRect>();
@@ -299,7 +299,7 @@ namespace Ashes.EditorTools
                 Transform tag = root.transform.Find("TimeTag");
                 if (tag != null) { var r = (RectTransform)tag; r.offsetMin = new Vector2(92, -60); r.offsetMax = new Vector2(740, -32); ((TMP_Text)tag.GetComponent<TMP_Text>()).fontSize = 17; }
                 Transform goal = root.transform.Find("Goal");
-                if (goal != null) { var r = (RectTransform)goal; r.offsetMin = new Vector2(52, -100); r.offsetMax = new Vector2(750, -62); ((TMP_Text)goal.GetComponent<TMP_Text>()).fontSize = 19; }
+                if (goal != null) { var r = (RectTransform)goal; r.offsetMin = new Vector2(52, -100); r.offsetMax = new Vector2(750, -62); ((TMP_Text)goal.GetComponent<TMP_Text>()).fontSize = 22; }
                 Transform moonT = root.transform.Find("Moon");
                 Image moon = moonT != null ? moonT.GetComponent<Image>() : Icon("Moon", root.transform, "UI_Moon_Full", new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, Vector2.zero);
                 var moonRect = (RectTransform)moon.transform;
@@ -351,7 +351,7 @@ namespace Ashes.EditorTools
                 {
                     var r = (RectTransform)text; r.offsetMin = new Vector2(44, 14); r.offsetMax = new Vector2(-44, -14);
                     var tmp = text.GetComponent<TMP_Text>();
-                    tmp.fontSize = 19; tmp.enableAutoSizing = true; tmp.fontSizeMin = 14; tmp.fontSizeMax = 19;
+                    tmp.fontSize = 22; tmp.enableAutoSizing = true; tmp.fontSizeMin = 16; tmp.fontSizeMax = 22;
                 }
                 ApplyFonts(root);
             });
@@ -375,8 +375,8 @@ namespace Ashes.EditorTools
                     switch (t.name)
                     {
                         case "Title": t.fontSize = 28; r.offsetMin = new Vector2(120, -96); r.offsetMax = new Vector2(-80, -40); break;
-                        case "Question": t.fontSize = 22; r.offsetMin = new Vector2(80, -146); r.offsetMax = new Vector2(-80, -100); break;
-                        case "Clues": t.fontSize = 20; t.lineSpacing = 12f; r.offsetMin = new Vector2(80, 90); r.offsetMax = new Vector2(-80, -160); break;
+                        case "Question": t.fontSize = 24; r.offsetMin = new Vector2(80, -146); r.offsetMax = new Vector2(-80, -100); break;
+                        case "Clues": t.fontSize = 23; t.lineSpacing = 12f; r.offsetMin = new Vector2(80, 90); r.offsetMax = new Vector2(-80, -160); break;
                         case "Footer": t.fontSize = 17; r.offsetMin = new Vector2(80, 34); r.offsetMax = new Vector2(-110, 80); break;
                     }
                 }
@@ -431,6 +431,7 @@ namespace Ashes.EditorTools
         public const string FontFolder = "Assets/_Project/UI/Fonts";
         public const string HeadingFontPath = FontFolder + "/F_Cinzel SDF.asset";
         public const string BodyFontPath = FontFolder + "/F_EBGaramond SDF.asset";
+        public const string BodyItalicFontPath = FontFolder + "/F_EBGaramond-Italic SDF.asset";
 
         /// <summary>The game's TMP font (heading or body), or null while the fonts are not in the project yet (TMP default then).</summary>
         public static TMP_FontAsset GameFont(bool heading)
@@ -441,7 +442,7 @@ namespace Ashes.EditorTools
         /// <summary>Builds the TMP font assets from the .ttf files in UI/Fonts (dynamic atlas, so any character works).</summary>
         public static void MakeFonts()
         {
-            foreach ((string ttf, string asset) in new[] { (FontFolder + "/Cinzel.ttf", HeadingFontPath), (FontFolder + "/EBGaramond.ttf", BodyFontPath) })
+            foreach ((string ttf, string asset) in new[] { (FontFolder + "/Cinzel.ttf", HeadingFontPath), (FontFolder + "/EBGaramond.ttf", BodyFontPath), (FontFolder + "/EBGaramond-Italic.ttf", BodyItalicFontPath) })
             {
                 var font = AssetDatabase.LoadAssetAtPath<Font>(ttf);
                 if (font == null) { Debug.Log("[Ashes UI] No " + ttf + " yet; TMP's default font stays."); continue; }
@@ -453,6 +454,15 @@ namespace Ashes.EditorTools
                 if (fa.material != null) { fa.material.name = fa.name + " Material"; AssetDatabase.AddObjectToAsset(fa.material, fa); }
                 AssetDatabase.SaveAssets();
                 Debug.Log("[Ashes UI] Font asset " + asset);
+            }
+            // Real italics for EB Garamond (goal lines, hints, the "is thinking" line) instead of slanted regular.
+            TMP_FontAsset body = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(BodyFontPath);
+            TMP_FontAsset italic = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(BodyItalicFontPath);
+            if (body != null && italic != null && body.fontWeightTable != null && body.fontWeightTable.Length > 4 && body.fontWeightTable[4].italicTypeface != italic)
+            {
+                body.fontWeightTable[4].italicTypeface = italic;
+                EditorUtility.SetDirty(body);
+                AssetDatabase.SaveAssets();
             }
         }
 
