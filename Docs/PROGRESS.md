@@ -3,6 +3,10 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 24.11.2026 (Phase 10 done after Merve's playtest)
+- **Fixes from the playtest:** the meter fills by distance and movement (walking at mid range ≈ 3 s, within 1.2 m ≈ 0.75 s), the HUD eye shows while watched; caught = freeze, fade, back to the checkpoint; route points snapped to the NavMesh and kept off walls, 3 s stuck skip; 5 guards placed from anchors (throne post, centre post, garden patrol, entrance patrol + post) with the eavesdrop at the entrance; guards pause from nightfall until the dance ends; night checkpoint after the dance (caught at night no longer brings the day back); side-character rule "Vashir is the King, Zafir a dancer" (Idris called Zafir king).
+- **Merve:** placed and accepted the guards in Palace. Tracker row 10 ✅.
+
 ## 24.11.2026 (Phase 10 start: guards, hiding spots, eavesdropping; branch `feature/merve-guards`)
 - **Asked (Merve):** "save as much coin as possible and lets finish the core loop of the game now". Lean round: compile check plus Edit Mode tests; Merve playtests in the editor.
 - **Done:**
