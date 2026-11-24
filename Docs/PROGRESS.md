@@ -3,6 +3,12 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 24.11.2026 (Phase 11 start: the nightly dance; branch `feature/merve-dance`)
+- **Asked (Merve):** "lets continue building towards the core loop". Lean round (compile check, Edit Mode tests; Merve playtests).
+- **Done:** `DanceGrader` (note times from beats and BPM after a 2 s lead-in, ±0.25 s hit window, misses, accuracy; > 80 % Great, 40–80 % Fine, < 40 % Poor; `FixedOutcome` for story nights; placeholder chart), `DanceMinigame` (Dance input map ← ↑ ↓ →, audio clock with `PlayScheduled` when the chart has a song, otherwise real time; its own screen in the kit look; Great → Vashir favor +10 and the reward clue `ch1_nobles_doors`, Poor → Vashir suspicion +10; then `DayNightManager.Advance` → after the dance, where the night checkpoint is taken and the guards resume), `DanceStage` (E: Dance, only at night), `PlayerInputRouter.DanceLanePressed`, `GameManager.AddValue`. Menu `Ashes > Level > Add Dance Stage (Palace)`: the stage 6 m in front of the throne, `SO_DanceCharts` Night1 placeholder, and it switches off the old "Finish the dance (placeholder)" night trigger.
+- **Checked:** compiles (0 errors). New `DanceGraderTests` (5); not run yet.
+- **Open (Tuana / Merve):** the Night 1 song (royalty-free, BPM, license) and Tuana's chart, Sahra's dance animations, the Throne Hall audience.
+
 ## 24.11.2026 (Phase 10 done after Merve's playtest)
 - **Fixes from the playtest:** the meter fills by distance and movement (walking at mid range ≈ 3 s, within 1.2 m ≈ 0.75 s), the HUD eye shows while watched; caught = freeze, fade, back to the checkpoint; route points snapped to the NavMesh and kept off walls, 3 s stuck skip; 5 guards placed from anchors (throne post, centre post, garden patrol, entrance patrol + post) with the eavesdrop at the entrance; guards pause from nightfall until the dance ends; night checkpoint after the dance (caught at night no longer brings the day back); side-character rule "Vashir is the King, Zafir a dancer" (Idris called Zafir king).
 - **Merve:** placed and accepted the guards in Palace. Tracker row 10 ✅.
