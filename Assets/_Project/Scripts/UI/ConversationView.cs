@@ -358,6 +358,10 @@ namespace Ashes.UI
             }
             string wanted = "T_Portrait_" + _director.Card.Id + "_" + emotion;
             Sprite sprite = _portraits.Find(s => s != null && string.Equals(s.name, wanted, StringComparison.OrdinalIgnoreCase));
+            // Frameless portraits (24.11): a missing emotion falls back to the character's neutral face, then any of theirs, not a colour block.
+            string own = "T_Portrait_" + _director.Card.Id + "_";
+            if (sprite == null) sprite = _portraits.Find(s => s != null && string.Equals(s.name, own + "neutral", StringComparison.OrdinalIgnoreCase));
+            if (sprite == null) sprite = _portraits.Find(s => s != null && s.name.StartsWith(own, StringComparison.OrdinalIgnoreCase));
             _portrait.sprite = sprite;
             _portrait.color = sprite != null
                 ? Color.white

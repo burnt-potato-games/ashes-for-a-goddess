@@ -31,7 +31,8 @@ namespace Ashes.EditorTools
         private static readonly Color GoalText = new Color32(0xE6, 0xD6, 0xBA, 0xFF);     // goal line: Moon cream, a touch softer than the gold title
         private static readonly Color Ink = new Color32(0x3A, 0x20, 0x16, 0xFF);           // dark ink on parchment
         private static readonly Color InnerPanel = new Color32(0x1A, 0x0B, 0x16, 0xC8);    // darker panel behind text
-        private static readonly Color PortraitBacking = new Color32(0x2A, 0x14, 0x26, 0xFF); // Night plum
+        private const string PortraitShader = "Ashes/UI/FeatheredPortrait";
+        private const string PortraitMaterialPath = "Assets/_Project/UI/M_UI_FeatheredPortrait.mat";
 
         // 9-slice borders in pixels (left, bottom, right, top) for the stretchable pieces.
         private static readonly Dictionary<string, Vector4> Borders = new Dictionary<string, Vector4>
@@ -87,6 +88,18 @@ namespace Ashes.EditorTools
             }
         }
 
+        /// <summary>The soft-edged portrait material (made once, values kept if Merve tunes them in the Inspector).</summary>
+        private static Material PortraitMaterial()
+        {
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(PortraitMaterialPath);
+            if (mat != null) return mat;
+            Shader shader = Shader.Find(PortraitShader);
+            if (shader == null) { Debug.LogWarning("[Ashes UI] Missing shader " + PortraitShader); return null; }
+            mat = new Material(shader);
+            AssetDatabase.CreateAsset(mat, PortraitMaterialPath);
+            return mat;
+        }
+
         public static Sprite Kit(string name)
         {
             var s = AssetDatabase.LoadAssetAtPath<Sprite>(KitFolder + "/" + name + ".png");
@@ -124,19 +137,14 @@ namespace Ashes.EditorTools
             turns.alignment = TextAlignmentOptions.MidlineLeft;
 
             // Portrait (VN style, round 3): about half the screen high on the right; its lower edge tucks behind the text box.
-            RectTransform arch = Box("PortraitArch", screen, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-392, 282), new Vector2(-76, 822));
-            RectTransform mask = Box("Mask", arch, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            Img(mask.gameObject, Kit("UI_Mask_Arch"), Color.white);
-            mask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
-            Img(Box("Backing", mask, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject, null, PortraitBacking);
-            // 600x800 portraits zoomed so head and shoulders fill the arch (top under the crest); the arch trims the sides, the text box hides the bottom.
-            RectTransform portraitRect = Box("Portrait", mask, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
-            portraitRect.pivot = new Vector2(0.5f, 1f);
-            portraitRect.sizeDelta = new Vector2(440, 587);
-            portraitRect.anchoredPosition = new Vector2(0, -62);
+            // Round 4 (Merve 24.11, "remove the border for portraits"): no arch. The whole 600x800 art at its own aspect,
+            // about 55% of the screen high, with soft feathered left/right/top edges (Ashes/UI/FeatheredPortrait);
+            // the bottom 150 px tuck behind the text box.
+            RectTransform portraitRect = Box("Portrait", screen, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-640, 170), new Vector2(-70, 930));
             Image portrait = Img(portraitRect.gameObject, null, Color.white);
             portrait.preserveAspect = true;
-            Img(Box("Frame", arch, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject, Kit("UI_Frame_Portrait"), Color.white);
+            portrait.raycastTarget = false;
+            portrait.material = PortraitMaterial();
 
             // The text box with the name plate on its top edge: only the latest line.
             RectTransform box = Box("DialogueBox", screen, new Vector2(0, 0), new Vector2(1, 0), new Vector2(40, 150), new Vector2(-40, 322));
@@ -153,7 +161,7 @@ namespace Ashes.EditorTools
             line.lineSpacing = 4f;
             TMP_Text thinking = Label("Thinking", box, new Vector2(0, 0), new Vector2(1, 0), new Vector2(64, 22), new Vector2(-64, 48), 16, FontStyles.Italic, CorePrimary);
             thinking.alignment = TextAlignmentOptions.BottomRight;
-            TMP_Text hint = Label("Hint", screen, new Vector2(0, 0), new Vector2(1, 0), new Vector2(360, 330), new Vector2(-420, 362), 17, FontStyles.Italic, CoreText);
+            TMP_Text hint = Label("Hint", screen, new Vector2(0, 0), new Vector2(1, 0), new Vector2(360, 330), new Vector2(-660, 362), 17, FontStyles.Italic, CoreText);
             hint.alignment = TextAlignmentOptions.BottomLeft;
 
             // Reply choices: three kit bars in a row under the text box.
