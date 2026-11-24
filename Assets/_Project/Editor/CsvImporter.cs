@@ -59,6 +59,8 @@ namespace Ashes.EditorTools
             List<FallbackLine> lines = DataImport.FallbackLines(Read("FallbackLines"), errors);
             string lore = DataImport.LoreBibleText(Read("LoreBible"));
             List<OfflineNode> trees = DataImport.OfflineTrees(Read("OfflineTrees"), errors);
+            List<BarkData> barks = DataImport.Barks(Read("Barks"), errors);
+            LoadOrCreate<BarkTable>(DataFolder + "/SO_Barks.asset").SetRows(barks);
 
             LoadOrCreate<CharacterTable>(CharactersPath).SetRows(characters);
             LoadOrCreate<SceneTable>(ScenesPath).SetRows(scenes);

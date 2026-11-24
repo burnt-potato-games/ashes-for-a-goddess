@@ -148,6 +148,24 @@ namespace Ashes.Data
             return clues;
         }
 
+        /// <summary>Barks.csv: Id, Speaker, Chapter, Lines ("|" between lines), ClueId. Eavesdrops and ambient barks (Phase 10).</summary>
+        public static List<BarkData> Barks(string csv, List<string> errors)
+        {
+            var barks = new List<BarkData>();
+            foreach (CsvRow row in CsvReader.Read(csv))
+            {
+                barks.Add(new BarkData
+                {
+                    Id = row["Id"].ToLowerInvariant(),
+                    Speaker = row["Speaker"],
+                    Chapter = Int(row, "Chapter", 1, "Barks", errors),
+                    Lines = SplitList(row["Lines"]),
+                    ClueId = row["ClueId"].ToLowerInvariant(),
+                });
+            }
+            return barks;
+        }
+
         public static List<FallbackLine> FallbackLines(string csv, List<string> errors)
         {
             var lines = new List<FallbackLine>();

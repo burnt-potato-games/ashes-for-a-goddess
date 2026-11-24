@@ -3,6 +3,17 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 24.11.2026 (Phase 10 start: guards, hiding spots, eavesdropping; branch `feature/merve-guards`)
+- **Asked (Merve):** "save as much coin as possible and lets finish the core loop of the game now". Lean round: compile check plus Edit Mode tests; Merve playtests in the editor.
+- **Done:**
+  - `feature/merve-ui-kit` fast-forwarded into `claude/project-thread-xe6hrd` (pushed); `feature/merve-vroid-sahra` kept separate.
+  - `StealthRules` (cone 70°/9 m, +12/s running in view, +20/s trespassing, −5/s otherwise, Caught at 100), `SuspicionMeter` (10 Hz tick; Caught → toast and `GameManager.RestartChapter`), `GuardAI` (NavMeshAgent waypoint patrol with timed stops, 10 Hz sight check with a line-of-sight cast, Notice = stop and look + one shout, no chasing), `HidingSpot` (E: Hide / Leave; hidden = unseen), `EavesdropSpot` (hidden at the spot while a guard waits there → the exchange from `Barks.csv` plays in the toast, then `ch1_guards_blade`), `SuspicionView` (HUD eye and bar under the goal plaque, hidden at 0, alert eye from 60).
+  - Data: new `Barks.csv` (`ch1_guards_lattice`), imported into `SO_Barks`.
+  - Menu `Ashes > Level > Add Guards And Hiding Spots (Palace)`: a "Stealth" root around the fountain with the meter, the garden guard (4 stops, 12 s at the lattice stop), a second guard at the stop, the lattice-screen and alcove hiding spots, the eavesdrop spot. Guards use a copy of the Idris model as a placeholder.
+- **Checked:** compiles (runtime, Editor, Edit Mode tests: 0 errors). New `StealthRulesTests` (4); not run yet.
+- **Merve, in the editor:** Ashes > Data > Import; Ashes > UI > Apply UI Kit; Ashes > Level > Add Guards And Hiding Spots (Palace); Test Runner > EditMode > Run All; then play.
+- **Open:** footsteps and ambience, the hiding-spot glow material (Tuana), guards at the Throne Hall doors at night, real guard models.
+
 ## 24.11.2026 (round 5: night lines, Zafir "you" choices, portrait fade; branch `feature/merve-ui-kit`)
 - **Asked (Merve):** "when its night npcs should not talk to me or just say you need to go throne hall before king gets mad"; in Zafir's key scene the choices named him ("Where does Zafir go after the dance?") and showed three clue topics at once; "fade out around the portraits more", then "remove the fade out on top, bottom can stay". Merve tests this round herself in the editor (no batch run or screenshots).
 - **Done:**
