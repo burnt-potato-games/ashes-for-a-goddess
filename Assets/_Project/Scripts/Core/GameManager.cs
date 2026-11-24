@@ -190,6 +190,21 @@ namespace Ashes.Core
             Flow.RestartChapter();
         }
 
+        /// <summary>The state right after the night's dance (Merve 24.11: caught at night must not bring the day back).</summary>
+        public AshesSaveData NightCheckpoint { get; private set; }
+
+        /// <summary>Taken when the dance is over (KeyScene starts); cleared at each chapter start.</summary>
+        public void TakeNightCheckpoint() => NightCheckpoint = State.Clone();
+
+        /// <summary>Caught after the dance: back to the state just after it (the phase stays). False = no night checkpoint.</summary>
+        public bool RestoreNightCheckpoint()
+        {
+            if (NightCheckpoint == null || !Flow.IsRunning || Flow.Phase != DayPhase.KeyScene) return false;
+            State = NightCheckpoint.Clone();
+            Journal.Load(State.FoundClues);
+            return true;
+        }
+
         /// <summary>Removes the save file (debug menu).</summary>
         public void DeleteSave()
         {
@@ -253,6 +268,7 @@ namespace Ashes.Core
         {
             State.Chapter = info.Number;
             Checkpoint = State.Clone();
+            NightCheckpoint = null;
             if (!_saveCheckpoints) return;
             if (TrySave())
             {

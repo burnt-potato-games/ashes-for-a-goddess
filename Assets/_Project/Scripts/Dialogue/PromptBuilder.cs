@@ -82,7 +82,8 @@ namespace Ashes.Dialogue
         /// model rephrased a clue hint into the wrong fact in Merve's 23.11 playtest.
         /// </summary>
         public const string NoInventedFactsRule =
-            "Do not invent facts about Zafir, the king or the palace that are not written above. If you do not know, say so in character and turn to gossip or small talk.";
+            "Do not invent facts about Zafir, the king or the palace that are not written above. If you do not know, say so in character and turn to gossip or small talk. " +
+            "Fixed facts everyone at court knows: Vashir is the King (the Priest-King) and rules the palace from the throne. Zafir is a dancer in the troupe, never the king.";
 
         public static string BuildSystemPrompt(CharacterCard card, string loreBible, SceneCard scene, bool authoredCluesOnly = false)
         {

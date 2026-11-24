@@ -173,6 +173,8 @@ namespace Ashes.Gameplay
             if (_sahra == null || HidingSpot.SahraHidden || ConversationController.AnyOpen) return false;
             DayNightManager dayNight = DayNightManager.Instance;
             if (dayNight != null && dayNight.IsBusy) return false;
+            GameManager game = GameManager.Instance;
+            if (game != null && game.Flow.IsRunning && !StealthRules.GuardsActive(game.Flow.Phase)) return false;
             Vector3 eye = transform.position + Vector3.up * _eyeHeight;
             Vector3 chest = _sahra.transform.position + Vector3.up * 1.2f;
             if (!StealthRules.InViewCone(eye, transform.forward, chest)) return false;
