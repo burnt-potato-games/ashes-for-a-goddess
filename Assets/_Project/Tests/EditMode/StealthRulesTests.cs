@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 24.11.2026, Edit Mode tests for guard sight and the Suspicion meter rules, and the Barks.csv import (Phase 10). Reviewed by: pending.
+// AI-assisted: Claude Code, 24.11.2026, Edit Mode tests for guard sight and the Suspicion meter rules (distance and movement, close catch), and the Barks.csv import (Phase 10). Reviewed by: pending.
 using System.Collections.Generic;
 using Ashes.Data;
 using Ashes.Gameplay;
@@ -9,6 +9,13 @@ namespace Ashes.Tests
 {
     public class StealthRulesTests
     {
+        private static float SecondsToCatch(float rate)
+        {
+            float v = 0f, t = 0f;
+            while (!StealthRules.IsCaught(v) && t < 60f) { v = StealthRules.Step(v, true, rate, 0.1f); t += 0.1f; }
+            return t;
+        }
+
         [Test]
         public void ViewCone_70Degrees_9Metres()
         {
@@ -21,27 +28,40 @@ namespace Ashes.Tests
         }
 
         [Test]
-        public void Rates_RunningOrTrespassing_TheHigherCounts()
+        public void Motion_FromSpeedAndRunButton()
         {
-            Assert.AreEqual(0f, StealthRules.RateWhileSeen(false, false));
-            Assert.AreEqual(12f, StealthRules.RateWhileSeen(true, false));
-            Assert.AreEqual(20f, StealthRules.RateWhileSeen(false, true));
-            Assert.AreEqual(20f, StealthRules.RateWhileSeen(true, true));
+            Assert.AreEqual(SahraMotion.Standing, StealthRules.MotionFrom(0.05f, false));
+            Assert.AreEqual(SahraMotion.Walking, StealthRules.MotionFrom(2.2f, false));
+            Assert.AreEqual(SahraMotion.Running, StealthRules.MotionFrom(2.2f, true));
+            Assert.AreEqual(SahraMotion.Running, StealthRules.MotionFrom(4.5f, false));
         }
 
         [Test]
-        public void Meter_RisesWhileSeen_FallsOtherwise_CaughtAt100()
+        public void MidRange_WalkingTakesAFewSeconds_RunningFaster_StandingSlower()
         {
-            float v = 0f;
-            for (int i = 0; i < 10; i++) v = StealthRules.Step(v, true, 12f, 0.1f);
-            Assert.AreEqual(12f, v, 0.001f, "one second running in view");
-            v = StealthRules.Step(v, false, 0f, 1f);
-            Assert.AreEqual(7f, v, 0.001f, "−5/s out of view");
-            Assert.AreEqual(7f - 0.5f, StealthRules.Step(v, true, 0f, 0.1f), 0.001f, "seen walking: no rise");
+            float walk = SecondsToCatch(StealthRules.RateWhileSeen(5f, SahraMotion.Walking, false));
+            float run = SecondsToCatch(StealthRules.RateWhileSeen(5f, SahraMotion.Running, false));
+            float stand = SecondsToCatch(StealthRules.RateWhileSeen(5f, SahraMotion.Standing, false));
+            Assert.That(walk, Is.InRange(2.5f, 4.1f), "walking in full view at mid range");
+            Assert.Less(run, walk);
+            Assert.Greater(stand, walk);
+            Assert.Greater(StealthRules.RateWhileSeen(2f, SahraMotion.Walking, false), StealthRules.RateWhileSeen(8f, SahraMotion.Walking, false), "closer is faster");
+            Assert.Greater(StealthRules.RateWhileSeen(5f, SahraMotion.Walking, true), StealthRules.RateWhileSeen(5f, SahraMotion.Walking, false), "restricted room is faster");
+        }
+
+        [Test]
+        public void Close_CaughtInAboutThreeQuartersOfASecond()
+        {
+            float t = SecondsToCatch(StealthRules.RateWhileSeen(1f, SahraMotion.Standing, false));
+            Assert.That(t, Is.InRange(0.7f, 0.85f));
+        }
+
+        [Test]
+        public void Meter_FallsOutOfSight_StaysIn0To100()
+        {
+            Assert.AreEqual(42f, StealthRules.Step(50f, false, 0f, 1f), 0.001f, "−8/s out of view");
             Assert.AreEqual(0f, StealthRules.Step(1f, false, 0f, 1f), "never below 0");
-            float full = StealthRules.Step(95f, true, 20f, 1f);
-            Assert.AreEqual(100f, full);
-            Assert.IsTrue(StealthRules.IsCaught(full));
+            Assert.AreEqual(100f, StealthRules.Step(95f, true, 80f, 1f));
             Assert.IsFalse(StealthRules.IsCaught(99.9f));
         }
 

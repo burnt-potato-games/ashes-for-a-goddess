@@ -156,9 +156,28 @@ namespace Ashes.EditorTools
             return spot;
         }
 
+        /// <summary>
+        /// Snaps a point onto the NavMesh and keeps it at least 0.5 m from a wall (pushed 0.6 m out), so a guard
+        /// never walks into a corner and sticks there (Merve 24.11). Warns when it can't snap.
+        /// </summary>
         private static Vector3 OnNavMesh(Vector3 p)
         {
-            return NavMesh.SamplePosition(p, out NavMeshHit hit, 4f, NavMesh.AllAreas) ? hit.position : p;
+            if (!NavMesh.SamplePosition(p, out NavMeshHit hit, 4f, NavMesh.AllAreas))
+            {
+                Debug.LogWarning("[Ashes Stealth] No NavMesh near " + p + "; move this point by hand.");
+                return p;
+            }
+            Vector3 point = hit.position;
+            if (NavMesh.FindClosestEdge(point, out NavMeshHit edge, NavMesh.AllAreas) && edge.distance < 0.5f)
+            {
+                Vector3 away = edge.normal.sqrMagnitude > 0.01f ? edge.normal : (point - edge.position);
+                away.y = 0f;
+                if (away.sqrMagnitude > 0.0001f && NavMesh.SamplePosition(point + away.normalized * 0.6f, out NavMeshHit pushed, 1f, NavMesh.AllAreas))
+                {
+                    point = pushed.position;
+                }
+            }
+            return point;
         }
     }
 }

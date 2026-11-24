@@ -3,8 +3,10 @@ using System;
 using System.Collections;
 using Ashes.Core;
 using Ashes.Level;
+using Ashes.Player;
 using Ashes.UI;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Ashes.Gameplay
 {
@@ -15,7 +17,7 @@ namespace Ashes.Gameplay
     public class SuspicionMeter : MonoBehaviour
     {
         public const float TickSeconds = 0.1f;
-        public const string CaughtLine = "\"You! Back to the Dancers' Quarters, now.\" The guards march you back to the morning.";
+        public const string CaughtLine = "The guard drags you back to the Dancers' Quarters.";
 
         public static SuspicionMeter Instance { get; private set; }
 
@@ -26,6 +28,11 @@ namespace Ashes.Gameplay
         public static event Action Caught;
 
         public float Value { get; private set; }
+
+        /// <summary>A guard sees Sahra now (true) or nobody does (false); the HUD eye shows while she is watched.</summary>
+        public static event Action<bool> WatchedChanged;
+
+        public bool Watched { get; private set; }
 
         /// <summary>True while Sahra is in a closed restricted room (RestrictedZone).</summary>
         public bool Trespassing { get; private set; }
@@ -79,21 +86,63 @@ namespace Ashes.Gameplay
                 }
                 float before = Value;
                 Value = StealthRules.Step(Value, _seen, _rate, TickSeconds);
+                if (_seen != Watched)
+                {
+                    Watched = _seen;
+                    WatchedChanged?.Invoke(Watched);
+                }
                 _seen = false;
                 _rate = 0f;
                 if (!Mathf.Approximately(before, Value)) Changed?.Invoke(Value / StealthRules.Max);
-                if (StealthRules.IsCaught(Value)) GetCaught();
+                if (StealthRules.IsCaught(Value)) yield return GetCaught();
             }
         }
 
-        private void GetCaught()
+        // Merve 24.11 "if we get caught nothing happens": freeze, fade to black, back to the morning, fade in.
+        private IEnumerator GetCaught()
         {
             Debug.Log("[Ashes Stealth] Caught: Suspicion 100.");
             Caught?.Invoke();
             HidingSpot.ReleaseAny();
-            ToastView.Show(CaughtLine);
+            PlayerMovement player = FindFirstObjectByType<PlayerMovement>();
+            if (player != null) player.SetGameplayInputEnabled(false);
+            Image black = Blackout();
+            yield return Fade(black, 0f, 1f, 0.6f);
             ResetMeter();
+            if (Watched) { Watched = false; WatchedChanged?.Invoke(false); }
             if (_game != null) _game.RestartChapter();
+            GuardAI.ResetAll();
+            yield return new WaitForSeconds(0.5f);
+            ToastView.Show(CaughtLine);
+            yield return Fade(black, 1f, 0f, 0.8f);
+            if (player != null) player.SetGameplayInputEnabled(true);
+            _seen = false;
+        }
+
+        private Image _blackout;
+
+        private Image Blackout()
+        {
+            if (_blackout != null) return _blackout;
+            var go = new GameObject("CaughtFade", typeof(RectTransform), typeof(Canvas), typeof(Image));
+            go.transform.SetParent(transform, false);
+            var canvas = go.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 50;
+            _blackout = go.GetComponent<Image>();
+            _blackout.color = new Color(0f, 0f, 0f, 0f);
+            _blackout.raycastTarget = false;
+            return _blackout;
+        }
+
+        private static IEnumerator Fade(Image image, float from, float to, float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                image.color = new Color(0f, 0f, 0f, Mathf.Lerp(from, to, t / seconds));
+                yield return null;
+            }
+            image.color = new Color(0f, 0f, 0f, to);
         }
     }
 }

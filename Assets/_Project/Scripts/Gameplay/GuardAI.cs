@@ -32,12 +32,16 @@ namespace Ashes.Gameplay
         [SerializeField, Min(0f)] private float _noticeSeconds = 1.5f;
         [SerializeField] private float _eyeHeight = 1.6f;
         [Tooltip("What he calls out when he notices Sahra (one line, shown at most every 8 s).")]
-        [SerializeField] private string _noticeLine = "Guard: \"You there! No running in the palace.\"";
+        [SerializeField] private string _noticeLine = "Guard: \"Hm? You there. What are you up to?\"";
 
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
         private NavMeshAgent _agent;
         private PlayerMovement _sahra;
         private float _noticeUntil;
+        private CharacterController _sahraBody;
+        private Vector3 _startPosition;
+        private Quaternion _startRotation;
+        private Coroutine _patrol;
         private float _nextBarkTime;
         private int _index;
 
@@ -54,32 +58,63 @@ namespace Ashes.Gameplay
             _agent = GetComponent<NavMeshAgent>();
             _agent.speed = _walkSpeed;
             if (_animator == null) _animator = GetComponentInChildren<Animator>();
+            _startPosition = transform.position;
+            _startRotation = transform.rotation;
         }
 
         private void OnEnable()
         {
-            StartCoroutine(Patrol());
+            _patrol = StartCoroutine(Patrol());
             StartCoroutine(Watch());
+        }
+
+        /// <summary>Back to where he started, route from the top (after Sahra is caught).</summary>
+        public void ResetToStart()
+        {
+            if (_patrol != null) StopCoroutine(_patrol);
+            _index = 0;
+            WaitingAt = null;
+            _noticeUntil = 0f;
+            if (_agent.isOnNavMesh && !IsStationary) { _agent.Warp(_startPosition); _agent.isStopped = false; }
+            transform.rotation = _startRotation;
+            if (isActiveAndEnabled) _patrol = StartCoroutine(Patrol());
+        }
+
+        /// <summary>Resets every guard in the scene.</summary>
+        public static void ResetAll()
+        {
+            foreach (GuardAI guard in FindObjectsByType<GuardAI>(FindObjectsSortMode.None)) guard.ResetToStart();
         }
 
         private IEnumerator Patrol()
         {
             var poll = new WaitForSeconds(0.2f);
             yield return null;
-            if (_route.Count == 1 && _route[0].Point != null)
+            if (_route.Count <= 1)
             {
-                _agent.Warp(_route[0].Point.position);
-                WaitingAt = _route[0].Point;
-                Face(_route[0].Point.forward);
+                // A guard on post stands where he was placed and never walks (Merve 24.11: he wandered into a corner).
+                if (_agent.isOnNavMesh) _agent.isStopped = true;
+                _agent.updatePosition = false;
+                _agent.updateRotation = false;
+                WaitingAt = _route.Count == 1 && _route[0].Point != null ? _route[0].Point : transform;
+                Face(WaitingAt.forward);
                 yield break;
             }
             while (_route.Count > 1)
             {
                 Stop stop = _route[_index];
-                if (stop.Point != null && _agent.isOnNavMesh)
+                if (stop.Point != null && _agent.isOnNavMesh && _agent.SetDestination(stop.Point.position))
                 {
-                    _agent.SetDestination(stop.Point.position);
-                    while (_agent.pathPending || _agent.remainingDistance > _agent.stoppingDistance + 0.1f) yield return poll;
+                    // Skip a stop he can't reach or gets stuck on (no progress for 3 s).
+                    float best = float.MaxValue, lastProgress = Time.time;
+                    while (_agent.pathPending || _agent.remainingDistance > _agent.stoppingDistance + 0.1f)
+                    {
+                        if (!_agent.pathPending && _agent.pathStatus != NavMeshPathStatus.PathComplete) break;
+                        if (_agent.remainingDistance < best - 0.2f) { best = _agent.remainingDistance; lastProgress = Time.time; }
+                        else if (!_agent.isStopped && Time.time - lastProgress > 3f) break;
+                        if (_agent.isStopped) lastProgress = Time.time;
+                        yield return poll;
+                    }
                     if (stop.Wait > 0f)
                     {
                         WaitingAt = stop.Point;
@@ -103,19 +138,25 @@ namespace Ashes.Gameplay
                 SeesSahra = CanSeeSahra();
                 if (!SeesSahra)
                 {
-                    if (_agent.isOnNavMesh && _agent.isStopped && Time.time > _noticeUntil) _agent.isStopped = false;
+                    if (!IsStationary && _agent.isOnNavMesh && _agent.isStopped && Time.time > _noticeUntil) _agent.isStopped = false;
                     continue;
                 }
                 SuspicionMeter meter = SuspicionMeter.Instance;
-                float rate = StealthRules.RateWhileSeen(_sahra.IsRunning, meter != null && meter.Trespassing);
+                if (_sahraBody == null) _sahraBody = _sahra.GetComponent<CharacterController>();
+                Vector3 v = _sahraBody != null ? _sahraBody.velocity : Vector3.zero;
+                v.y = 0f;
+                SahraMotion motion = StealthRules.MotionFrom(v.magnitude, _sahra.IsRunning);
+                float distance = Vector3.Distance(transform.position, _sahra.transform.position);
+                float rate = StealthRules.RateWhileSeen(distance, motion, meter != null && meter.Trespassing);
                 if (meter != null) meter.ReportSeen(rate);
-                if (rate > 0f) Notice();
+                Notice();
             }
         }
 
         private void Notice()
         {
             _noticeUntil = Time.time + _noticeSeconds;
+
             if (_agent.isOnNavMesh) _agent.isStopped = true;
             Vector3 to = _sahra.transform.position - transform.position;
             Face(to);
