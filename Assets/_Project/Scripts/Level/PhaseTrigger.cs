@@ -84,7 +84,8 @@ namespace Ashes.Level
 
         private void OnTriggerEnter(Collider other)
         {
-            if (_mode == TriggerMode.WalkIn && other.GetComponentInParent<PlayerMovement>() != null) Fire();
+            // Unity sends trigger messages to disabled scripts too; a switched-off placeholder must stay quiet (Phase 11).
+            if (isActiveAndEnabled && _mode == TriggerMode.WalkIn && other.GetComponentInParent<PlayerMovement>() != null) Fire();
         }
     }
 }

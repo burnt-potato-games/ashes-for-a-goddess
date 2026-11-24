@@ -190,6 +190,20 @@ namespace Ashes.Core
             Flow.RestartChapter();
         }
 
+        /// <summary>Changes a saved value (e.g. Vashir's favor after the dance), kept in 0..100; returns the new value.</summary>
+        public int AddValue(string character, string value, int delta)
+        {
+            if (!State.Values.TryGetValue(character, out Dictionary<string, int> values))
+            {
+                values = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                State.Values[character] = values;
+            }
+            values.TryGetValue(value, out int current);
+            current = Mathf.Clamp(current + delta, 0, 100);
+            values[value] = current;
+            return current;
+        }
+
         /// <summary>The state right after the night's dance (Merve 24.11: caught at night must not bring the day back).</summary>
         public AshesSaveData NightCheckpoint { get; private set; }
 
