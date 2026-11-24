@@ -40,51 +40,94 @@ namespace Ashes.EditorTools
             var root = new GameObject("Stealth");
             root.AddComponent<SuspicionMeter>();
 
-            // Garden loop: N, E (the lattice stop, 12 s with guard 2), S, W.
-            var route = new GameObject("GuardRoute_Garden").transform;
-            route.SetParent(root.transform, false);
+            // Merve 24.11: more guards. Anchors: the fountain (centre), Vashir at the throne, Captain Idris at the entrance.
+            Transform throne = Anchor("P_Vashir");
+            Transform idris = Anchor("P_Idris");
+
+            // 1. Garden patrol: a loop around the centre.
             Vector3[] dirs = { Vector3.forward, Vector3.right, Vector3.back, Vector3.left };
-            float[] waits = { 3f, 12f, 3f, 3f };
-            var stops = new List<GuardAI.Stop>();
+            var garden = new List<GuardAI.Stop>();
             for (int i = 0; i < dirs.Length; i++)
+                garden.Add(StopAt(root.transform, "GuardRoute_Garden", "Stop_" + i, centre + dirs[i] * LoopRadius, Vector3.Cross(Vector3.up, dirs[i]), 3f));
+            Guard("P_Guard_Garden", root.transform, garden[0].Point.position, garden);
+
+            // 2. Centre: on post by the fountain, looking out over the terrace.
+            GuardAI.Stop centrePost = StopAt(root.transform, "Posts", "Post_Centre", centre + Vector3.back * 2.5f, Vector3.back, 0f);
+            Guard("P_Guard_Centre", root.transform, centrePost.Point.position, new List<GuardAI.Stop> { centrePost });
+
+            // 3. Throne: on post in front of the throne, facing the room.
+            if (throne != null)
             {
-                Vector3 p = OnNavMesh(centre + dirs[i] * LoopRadius);
-                var point = new GameObject(i == 1 ? "Stop_LatticeScreen" : "Stop_" + i).transform;
-                point.SetParent(route, false);
-                point.position = p;
-                point.rotation = Quaternion.LookRotation(i == 1 ? dirs[i] : Vector3.Cross(Vector3.up, dirs[i]));
-                stops.Add(new GuardAI.Stop { Point = point, Wait = waits[i] });
+                GuardAI.Stop thronePost = StopAt(root.transform, "Posts", "Post_Throne", throne.position + throne.forward * 3f + throne.right * 1.5f, throne.forward, 0f);
+                Guard("P_Guard_Throne", root.transform, thronePost.Point.position, new List<GuardAI.Stop> { thronePost });
             }
-            Transform latticeStop = stops[1].Point;
 
-            GuardAI garden = Guard("P_Guard_Garden", root.transform, stops[0].Point.position, stops);
-            var meetPoint = new GameObject("Stop_Guard2").transform;
-            meetPoint.SetParent(route, false);
-            meetPoint.position = OnNavMesh(latticeStop.position + Vector3.forward * 1.6f);
-            meetPoint.rotation = Quaternion.LookRotation(latticeStop.position - meetPoint.position);
-            GuardAI second = Guard("P_Guard_Lattice", root.transform, meetPoint.position, new List<GuardAI.Stop> { new GuardAI.Stop { Point = meetPoint } });
+            // 4 + 5. Entrance: a patrol near Idris (kept 3+ m from his talk spot) and a guard on post at the talk stop.
+            Vector3 e = idris != null ? idris.position : centre + Vector3.back * 15f;
+            Vector3 fwd = idris != null ? Flat(idris.forward) : Vector3.forward;
+            Vector3 right = Vector3.Cross(Vector3.up, fwd);
+            var entrance = new List<GuardAI.Stop>
+            {
+                StopAt(root.transform, "GuardRoute_Entrance", "Stop_0", e + right * 6f + fwd * 2f, fwd, 3f),
+                StopAt(root.transform, "GuardRoute_Entrance", "Stop_1", e + fwd * 6f, fwd, 3f),
+                StopAt(root.transform, "GuardRoute_Entrance", "Stop_Talk", e - right * 6f + fwd * 2f, -right, 12f),
+                StopAt(root.transform, "GuardRoute_Entrance", "Stop_3", e - fwd * 4f, -fwd, 3f),
+            };
+            Transform talk = entrance[2].Point;
+            GuardAI entranceGuard = Guard("P_Guard_Entrance", root.transform, entrance[0].Point.position, entrance);
+            GuardAI.Stop pairPost = StopAt(root.transform, "Posts", "Post_EntrancePair", talk.position - right * 1.6f, right, 0f);
+            GuardAI pair = Guard("P_Guard_EntrancePost", root.transform, pairPost.Point.position, new List<GuardAI.Stop> { pairPost });
 
-            // Hiding spots: the lattice screen just outside the stop (eavesdrop) and an alcove on the west side.
-            HidingSpot lattice = Spot("P_HidingSpot_Lattice", root.transform, OnNavMesh(latticeStop.position + Vector3.right * 2.2f), Vector3.left);
-            Spot("P_HidingSpot_Alcove", root.transform, OnNavMesh(centre + Vector3.left * (LoopRadius + 3f)), Vector3.right);
+            // Hiding spots: one beside the entrance talk stop (eavesdrop) and one at the edge of the centre.
+            HidingSpot entranceSpot = Spot("P_HidingSpot_Entrance", root.transform, OnNavMesh(talk.position + fwd * 2.5f), -fwd);
+            Spot("P_HidingSpot_Centre", root.transform, OnNavMesh(centre + Vector3.left * (LoopRadius + 3f)), Vector3.right);
 
-            var listen = new GameObject("P_EavesdropSpot_Lattice");
+            var listen = new GameObject("P_EavesdropSpot_Entrance");
             listen.transform.SetParent(root.transform, false);
-            listen.transform.position = latticeStop.position;
+            listen.transform.position = talk.position;
             EavesdropSpot eavesdrop = listen.AddComponent<EavesdropSpot>();
             var so = new SerializedObject(eavesdrop);
-            so.FindProperty("_spot").objectReferenceValue = lattice;
+            so.FindProperty("_spot").objectReferenceValue = entranceSpot;
             so.FindProperty("_barks").objectReferenceValue = AssetDatabase.LoadAssetAtPath<BarkTable>(BarksPath);
             SerializedProperty speakers = so.FindProperty("_speakers");
             speakers.arraySize = 2;
-            speakers.GetArrayElementAtIndex(0).objectReferenceValue = garden;
-            speakers.GetArrayElementAtIndex(1).objectReferenceValue = second;
+            speakers.GetArrayElementAtIndex(0).objectReferenceValue = entranceGuard;
+            speakers.GetArrayElementAtIndex(1).objectReferenceValue = pair;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Selection.activeGameObject = root;
-            Debug.Log("[Ashes Stealth] Placed the Suspicion meter, 2 guards, 2 hiding spots and the eavesdrop spot around the fountain. Run Ashes > Data > Import if SO_Barks is empty.");
+            Debug.Log("[Ashes Stealth] Placed 5 guards (garden patrol, centre post, throne post, entrance patrol + post), 2 hiding spots and the entrance eavesdrop spot." +
+                      (throne == null ? " No P_Vashir found: no throne guard." : "") + (idris == null ? " No P_Idris found: entrance placed south of the fountain." : ""));
+        }
+
+        private static Transform Anchor(string name)
+        {
+            GameObject go = GameObject.Find(name);
+            if (go == null) Debug.LogWarning("[Ashes Stealth] No \"" + name + "\" in the scene.");
+            return go != null ? go.transform : null;
+        }
+
+        private static Vector3 Flat(Vector3 v)
+        {
+            v.y = 0f;
+            return v.sqrMagnitude > 0.0001f ? v.normalized : Vector3.forward;
+        }
+
+        private static GuardAI.Stop StopAt(Transform root, string group, string name, Vector3 position, Vector3 facing, float wait)
+        {
+            Transform parent = root.Find(group);
+            if (parent == null)
+            {
+                parent = new GameObject(group).transform;
+                parent.SetParent(root, false);
+            }
+            var point = new GameObject(name).transform;
+            point.SetParent(parent, false);
+            point.position = OnNavMesh(position);
+            point.rotation = Quaternion.LookRotation(Flat(facing));
+            return new GuardAI.Stop { Point = point, Wait = wait };
         }
 
         private static GuardAI Guard(string name, Transform parent, Vector3 position, List<GuardAI.Stop> route)
