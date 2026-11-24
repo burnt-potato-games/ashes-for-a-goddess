@@ -57,6 +57,7 @@ MonoBehaviour:
     - What are you doing out here so late?
     - Keep my secret and I'll keep yours.
     RepeatLine: 
+    NightLine: 
   - Id: Ch1_NuraDay
     Chapter: 1
     Place: Dancers' Quarters
@@ -84,6 +85,8 @@ MonoBehaviour:
     - Who leads the dances here?
     - What does the king like to see?
     RepeatLine: Go and stretch, new girl. I've said all I'm saying today.
+    NightLine: Why are you still here? The court is gathering. Go, little star, before
+      the king notices an empty place.
   - Id: Ch1_OmarDay
     Chapter: 1
     Place: Throne Hall
@@ -107,6 +110,7 @@ MonoBehaviour:
     - Have you seen anything odd at night?
     - What do the nobles talk about?
     RepeatLine: Forgive me, the trays won't carry themselves. Another day, perhaps.
+    NightLine: Please, the court is waiting. The king does not like an empty floor.
   - Id: Ch1_TariqDay
     Chapter: 1
     Place: Garden of Dusk, by the fountain
@@ -129,6 +133,8 @@ MonoBehaviour:
     - What would you want for a bit of gossip?
     - When do the guards change shifts?
     RepeatLine: Gossip isn't free twice in one day, dancer.
+    NightLine: Bell's rung, dancer. Throne Hall. Now. I'm not taking the blame for
+      you.
   - Id: Ch1_IdrisDay
     Chapter: 1
     Place: Guard Post
@@ -151,6 +157,7 @@ MonoBehaviour:
     - Who is allowed near the King's Chamber?
     - Are the guards always this strict?
     RepeatLine: You have your answer. Move along.
+    NightLine: The dance has been called. Go to the Throne Hall. Now.
   - Id: Ch1_IlyasDay
     Chapter: 1
     Place: Rooftop Terrace
@@ -172,6 +179,7 @@ MonoBehaviour:
     - What happens at the festival?
     - Will you bless me before I dance?
     RepeatLine: The fires need me now. Come back when the sun is new.
+    NightLine: The flame is lit for the king's dance, child. Go, and may she rise.
   - Id: Ch1_AishaDay
     Chapter: 1
     Place: Dancers' Quarters
@@ -194,3 +202,5 @@ MonoBehaviour:
     - What is the king like?
     - Do you know Zafir well?
     RepeatLine: I have to practise. Talk to me tomorrow?
+    NightLine: The drums have started. Run along to the Throne Hall. Unless you'd
+      like me to take your place.
