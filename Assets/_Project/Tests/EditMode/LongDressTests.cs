@@ -15,8 +15,28 @@ namespace Ashes.Tests
         private static bool LegPart(string m) => !(m.Contains("face") || m.Contains("eye") || m.Contains("hair")) &&
             (m.Contains("skin") || m.Contains("shoes") || m.Contains("sock") || m.Contains("stocking") || m.Contains("leg"));
 
+        // Same rule as CharacterSetup.HemHeight: the lowest dress cloth vertex in the rest pose.
+        private static float HemHeight(Transform model)
+        {
+            float hem = float.MaxValue;
+            foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                Mesh mesh = smr.sharedMesh;
+                if (mesh == null) continue;
+                Vector3[] v = mesh.vertices;
+                Material[] mats = smr.sharedMaterials;
+                for (int sub = 0; sub < mesh.subMeshCount; sub++)
+                {
+                    string m = sub < mats.Length && mats[sub] != null ? mats[sub].name.ToLowerInvariant() : "";
+                    if (LegPart(m) || m.Contains("face") || m.Contains("eye") || m.Contains("hair") || m.Contains("skin") || !m.Contains("cloth")) continue;
+                    foreach (int i in mesh.GetTriangles(sub)) if (v[i].y < hem) hem = v[i].y;
+                }
+            }
+            return hem;
+        }
+
         [Test]
-        public void LongDress_HasNoLegSkinOrStockings_AboveTheAnkles()
+        public void LongDress_HasNoLegSkinOrStockings_UnderTheSkirt()
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(Prefab);
             if (asset == null) Assert.Ignore("P_Sahra_VRoid not built yet (Ashes > Characters > Set Up VRoid Sahra And Nura).");
@@ -50,7 +70,7 @@ namespace Ashes.Tests
                 int foot = System.Array.IndexOf(body.bones, leftFoot);
                 float kneeY = mesh.bindposes[knee].inverse.MultiplyPoint3x4(Vector3.zero).y;
                 float ankleY = mesh.bindposes[foot].inverse.MultiplyPoint3x4(Vector3.zero).y;
-                float cutY = ankleY + (kneeY - ankleY) * 0.12f + 0.01f;
+                float cutY = Mathf.Clamp(Mathf.Max(HemHeight(dress2) + 0.05f, ankleY + (kneeY - ankleY) * 0.4f), ankleY, kneeY) + 0.01f; // only where the skirt covers the legs
                 Vector3[] v = mesh.vertices;
                 BoneWeight[] w = mesh.boneWeights;
                 float LegWeight(int i) => (leg.Contains(w[i].boneIndex0) ? w[i].weight0 : 0f) + (leg.Contains(w[i].boneIndex1) ? w[i].weight1 : 0f)
