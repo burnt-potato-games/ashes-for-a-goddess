@@ -99,7 +99,7 @@ namespace Ashes.Core
                     Number = 2, Title = "The Practice Room", Question = "Why are the guards searching the dancers?", KeySceneId = "Ch2_ZafirRehearsal", Moon = "waning half",
                     IntroGoal = "Nura is waiting for you in the Dancers' Quarters.",
                     IntroSceneId = "Ch2_NuraDay",
-                    IntroMoment = "Across the garden, guards gather at the Guard Post. A search is coming, and you still have Zafir's knife.",
+                    IntroMoment = "Across the garden, guards gather at the Guard Post. Hide Zafir's knife before the afternoon bell.",
                     KeySceneGoal = "The court sleeps. Rehearse with Zafir in the practice room.",
                     EndingLine = "Alone in the practice room, the knife back in your hand, you watch the lanterns go out one by one.",
                 },

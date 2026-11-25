@@ -12,6 +12,7 @@ namespace Ashes.Tests
             Assert.IsFalse(KnifeRules.SearchDue(1, false));
             Assert.IsTrue(KnifeRules.SearchDue(2, false));
             Assert.IsFalse(KnifeRules.SearchDue(3, true), "only once");
+            Assert.IsFalse(KnifeRules.SearchDue(2, false, false), "never before Nura's news");
         }
 
         [Test]

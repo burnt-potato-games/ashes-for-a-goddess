@@ -34,7 +34,7 @@ namespace Ashes.Gameplay
         private void OnClueAdded(ClueData clue)
         {
             if (!InChapter || _game.Flow.Phase != DayPhase.Day) return;
-            if (KnifeRules.SearchDue(_game.Journal.CountIn(KnifeRules.Chapter), _game.HasFlag(KnifeRules.SearchFlag))) StartCoroutine(Search());
+            if (KnifeRules.SearchDue(_game.Journal.CountIn(KnifeRules.Chapter), _game.HasFlag(KnifeRules.SearchFlag), _game.HasFlag(_game.Flow.Info.IntroFlag))) StartCoroutine(Search());
         }
 
         private IEnumerator Search()
