@@ -158,6 +158,7 @@ namespace Ashes.EditorTools
             if (animator == null || !animator.isHuman) return "legs: no humanoid animator";
             var legs = new[] { HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg };
             int removedTotal = 0;
+            var report = new StringBuilder();
             foreach (SkinnedMeshRenderer smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 Mesh mesh = smr.sharedMesh;
@@ -187,38 +188,45 @@ namespace Ashes.EditorTools
                 Vector3[] vertices = mesh.vertices;
                 BoneWeight[] weights = mesh.boneWeights;
                 if (weights == null || weights.Length != vertices.Length) continue;
-                bool Hidden(int v)
+                // Skin goes if it moves even partly with the legs (upper thighs); legwear (VRoid "Shoes" stockings) and
+                // anything else only if it moves mostly with the legs, so the dress cloth (skirt bones) is never cut.
+                bool Hidden(int v, float threshold)
                 {
                     BoneWeight w = weights[v];
                     float legWeight = (legIndex.Contains(w.boneIndex0) ? w.weight0 : 0f) + (legIndex.Contains(w.boneIndex1) ? w.weight1 : 0f)
                                     + (legIndex.Contains(w.boneIndex2) ? w.weight2 : 0f) + (legIndex.Contains(w.boneIndex3) ? w.weight3 : 0f);
-                    return legWeight > 0.25f && vertices[v].y > cutY; // skin that moves partly with the hips (upper thighs) goes too
+                    return legWeight > threshold && vertices[v].y > cutY;
                 }
 
                 Mesh copy = Object.Instantiate(mesh);
                 copy.name = mesh.name + "_LegsHidden";
                 Material[] materials = smr.sharedMaterials;
                 int removed = 0;
+                var perPart = new StringBuilder();
                 for (int sub = 0; sub < copy.subMeshCount; sub++)
                 {
                     string material = sub < materials.Length && materials[sub] != null ? materials[sub].name.ToLowerInvariant() : "";
-                    if (!(material.Contains("body") && material.Contains("skin"))) continue; // only the body skin (Body_00_SKIN), never the cloth
+                    // Merve 25.11: the white stockings (in the Shoes material) still showed: every part is checked now.
+                    float threshold = material.Contains("skin") ? 0.25f : 0.5f;
                     int[] tris = copy.GetTriangles(sub);
+                    int before = removed;
                     var kept = new System.Collections.Generic.List<int>(tris.Length);
                     for (int t = 0; t < tris.Length; t += 3)
                     {
-                        if (Hidden(tris[t]) && Hidden(tris[t + 1]) && Hidden(tris[t + 2])) { removed++; continue; }
+                        if (Hidden(tris[t], threshold) && Hidden(tris[t + 1], threshold) && Hidden(tris[t + 2], threshold)) { removed++; continue; }
                         kept.Add(tris[t]); kept.Add(tris[t + 1]); kept.Add(tris[t + 2]);
                     }
                     copy.SetTriangles(kept, sub);
+                    if (removed > before) perPart.Append(" " + material.Replace(" (instance)", "") + ":" + (removed - before));
                 }
                 if (removed == 0) { Object.DestroyImmediate(copy); continue; }
                 AssetDatabase.DeleteAsset(assetPath);
                 AssetDatabase.CreateAsset(copy, assetPath);
                 smr.sharedMesh = copy;
                 removedTotal += removed;
+                report.Append(" [" + smr.name + perPart + "]");
             }
-            return "legs hidden under the long dress: " + removedTotal + " triangles (hips to just above the ankles)";
+            return "legs hidden under the long dress: " + removedTotal + " triangles (hips to just above the ankles)" + report;
         }
 
         private static float Height(GameObject model)
