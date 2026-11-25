@@ -50,7 +50,7 @@ namespace Ashes.Tests
                 int foot = System.Array.IndexOf(body.bones, leftFoot);
                 float kneeY = mesh.bindposes[knee].inverse.MultiplyPoint3x4(Vector3.zero).y;
                 float ankleY = mesh.bindposes[foot].inverse.MultiplyPoint3x4(Vector3.zero).y;
-                float cutY = ankleY + (kneeY - ankleY) * 0.18f + 0.01f;
+                float cutY = ankleY + (kneeY - ankleY) * 0.12f + 0.01f;
                 Vector3[] v = mesh.vertices;
                 BoneWeight[] w = mesh.boneWeights;
                 float LegWeight(int i) => (leg.Contains(w[i].boneIndex0) ? w[i].weight0 : 0f) + (leg.Contains(w[i].boneIndex1) ? w[i].weight1 : 0f)
