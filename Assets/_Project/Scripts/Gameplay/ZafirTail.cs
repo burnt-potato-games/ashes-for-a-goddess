@@ -116,6 +116,7 @@ namespace Ashes.Gameplay
         private void Schedule(bool walk, Vector3? from = null)
         {
             if (!InChapter) return;
+            Debug.Log("[Ashes Zafir] schedule: " + _game.Flow.Phase + (walk ? " (walk)" : " (place)"));
             StopAll();
             _placedOnce = true;
             ChapterInfo info = _game.Flow.Info;
@@ -149,40 +150,66 @@ namespace Ashes.Gameplay
             _lastPosition = target.position;
         }
 
-        private IEnumerator WalkTo(Vector3 from, Transform target)
+        // ------------------------------------------------------------------ walking (own path follower)
+        // Merve 25.11 "he is still standing there": a NavMeshAgent added in the practice room (not on the baked
+        // NavMesh) can't be placed, its SetDestination throws and the walk died. He now follows the NavMesh path's
+        // corners when there is one (complete or partial, then on to the goal), otherwise a straight line; never stuck.
+        private readonly System.Collections.Generic.List<Vector3> _path = new System.Collections.Generic.List<Vector3>();
+        private int _corner;
+        private bool _paused;
+
+        private static Vector3 Snap(Vector3 p) => NavMesh.SamplePosition(p, out NavMeshHit hit, 5f, NavMesh.AllAreas) ? hit.position : p;
+
+        private void BuildPath(Vector3 from, Vector3 to, string what)
         {
-            StartAgent(from);
-            _agent.SetDestination(target.position);
-            var tick = new WaitForSeconds(0.1f);
-            while (_agent != null && (_agent.pathPending || _agent.remainingDistance > _agent.stoppingDistance + 0.1f))
-            {
-                SetSpeed(_agent.velocity.magnitude);
-                yield return tick;
-            }
-            StopAgent();
-            Place(target);
-            _running = null;
+            _path.Clear();
+            _corner = 1;
+            _paused = false;
+            Vector3 a = Snap(from), b = Snap(to);
+            var nav = new NavMeshPath();
+            bool found = NavMesh.CalculatePath(a, b, NavMesh.AllAreas, nav) && nav.status != NavMeshPathStatus.PathInvalid && nav.corners.Length > 1;
+            _path.Add(from);
+            if (found) for (int i = 1; i < nav.corners.Length; i++) _path.Add(nav.corners[i]);
+            if (!found || nav.status == NavMeshPathStatus.PathPartial) _path.Add(to);
+            Debug.Log("[Ashes Zafir] " + what + ": " + (found ? nav.status + " NavMesh path, " + _path.Count + " points" : "no NavMesh path (from " + from + " to " + to + "), walking straight"));
+            _animator = _zafir.GetComponentInChildren<Animator>();
+            if (_animator != null) _animator.applyRootMotion = false;
+            _zafir.transform.position = from;
         }
 
-        private void StartAgent(Vector3 from)
+        /// <summary>One step along the path; true once at the end.</summary>
+        private bool Step(float seconds)
         {
+            if (_paused || _corner >= _path.Count) { SetSpeed(0f); return _corner >= _path.Count; }
             Transform z = _zafir.transform;
-            _animator = _zafir.GetComponentInChildren<Animator>();
-            z.position = from;
-            _agent = _zafir.gameObject.AddComponent<NavMeshAgent>();
-            _agent.speed = _walkSpeed;
-            _agent.radius = 0.3f;
-            _agent.stoppingDistance = 0.3f;
-            _agent.Warp(from);
+            Vector3 to = _path[_corner] - z.position;
+            float stride = _walkSpeed * seconds;
+            Vector3 flat = new Vector3(to.x, 0f, to.z);
+            if (flat.sqrMagnitude > 0.0001f) z.rotation = Quaternion.Slerp(z.rotation, Quaternion.LookRotation(flat), 10f * seconds);
+            if (to.magnitude <= stride) { z.position = _path[_corner]; _corner++; }
+            else z.position += to.normalized * stride;
+            _lastPosition = z.position;
+            SetSpeed(_walkSpeed);
+            return _corner >= _path.Count;
+        }
+
+        private IEnumerator WalkTo(Vector3 from, Transform target)
+        {
+            BuildPath(from, target.position, "walk to " + target.name);
+            while (!Step(Time.deltaTime)) yield return null;
+            SetSpeed(0f);
+            Place(target);
+            Debug.Log("[Ashes Zafir] arrived at " + target.name);
+            _running = null;
         }
 
         private void StopAgent()
         {
             if (_agent != null) Destroy(_agent);
             _agent = null;
+            _paused = false;
             SetSpeed(0f);
         }
-
         private void StopAll()
         {
             if (_running != null) StopCoroutine(_running);
@@ -213,31 +240,30 @@ namespace Ashes.Gameplay
             AtFountain = false;
             SeenByZafir = false;
             _sahra = FindFirstObjectByType<PlayerMovement>();
-            StartAgent(from);
             Vector3 end = KnifeSpot;
-            _agent.SetDestination(end);
+            BuildPath(from, end, "tail to the knife spot");
             ToastView.Show("Zafir slips out of the Throne Hall. Follow him, and don't let him see you.");
             Transform z = _zafir.transform;
-            var tick = new WaitForSeconds(0.1f);
-            float lastGlance = Time.time;
-            while (_agent.pathPending || _agent.remainingDistance > _agent.stoppingDistance + 0.1f)
+            float lastGlance = Time.time, nextCheck = 0f;
+            while (!Step(Time.deltaTime))
             {
-                yield return tick;
-                if (_sahra == null) continue;
+                yield return null;
+                if (_sahra == null || Time.time < nextCheck) continue;
+                nextCheck = Time.time + 0.1f;
                 float distance = Vector3.Distance(z.position, _sahra.transform.position);
-                _agent.isStopped = TailRules.ShouldWait(distance);
+                _paused = TailRules.ShouldWait(distance);
                 if (TailRules.IsTooClose(distance) && !HidingSpot.SahraHidden) Notice();
                 if (TailRules.GlanceDue(Time.time - lastGlance))
                 {
                     lastGlance = Time.time;
                     yield return Glance(z);
                 }
-                SetSpeed(_agent.velocity.magnitude);
             }
-            StopAgent();
-            _zafir.transform.SetPositionAndRotation(end, transform.rotation);
+            SetSpeed(0f);
+            z.SetPositionAndRotation(end, transform.rotation);
             _lastPosition = end;
             AtFountain = true;
+            Debug.Log("[Ashes Zafir] at the knife spot " + end);
             ToastView.Show("Zafir unwinds his sash to wash, his back to you.");
             _knifeTarget = new GameObject("KnifeTake");
             _knifeTarget.transform.SetParent(z, false);
@@ -251,7 +277,7 @@ namespace Ashes.Gameplay
 
         private IEnumerator Glance(Transform z)
         {
-            _agent.isStopped = true;
+            _paused = true;
             Quaternion before = z.rotation;
             Vector3 back = _sahra.transform.position - z.position;
             back.y = 0f;
@@ -263,9 +289,8 @@ namespace Ashes.Gameplay
                 yield return new WaitForSeconds(0.1f);
             }
             z.rotation = before;
-            _agent.isStopped = false;
+            _paused = false;
         }
-
         private bool SeesSahra(Transform z)
         {
             if (_sahra == null || HidingSpot.SahraHidden) return false;
