@@ -173,6 +173,11 @@ namespace Ashes.Dialogue
                         result.Notes.Add("suggestion dropped (a description, not Sahra's words): " + Short(text));
                         continue;
                     }
+                    if (text.Length > 0 && AsksAboutHerself(text))
+                    {
+                        result.Notes.Add("suggestion dropped (Sahra is the new dancer): " + Short(text));
+                        continue;
+                    }
                     if (text.Length > 0 && r.Suggestions.Count < context.MaxSuggestions)
                     {
                         r.Suggestions.Add(text.Length > MaxSuggestionCharacters ? text.Substring(0, MaxSuggestionCharacters) : text);
@@ -360,6 +365,16 @@ namespace Ashes.Dialogue
         /// True for a suggestion that describes an action ("Apologizes for asking about the king...") instead of
         /// words Sahra says (Phase 6 test, 18.11.2026). The stock lines fill the gap.
         /// </summary>
+        /// <summary>
+        /// Merve 25.11: Sahra IS the new dancer from the Lantern House; a suggested line asking about "the new dancer"
+        /// (or "the Lantern House dancer/girl") as someone else is dropped, and the scene's own lines fill the slot.
+        /// </summary>
+        public static bool AsksAboutHerself(string text)
+        {
+            return System.Text.RegularExpressions.Regex.IsMatch(text ?? "", @"\bnew (dancer|girl)\b|\blantern house (dancer|girl)\b",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        }
+
         public static bool LooksLikeDescription(string text)
         {
             string trimmed = (text ?? "").Trim().TrimStart('"', '\'', '(', '[');

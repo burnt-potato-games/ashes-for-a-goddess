@@ -257,7 +257,7 @@ namespace Ashes.Dialogue
                    // first words, then the reply, then the 3 suggestions so the choices appear right after the words.
                    "Reply ONLY with one JSON object, with the keys in exactly this order: " +
                    "\"emotion\" (one of: " + string.Join(", ", card.Emotions) + "), \"reply\" (what you say), " +
-                   "\"suggestions\" (array of exactly 3 short lines Sahra could say next, written as her exact words in first person, e.g. \"Why are you out here?\", never a description like \"Asks about the king\", and about the talk, never a strange action), " +
+                   "\"suggestions\" (array of exactly 3 short lines Sahra could say next, written as her exact words in first person, e.g. \"Why are you out here?\", never a description like \"Asks about the king\", and about the talk, never a strange action; Sahra IS the new dancer from the Lantern House, so she never asks about \"the new dancer\" as someone else), " +
                    gesture + deltas +
                    "\"beats\" (array; only these ids: " + beatIds + "; usually empty), " +
                    "\"off_topic\" (true if Sahra talks about things outside this world), " +
