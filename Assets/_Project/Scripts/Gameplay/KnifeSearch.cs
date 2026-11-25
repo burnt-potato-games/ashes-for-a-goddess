@@ -43,11 +43,18 @@ namespace Ashes.Gameplay
             _game.SetFlag(KnifeRules.KnifeWithZafirFlag);
             if (_bell != null) _bell.Play();
             yield return new WaitForSeconds(2f);
-            ToastView.Show("The afternoon bell. Guards flood into the Dancers' Quarters.");
-            string[] hidden = (_game.State.Ch2HidingPlace ?? "").Split(':');
-            HidingRank rank = KnifeRules.Parse(hidden[0]);
-            ToastView.Show(KnifeRules.SearchLine(rank, hidden.Length > 1 ? hidden[1] : "hiding place"));
+            // Merve 25.11: show the search happening, then send Sahra to check her hiding place herself.
+            ToastView.Show(KnifeRules.SearchSweepLine);
             ToastView.Show(KnifeRules.ZafirSearchedLine);
+            HidingRank rank = KnifeRules.Parse((_game.State.Ch2HidingPlace ?? "").Split(':')[0]);
+            DayNightManager dayNight = DayNightManager.Instance;
+            if (rank == HidingRank.None)
+            {
+                ToastView.Show(KnifeRules.SashEmptyLine);
+                _game.SetFlag(KnifeRules.CheckedFlag);
+                if (dayNight != null) dayNight.SetGoalOverride(KnifeRules.AfterCheckGoal);
+            }
+            else if (dayNight != null) dayNight.SetGoalOverride(KnifeRules.CheckGoal);
             Debug.Log("[Ashes Knife] Search done; hidden: " + rank);
         }
 

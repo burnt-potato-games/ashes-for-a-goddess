@@ -8,6 +8,16 @@ namespace Ashes.Gameplay
         public const int Chapter = 2;
         public const string SearchFlag = "ch2_search_done";
         public const string KnifeWithZafirFlag = "knife_with_zafir";
+        public const string CheckedFlag = "ch2_knife_checked";
+
+        public const string SearchSweepLine = "The afternoon bell. Guards sweep through the Dancers' Quarters, overturning chests and prying at tiles...";
+        public const string CheckGoal = "Check where you hid the knife.";
+        public const string EmptyLine = "Empty. Someone got here before the guards.";
+        public const string SashEmptyLine = "You reach for your sash. The knife is gone. Someone got to it before the guards.";
+        public const string AfterCheckGoal = "The knife is gone. Who took it? Zafir rehearses with you tonight.";
+
+        /// <summary>After the search Sahra checks her own hiding place once (Merve 25.11: show the search happening).</summary>
+        public static bool CanCheck(bool searchDone, bool isHerPlace, bool alreadyChecked) => searchDone && isHerPlace && !alreadyChecked;
 
         /// <summary>The afternoon bell rings once Sahra has 2 of the chapter's clues (she still needs a 3rd for nightfall).</summary>
         public const int CluesBeforeSearch = 2;

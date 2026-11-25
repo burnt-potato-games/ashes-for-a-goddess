@@ -191,8 +191,25 @@ namespace Ashes.Core
         {
             ChapterFlow flow = Flow;
             if (flow == null) return;
-            Goal = flow.GoalLine(_game != null && _game.IntroPending);
+            Goal = CurrentGoal(flow);
             TimeTag = flow.TimeTag();
+            GoalChanged?.Invoke(Goal, TimeTag);
+        }
+
+        private string _goalOverride;
+
+        private string CurrentGoal(ChapterFlow flow) => !string.IsNullOrEmpty(_goalOverride) ? _goalOverride : flow.GoalLine(_game != null && _game.IntroPending);
+
+        /// <summary>
+        /// A story step's goal line in front of the phase's own (Chapter 2: "Check where you hid the knife.");
+        /// null or empty goes back to the phase goal. Cleared when the phase changes.
+        /// </summary>
+        public void SetGoalOverride(string goal)
+        {
+            _goalOverride = goal;
+            ChapterFlow flow = Flow;
+            if (flow == null) return;
+            Goal = CurrentGoal(flow);
             GoalChanged?.Invoke(Goal, TimeTag);
         }
 
@@ -288,7 +305,8 @@ namespace Ashes.Core
             foreach (LockedDoor door in _doors) if (door != null) door.Apply(chapter);
 
             ChapterFlow flow = Flow;
-            Goal = flow != null ? flow.GoalLine(_game != null && _game.IntroPending) : "";
+            _goalOverride = null; // a story step's goal lasts until the phase changes
+            Goal = flow != null ? CurrentGoal(flow) : "";
             TimeTag = flow != null ? flow.TimeTag() : "";
             GoalChanged?.Invoke(Goal, TimeTag);
             PhaseShown?.Invoke(phase);
