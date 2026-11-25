@@ -1,6 +1,11 @@
-// AI-assisted: Claude Code, 24.11.2026, plain rules for tailing Zafir after the dance (Chapter 1 Do 2, level-design.md): he waits if Sahra falls far behind, glances back now and then, too close counts as seen; the knife lines (Phase 12). Reviewed by: pending.
+// AI-assisted: Claude Code, 24.11.2026, plain rules for Zafir's Chapter 1 schedule and tailing him after the dance (Chapter 1 Do 2, level-design.md; schedule by Merve 25.11): practice area → fountain → dance floor → the knife spot (Phase 12). Reviewed by: pending.
+using Ashes.Core;
+
 namespace Ashes.Gameplay
 {
+    /// <summary>Where Zafir should be in Chapter 1.</summary>
+    public enum ZafirSpot { Practice, Fountain, DanceFloor, TailEnd }
+
     public static class TailRules
     {
         public const float FarBehind = 25f;
@@ -11,6 +16,20 @@ namespace Ashes.Gameplay
 
         public const string CleanLine = "Zafir turns, sash in hand. \"Careful, Little Ember. Blades that small cut their owners first.\"";
         public const string SeenLine = "Zafir catches your wrist, then lets go. \"Sloppy, Little Ember. Keep it. You clearly need the practice.\"";
+
+        /// <summary>
+        /// Merve 25.11: by day he practises with Nura and Aisha until Sahra has met Nura, then walks to the fountain;
+        /// at nightfall to the dance floor; after the dance (and after the knife) at the spot Merve placed for the tail.
+        /// </summary>
+        public static ZafirSpot SpotFor(DayPhase phase, bool introDone)
+        {
+            switch (phase)
+            {
+                case DayPhase.Day: return introDone ? ZafirSpot.Fountain : ZafirSpot.Practice;
+                case DayPhase.Night: return ZafirSpot.DanceFloor;
+                default: return ZafirSpot.TailEnd;
+            }
+        }
 
         /// <summary>He stops and waits when she is too far behind (she can't lose him, only be seen).</summary>
         public static bool ShouldWait(float distanceToSahra) => distanceToSahra > FarBehind;

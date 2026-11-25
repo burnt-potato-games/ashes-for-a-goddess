@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 24.11.2026, Chapter 1 Do 2: after the dance Zafir walks from the Throne Hall to the fountain, glancing back; Sahra tails him; at the fountain he turns his back and "E: Take his knife" lifts it (flag knife_taken), then the key scene can open (Phase 12). Reviewed by: pending.
+// AI-assisted: Claude Code, 24.11.2026, Zafir's Chapter 1 schedule (Merve 25.11): practice area with Nura and Aisha → walks to the fountain after Sahra meets Nura → walks to the dance floor at nightfall → after the dance Sahra tails him to the knife spot (this object), glancing back; "E: Take his knife" (flag knife_taken), then the key scene (Phase 12). Reviewed by: pending.
 using System.Collections;
 using Ashes.Core;
 using Ashes.Player;
@@ -9,15 +9,20 @@ using UnityEngine.AI;
 namespace Ashes.Gameplay
 {
     /// <summary>
-    /// P_ZafirTail. When the dance ends (KeyScene) in its chapter, Zafir is moved to the start point and walks
-    /// to his night spot (where the day/night manager put him, by the fountain). He waits if Sahra falls far
-    /// behind and glances back every few seconds; if he sees her (or she walks on his heels) the knife line changes.
-    /// A guard catching her goes to the after-dance checkpoint and the tail starts again.
+    /// P_ZafirTail (this object's position = where the tail ends and the knife is taken). In its chapter it takes
+    /// over Zafir's place from the spawn points: he walks between the spots, never jumping while in view. Caught by
+    /// a guard during the tail → the after-dance checkpoint, and he walks from the dance floor again.
     /// </summary>
     public class ZafirTail : MonoBehaviour
     {
         [SerializeField] private TalkableNPC _zafir;
-        [Tooltip("Where he starts walking after the dance (the Throne Hall door side).")]
+        [Tooltip("Day, until Sahra has met Nura: the dancers' practice area.")]
+        [SerializeField] private Transform _practice;
+        [Tooltip("Day, after meeting Nura: by the fountain.")]
+        [SerializeField] private Transform _fountain;
+        [Tooltip("Night: beside the dance floor in front of the throne. The tail starts here.")]
+        [SerializeField] private Transform _danceFloor;
+        [Tooltip("Old start point (Phase 12 first version); unused when the dance floor spot is set.")]
         [SerializeField] private Transform _start;
         [SerializeField] private int _chapter = 1;
         [SerializeField, Min(0.5f)] private float _walkSpeed = 1.5f;
@@ -26,10 +31,11 @@ namespace Ashes.Gameplay
         private NavMeshAgent _agent;
         private Animator _animator;
         private PlayerMovement _sahra;
-        private Vector3 _goal;
-        private Quaternion _goalRotation;
         private Coroutine _running;
         private GameObject _knifeTarget;
+        private GameManager _game;
+        private Vector3 _lastPosition;
+        private bool _placedOnce;
 
         /// <summary>True from the end of the dance until the knife is taken: Zafir can't be talked to yet.</summary>
         public static bool Active { get; private set; }
@@ -40,85 +46,167 @@ namespace Ashes.Gameplay
         /// <summary>He noticed her on the way (changes his line; she gets the knife either way).</summary>
         public static bool SeenByZafir { get; private set; }
 
-        private GameManager _game;
-
         private void OnEnable() => StartCoroutine(Hook());
 
         private IEnumerator Hook()
         {
             while (GameManager.Instance == null) yield return null;
             _game = GameManager.Instance;
+            _game.Flow.ChapterStarted += OnChapterStarted;
             _game.Flow.PhaseChanged += OnPhaseChanged;
+            _game.IntroCompleted += OnIntroCompleted;
             SuspicionMeter.Caught += OnCaught;
-            if (_game.Flow.IsRunning && _game.Flow.Phase == DayPhase.KeyScene) Begin();
+            if (_game.Flow.IsRunning) Schedule(walk: false);
+            var wait = new WaitForSeconds(0.25f);
+            while (true)
+            {
+                if (_zafir != null) _lastPosition = _zafir.transform.position;
+                yield return wait;
+            }
         }
 
         private void OnDisable()
         {
-            if (_game != null) _game.Flow.PhaseChanged -= OnPhaseChanged;
+            if (_game != null)
+            {
+                _game.Flow.ChapterStarted -= OnChapterStarted;
+                _game.Flow.PhaseChanged -= OnPhaseChanged;
+                _game.IntroCompleted -= OnIntroCompleted;
+            }
             SuspicionMeter.Caught -= OnCaught;
-            Stop();
+            StopAll();
         }
 
+        private bool InChapter => _zafir != null && _game != null && _game.Flow.IsRunning && _game.Flow.Chapter == _chapter;
+
+        // A chapter start (new game, Continue, caught by day) happens behind the chapter card: placing him is fine.
+        private void OnChapterStarted(ChapterInfo info)
+        {
+            _chapterStartFrame = Time.frameCount;
+            if (!InChapter) { StopAll(); return; }
+            StartCoroutine(Later(() => Schedule(walk: false)));
+        }
+
+        private int _chapterStartFrame = -1;
+
+        // Phase changes happen in view: he walks from where he stood (the spawn points may have moved him this frame).
         private void OnPhaseChanged(DayPhase old, DayPhase phase)
         {
-            if (phase == DayPhase.KeyScene) Begin();
-            else Stop();
+            if (old == phase || Time.frameCount == _chapterStartFrame) return; // a chapter start places him instead
+            Vector3 from = _lastPosition;
+            StartCoroutine(Later(() => Schedule(walk: _placedOnce, from)));
         }
 
-        // Caught by a guard: the after-dance checkpoint puts Sahra back; Zafir starts his walk again.
+        private void OnIntroCompleted(ChapterInfo info)
+        {
+            if (InChapter) Schedule(walk: true, _zafir.transform.position);
+        }
+
+        private IEnumerator Later(System.Action action)
+        {
+            yield return null; // after DayNightManager placed everyone for the new phase
+            action();
+        }
+
+        private void Schedule(bool walk, Vector3? from = null)
+        {
+            if (!InChapter) return;
+            StopAll();
+            _placedOnce = true;
+            ChapterInfo info = _game.Flow.Info;
+            ZafirSpot spot = TailRules.SpotFor(_game.Flow.Phase, !info.HasIntro || _game.HasFlag(info.IntroFlag));
+            if (spot == ZafirSpot.TailEnd)
+            {
+                if (_game.Flow.Phase == DayPhase.KeyScene && !_game.HasFlag(TailRules.KnifeFlag))
+                {
+                    _running = StartCoroutine(Tail(from ?? DanceFloorPosition));
+                    return;
+                }
+                Place(transform);
+                return;
+            }
+            Transform target = spot == ZafirSpot.Practice ? _practice : spot == ZafirSpot.Fountain ? _fountain : _danceFloor;
+            if (target == null) return;
+            if (walk && from.HasValue) _running = StartCoroutine(WalkTo(from.Value, target));
+            else Place(target);
+        }
+
+        private Vector3 DanceFloorPosition => _danceFloor != null ? _danceFloor.position : _start != null ? _start.position : _zafir.transform.position;
+
+        private void Place(Transform target)
+        {
+            _zafir.transform.SetPositionAndRotation(target.position, target.rotation);
+            _lastPosition = target.position;
+        }
+
+        private IEnumerator WalkTo(Vector3 from, Transform target)
+        {
+            StartAgent(from);
+            _agent.SetDestination(target.position);
+            var tick = new WaitForSeconds(0.1f);
+            while (_agent != null && (_agent.pathPending || _agent.remainingDistance > _agent.stoppingDistance + 0.1f))
+            {
+                SetSpeed(_agent.velocity.magnitude);
+                yield return tick;
+            }
+            StopAgent();
+            Place(target);
+            _running = null;
+        }
+
+        private void StartAgent(Vector3 from)
+        {
+            Transform z = _zafir.transform;
+            _animator = _zafir.GetComponentInChildren<Animator>();
+            z.position = from;
+            _agent = _zafir.gameObject.AddComponent<NavMeshAgent>();
+            _agent.speed = _walkSpeed;
+            _agent.radius = 0.3f;
+            _agent.stoppingDistance = 0.3f;
+            _agent.Warp(from);
+        }
+
+        private void StopAgent()
+        {
+            if (_agent != null) Destroy(_agent);
+            _agent = null;
+            SetSpeed(0f);
+        }
+
+        private void StopAll()
+        {
+            if (_running != null) StopCoroutine(_running);
+            _running = null;
+            if (_knifeTarget != null) Destroy(_knifeTarget);
+            StopAgent();
+            Active = false;
+            AtFountain = false;
+        }
+
+        // Caught by a guard: the after-dance checkpoint puts Sahra back; Zafir starts from the dance floor again.
         private void OnCaught()
         {
             if (!Active) return;
-            Stop();
+            StopAll();
             StartCoroutine(RestartLater());
         }
 
         private IEnumerator RestartLater()
         {
             yield return new WaitForSeconds(1.6f);
-            if (_game != null && _game.Flow.IsRunning && _game.Flow.Phase == DayPhase.KeyScene) Begin();
+            if (InChapter && _game.Flow.Phase == DayPhase.KeyScene) Schedule(walk: false);
         }
 
-        private void Begin()
-        {
-            if (_zafir == null || _start == null || _game == null || _game.Flow.Chapter != _chapter || _game.HasFlag(TailRules.KnifeFlag)) return;
-            Stop();
-            _running = StartCoroutine(Walk());
-        }
-
-        private void Stop()
-        {
-            if (_running != null) StopCoroutine(_running);
-            _running = null;
-            if (_knifeTarget != null) Destroy(_knifeTarget);
-            if (_agent != null) Destroy(_agent);
-            _agent = null;
-            if (Active && _zafir != null && _goal != Vector3.zero) _zafir.transform.SetPositionAndRotation(_goal, _goalRotation);
-            Active = false;
-            AtFountain = false;
-        }
-
-        private IEnumerator Walk()
+        private IEnumerator Tail(Vector3 from)
         {
             Active = true;
             AtFountain = false;
             SeenByZafir = false;
-            yield return null; // let the day/night manager place him at his night spot first: that is the goal
-            Transform z = _zafir.transform;
-            _goal = z.position;
-            _goalRotation = z.rotation;
-            _animator = _zafir.GetComponentInChildren<Animator>();
             _sahra = FindFirstObjectByType<PlayerMovement>();
-            z.position = _start.position;
-            _agent = _zafir.gameObject.AddComponent<NavMeshAgent>();
-            _agent.speed = _walkSpeed;
-            _agent.radius = 0.3f;
-            _agent.stoppingDistance = 0.3f;
-            if (!_agent.isOnNavMesh) _agent.Warp(_start.position);
-            _agent.SetDestination(_goal);
+            StartAgent(from);
+            _agent.SetDestination(transform.position);
             ToastView.Show("Zafir slips out of the Throne Hall. Follow him, and don't let him see you.");
-
+            Transform z = _zafir.transform;
             var tick = new WaitForSeconds(0.1f);
             float lastGlance = Time.time;
             while (_agent.pathPending || _agent.remainingDistance > _agent.stoppingDistance + 0.1f)
@@ -135,14 +223,10 @@ namespace Ashes.Gameplay
                 }
                 SetSpeed(_agent.velocity.magnitude);
             }
-
-            // At the fountain: back turned, washing; the knife in his sash.
-            Destroy(_agent);
-            _agent = null;
-            SetSpeed(0f);
-            z.SetPositionAndRotation(_goal, _goalRotation);
+            StopAgent();
+            Place(transform);
             AtFountain = true;
-            ToastView.Show("At the fountain Zafir unwinds his sash to wash, his back to you.");
+            ToastView.Show("Zafir unwinds his sash to wash, his back to you.");
             _knifeTarget = new GameObject("KnifeTake");
             _knifeTarget.transform.SetParent(z, false);
             _knifeTarget.transform.localPosition = new Vector3(0f, 1f, -0.4f);
@@ -210,9 +294,11 @@ namespace Ashes.Gameplay
 
         private void OnDrawGizmos()
         {
-            if (_start == null) return;
-            Gizmos.color = new Color(0.42f, 0.12f, 0.18f, 0.8f); // Burgundy
-            Gizmos.DrawWireSphere(_start.position, 0.5f);
+            Gizmos.color = new Color(0.42f, 0.12f, 0.18f, 0.8f); // Burgundy: the knife spot
+            Gizmos.DrawWireSphere(transform.position, 0.6f);
+            Gizmos.color = new Color(0.79f, 0.64f, 0.36f, 0.8f); // Old gold: his day and night spots
+            foreach (Transform t in new[] { _practice, _fountain, _danceFloor })
+                if (t != null) Gizmos.DrawWireSphere(t.position, 0.4f);
         }
     }
 }

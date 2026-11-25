@@ -19,6 +19,16 @@ namespace Ashes.Tests
         }
 
         [Test]
+        public void Schedule_Practice_Fountain_DanceFloor_KnifeSpot()
+        {
+            Assert.AreEqual(ZafirSpot.Practice, TailRules.SpotFor(DayPhase.Day, false), "before Sahra meets Nura");
+            Assert.AreEqual(ZafirSpot.Fountain, TailRules.SpotFor(DayPhase.Day, true));
+            Assert.AreEqual(ZafirSpot.DanceFloor, TailRules.SpotFor(DayPhase.Night, true));
+            Assert.AreEqual(ZafirSpot.TailEnd, TailRules.SpotFor(DayPhase.KeyScene, true));
+            Assert.AreEqual(ZafirSpot.TailEnd, TailRules.SpotFor(DayPhase.Ending, true));
+        }
+
+        [Test]
         public void KnifeLine_CleanOrSeen()
         {
             StringAssert.Contains("Careful, Little Ember", TailRules.KnifeLine(false));
