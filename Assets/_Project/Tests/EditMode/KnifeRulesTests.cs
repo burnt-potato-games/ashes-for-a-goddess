@@ -54,6 +54,17 @@ namespace Ashes.Tests
         }
 
         [Test]
+        public void Suggestions_NeverNameTheListener_InTheThirdPerson()
+        {
+            Assert.IsTrue(Ashes.Dialogue.ResponseValidator.TalksAboutListener("What dances does the king love?", "Vashir"));
+            Assert.IsTrue(Ashes.Dialogue.ResponseValidator.TalksAboutListener("Where does Zafir go at night?", "Zafir"));
+            Assert.IsFalse(Ashes.Dialogue.ResponseValidator.TalksAboutListener("Which dances please you most, my King?", "Vashir"));
+            Assert.IsFalse(Ashes.Dialogue.ResponseValidator.TalksAboutListener("What dances does the king love?", "Nura"), "to others the king is fine");
+            Assert.AreEqual("Which dances please you most, my King?",
+                new Ashes.Data.ClueData { Topic = "What dances does the king love?", Subject = "Vashir", ToSubject = "Which dances please you most, my King?" }.TopicFor("Vashir"));
+        }
+
+        [Test]
         public void HidingPlace_ParsesFromTheSave()
         {
             Assert.AreEqual(HidingRank.Best, KnifeRules.Parse("Best"));

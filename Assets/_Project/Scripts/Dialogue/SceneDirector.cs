@@ -561,7 +561,8 @@ namespace Ashes.Dialogue
                 return;
             }
             var list = new List<string>();
-            List<string> reply = fromReply.ToList();
+            // Merve 25.11: the model's lines must not name the listener in the third person ("the king" to Vashir).
+            List<string> reply = fromReply.Where(t => !ResponseValidator.TalksAboutListener(t, _card.Id)).ToList();
             // Phase 9: this character's own clue topic comes first (picking it gives the clue), then the model's
             // choices, then a topic from a clue someone else gave, then the scene's stock lines.
             // Merve 24.11: at most one clue topic among the 3 choices (Zafir's key scene showed three at once).
@@ -668,7 +669,8 @@ namespace Ashes.Dialogue
             {
                 _streamedSuggestions = _stream.Suggestions.Count;
                 List<string> early = _stream.Suggestions
-                    .Where(t => t.Length > 0 && !ResponseValidator.LooksLikeDescription(t) && !ResponseValidator.AsksAboutHerself(t))
+                    .Where(t => t.Length > 0 && !ResponseValidator.LooksLikeDescription(t) && !ResponseValidator.AsksAboutHerself(t)
+                                && !ResponseValidator.TalksAboutListener(t, _card.Id))
                     .Take(3)
                     .ToList();
                 SuggestionsStreaming?.Invoke(early);

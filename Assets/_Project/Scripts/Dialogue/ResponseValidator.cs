@@ -375,6 +375,18 @@ namespace Ashes.Dialogue
                 System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         }
 
+        /// <summary>
+        /// Merve 25.11: a line Sahra says TO someone that names them in the third person ("What dances does the king love?"
+        /// to Vashir, "Where does Zafir go?" to Zafir). Dropped from the suggestions; the scene's own lines fill the slot.
+        /// </summary>
+        public static bool TalksAboutListener(string text, string characterId)
+        {
+            if (string.IsNullOrWhiteSpace(text) || string.IsNullOrWhiteSpace(characterId)) return false;
+            string pattern = @"\b" + System.Text.RegularExpressions.Regex.Escape(characterId) + @"\b";
+            if (string.Equals(characterId, "Vashir", StringComparison.OrdinalIgnoreCase)) pattern += @"|\bthe king('s)?\b";
+            return System.Text.RegularExpressions.Regex.IsMatch(text, pattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        }
+
         public static bool LooksLikeDescription(string text)
         {
             string trimmed = (text ?? "").Trim().TrimStart('"', '\'', '(', '[');
