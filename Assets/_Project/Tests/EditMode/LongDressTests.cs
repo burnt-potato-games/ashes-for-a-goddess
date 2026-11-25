@@ -23,8 +23,12 @@ namespace Ashes.Tests
             GameObject sahra = Object.Instantiate(asset);
             try
             {
-                Transform dress2 = sahra.transform.Find("Model_Dress2");
-                Assert.IsNotNull(dress2, "Model_Dress2 (the long dress) is missing");
+                Transform dress2 = sahra.transform.Find("Model"); // dress 1 is the long dress
+                Assert.IsNotNull(dress2, "Model (the long dress) is missing");
+                Transform shortDress = sahra.transform.Find("Model_Dress2");
+                if (shortDress != null)
+                    foreach (var r in shortDress.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                        Assert.IsFalse(r.sharedMesh != null && r.sharedMesh.name.EndsWith("_LegsHidden"), "the short dress keeps her legs");
                 var animator = dress2.GetComponent<Animator>();
                 Assert.IsTrue(animator != null && animator.isHuman);
                 var legBones = new[] { HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg }

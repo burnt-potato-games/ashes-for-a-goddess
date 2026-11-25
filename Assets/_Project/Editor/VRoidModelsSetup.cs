@@ -47,11 +47,12 @@ namespace Ashes.EditorTools
                     Transform t = root.transform.Find(old);
                     if (t != null) Object.DestroyImmediate(t.gameObject);
                 }
-                GameObject m1 = InstallVrm(root, dress1, "Model", sahraAc, log);
-                GameObject m2 = dress2 != null ? InstallVrm(root, dress2, "Model_Dress2", sahraAc, log, longDress: true) : null;
+                // Dress 1 is the ankle-length dress (seen walking in Play Mode, 25.11); dress 2 is short.
+                GameObject m1 = InstallVrm(root, dress1, "Model", sahraAc, log, longDress: true);
+                log.AppendLine(HideLegsUnderSkirt(m1, "Assets/_Project/Art/Characters/Sahra_VRoid/Sahra_Dress1_LegsHidden.asset"));
+                GameObject m2 = dress2 != null ? InstallVrm(root, dress2, "Model_Dress2", sahraAc, log) : null;
                 if (m2 != null)
                 {
-                    log.AppendLine(HideLegsUnderSkirt(m2, "Assets/_Project/Art/Characters/Sahra_VRoid/Sahra_Dress2_LegsHidden.asset"));
                     m2.SetActive(false);
                 }
                 Animator a1 = m1.GetComponent<Animator>();
@@ -141,7 +142,7 @@ namespace Ashes.EditorTools
             System.Type blink = System.Type.GetType("Ashes.Characters.VRoidBlink, Ashes.VRoid");
             if (blink != null && model.GetComponent(blink) == null) model.AddComponent(blink);
             System.Type skirtFix = System.Type.GetType("Ashes.Characters.VRoidSkirtFix, Ashes.VRoid");
-            // Dress 2 is the long one (190 skirt bones): stronger colliders and springs so the legs stay inside.
+            // The long dress (dress 1): the skirt follows the legs instead of free springs.
             if (skirtFix != null) log.AppendLine(name + " skirt: " + (longDress ? skirtFix.GetMethod("ApplyLong").Invoke(null, new object[] { model }) : skirtFix.GetMethod("Apply").Invoke(null, new object[] { model, null })));
             foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = false;
             return model;
