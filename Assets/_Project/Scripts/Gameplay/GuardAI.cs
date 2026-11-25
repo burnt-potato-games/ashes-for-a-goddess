@@ -175,6 +175,7 @@ namespace Ashes.Gameplay
             if (dayNight != null && dayNight.IsBusy) return false;
             GameManager game = GameManager.Instance;
             if (game != null && game.Flow.IsRunning && !StealthRules.GuardsActive(game.Flow.Phase)) return false;
+            if (game != null && game.Flow.IsRunning && game.Flow.Phase == DayPhase.KeyScene && DanceStage.PerformerExcused(_sahra.transform.position, transform.position)) return false;
             Vector3 eye = transform.position + Vector3.up * _eyeHeight;
             Vector3 chest = _sahra.transform.position + Vector3.up * 1.2f;
             if (!StealthRules.InViewCone(eye, transform.forward, chest)) return false;

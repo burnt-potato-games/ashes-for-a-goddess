@@ -77,6 +77,13 @@ namespace Ashes.Tests
         }
 
         [Test]
+        public void WithinRadius_IgnoresHeight()
+        {
+            Assert.IsTrue(StealthRules.WithinRadius(Vector3.zero, new Vector3(10f, 5f, 0f), 14f));
+            Assert.IsFalse(StealthRules.WithinRadius(Vector3.zero, new Vector3(10f, 0f, 10f), 14f));
+        }
+
+        [Test]
         public void SideCharacterPrompt_KnowsVashirIsTheKing()
         {
             StringAssert.Contains("Vashir is the King", Ashes.Dialogue.PromptBuilder.NoInventedFactsRule);

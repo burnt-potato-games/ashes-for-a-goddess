@@ -12,4 +12,100 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b7d42eabdf156744b455bb418c53484, type: 3}
   m_Name: SO_DanceCharts
   m_EditorClassIdentifier: Ashes::Ashes.Data.DanceChartTable
-  _rows: []
+  _rows:
+  - Id: Night1
+    Song: {fileID: 0}
+    Bpm: 100
+    TempoMultiplier: 1
+    LengthSeconds: 30
+    Notes:
+    - Beat: 0
+      Lane: 1
+    - Beat: 1
+      Lane: 2
+    - Beat: 2
+      Lane: 3
+    - Beat: 3
+      Lane: 4
+    - Beat: 4
+      Lane: 2
+    - Beat: 5
+      Lane: 1
+    - Beat: 6
+      Lane: 4
+    - Beat: 8
+      Lane: 3
+    - Beat: 9
+      Lane: 1
+    - Beat: 10
+      Lane: 3
+    - Beat: 11
+      Lane: 2
+    - Beat: 12
+      Lane: 4
+    - Beat: 13
+      Lane: 1
+    - Beat: 14
+      Lane: 2
+    - Beat: 16
+      Lane: 3
+    - Beat: 17
+      Lane: 4
+    - Beat: 18
+      Lane: 2
+    - Beat: 19
+      Lane: 1
+    - Beat: 20
+      Lane: 4
+    - Beat: 21
+      Lane: 3
+    - Beat: 22
+      Lane: 1
+    - Beat: 24
+      Lane: 3
+    - Beat: 25
+      Lane: 2
+    - Beat: 26
+      Lane: 4
+    - Beat: 27
+      Lane: 1
+    - Beat: 28
+      Lane: 2
+    - Beat: 29
+      Lane: 3
+    - Beat: 30
+      Lane: 4
+    - Beat: 32
+      Lane: 2
+    - Beat: 33
+      Lane: 1
+    - Beat: 34
+      Lane: 4
+    - Beat: 35
+      Lane: 3
+    - Beat: 36
+      Lane: 1
+    - Beat: 37
+      Lane: 3
+    - Beat: 38
+      Lane: 2
+    - Beat: 40
+      Lane: 4
+    - Beat: 41
+      Lane: 1
+    - Beat: 42
+      Lane: 2
+    - Beat: 43
+      Lane: 3
+    - Beat: 44
+      Lane: 4
+    - Beat: 45
+      Lane: 2
+    - Beat: 46
+      Lane: 1
+    - Beat: 48
+      Lane: 4
+    - Beat: 49
+      Lane: 3
+    RewardClue: ch1_nobles_doors
+    FixedOutcome: 

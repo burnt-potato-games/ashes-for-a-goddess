@@ -64,6 +64,14 @@ namespace Ashes.Gameplay
 
         public static bool IsCaught(float value) => value >= Max;
 
+        /// <summary>True when b is within radius of a on the ground plane (height ignored).</summary>
+        public static bool WithinRadius(Vector3 a, Vector3 b, float radius)
+        {
+            a.y = 0f;
+            b.y = 0f;
+            return (a - b).sqrMagnitude <= radius * radius;
+        }
+
         /// <summary>
         /// Guards watch by day and after the dance (KeyScene). From nightfall until the dance is over Sahra is
         /// expected at the Throne Hall, so the stealth pauses; during the ending too (Merve 24.11).
