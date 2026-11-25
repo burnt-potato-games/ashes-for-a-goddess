@@ -87,7 +87,18 @@ namespace Ashes.Characters
             follow.Strips = strips.ToArray();
             follow.Follow = 0.45f;
             follow.FrontBackFollow = 0.25f;
-            return colliders + "; long skirt follows the legs: " + strips.Count + " strips, " + removed + " skirt springs removed";
+            // Gown walk: smaller strides so the feet stay under the hem (runs before the skirt follow).
+            var gown = model.TryGetComponent(out GownWalk g0) ? g0 : model.AddComponent<GownWalk>();
+            gown.LeftThigh = follow.LeftThigh;
+            gown.RightThigh = follow.RightThigh;
+            gown.LeftShin = animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
+            gown.RightShin = animator.GetBoneTransform(HumanBodyBones.RightLowerLeg);
+            gown.MaxThighSwing = 12f; // checked at run speed: 18° still kicked the back foot out behind the hem
+            gown.MaxKneeBend = 15f;
+            gown.LeftFoot = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+            gown.RightFoot = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+            gown.MaxLegLean = 10f;
+            return colliders + "; long skirt follows the legs: " + strips.Count + " strips, " + removed + " skirt springs removed; gown walk on";
         }
 
         /// <summary>Adds or updates the leg colliders and tunes the skirt springs. Returns a short report.</summary>

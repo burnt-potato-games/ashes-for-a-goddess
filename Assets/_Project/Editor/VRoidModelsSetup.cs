@@ -184,7 +184,7 @@ namespace Ashes.EditorTools
                 kneeY = mesh.bindposes[kneeI].inverse.MultiplyPoint3x4(Vector3.zero).y;
                 ankleY = mesh.bindposes[footI].inverse.MultiplyPoint3x4(Vector3.zero).y;
                 // Merve 25.11 'still shows up': cut down to just above the ankle (the hem of the long dress), not mid-calf.
-                float cutY = ankleY + (kneeY - ankleY) * 0.18f;
+                float cutY = ankleY + (kneeY - ankleY) * 0.12f; // just above the shoe top
 
                 Vector3[] vertices = mesh.vertices;
                 BoneWeight[] weights = mesh.boneWeights;
