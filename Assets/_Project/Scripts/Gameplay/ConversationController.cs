@@ -365,7 +365,8 @@ namespace Ashes.Gameplay
             if (npc == null) return "";
             GameManager game = GameManager.Instance;
             if (_scenes == null || game == null || !game.Flow.IsRunning) return npc.SceneId;
-            SceneCard scene = PickScene(_scenes.Rows, npc.CharacterId, game.Flow.Chapter, game.Flow.Info.KeySceneId, npc.SceneId);
+            SceneCard scene = PickScene(_scenes.Rows, npc.CharacterId, game.Flow.Chapter, game.Flow.Info.KeySceneId, npc.SceneId,
+                                        game.Flow.Info.IntroSceneId, game.IntroPending);
             return scene != null ? scene.Id : "";
         }
 
@@ -374,11 +375,19 @@ namespace Ashes.Gameplay
         /// of the chapter (e.g. Ch2_NuraDay), otherwise the scene set on the character if it belongs to this chapter.
         /// Null = no scene this chapter (a short "unavailable" line instead).
         /// </summary>
-        public static SceneCard PickScene(IEnumerable<SceneCard> scenes, string characterId, int chapter, string keySceneId, string fallbackId)
+        public static SceneCard PickScene(IEnumerable<SceneCard> scenes, string characterId, int chapter, string keySceneId, string fallbackId,
+                                          string introSceneId = "", bool introPending = false)
         {
             if (scenes == null) return null;
             var mine = scenes.Where(s => s != null && s.Chapter == chapter && s.Characters != null
                                         && s.Characters.Any(c => string.Equals(c, characterId, StringComparison.OrdinalIgnoreCase))).ToList();
+            // Chapter 4: Omar has a morning visit (the intro) and a day scene; the intro first, then the day scene.
+            SceneCard intro = mine.FirstOrDefault(s => !string.IsNullOrEmpty(introSceneId) && string.Equals(s.Id, introSceneId, StringComparison.OrdinalIgnoreCase));
+            if (intro != null)
+            {
+                if (introPending) return intro;
+                if (mine.Count > 1) mine.Remove(intro);
+            }
             SceneCard key = mine.FirstOrDefault(s => string.Equals(s.Id, keySceneId, StringComparison.OrdinalIgnoreCase));
             if (key != null) return key;
             if (mine.Count > 0) return mine[0];
