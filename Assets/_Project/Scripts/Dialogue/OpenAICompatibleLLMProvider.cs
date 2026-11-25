@@ -93,7 +93,9 @@ namespace Ashes.Dialogue
                 }
 
                 timeout.CancelAfter(TimeSpan.FromSeconds(_hardLimitSeconds));
-                var finished = new TaskCompletionSource<bool>();
+                // Continuations must not run inside the download handler's callback: ending the request there
+                // (Abort + Dispose while UnityWebRequest is still calling us) crashed the editor (Merve 25.11).
+                var finished = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                 finishedEarly = finished;
                 UnityWebRequestAsyncOperation operation = web.SendWebRequest();
                 operation.completed += _ => finished.TrySetResult(true);

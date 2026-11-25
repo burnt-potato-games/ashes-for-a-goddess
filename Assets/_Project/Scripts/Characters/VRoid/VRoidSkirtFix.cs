@@ -61,6 +61,16 @@ namespace Ashes.Characters
             return n.Contains("hair");
         }
 
+        /// <summary>
+        /// A long dress (Merve 25.11: "her legs go out of the back of the dress"): thicker leg and hip colliders,
+        /// stiffer, more damped and heavier skirt springs, bigger joint radius.
+        /// </summary>
+        public static string ApplyLong(GameObject model) => Apply(model, new Settings
+        {
+            ThighRadius = 0.1f, ShinRadius = 0.075f, HipRadius = 0.15f,
+            StiffnessScale = 2.6f, MinDrag = 0.75f, GravityScale = 1f, MinJointRadius = 0.05f,
+        });
+
         /// <summary>Adds or updates the leg colliders and tunes the skirt springs. Returns a short report.</summary>
         public static string Apply(GameObject model, Settings settings = null)
         {
@@ -85,7 +95,7 @@ namespace Ashes.Characters
             // One collider group on the hips, listed on the instance.
             Transform groupHolder = hips.Find(Prefix + "Group") ?? new GameObject(Prefix + "Group").transform;
             groupHolder.SetParent(hips, false);
-            var group = groupHolder.GetComponent<VRM10SpringBoneColliderGroup>() ?? groupHolder.gameObject.AddComponent<VRM10SpringBoneColliderGroup>();
+            var group = groupHolder.TryGetComponent(out VRM10SpringBoneColliderGroup g0) ? g0 : groupHolder.gameObject.AddComponent<VRM10SpringBoneColliderGroup>();
             group.Name = GroupName;
             group.Colliders = colliders;
             vrm.SpringBone.ColliderGroups.RemoveAll(g => g == null);
@@ -103,7 +113,7 @@ namespace Ashes.Characters
                 foreach (var j in spring.Joints.Where(j => j != null))
                 {
                     // Tuned from the imported values each time (stored on a marker so a second run does not stack).
-                    var marker = j.GetComponent<VRoidSkirtJointOriginal>() ?? j.gameObject.AddComponent<VRoidSkirtJointOriginal>();
+                    var marker = j.TryGetComponent(out VRoidSkirtJointOriginal m0) ? m0 : j.gameObject.AddComponent<VRoidSkirtJointOriginal>();
                     if (!marker.Saved) marker.Save(j);
                     j.m_stiffnessForce = marker.Stiffness * settings.StiffnessScale;
                     j.m_dragForce = Mathf.Max(marker.Drag, settings.MinDrag);
@@ -122,7 +132,7 @@ namespace Ashes.Characters
             t.SetParent(bone, false);
             t.localPosition = Vector3.zero;
             t.localRotation = Quaternion.identity;
-            var c = t.GetComponent<VRM10SpringBoneCollider>() ?? t.gameObject.AddComponent<VRM10SpringBoneCollider>();
+            var c = t.TryGetComponent(out VRM10SpringBoneCollider c0) ? c0 : t.gameObject.AddComponent<VRM10SpringBoneCollider>();
             c.ColliderType = VRM10SpringBoneColliderTypes.Capsule;
             c.Radius = radius;
             Vector3 tail = to != null ? bone.InverseTransformPoint(to.position) : Vector3.down * 0.4f;
