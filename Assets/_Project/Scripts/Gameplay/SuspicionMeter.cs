@@ -59,12 +59,14 @@ namespace Ashes.Gameplay
         {
             Instance = this;
             RestrictedZone.TrespassChanged += OnTrespass;
+            DanceMinigame.Finished += OnDanceFinished;
             StartCoroutine(Tick());
         }
 
         private void OnDisable()
         {
             RestrictedZone.TrespassChanged -= OnTrespass;
+            DanceMinigame.Finished -= OnDanceFinished;
             if (_game != null)
             {
                 _game.Flow.ChapterStarted -= OnChapterStarted;
@@ -77,6 +79,8 @@ namespace Ashes.Gameplay
         private void OnTrespass(RestrictedZone zone, bool inside) => Trespassing = inside;
 
         private void OnChapterStarted(ChapterInfo info) => ResetMeter();
+
+        private void OnDanceFinished(DanceOutcome outcome) => ResetMeter();
 
         private Vector3 _nightSpot;
         private Quaternion _nightRotation;

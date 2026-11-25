@@ -3,6 +3,11 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 25.11.2026 (Phase 11 done after Merve's playtest)
+- **Merve:** "the dance works but after dancing the guard in front of throne hall acts again".
+- **Fix:** after the dance the meter resets and no guard watches for 4 s; then guards standing within 14 m of the dance floor (the Throne Hall) never hunt the dancer at night, and Sahra is free while she stays near the floor (`DanceStage.PerformerExcused`, radius and grace on the DanceStage). Only guards outside resume when she slips away after Zafir.
+- **Placed:** the dance stage in Palace (Merve ran the menu). Tracker row 11 ✅; the song, Tuana's chart and Sahra's dance animations are still open.
+
 ## 24.11.2026 (Phase 11 start: the nightly dance; branch `feature/merve-dance`)
 - **Asked (Merve):** "lets continue building towards the core loop". Lean round (compile check, Edit Mode tests; Merve playtests).
 - **Done:** `DanceGrader` (note times from beats and BPM after a 2 s lead-in, ±0.25 s hit window, misses, accuracy; > 80 % Great, 40–80 % Fine, < 40 % Poor; `FixedOutcome` for story nights; placeholder chart), `DanceMinigame` (Dance input map ← ↑ ↓ →, audio clock with `PlayScheduled` when the chart has a song, otherwise real time; its own screen in the kit look; Great → Vashir favor +10 and the reward clue `ch1_nobles_doors`, Poor → Vashir suspicion +10; then `DayNightManager.Advance` → after the dance, where the night checkpoint is taken and the guards resume), `DanceStage` (E: Dance, only at night), `PlayerInputRouter.DanceLanePressed`, `GameManager.AddValue`. Menu `Ashes > Level > Add Dance Stage (Palace)`: the stage 6 m in front of the throne, `SO_DanceCharts` Night1 placeholder, and it switches off the old "Finish the dance (placeholder)" night trigger.
