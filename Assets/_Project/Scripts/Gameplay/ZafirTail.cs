@@ -56,6 +56,10 @@ namespace Ashes.Gameplay
             _game.Flow.PhaseChanged += OnPhaseChanged;
             _game.IntroCompleted += OnIntroCompleted;
             SuspicionMeter.Caught += OnCaught;
+            // Merve 25.11 "he has been standing near the fountain all this time": the day/night manager may place the
+            // world after this, so wait two frames before putting him in the practice room.
+            yield return null;
+            yield return null;
             if (_game.Flow.IsRunning) Schedule(walk: false);
             var wait = new WaitForSeconds(0.25f);
             while (true)
@@ -99,7 +103,8 @@ namespace Ashes.Gameplay
 
         private void OnIntroCompleted(ChapterInfo info)
         {
-            if (InChapter) Schedule(walk: true, _zafir.transform.position);
+            // The spark ("Zafir brushes past you"): he walks out of the practice room toward the fountain, in view.
+            if (InChapter) Schedule(walk: true, _practice != null ? _practice.position : _zafir.transform.position);
         }
 
         private IEnumerator Later(System.Action action)
@@ -122,7 +127,9 @@ namespace Ashes.Gameplay
                     _running = StartCoroutine(Tail(from ?? DanceFloorPosition));
                     return;
                 }
-                Place(transform);
+                Vector3 spotOnFloor = KnifeSpot;
+                _zafir.transform.SetPositionAndRotation(spotOnFloor, transform.rotation);
+                _lastPosition = spotOnFloor;
                 return;
             }
             Transform target = spot == ZafirSpot.Practice ? _practice : spot == ZafirSpot.Fountain ? _fountain : _danceFloor;
@@ -130,6 +137,9 @@ namespace Ashes.Gameplay
             if (walk && from.HasValue) _running = StartCoroutine(WalkTo(from.Value, target));
             else Place(target);
         }
+
+        /// <summary>The knife spot: this object (Merve's marker by the waterfall), dropped onto the walkable floor below or near it.</summary>
+        private Vector3 KnifeSpot => NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 15f, NavMesh.AllAreas) ? hit.position : transform.position;
 
         private Vector3 DanceFloorPosition => _danceFloor != null ? _danceFloor.position : _start != null ? _start.position : _zafir.transform.position;
 
@@ -204,7 +214,8 @@ namespace Ashes.Gameplay
             SeenByZafir = false;
             _sahra = FindFirstObjectByType<PlayerMovement>();
             StartAgent(from);
-            _agent.SetDestination(transform.position);
+            Vector3 end = KnifeSpot;
+            _agent.SetDestination(end);
             ToastView.Show("Zafir slips out of the Throne Hall. Follow him, and don't let him see you.");
             Transform z = _zafir.transform;
             var tick = new WaitForSeconds(0.1f);
@@ -224,7 +235,8 @@ namespace Ashes.Gameplay
                 SetSpeed(_agent.velocity.magnitude);
             }
             StopAgent();
-            Place(transform);
+            _zafir.transform.SetPositionAndRotation(end, transform.rotation);
+            _lastPosition = end;
             AtFountain = true;
             ToastView.Show("Zafir unwinds his sash to wash, his back to you.");
             _knifeTarget = new GameObject("KnifeTake");
