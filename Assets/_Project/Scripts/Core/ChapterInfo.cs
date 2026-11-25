@@ -108,7 +108,7 @@ namespace Ashes.Core
                 },
                 new ChapterInfo
                 {
-                    Number = 3, Title = "The Private Dance", Question = "How does a dancer get a private audience with the king?", NightGoal = "Go to the King at the throne and talk to him.", KeySceneId = "Ch3_ZafirFountain", Moon = "dark",
+                    Number = 3, Title = "The Private Dance", Question = "How does a dancer get a private audience with the king?", NightGoal = "Seek an audience with the King in the Throne Hall.", KeySceneId = "Ch3_ZafirFountain", Moon = "dark",
                     NightSceneId = "Ch3_VashirAudience",
                     KeySceneGoal = "Late night. Zafir is waiting by the fountain.",
                     EndingLine = "You walk back through the dark garden, past the fountain where Zafir stood.",
