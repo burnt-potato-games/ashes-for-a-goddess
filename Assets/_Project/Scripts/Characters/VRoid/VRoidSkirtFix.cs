@@ -31,7 +31,7 @@ namespace Ashes.Characters
             /// <summary>False for the long dress: its legs are cut under the skirt, and the leg colliders threw the cloth up when she runs.</summary>
             public bool SkirtCollidesWithLegs = true;
             public float HairStiffnessScale = 0.25f; // tuned for Sahra ver4's hair bones
-            public float HairDragScale = 0.4f;
+            public float HairDragScale = 1.5f;
             /// <summary>The model ships with no gravity on the hair; a little pull down keeps the longer ver5 strands from flying over her head when she runs.</summary>
             public float HairMinGravity = 0f;
         }
