@@ -122,9 +122,10 @@ namespace Ashes.Core
                 new ChapterInfo
                 {
                     Number = 4, Title = "The King's Favor", Question = "Who is Zafir writing to?", KeySceneId = "Ch4_ZafirKnife", Moon = "waxing half",
-                    MorningLines = "The king's servant brings a jeweled anklet \"to replace that old cord\", and takes the cord away \"to be blessed at the temple\".|" +
-                                   "Later you see Zafir slip a sealed letter to Omar. Royal wax.",
-                    StartFlag = "anklet_on",
+                    // Merve 25.11: Omar comes to Sahra's door with the anklet (the intro conversation), then walks back.
+                    IntroGoal = "Someone is knocking at your door.",
+                    IntroSceneId = "Ch4_OmarMorning",
+                    IntroMoment = "Later, from the garden, you see Zafir slip a sealed letter to Omar. Royal wax.",
                     KeySceneGoal = "At the midnight bell, follow Zafir without being seen.",
                     EndingLine = "The knife lowered, Zafir leaves the practice room first. Alone, you look down at the king's anklet.",
                 },

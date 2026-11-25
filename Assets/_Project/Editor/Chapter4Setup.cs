@@ -81,6 +81,24 @@ namespace Ashes.EditorTools
                 gso.ApplyModifiedPropertiesWithoutUndo();
             }
 
+            // Merve 25.11: Omar's morning visit at Sahra's door (the player's chapter spawn), then back to his place.
+            TalkableNPC omar = null;
+            foreach (TalkableNPC npc in Object.FindObjectsByType<TalkableNPC>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (npc.CharacterId == "Omar") omar = npc;
+            PlayerSpawnPoint room = PlayerSpawnPoint.For(4);
+            if (omar != null && room != null)
+            {
+                Vector3 door = room.transform.position + room.transform.forward * 2f;
+                if (NavMesh.SamplePosition(door, out NavMeshHit doorHit, 3f, NavMesh.AllAreas)) door = doorHit.position;
+                Transform visitSpot = Child(root.transform, "Ch4_OmarVisit", door, Quaternion.LookRotation(-room.transform.forward));
+                NpcVisit visit = visitSpot.gameObject.AddComponent<NpcVisit>();
+                var vso = new SerializedObject(visit);
+                vso.FindProperty("_visitor").objectReferenceValue = omar;
+                vso.FindProperty("_spot").objectReferenceValue = visitSpot;
+                vso.ApplyModifiedPropertiesWithoutUndo();
+            }
+            else Debug.LogWarning("[Ashes Ch4] No Omar or no player spawn point; Omar's morning visit not placed.");
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Selection.activeGameObject = root;

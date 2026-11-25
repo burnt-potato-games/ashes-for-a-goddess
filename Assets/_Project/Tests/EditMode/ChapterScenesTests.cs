@@ -64,8 +64,10 @@ namespace Ashes.Tests
             Assert.AreEqual(6, clues.Count(c => c.Chapter == 4));
             Assert.IsTrue(scenes.Any(s => s.Id == "Ch4_ZafirKnife" && s.Beats.Count == 2));
             ChapterInfo ch4 = ChapterDefaults.All().First(c => c.Number == 4);
-            StringAssert.Contains("anklet", ch4.MorningLines);
-            Assert.AreEqual("anklet_on", ch4.StartFlag);
+            Assert.AreEqual("Ch4_OmarMorning", ch4.IntroSceneId);
+            Assert.IsTrue(scenes.Any(s => s.Id == ch4.IntroSceneId));
+            Assert.AreEqual("Ch4_OmarMorning", Ashes.Gameplay.ConversationController.PickScene(scenes, "Omar", 4, ch4.KeySceneId, "", ch4.IntroSceneId, true).Id, "the morning visit first");
+            Assert.AreEqual("Ch4_OmarDay", Ashes.Gameplay.ConversationController.PickScene(scenes, "Omar", 4, ch4.KeySceneId, "", ch4.IntroSceneId, false).Id, "then his day scene");
         }
     }
 }
