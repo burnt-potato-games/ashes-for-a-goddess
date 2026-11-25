@@ -207,6 +207,8 @@ namespace Ashes.EditorTools
                 {
                     string material = sub < materials.Length && materials[sub] != null ? materials[sub].name.ToLowerInvariant() : "";
                     // Merve 25.11: the white stockings (in the Shoes material) still showed: every part is checked now.
+                    // Only skin and legwear (VRoid puts stockings in "Shoes"); the dress cloth ("Tops", "Onepiece") is never cut.
+                    if (!LegPart(material)) continue;
                     float threshold = material.Contains("skin") ? 0.25f : 0.5f;
                     int[] tris = copy.GetTriangles(sub);
                     int before = removed;
@@ -227,6 +229,14 @@ namespace Ashes.EditorTools
                 report.Append(" [" + smr.name + perPart + "]");
             }
             return "legs hidden under the long dress: " + removedTotal + " triangles (hips to just above the ankles)" + report;
+        }
+
+        /// <summary>Parts that may be cut under the long dress: the body skin and legwear, never the dress cloth.</summary>
+        public static bool LegPart(string material)
+        {
+            material = (material ?? "").ToLowerInvariant();
+            if (material.Contains("face") || material.Contains("eye") || material.Contains("hair")) return false;
+            return material.Contains("skin") || material.Contains("shoes") || material.Contains("sock") || material.Contains("stocking") || material.Contains("leg");
         }
 
         private static float Height(GameObject model)
