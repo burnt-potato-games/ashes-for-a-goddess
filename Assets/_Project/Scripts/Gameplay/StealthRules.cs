@@ -78,7 +78,13 @@ namespace Ashes.Gameplay
         /// </summary>
         public static bool GuardsActive(Ashes.Core.DayPhase phase) => phase == Ashes.Core.DayPhase.Day || phase == Ashes.Core.DayPhase.KeyScene;
 
-        /// <summary>Caught by day: back to the morning. Caught after the dance: back to just after the dance.</summary>
+        /// <summary>Caught by day: back to the Dancers' Quarters. Caught after the dance: back to just after the dance.</summary>
         public static bool CaughtRestartsTheDay(Ashes.Core.DayPhase phase) => phase == Ashes.Core.DayPhase.Day;
+
+        /// <summary>
+        /// Merve 25.11: caught by day only sends Sahra back to her room; the day's progress (Nura met, clues, talks,
+        /// values) is kept, so the quest goes on from where it was. The chapter is never restarted by a guard.
+        /// </summary>
+        public static bool CaughtByDayKeepsProgress(Ashes.Core.DayPhase phase) => phase == Ashes.Core.DayPhase.Day;
     }
 }
