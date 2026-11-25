@@ -24,6 +24,9 @@ namespace Ashes.Gameplay
         [SerializeField] private bool _silentWithoutScene;
 
         private PlayerMovement _talkingWith;
+        private Quaternion _postRotation;
+        private float _turnBack; // seconds left turning back to the post after a talk
+        private const float TurnSpeed = 540f; // degrees a second: about a third of a second for a half turn
 
         public bool SilentWithoutScene => _silentWithoutScene;
 
@@ -78,6 +81,9 @@ namespace Ashes.Gameplay
                 return;
             }
             _talkingWith = interactor.GetComponent<PlayerMovement>();
+            // Merve 25.11 "if we are talking to an NPC they must face us": turn to Sahra, back to the post afterwards.
+            if (_turnBack <= 0f) _postRotation = transform.rotation;
+            _turnBack = 0f;
             if (_talkingWith != null)
             {
                 _talkingWith.SetGameplayInputEnabled(false);
@@ -94,8 +100,24 @@ namespace Ashes.Gameplay
                 _talkingWith.SetGameplayInputEnabled(true);
             }
             _talkingWith = null;
+            _turnBack = 1f;
             Debug.Log("End scene: " + _displayName);
             SceneEnded?.Invoke(this);
+        }
+
+        private void LateUpdate()
+        {
+            if (_talkingWith != null)
+            {
+                Vector3 look = _talkingWith.transform.position - transform.position;
+                look.y = 0f;
+                if (look.sqrMagnitude > 0.01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(look), TurnSpeed * Time.deltaTime);
+            }
+            else if (_turnBack > 0f)
+            {
+                _turnBack -= Time.deltaTime;
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, _postRotation, TurnSpeed * Time.deltaTime);
+            }
         }
 
         public void SetInteractionFocus(bool focused)

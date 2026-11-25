@@ -11,7 +11,10 @@ namespace Ashes.Gameplay
         public const float FarBehind = 25f;
         public const float TooClose = 2.5f;
         public const float GlanceEvery = 7f;
-        public const float GlanceSeconds = 1.5f;
+        public const float GlanceSeconds = 1f; // Merve 25.11: shorter look-backs
+        /// <summary>Merve 25.11 "it takes too long for him to reach the waterfall": he walks this much faster on a tail.</summary>
+        public const float TailSpeedScale = 1.5f;
+        public const string SeenFailLine = "Zafir spins around. \"Following me, Little Ember?\" Try again, and stay out of his sight.";
         public const string KnifeFlag = "knife_taken";
 
         public const string CleanLine = "Zafir turns, sash in hand. \"Careful, Little Ember. Blades that small cut their owners first.\"";
@@ -39,6 +42,9 @@ namespace Ashes.Gameplay
 
         /// <summary>Time for a glance back over his shoulder.</summary>
         public static bool GlanceDue(float secondsSinceLastGlance) => secondsSinceLastGlance >= GlanceEvery;
+
+        /// <summary>Merve 25.11: on every tail, being seen by Zafir (his look-back, or walking on his heels) ends the tail unless she is hidden.</summary>
+        public static bool FailsTail(bool seenOrTooClose, bool sahraHidden) => seenOrTooClose && !sahraHidden;
 
         /// <summary>What he says when she lifts the knife: clean, or he noticed her on the way.</summary>
         public static string KnifeLine(bool seenByZafir) => seenByZafir ? SeenLine : CleanLine;

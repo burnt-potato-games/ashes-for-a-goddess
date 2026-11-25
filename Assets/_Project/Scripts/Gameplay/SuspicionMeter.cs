@@ -121,9 +121,18 @@ namespace Ashes.Gameplay
             }
         }
 
-        // Merve 24.11 "if we get caught nothing happens": freeze, fade to black, back to the morning, fade in.
-        private IEnumerator GetCaught()
+        private bool _catching;
+
+        /// <summary>Caught right now by something other than a guard (Merve 25.11: Zafir turns and sees Sahra on the tail): same fade and checkpoint, own line.</summary>
+        public void CatchNow(string line)
         {
+            if (!_catching) StartCoroutine(GetCaught(line));
+        }
+
+        // Merve 24.11 "if we get caught nothing happens": freeze, fade to black, back to the morning, fade in.
+        private IEnumerator GetCaught(string line = null)
+        {
+            _catching = true;
             Debug.Log("[Ashes Stealth] Caught: Suspicion 100.");
             Caught?.Invoke();
             HidingSpot.ReleaseAny();
@@ -152,10 +161,11 @@ namespace Ashes.Gameplay
             else if (_game != null) _game.RestartChapter();
             GuardAI.ResetAll();
             yield return new WaitForSeconds(0.5f);
-            ToastView.Show(night ? CaughtAtNightLine : CaughtLine);
+            ToastView.Show(line ?? (night ? CaughtAtNightLine : CaughtLine));
             yield return Fade(black, 1f, 0f, 0.8f);
             if (player != null) player.SetGameplayInputEnabled(true);
             _seen = false;
+            _catching = false;
         }
 
         private Image _blackout;
