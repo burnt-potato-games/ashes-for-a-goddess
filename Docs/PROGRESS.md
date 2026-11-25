@@ -3,6 +3,11 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 25.11.2026 (Phase 12 start: Chapter 1 night part 2; branch `feature/merve-chapter1`)
+- **Done:** `ZafirTail` (after the dance Zafir walks from `TailStart` by the dance floor to his night spot by the fountain; he waits if Sahra is over 25 m behind, glances back every 7 s for 1.5 s; seen in his cone or within 2.5 m = "seen by Zafir"; caught by a guard → after-dance checkpoint and the walk starts again), `KnifeTake` ("E: Take his knife" when he turns his back at the fountain → flag `knife_taken`, clean or "Sloppy, Little Ember" line, Zafir trust −5 if seen), Zafir can't be talked to until then. Goal after the dance: "Follow Zafir unseen and take his knife. Then face him." The key scene data already has the knife in Sahra's hand. Ending placeholder: the chapter's ending line ("You walk back to the Dancers' Quarters, his knife warm in your hand."), then the Chapter 2 card. Menu `Ashes > Level > Add Zafir Tail (Palace)`.
+- **Checked:** compiles (0 errors). New `TailRulesTests` (3); not run yet.
+- **Next:** Merve plays Chapter 1 end to end (Phase 12 gate); AI speed / quality check.
+
 ## 25.11.2026 (Phase 11 done after Merve's playtest)
 - **Merve:** "the dance works but after dancing the guard in front of throne hall acts again".
 - **Fix:** after the dance the meter resets and no guard watches for 4 s; then guards standing within 14 m of the dance floor (the Throne Hall) never hunt the dancer at night, and Sahra is free while she stays near the floor (`DanceStage.PerformerExcused`, radius and grace on the DanceStage). Only guards outside resume when she slips away after Zafir.
