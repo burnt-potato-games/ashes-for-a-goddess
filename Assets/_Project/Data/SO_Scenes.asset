@@ -593,3 +593,215 @@ MonoBehaviour:
     - There was a draft behind a curtain in his chamber.
     RepeatLine: 
     NightLine: 
+  - Id: Ch4_NuraDay
+    Chapter: 4
+    Place: Dancers' Quarters, the practice room
+    Time: Day, Chapter 4; waxing half moon; 8 nights to the festival; the first festival
+      banners
+    GoalText: Sahra is now the king's favourite and wears his jeweled anklet; the
+      troupe is envious. You are proud of her and a little worried. Give your clue
+      only as the hint says.
+    Facts: Nura leads the dancers. Sahra danced privately for the king and now wears
+      his anklet.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Nura
+    Opener: Well, look at you. The king's own anklet. Half the troupe hasn't spoken
+      to me since.
+    ClosingFull: Go on, favourite. And keep your head down.
+    ClosingWeaker: Off you go. Practice is at noon.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Who recommended me to the king?
+    - Why is the troupe so cold to me?
+    - What do you think of the anklet?
+    RepeatLine: I've told you what I know. Go and practise.
+    NightLine: The court is waiting, little star. Throne Hall, now.
+  - Id: Ch4_IdrisDay
+    Chapter: 4
+    Place: Guard Post, by the duty board
+    Time: Day, Chapter 4; waxing half moon; 8 nights to the festival; the first festival
+      banners
+    GoalText: Sahra, now the king's favourite, comes to your post. Be formal but
+      a little more careful with her. Give your clue only as the hint says.
+    Facts: Captain Idris commands the palace guard. A royal rider leaves through
+      the City Gate at night with the king's letters.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Idris
+    Opener: The king's favourite, at my post. What do you need, dancer?
+    ClosingFull: That is all. Go.
+    ClosingWeaker: I have duties. Go.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Who leaves the palace at night?
+    - Who carries the king's letters?
+    - Is the City Gate ever opened?
+    RepeatLine: You have had your answer. Go.
+    NightLine: The dance has been called. Go to the Throne Hall. Now.
+  - Id: Ch4_TariqDay
+    Chapter: 4
+    Place: Garden of Dusk, by the fountain
+    Time: Day, Chapter 4; waxing half moon; 8 nights to the festival; the first festival
+      banners
+    GoalText: Sahra finds you off duty by the fountain. You sell gossip for a coin;
+      once paid in words or promise, talk. Give your clue only as the hint says.
+    Facts: Tariq is a guard who likes coins and gossip.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Tariq
+    Opener: The king's new favourite. Gossip costs more for you now, you know.
+    ClosingFull: Off with you, then. And you never saw me.
+    ClosingWeaker: Shift bell's about to ring. Go bother someone else.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Who have you sold gossip about me to?
+    - What does a coin buy me today?
+    - What do the guards say about Zafir?
+    RepeatLine: Gossip isn't free twice in one day, dancer.
+    NightLine: Bell's rung, dancer. Throne Hall. Now. I'm not taking the blame for
+      you.
+  - Id: Ch4_OmarDay
+    Chapter: 4
+    Place: Between the Throne Hall and the City Gate, on his errands
+    Time: Day, Chapter 4; waxing half moon; 8 nights to the festival; the first festival
+      banners
+    GoalText: Sahra catches you on your errands. You carry letters for Zafir and
+      you are afraid of being found out. If she is kind and patient, admit it. Give
+      your clue only as the hint says.
+    Facts: Omar runs errands between the Throne Hall and the City Gate. This morning
+      Zafir gave him a sealed letter with royal wax.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Omar
+    Opener: Oh! You startled me. I'm in a hurry, forgive me.
+    ClosingFull: Please, don't tell anyone I said that.
+    ClosingWeaker: I must go. Truly.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - What did Zafir give you this morning?
+    - Who are the letters for?
+    - Are you in trouble, Omar?
+    RepeatLine: Forgive me, I have errands. Another day, perhaps.
+    NightLine: Please, the court is waiting. The king does not like an empty floor.
+  - Id: Ch4_AishaDay
+    Chapter: 4
+    Place: Dancers' Quarters, by the mirror wall
+    Time: Day, Chapter 4; waxing half moon; 8 nights to the festival; the first festival
+      banners
+    GoalText: Sahra talks to you now that she is the king's favourite, the place
+      that used to be yours. Be cool, short and proud. No clue today.
+    Facts: Aisha was the king's favourite before Sahra.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Aisha
+    Opener: The new favourite. Come to admire yourself in my mirror?
+    ClosingFull: Enjoy it while it lasts.
+    ClosingWeaker: I have to practise. Shoo.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Are you angry with me?
+    - What happened when you were his favourite?
+    - Can we still be friends?
+    RepeatLine: I have to practise. Talk to me tomorrow?
+    NightLine: The drums have started. Run along to the Throne Hall. Unless you'd
+      like me to take your place.
+  - Id: Ch4_IlyasDay
+    Chapter: 4
+    Place: Rooftop Terrace, by the sacred flame
+    Time: Day, Chapter 4; waxing half moon; 8 nights to the festival; the first festival
+      banners
+    GoalText: 'Sahra visits you at the flame. Small talk only: the festival, the
+      goddess, the banners. No clue today.'
+    Facts: Ilyas tends the sacred flame. The festival is eight nights away.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Ilyas
+    Opener: The banners are up, child. Eight nights, and the goddess will be watching.
+    ClosingFull: Go with her light.
+    ClosingWeaker: The flame needs me. Go.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - What happens at the festival?
+    - Will the goddess watch me dance?
+    - Why do the banners frighten you?
+    RepeatLine: The fires need me now. Come back when the sun is new.
+    NightLine: The flame is lit for the king's dance, child. Go, and may she rise.
+  - Id: Ch4_ZafirKnife
+    Chapter: 4
+    Place: Dancers' Quarters, the practice room after midnight
+    Time: Night, after the midnight tail; waxing half moon; 8 nights to the festival
+    GoalText: Sahra followed you tonight and watched you hand a sealed letter to
+      the king's rider at the City Gate. Now she waits in the practice room with
+      her knife at your throat. Stay calm and dangerous, tease even now. If she earns
+      enough trust, tell her who your target is; then agree to an alliance. Do not
+      reveal who sent you.
+    Facts: Sahra holds her knife at Zafir's throat. She saw him give a sealed letter
+      to the king's rider at the City Gate tonight. Sahra wears the king's jeweled
+      anklet.
+    Beats:
+    - Id: zafir_reveals_target
+      Rule: Zafir tells Sahra who his real target is. Any turn.
+      Required: 1
+      FromTurn: 0
+      ForceAtTurn: 0
+    - Id: alliance_agreed
+      Rule: Zafir and Sahra agree to work together. Only after zafir_reveals_target,
+        from turn 5.
+      Required: 1
+      FromTurn: 5
+      ForceAtTurn: 0
+    TurnLimit: 11
+    Characters:
+    - Zafir
+    Opener: Careful, Little Ember. That's my good side.
+    ClosingFull: Then we're allies, Little Ember. Lower the knife. Slowly.
+    ClosingWeaker: Fine. Keep your secrets and I'll keep mine. But lower the knife.
+    ClosingRomance: 
+    NudgeNote: Stop circling. Give Sahra a clear opening in your own teasing way,
+      so the talk can reach the next story moment.
+    StockSuggestions:
+    - Who was the letter for?
+    - Who is your target?
+    - Why should I trust you?
+    - Work with me, or I'll tell the king.
+    RepeatLine: 
+    NightLine: 
+  - Id: Ch4_OmarMorning
+    Chapter: 4
+    Place: Dancers' Quarters, at Sahra's door
+    Time: Early morning, Chapter 4; waxing half moon; 8 nights to the festival
+    GoalText: 'Early morning. The king has sent you to Sahra''s room with a gift:
+      a jeweled anklet, to replace the old cord she wears. Give it to her with care,
+      and take the old cord away to be blessed at the temple, as you were told. Be
+      kind, shy and a little awed that the new favourite is so young.'
+    Facts: Omar serves the king. The king sends Sahra a jeweled anklet; the old cord
+      she wears goes to the temple to be blessed.
+    Beats: []
+    TurnLimit: 3
+    Characters:
+    - Omar
+    Opener: 'Forgive me for waking you. The king sends this: a jeweled anklet, to
+      replace that old cord. I''m to take the cord to the temple, to be blessed.'
+    ClosingFull: There. It suits you. I must go; the king's errands don't wait.
+    ClosingWeaker: I must go now. Forgive me.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - It's beautiful. Thank you, Omar.
+    - Why must the cord go to the temple?
+    - Why does the king send me gifts?
+    RepeatLine: The king's errands don't wait. Forgive me.
+    NightLine: Please, the court is waiting. The king does not like an empty floor.
