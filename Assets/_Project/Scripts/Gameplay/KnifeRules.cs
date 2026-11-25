@@ -18,7 +18,7 @@ namespace Ashes.Gameplay
             return chapter == Chapter && isDay && nuraToldSearch && !searchDone && !alreadyHidden;
         }
 
-        public static bool SearchDue(int cluesFound, bool searchDone) => !searchDone && cluesFound >= CluesBeforeSearch;
+        public static bool SearchDue(int cluesFound, bool searchDone, bool nuraToldSearch = true) => nuraToldSearch && !searchDone && cluesFound >= CluesBeforeSearch;
 
         public static HidingRank Parse(string place)
         {
