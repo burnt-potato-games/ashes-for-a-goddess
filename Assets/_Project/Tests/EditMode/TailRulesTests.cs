@@ -46,7 +46,7 @@ namespace Ashes.Tests
             StringAssert.StartsWith("Follow Zafir", flow.GoalLine());
             StringAssert.Contains("knife", flow.Info.EndingLine);
             var ch2 = new ChapterFlow();
-            ch2.StartChapter(2);
+            ch2.StartChapter(3);
             ch2.ForceNightfall();
             ch2.CompleteNight();
             Assert.AreEqual(ch2.Info.Question, ch2.GoalLine(), "chapters without a tail keep the question");

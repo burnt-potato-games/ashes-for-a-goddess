@@ -48,9 +48,9 @@ namespace Ashes.Gameplay
 
         private IEnumerator Listen()
         {
-            BarkData bark = _barks != null ? _barks.Find(_barkId) : null;
             GameManager game = GameManager.Instance;
             int chapter = game != null && game.Flow.IsRunning ? game.Flow.Chapter : 1;
+            BarkData bark = BarkFor(chapter);
             if (bark == null || bark.Chapter != chapter || bark.Lines.Count == 0 || (game != null && game.Journal.FoundIds.Contains(bark.ClueId)))
             {
                 _listening = null;
@@ -65,6 +65,21 @@ namespace Ashes.Gameplay
             }
             if (game != null && !string.IsNullOrWhiteSpace(bark.ClueId)) game.AddClue(bark.ClueId, _holder);
             _listening = null;
+        }
+
+        /// <summary>
+        /// The exchange heard here this chapter (Phase 13): one of the ids in Bark Id ("ch1_guards_lattice|ch2_guards_searchhour")
+        /// for this chapter, otherwise the chapter's first eavesdrop in SO_Barks.
+        /// </summary>
+        private BarkData BarkFor(int chapter)
+        {
+            if (_barks == null) return null;
+            foreach (string id in (_barkId ?? "").Split('|', ','))
+            {
+                BarkData listed = _barks.Find(id.Trim());
+                if (listed != null && listed.Chapter == chapter) return listed;
+            }
+            return _barks.Rows.FirstOrDefault(b => b.Chapter == chapter && !string.IsNullOrWhiteSpace(b.ClueId));
         }
 
         private bool GuardHere()

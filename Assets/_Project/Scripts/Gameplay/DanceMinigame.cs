@@ -65,7 +65,12 @@ namespace Ashes.Gameplay
             GameManager game = GameManager.Instance;
             int chapter = game != null && game.Flow.IsRunning ? game.Flow.Chapter : 1;
             DanceChart chart = _charts != null ? _charts.Find("Night" + chapter) : null;
-            if (chart == null || chart.Notes.Count == 0) chart = DanceGrader.PlaceholderChart("Night" + chapter, 100f, 30f, chapter == 1 ? "ch1_nobles_doors" : "");
+            if (chart == null || chart.Notes.Count == 0)
+            {
+                // Placeholder until Tuana's chart: 30 s + 3 s per night (level-design), the chapter's dance-reward clue.
+                ClueData reward = game != null ? System.Linq.Enumerable.FirstOrDefault(game.Journal.Catalog, c => c.Chapter == chapter && c.Source == ClueSource.DanceReward) : null;
+                chart = DanceGrader.PlaceholderChart("Night" + chapter, 100f, 27f + 3f * chapter, reward != null ? reward.Id : "");
+            }
             _grader = new DanceGrader(chart);
             _grader.Judged += OnJudged;
 

@@ -69,6 +69,7 @@ namespace Ashes.Gameplay
         {
             TalkableNPC.SceneStarted += OnSceneStarted;
             TalkableNPC.TalkAllowed = CanTalkNow;
+            _current = this;
             if (_view != null) _view.Closed += Close;
         }
 
@@ -76,6 +77,7 @@ namespace Ashes.Gameplay
         {
             TalkableNPC.SceneStarted -= OnSceneStarted;
             if (TalkableNPC.TalkAllowed == (System.Func<TalkableNPC, bool>)CanTalkNow) TalkableNPC.TalkAllowed = null;
+            if (_current == this) _current = null;
             if (_view != null) _view.Closed -= Close;
             if (_npc != null) AnyOpen = false;
         }
@@ -87,12 +89,13 @@ namespace Ashes.Gameplay
                 return;
             }
             CharacterCard card = _characters != null ? _characters.Find(npc.CharacterId) : null;
-            SceneCard scene = _scenes != null ? _scenes.Find(npc.SceneId) : null;
-            if (scene == null && !string.IsNullOrWhiteSpace(npc.UnavailableLine))
+            SceneCard scene = _scenes != null ? _scenes.Find(SceneIdFor(npc)) : null;
+            if (scene == null && _scenes != null)
             {
-                // No scene with this character yet (Vashir in Chapter 1): one short line, no conversation.
-                Debug.Log("[Ashes Talk] " + npc.DisplayName + " (no scene yet): " + npc.UnavailableLine);
-                ToastView.Show(npc.DisplayName + ": " + npc.UnavailableLine);
+                // No scene with this character in this chapter: one short line, no conversation.
+                string busy = string.IsNullOrWhiteSpace(npc.UnavailableLine) ? "Not now. I have work to do." : npc.UnavailableLine;
+                Debug.Log("[Ashes Talk] " + npc.DisplayName + " (no scene this chapter): " + busy);
+                ToastView.Show(npc.DisplayName + ": " + busy);
                 npc.EndScene();
                 return;
             }
@@ -307,10 +310,39 @@ namespace Ashes.Gameplay
         {
             GameManager game = GameManager.Instance;
             // Chapter 1 Do 2: while Sahra tails Zafir to the fountain he can't be talked to; the knife comes first.
+            string sceneId = _current != null ? _current.SceneIdFor(npc) : npc != null ? npc.SceneId : "";
             if (ZafirTail.Active && npc != null && game != null && game.Flow.IsRunning
-                && string.Equals(npc.SceneId, game.Flow.Info.KeySceneId, StringComparison.OrdinalIgnoreCase)) return false;
+                && string.Equals(sceneId, game.Flow.Info.KeySceneId, StringComparison.OrdinalIgnoreCase)) return false;
             bool introPending = game != null && game.IntroPending;
-            return TalkAllowedDuringIntro(introPending, introPending ? game.Flow.Info.IntroSceneId : "", npc != null ? npc.SceneId : "");
+            return TalkAllowedDuringIntro(introPending, introPending ? game.Flow.Info.IntroSceneId : "", sceneId);
+        }
+
+        private static ConversationController _current;
+
+        /// <summary>The scene this character holds in the current chapter (Phase 13: one scene id per character per chapter).</summary>
+        public string SceneIdFor(TalkableNPC npc)
+        {
+            if (npc == null) return "";
+            GameManager game = GameManager.Instance;
+            if (_scenes == null || game == null || !game.Flow.IsRunning) return npc.SceneId;
+            SceneCard scene = PickScene(_scenes.Rows, npc.CharacterId, game.Flow.Chapter, game.Flow.Info.KeySceneId, npc.SceneId);
+            return scene != null ? scene.Id : "";
+        }
+
+        /// <summary>
+        /// The character's scene in this chapter: the chapter's key scene if it is theirs, otherwise their first scene
+        /// of the chapter (e.g. Ch2_NuraDay), otherwise the scene set on the character if it belongs to this chapter.
+        /// Null = no scene this chapter (a short "unavailable" line instead).
+        /// </summary>
+        public static SceneCard PickScene(IEnumerable<SceneCard> scenes, string characterId, int chapter, string keySceneId, string fallbackId)
+        {
+            if (scenes == null) return null;
+            var mine = scenes.Where(s => s != null && s.Chapter == chapter && s.Characters != null
+                                        && s.Characters.Any(c => string.Equals(c, characterId, StringComparison.OrdinalIgnoreCase))).ToList();
+            SceneCard key = mine.FirstOrDefault(s => string.Equals(s.Id, keySceneId, StringComparison.OrdinalIgnoreCase));
+            if (key != null) return key;
+            if (mine.Count > 0) return mine[0];
+            return scenes.FirstOrDefault(s => s != null && s.Chapter == chapter && string.Equals(s.Id, fallbackId, StringComparison.OrdinalIgnoreCase));
         }
 
         /// <summary>While the chapter intro is pending, only the intro conversation (Chapter 1: Nura) can be started.</summary>

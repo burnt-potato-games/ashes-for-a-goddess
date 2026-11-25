@@ -94,7 +94,15 @@ namespace Ashes.Core
                     KeySceneGoal = "Follow Zafir unseen and take his knife. Then face him.",
                     EndingLine = "You walk back to the Dancers' Quarters, his knife warm in your hand.",
                 },
-                new ChapterInfo { Number = 2, Title = "The Practice Room", Question = "Why are the guards searching the dancers?", KeySceneId = "Ch2_ZafirRehearsal", Moon = "waning half" },
+                new ChapterInfo
+                {
+                    Number = 2, Title = "The Practice Room", Question = "Why are the guards searching the dancers?", KeySceneId = "Ch2_ZafirRehearsal", Moon = "waning half",
+                    IntroGoal = "Nura is waiting for you in the Dancers' Quarters.",
+                    IntroSceneId = "Ch2_NuraDay",
+                    IntroMoment = "Across the garden, guards gather at the Guard Post. A search is coming, and you still have Zafir's knife.",
+                    KeySceneGoal = "The court sleeps. Rehearse with Zafir in the practice room.",
+                    EndingLine = "Alone in the practice room, the knife back in your hand, you watch the lanterns go out one by one.",
+                },
                 new ChapterInfo { Number = 3, Title = "The Private Dance", Question = "How does a dancer get a private audience with the king?", NightGoal = "Dance for the king", KeySceneId = "Ch3_ZafirFountain", Moon = "dark" },
                 new ChapterInfo { Number = 4, Title = "The King's Favor", Question = "Who is Zafir writing to?", KeySceneId = "Ch4_ZafirKnife", Moon = "waxing half" },
                 new ChapterInfo { Number = 5, Title = "Rooftop of Smoke", Question = "Who is watching me?", KeySceneId = "Ch5_ZafirRooftop", Moon = "almost full" },
