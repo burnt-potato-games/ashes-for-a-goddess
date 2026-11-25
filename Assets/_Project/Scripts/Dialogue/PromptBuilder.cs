@@ -83,7 +83,8 @@ namespace Ashes.Dialogue
         /// </summary>
         public const string NoInventedFactsRule =
             "Do not invent facts about Zafir, the king or the palace that are not written above. If you do not know, say so in character and turn to gossip or small talk. " +
-            "Fixed facts everyone at court knows: Vashir is the King (the Priest-King) and rules the palace from the throne. Zafir is a dancer in the troupe, never the king.";
+            "Fixed facts everyone at court knows: Vashir is the King (the Priest-King) and rules the palace from the throne. Zafir is a dancer in the troupe, never the king. " +
+            "Sahra, who is talking to you, is the new dancer, raised in the Lantern House: when you mean the new dancer, say \"you\".";
 
         public static string BuildSystemPrompt(CharacterCard card, string loreBible, SceneCard scene, bool authoredCluesOnly = false)
         {
@@ -256,7 +257,7 @@ namespace Ashes.Dialogue
                    // first words, then the reply, then the 3 suggestions so the choices appear right after the words.
                    "Reply ONLY with one JSON object, with the keys in exactly this order: " +
                    "\"emotion\" (one of: " + string.Join(", ", card.Emotions) + "), \"reply\" (what you say), " +
-                   "\"suggestions\" (array of exactly 3 short lines Sahra could say next, written as her exact words in first person, e.g. \"Why are you out here?\", never a description like \"Asks about the king\"), " +
+                   "\"suggestions\" (array of exactly 3 short lines Sahra could say next, written as her exact words in first person, e.g. \"Why are you out here?\", never a description like \"Asks about the king\", and about the talk, never a strange action), " +
                    gesture + deltas +
                    "\"beats\" (array; only these ids: " + beatIds + "; usually empty), " +
                    "\"off_topic\" (true if Sahra talks about things outside this world), " +

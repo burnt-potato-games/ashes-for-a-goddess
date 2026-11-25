@@ -14,12 +14,22 @@ namespace Ashes.Gameplay
 
         public Vector3 PromptPosition => transform.position + Vector3.up * 1.2f;
 
-        public string GetInteractPrompt() => "Hide the knife (" + _placeName + ")";
+        public string GetInteractPrompt() => CanCheckNow(GameManager.Instance) ? "Check the " + _placeName : "Hide the knife (" + _placeName + ")";
+
+        private bool IsHerPlace(GameManager game) => game != null && game.State.Ch2HidingPlace == _rank + ":" + _placeName;
+
+        // After the search: Sahra checks her own hiding place once (Merve 25.11).
+        private bool CanCheckNow(GameManager game)
+        {
+            return game != null && game.Flow.IsRunning && game.Flow.Chapter == KnifeRules.Chapter && game.Flow.Phase == DayPhase.Day
+                   && KnifeRules.CanCheck(game.HasFlag(KnifeRules.SearchFlag), IsHerPlace(game), game.HasFlag(KnifeRules.CheckedFlag));
+        }
 
         public bool CanInteract(GameObject interactor)
         {
             GameManager game = GameManager.Instance;
             if (!isActiveAndEnabled || game == null || !game.Flow.IsRunning || ConversationController.AnyOpen) return false;
+            if (CanCheckNow(game)) return true;
             // Merve 25.11: only once Nura has told Sahra about the search (the chapter intro is done).
             return KnifeRules.CanHide(game.Flow.Chapter, game.Flow.Phase == DayPhase.Day, game.HasFlag(game.Flow.Info.IntroFlag),
                                       game.HasFlag(KnifeRules.SearchFlag), !string.IsNullOrEmpty(game.State.Ch2HidingPlace));
@@ -29,6 +39,13 @@ namespace Ashes.Gameplay
         {
             if (!CanInteract(interactor)) return;
             GameManager game = GameManager.Instance;
+            if (CanCheckNow(game))
+            {
+                game.SetFlag(KnifeRules.CheckedFlag);
+                ToastView.Show(KnifeRules.EmptyLine);
+                if (DayNightManager.Instance != null) DayNightManager.Instance.SetGoalOverride(KnifeRules.AfterCheckGoal);
+                return;
+            }
             game.State.Ch2HidingPlace = _rank + ":" + _placeName;
             ToastView.Show("You hide Zafir's knife in the " + _placeName + ". Now act natural.");
             Debug.Log("[Ashes Knife] Hidden: " + _rank + " (" + _placeName + ")");

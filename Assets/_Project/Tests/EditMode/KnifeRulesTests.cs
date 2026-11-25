@@ -27,6 +27,23 @@ namespace Ashes.Tests
         }
 
         [Test]
+        public void AfterTheSearch_SahraChecksHerOwnPlace_Once()
+        {
+            Assert.IsFalse(KnifeRules.CanCheck(false, true, false), "not before the search");
+            Assert.IsTrue(KnifeRules.CanCheck(true, true, false));
+            Assert.IsFalse(KnifeRules.CanCheck(true, false, false), "only her own hiding place");
+            Assert.IsFalse(KnifeRules.CanCheck(true, true, true), "once");
+            StringAssert.StartsWith("Check where", KnifeRules.CheckGoal);
+            StringAssert.Contains("Zafir", KnifeRules.AfterCheckGoal);
+        }
+
+        [Test]
+        public void SideCharacters_KnowSahraIsTheNewDancer()
+        {
+            StringAssert.Contains("Sahra, who is talking to you, is the new dancer", Ashes.Dialogue.PromptBuilder.NoInventedFactsRule);
+        }
+
+        [Test]
         public void HidingPlace_ParsesFromTheSave()
         {
             Assert.AreEqual(HidingRank.Best, KnifeRules.Parse("Best"));
