@@ -19,6 +19,37 @@ namespace Ashes.EditorTools
         private const string NuraPrefab = "Assets/_Project/Prefabs/Characters/P_Nura.prefab";
         private const string NuraVRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Nura_VRoid.prefab";
 
+        private struct NpcModel { public string Id, Vrm, BasePrefab, VRoidPrefab; }
+
+        // The NPCs with a VRoid body; the Quaternius prefab stays as the fallback.
+        private static readonly NpcModel[] NpcModels =
+        {
+            new NpcModel { Id = "Nura", Vrm = NuraVrm, BasePrefab = NuraPrefab, VRoidPrefab = NuraVRoidPrefab },
+            new NpcModel { Id = "Aisha", Vrm = "Assets/_Project/Art/Characters/Aisha_VRoid/Aisha_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Aisha.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Aisha_VRoid.prefab" },
+            new NpcModel { Id = "Idris", Vrm = "Assets/_Project/Art/Characters/Idris_VRoid/Idris_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Idris.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Idris_VRoid.prefab" },
+        };
+
+        private static void BuildNpcVRoid(NpcModel npc, AnimatorController ac, StringBuilder log)
+        {
+            var vrm = AssetDatabase.LoadMainAssetAtPath(npc.Vrm) as GameObject;
+            if (vrm == null) { log.AppendLine(npc.Id + ": no VRM at " + npc.Vrm + ", keeps the Quaternius body"); return; }
+            CopyPrefabOnce(npc.BasePrefab, npc.VRoidPrefab);
+            GameObject root = PrefabUtility.LoadPrefabContents(npc.VRoidPrefab);
+            try
+            {
+                foreach (Transform child in root.transform)
+                    if (child.GetComponent<Animator>() != null || child.name == "Model") { Object.DestroyImmediate(child.gameObject); break; }
+                GameObject model = InstallVrm(root, vrm, "Model", ac, log);
+                if (root.TryGetComponent(out CharacterTalkAnimation talk))
+                {
+                    var so = new SerializedObject(talk); so.FindProperty("_animator").objectReferenceValue = model.GetComponent<Animator>(); so.ApplyModifiedPropertiesWithoutUndo();
+                }
+                log.AppendLine(npc.Id + " height " + Height(model).ToString("0.00") + " m");
+                PrefabUtility.SaveAsPrefabAsset(root, npc.VRoidPrefab);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
         /// <summary>
         /// Ashes &gt; Characters &gt; Set Up VRoid Sahra And Nura (Palace): builds P_Sahra_VRoid with both dresses and
         /// P_Nura_VRoid, swaps them into Palace, places the wardrobe in Sahra's room and logs the heights.
@@ -79,23 +110,9 @@ namespace Ashes.EditorTools
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
 
-            // Nura: a copy of her Quaternius prefab with the VRM body, driven by the NPC animator.
+            // NPCs: a copy of each Quaternius prefab with the VRM body, driven by the NPC animator (Nura; Aisha and Idris, Merve 25.11).
             AnimatorController npcAc = AssetDatabase.LoadAssetAtPath<AnimatorController>(AnimFolder + "/AC_NPC.controller");
-            CopyPrefabOnce(NuraPrefab, NuraVRoidPrefab);
-            GameObject nuraRoot = PrefabUtility.LoadPrefabContents(NuraVRoidPrefab);
-            try
-            {
-                foreach (Transform child in nuraRoot.transform)
-                    if (child.GetComponent<Animator>() != null || child.name == "Model") { Object.DestroyImmediate(child.gameObject); break; }
-                GameObject nm = InstallVrm(nuraRoot, nura, "Model", npcAc, log);
-                if (nuraRoot.TryGetComponent(out CharacterTalkAnimation ntalk))
-                {
-                    var nso = new SerializedObject(ntalk); nso.FindProperty("_animator").objectReferenceValue = nm.GetComponent<Animator>(); nso.ApplyModifiedPropertiesWithoutUndo();
-                }
-                log.AppendLine("Nura height " + Height(nm).ToString("0.00") + " m");
-                PrefabUtility.SaveAsPrefabAsset(nuraRoot, NuraVRoidPrefab);
-            }
-            finally { PrefabUtility.UnloadPrefabContents(nuraRoot); }
+            foreach (var npcModel in NpcModels) BuildNpcVRoid(npcModel, npcAc, log);
             AssetDatabase.SaveAssets();
 
             // Palace: the player and Nura use the VRoid prefabs; the wardrobe goes next to Sahra's room spawn.
@@ -103,13 +120,13 @@ namespace Ashes.EditorTools
             SwapPlayer(VRoidPrefab);
             foreach (TalkableNPC npc in Object.FindObjectsByType<TalkableNPC>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (npc.CharacterId != "Nura") continue;
+                var npcModel = System.Array.Find(NpcModels, m => m.Id == npc.CharacterId);
+                var target = npcModel.Id != null ? AssetDatabase.LoadAssetAtPath<GameObject>(npcModel.VRoidPrefab) : null;
                 GameObject instance = PrefabUtility.GetOutermostPrefabInstanceRoot(npc.gameObject);
-                if (instance == null) break;
-                PrefabUtility.ReplacePrefabAssetOfPrefabInstance(instance, AssetDatabase.LoadAssetAtPath<GameObject>(NuraVRoidPrefab),
+                if (target == null || instance == null || PrefabUtility.GetCorrespondingObjectFromSource(instance) == target) continue;
+                PrefabUtility.ReplacePrefabAssetOfPrefabInstance(instance, target,
                     new PrefabReplacingSettings { objectMatchMode = ObjectMatchMode.ByHierarchy, prefabOverridesOptions = PrefabOverridesOptions.KeepAllPossibleOverrides }, InteractionMode.AutomatedAction);
-                log.AppendLine("Palace Nura → P_Nura_VRoid");
-                break;
+                log.AppendLine("Palace " + npc.CharacterId + " → " + target.name);
             }
             GameObject oldWardrobe = GameObject.Find("P_Wardrobe");
             if (oldWardrobe != null) Object.DestroyImmediate(oldWardrobe);
