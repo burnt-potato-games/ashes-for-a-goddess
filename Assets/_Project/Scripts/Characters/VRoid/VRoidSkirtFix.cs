@@ -30,8 +30,8 @@ namespace Ashes.Characters
             public float MinJointRadius = 0.035f;
             /// <summary>False for the long dress: its legs are cut under the skirt, and the leg colliders threw the cloth up when she runs.</summary>
             public bool SkirtCollidesWithLegs = true;
-            public float HairStiffnessScale = 0.62f;
-            public float HairDragScale = 0.8f;
+            public float HairStiffnessScale = 0.25f;
+            public float HairDragScale = 0.4f;
         }
 
         /// <summary>Text report of the springs: name, joints, colliders and the first joint's values.</summary>
@@ -132,17 +132,21 @@ namespace Ashes.Characters
                 bool skirt = IsSkirt(spring), isHair = IsHair(spring);
                 if (!skirt && !isHair) continue;
                 spring.ColliderGroups.RemoveAll(g => g == null);
-                if (!isHair && !settings.SkirtCollidesWithLegs) spring.ColliderGroups.Remove(group);
+                // Hair keeps only the model's own body colliders: the extra hips/leg capsules held the long hair on her back.
+                if (isHair || !settings.SkirtCollidesWithLegs) spring.ColliderGroups.Remove(group);
                 else if (!spring.ColliderGroups.Contains(group)) spring.ColliderGroups.Add(group);
                 if (isHair)
                 {
                     hair++;
-                    // Merve 25.11 'move Sahra's hair more, it's a bit too stiff': softer and less damped, same gravity.
+                    // Merve 25.11 'move Sahra's hair more, it's a bit too stiff' and 'it almost does not move from the neck':
+                    // much softer and less damped, the two joints nearest the head softest; same gravity.
+                    int index = 0;
                     foreach (var j in spring.Joints.Where(j => j != null))
                     {
                         var marker = j.TryGetComponent(out VRoidSkirtJointOriginal h0) ? h0 : j.gameObject.AddComponent<VRoidSkirtJointOriginal>();
                         if (!marker.Saved) marker.Save(j);
-                        j.m_stiffnessForce = marker.Stiffness * settings.HairStiffnessScale;
+                        float nearHead = index++ < 2 ? 0.6f : 1f;
+                        j.m_stiffnessForce = marker.Stiffness * settings.HairStiffnessScale * nearHead;
                         j.m_dragForce = marker.Drag * settings.HairDragScale;
                         j.m_gravityPower = marker.Gravity;
                     }
@@ -161,7 +165,7 @@ namespace Ashes.Characters
                     joints++;
                 }
             }
-            return "leg colliders " + colliders.Count + " in group " + GroupName + "; skirt springs " + skirts + " (" + joints + " joints tuned), hair springs " + hair + " also collide";
+            return "leg colliders " + colliders.Count + " in group " + GroupName + "; skirt springs " + skirts + " (" + joints + " joints tuned), hair springs " + hair + " softened";
         }
 
         // A capsule from one bone to the next, a bit shorter than the bone so it does not poke past the joints.
