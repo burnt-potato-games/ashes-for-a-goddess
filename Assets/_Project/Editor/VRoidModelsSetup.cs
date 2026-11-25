@@ -28,6 +28,7 @@ namespace Ashes.EditorTools
             new NpcModel { Id = "Aisha", Vrm = "Assets/_Project/Art/Characters/Aisha_VRoid/Aisha_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Aisha.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Aisha_VRoid.prefab",
                             LegsHiddenMesh = "Assets/_Project/Art/Characters/Aisha_VRoid/Aisha_LegsHidden.asset" }, // long dress, same fix as Sahra's
             new NpcModel { Id = "Idris", Vrm = "Assets/_Project/Art/Characters/Idris_VRoid/Idris_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Idris.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Idris_VRoid.prefab" },
+            new NpcModel { Id = "Zafir", Vrm = "Assets/_Project/Art/Characters/Zafir_VRoid/Zafir_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Zafir.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Zafir_VRoid.prefab" },
         };
 
         private static void BuildNpcVRoid(NpcModel npc, AnimatorController ac, StringBuilder log)
