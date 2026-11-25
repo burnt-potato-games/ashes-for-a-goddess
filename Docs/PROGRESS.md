@@ -3,6 +3,11 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 25.11.2026 (Phase 12 done: Chapter 1 plays end to end)
+- **Merve's playtest fixes:** Zafir's Chapter 1 schedule (practice room with Nura and Aisha → walks to the fountain after the spark → dance floor at nightfall with Nura, Aisha, Idris and Tariq watching → tail to Merve's waterfall marker, knife, key scene); his walking is an own path follower (NavMesh corners or a straight line; the runtime NavMeshAgent failed off the NavMesh); caught by day only sends Sahra back to the Dancers' Quarters with the day's progress kept; caught after the dance → the after-dance checkpoint.
+- **Merve:** accepted Chapter 1; rebaked the NavMesh and saved Palace. Tracker row 12 ✅.
+- **Open:** the Night 1 song (BPM, license), Tuana's dance chart and dance animations, the walk-back cutscene (text line for now), NavMesh coverage of the practice room, the red-team run and token / first-words measurement (GDD 13.5).
+
 ## 25.11.2026 (Phase 12 start: Chapter 1 night part 2; branch `feature/merve-chapter1`)
 - **Done:** `ZafirTail` (after the dance Zafir walks from `TailStart` by the dance floor to his night spot by the fountain; he waits if Sahra is over 25 m behind, glances back every 7 s for 1.5 s; seen in his cone or within 2.5 m = "seen by Zafir"; caught by a guard → after-dance checkpoint and the walk starts again), `KnifeTake` ("E: Take his knife" when he turns his back at the fountain → flag `knife_taken`, clean or "Sloppy, Little Ember" line, Zafir trust −5 if seen), Zafir can't be talked to until then. Goal after the dance: "Follow Zafir unseen and take his knife. Then face him." The key scene data already has the knife in Sahra's hand. Ending placeholder: the chapter's ending line ("You walk back to the Dancers' Quarters, his knife warm in your hand."), then the Chapter 2 card. Menu `Ashes > Level > Add Zafir Tail (Palace)`.
 - **Checked:** compiles (0 errors). New `TailRulesTests` (3); not run yet.
