@@ -1,0 +1,152 @@
+// AI-assisted: Claude Code, 25.11.2026, Tuana's VRoid models in the game (Merve 25.11): Sahra with her two dresses (P_Sahra_VRoid, outfits switched by SahraOutfits), Nura (P_Nura_VRoid), both made the same way as the first VRoid Sahra trial; the Palace player and Nura swapped to them (the Quaternius prefabs stay as fallback); a wardrobe in Sahra's room. Reviewed by: pending.
+using System.Text;
+using Ashes.Gameplay;
+using Ashes.Level;
+using Ashes.Player;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace Ashes.EditorTools
+{
+    public static partial class CharacterSetup
+    {
+        private const string SahraDress1Vrm = "Assets/_Project/Art/Characters/Sahra_VRoid/Sahra_Dress1.vrm";
+        private const string SahraDress2Vrm = "Assets/_Project/Art/Characters/Sahra_VRoid/Sahra_Dress2.vrm";
+        private const string NuraVrm = "Assets/_Project/Art/Characters/Nura_VRoid/Nura_VRoid.vrm";
+        private const string NuraPrefab = "Assets/_Project/Prefabs/Characters/P_Nura.prefab";
+        private const string NuraVRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Nura_VRoid.prefab";
+
+        /// <summary>
+        /// Ashes &gt; Characters &gt; Set Up VRoid Sahra And Nura (Palace): builds P_Sahra_VRoid with both dresses and
+        /// P_Nura_VRoid, swaps them into Palace, places the wardrobe in Sahra's room and logs the heights.
+        /// </summary>
+        [MenuItem("Ashes/Characters/Set Up VRoid Sahra And Nura (Palace)")]
+        public static void SetUpVRoidModels()
+        {
+            var log = new StringBuilder("[Ashes VRoid] Sahra and Nura\n");
+            var dress1 = AssetDatabase.LoadMainAssetAtPath(SahraDress1Vrm) as GameObject;
+            var dress2 = AssetDatabase.LoadMainAssetAtPath(SahraDress2Vrm) as GameObject;
+            var nura = AssetDatabase.LoadMainAssetAtPath(NuraVrm) as GameObject;
+            if (dress1 == null || nura == null)
+            {
+                Debug.LogError("[Ashes VRoid] The VRM files are missing or not imported yet (" + SahraDress1Vrm + ", " + NuraVrm + "). Let Unity finish importing, then run this again.");
+                return;
+            }
+
+            // Sahra: one model per dress; dress 1 shown first.
+            AnimatorController sahraAc = AssetDatabase.LoadAssetAtPath<AnimatorController>(AnimFolder + "/AC_Sahra.controller");
+            CopyPrefabOnce(SahraPrefab, VRoidPrefab);
+            GameObject root = PrefabUtility.LoadPrefabContents(VRoidPrefab);
+            try
+            {
+                foreach (string old in new[] { "Model", "Model_Dress2", "Body_Placeholder", "Facing_Placeholder" })
+                {
+                    Transform t = root.transform.Find(old);
+                    if (t != null) Object.DestroyImmediate(t.gameObject);
+                }
+                GameObject m1 = InstallVrm(root, dress1, "Model", sahraAc, log);
+                GameObject m2 = dress2 != null ? InstallVrm(root, dress2, "Model_Dress2", sahraAc, log) : null;
+                if (m2 != null) m2.SetActive(false);
+                Animator a1 = m1.GetComponent<Animator>();
+                var movement = root.GetComponent<PlayerMovement>();
+                if (movement != null) { var mso = new SerializedObject(movement); mso.FindProperty("_animator").objectReferenceValue = a1; mso.ApplyModifiedPropertiesWithoutUndo(); }
+                foreach (GameObject m in new[] { m1, m2 })
+                {
+                    if (m == null || movement == null) continue;
+                    if (!m.TryGetComponent(out FootPlacement feet)) feet = m.AddComponent<FootPlacement>();
+                    var fso = new SerializedObject(feet); fso.FindProperty("_movement").objectReferenceValue = movement; fso.ApplyModifiedPropertiesWithoutUndo();
+                }
+                if (!root.TryGetComponent(out CharacterTalkAnimation talk)) talk = root.AddComponent<CharacterTalkAnimation>();
+                var tso = new SerializedObject(talk); tso.FindProperty("_animator").objectReferenceValue = a1; tso.FindProperty("_npc").objectReferenceValue = null; tso.ApplyModifiedPropertiesWithoutUndo();
+                if (root.TryGetComponent(out StepSmoothing steps)) { var sso = new SerializedObject(steps); sso.FindProperty("_groundedModel").objectReferenceValue = m1.transform; sso.ApplyModifiedPropertiesWithoutUndo(); }
+                if (!root.TryGetComponent(out SahraOutfits outfits)) outfits = root.AddComponent<SahraOutfits>();
+                var oso = new SerializedObject(outfits);
+                SerializedProperty list = oso.FindProperty("_outfits");
+                list.arraySize = m2 != null ? 2 : 1;
+                list.GetArrayElementAtIndex(0).objectReferenceValue = m1;
+                if (m2 != null) list.GetArrayElementAtIndex(1).objectReferenceValue = m2;
+                oso.ApplyModifiedPropertiesWithoutUndo();
+                log.AppendLine("Sahra height " + Height(m1).ToString("0.00") + " m");
+                PrefabUtility.SaveAsPrefabAsset(root, VRoidPrefab);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+
+            // Nura: a copy of her Quaternius prefab with the VRM body, driven by the NPC animator.
+            AnimatorController npcAc = AssetDatabase.LoadAssetAtPath<AnimatorController>(AnimFolder + "/AC_NPC.controller");
+            CopyPrefabOnce(NuraPrefab, NuraVRoidPrefab);
+            GameObject nuraRoot = PrefabUtility.LoadPrefabContents(NuraVRoidPrefab);
+            try
+            {
+                foreach (Transform child in nuraRoot.transform)
+                    if (child.GetComponent<Animator>() != null || child.name == "Model") { Object.DestroyImmediate(child.gameObject); break; }
+                GameObject nm = InstallVrm(nuraRoot, nura, "Model", npcAc, log);
+                if (nuraRoot.TryGetComponent(out CharacterTalkAnimation ntalk))
+                {
+                    var nso = new SerializedObject(ntalk); nso.FindProperty("_animator").objectReferenceValue = nm.GetComponent<Animator>(); nso.ApplyModifiedPropertiesWithoutUndo();
+                }
+                log.AppendLine("Nura height " + Height(nm).ToString("0.00") + " m");
+                PrefabUtility.SaveAsPrefabAsset(nuraRoot, NuraVRoidPrefab);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(nuraRoot); }
+            AssetDatabase.SaveAssets();
+
+            // Palace: the player and Nura use the VRoid prefabs; the wardrobe goes next to Sahra's room spawn.
+            var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/Palace.unity", OpenSceneMode.Single);
+            SwapPlayer(VRoidPrefab);
+            foreach (TalkableNPC npc in Object.FindObjectsByType<TalkableNPC>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (npc.CharacterId != "Nura") continue;
+                GameObject instance = PrefabUtility.GetOutermostPrefabInstanceRoot(npc.gameObject);
+                if (instance == null) break;
+                PrefabUtility.ReplacePrefabAssetOfPrefabInstance(instance, AssetDatabase.LoadAssetAtPath<GameObject>(NuraVRoidPrefab),
+                    new PrefabReplacingSettings { objectMatchMode = ObjectMatchMode.ByHierarchy, prefabOverridesOptions = PrefabOverridesOptions.KeepAllPossibleOverrides }, InteractionMode.AutomatedAction);
+                log.AppendLine("Palace Nura → P_Nura_VRoid");
+                break;
+            }
+            GameObject oldWardrobe = GameObject.Find("P_Wardrobe");
+            if (oldWardrobe != null) Object.DestroyImmediate(oldWardrobe);
+            PlayerSpawnPoint room = PlayerSpawnPoint.For(1);
+            if (room != null)
+            {
+                Vector3 p = room.transform.position + room.transform.right * 2f;
+                if (NavMesh.SamplePosition(p, out NavMeshHit hit, 3f, NavMesh.AllAreas)) p = hit.position;
+                var wardrobe = new GameObject("P_Wardrobe");
+                wardrobe.transform.SetPositionAndRotation(p, Quaternion.LookRotation(-room.transform.right));
+                var box = wardrobe.AddComponent<BoxCollider>();
+                box.isTrigger = true; box.center = new Vector3(0f, 1f, 0f); box.size = new Vector3(1.4f, 2f, 1f);
+                wardrobe.AddComponent<Wardrobe>();
+            }
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log(log.ToString() + "Done. Quaternius fallback: Ashes > Debug > Use Base Sahra.");
+        }
+
+        private static GameObject InstallVrm(GameObject root, GameObject vrm, string name, AnimatorController ac, StringBuilder log)
+        {
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(vrm, root.transform);
+            model.name = name;
+            model.transform.localPosition = Vector3.zero;
+            model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); // VRMs look along -Z
+            model.transform.localScale = Vector3.one;
+            var animator = model.GetComponent<Animator>();
+            animator.runtimeAnimatorController = ac;
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            System.Type blink = System.Type.GetType("Ashes.Characters.VRoidBlink, Ashes.VRoid");
+            if (blink != null && model.GetComponent(blink) == null) model.AddComponent(blink);
+            System.Type skirtFix = System.Type.GetType("Ashes.Characters.VRoidSkirtFix, Ashes.VRoid");
+            if (skirtFix != null) log.AppendLine(name + " skirt: " + skirtFix.GetMethod("Apply").Invoke(null, new object[] { model, null }));
+            foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = false;
+            return model;
+        }
+
+        private static float Height(GameObject model)
+        {
+            var bounds = new Bounds(model.transform.position, Vector3.zero);
+            foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true)) bounds.Encapsulate(r.bounds);
+            return bounds.size.y;
+        }
+    }
+}

@@ -42,6 +42,9 @@ namespace Ashes.Core
         /// <summary>Day conversations already held (scene ids): talking again gives the repeat line, not a new scene.</summary>
         public List<string> SpentScenes = new List<string>();
 
+        /// <summary>Sahra's outfit (0 = the first dress), changed at the wardrobe in her room (Merve 25.11).</summary>
+        public int Outfit;
+
         /// <summary>A deep copy, so the checkpoint is not changed by play after it was taken.</summary>
         public AshesSaveData Clone()
         {
@@ -54,6 +57,7 @@ namespace Ashes.Core
                 StoryFlags = new List<string>(StoryFlags ?? new List<string>()),
                 PlayerLines = new Dictionary<int, string>(PlayerLines ?? new Dictionary<int, string>()),
                 Ch2HidingPlace = Ch2HidingPlace,
+                Outfit = Outfit,
                 SpentScenes = new List<string>(SpentScenes ?? new List<string>()),
             };
             if (Values != null)

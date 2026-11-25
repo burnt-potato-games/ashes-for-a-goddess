@@ -51,6 +51,9 @@ namespace Ashes.Player
             _controller = GetComponent<CharacterController>();
         }
 
+        /// <summary>The active body's animator (Sahra's outfits are separate models, Merve 25.11).</summary>
+        public void SetAnimator(Animator animator) => _animator = animator;
+
         /// <summary>Off during conversations, cutscenes, the dance and pause.</summary>
         public void SetGameplayInputEnabled(bool isEnabled)
         {
