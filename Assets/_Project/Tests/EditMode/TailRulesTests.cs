@@ -45,11 +45,12 @@ namespace Ashes.Tests
             Assert.AreEqual(DayPhase.KeyScene, flow.Phase);
             StringAssert.StartsWith("Follow Zafir", flow.GoalLine());
             StringAssert.Contains("knife", flow.Info.EndingLine);
-            var ch2 = new ChapterFlow();
-            ch2.StartChapter(4); // Chapters 2 and 3 have their own after-dance goals now
-            ch2.ForceNightfall();
-            ch2.CompleteNight();
-            Assert.AreEqual(ch2.Info.Question, ch2.GoalLine(), "chapters without a tail keep the question");
+            // A chapter built here without an after-dance goal (real chapters gain theirs over time).
+            var plain = new ChapterFlow(new System.Collections.Generic.List<ChapterInfo> { new ChapterInfo { Number = 1, Question = "Why?", KeySceneId = "K" } });
+            plain.StartChapter(1);
+            plain.ForceNightfall();
+            plain.CompleteNight();
+            Assert.AreEqual("Why?", plain.GoalLine(), "chapters without an after-dance goal keep the question");
         }
     }
 }
