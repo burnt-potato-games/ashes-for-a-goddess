@@ -17,6 +17,8 @@ namespace Ashes.Gameplay
         [Tooltip("Story flag set when the visit's talk is over (Chapter 4: anklet_on).")]
         [SerializeField] private string _flagAfter = "anklet_on";
         [SerializeField, Min(0.5f)] private float _walkSpeed = 1.6f;
+        [Tooltip("Walking home after the talk (brisk: he has errands).")]
+        [SerializeField, Min(0.5f)] private float _leaveSpeed = 2.8f;
 
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
         private GameManager _game;
@@ -58,7 +60,9 @@ namespace Ashes.Gameplay
             _homeRotation = _visitor.transform.rotation;
             Transform spot = _spot != null ? _spot : transform;
             if (_walk != null) StopCoroutine(_walk);
-            _walk = StartCoroutine(Walk(spot.position, spot.rotation));
+            _walk = null;
+            // Merve 25.11: he is already at the door when the chapter starts (no long walk in).
+            _visitor.transform.SetPositionAndRotation(spot.position, spot.rotation);
         }
 
         private void OnIntroCompleted(ChapterInfo info)
@@ -66,10 +70,10 @@ namespace Ashes.Gameplay
             if (_visitor == null || info.Number != _chapter) return;
             if (!string.IsNullOrEmpty(_flagAfter)) _game.SetFlag(_flagAfter);
             if (_walk != null) StopCoroutine(_walk);
-            _walk = StartCoroutine(Walk(_home, _homeRotation));
+            _walk = StartCoroutine(Walk(_home, _homeRotation, _leaveSpeed));
         }
 
-        private IEnumerator Walk(Vector3 to, Quaternion endRotation)
+        private IEnumerator Walk(Vector3 to, Quaternion endRotation, float speed)
         {
             Transform t = _visitor.transform;
             Animator animator = _visitor.GetComponentInChildren<Animator>();
@@ -82,8 +86,8 @@ namespace Ashes.Gameplay
                     Vector3 step = path[i] - t.position;
                     Vector3 flat = new Vector3(step.x, 0f, step.z);
                     if (flat.sqrMagnitude > 0.0001f) t.rotation = Quaternion.Slerp(t.rotation, Quaternion.LookRotation(flat), 10f * Time.deltaTime);
-                    t.position = Vector3.MoveTowards(t.position, path[i], _walkSpeed * Time.deltaTime);
-                    SetSpeed(animator, _walkSpeed);
+                    t.position = Vector3.MoveTowards(t.position, path[i], speed * Time.deltaTime);
+                    SetSpeed(animator, speed);
                     yield return null;
                 }
             }
