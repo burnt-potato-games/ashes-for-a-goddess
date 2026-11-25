@@ -19,13 +19,14 @@ namespace Ashes.EditorTools
         private const string NuraPrefab = "Assets/_Project/Prefabs/Characters/P_Nura.prefab";
         private const string NuraVRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Nura_VRoid.prefab";
 
-        private struct NpcModel { public string Id, Vrm, BasePrefab, VRoidPrefab; }
+        private struct NpcModel { public string Id, Vrm, BasePrefab, VRoidPrefab, LegsHiddenMesh; }
 
         // The NPCs with a VRoid body; the Quaternius prefab stays as the fallback.
         private static readonly NpcModel[] NpcModels =
         {
             new NpcModel { Id = "Nura", Vrm = NuraVrm, BasePrefab = NuraPrefab, VRoidPrefab = NuraVRoidPrefab },
-            new NpcModel { Id = "Aisha", Vrm = "Assets/_Project/Art/Characters/Aisha_VRoid/Aisha_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Aisha.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Aisha_VRoid.prefab" },
+            new NpcModel { Id = "Aisha", Vrm = "Assets/_Project/Art/Characters/Aisha_VRoid/Aisha_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Aisha.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Aisha_VRoid.prefab",
+                            LegsHiddenMesh = "Assets/_Project/Art/Characters/Aisha_VRoid/Aisha_LegsHidden.asset" }, // long dress, same fix as Sahra's
             new NpcModel { Id = "Idris", Vrm = "Assets/_Project/Art/Characters/Idris_VRoid/Idris_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Idris.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Idris_VRoid.prefab" },
         };
 
@@ -39,7 +40,9 @@ namespace Ashes.EditorTools
             {
                 foreach (Transform child in root.transform)
                     if (child.GetComponent<Animator>() != null || child.name == "Model") { Object.DestroyImmediate(child.gameObject); break; }
-                GameObject model = InstallVrm(root, vrm, "Model", ac, log);
+                bool longDress = !string.IsNullOrEmpty(npc.LegsHiddenMesh);
+                GameObject model = InstallVrm(root, vrm, "Model", ac, log, longDress);
+                if (longDress) log.AppendLine(npc.Id + ": " + HideLegsUnderSkirt(model, npc.LegsHiddenMesh));
                 if (root.TryGetComponent(out CharacterTalkAnimation talk))
                 {
                     var so = new SerializedObject(talk); so.FindProperty("_animator").objectReferenceValue = model.GetComponent<Animator>(); so.ApplyModifiedPropertiesWithoutUndo();
