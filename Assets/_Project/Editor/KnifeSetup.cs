@@ -22,7 +22,8 @@ namespace Ashes.EditorTools
                 if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
                 scene = EditorSceneManager.OpenScene(PalacePath);
             }
-            ZafirTail tail = Object.FindFirstObjectByType<ZafirTail>();
+            GameObject tailGo = GameObject.Find("ZafirTail");
+            ZafirTail tail = tailGo != null ? tailGo.GetComponent<ZafirTail>() : null;
             Transform practice = tail != null ? tail.transform.Find("Zafir_Practice") : null;
             if (practice == null) { Debug.LogError("[Ashes Knife] Run Ashes > Level > Add Zafir Schedule first (the practice room spot)."); return; }
 
