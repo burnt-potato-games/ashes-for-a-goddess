@@ -20,8 +20,9 @@ namespace Ashes.Gameplay
         {
             GameManager game = GameManager.Instance;
             if (!isActiveAndEnabled || game == null || !game.Flow.IsRunning || ConversationController.AnyOpen) return false;
-            return game.Flow.Chapter == KnifeRules.Chapter && game.Flow.Phase == DayPhase.Day
-                   && !game.HasFlag(KnifeRules.SearchFlag) && string.IsNullOrEmpty(game.State.Ch2HidingPlace);
+            // Merve 25.11: only once Nura has told Sahra about the search (the chapter intro is done).
+            return KnifeRules.CanHide(game.Flow.Chapter, game.Flow.Phase == DayPhase.Day, game.HasFlag(game.Flow.Info.IntroFlag),
+                                      game.HasFlag(KnifeRules.SearchFlag), !string.IsNullOrEmpty(game.State.Ch2HidingPlace));
         }
 
         public void Interact(GameObject interactor)

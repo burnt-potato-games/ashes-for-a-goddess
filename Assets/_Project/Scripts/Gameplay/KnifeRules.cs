@@ -12,6 +12,12 @@ namespace Ashes.Gameplay
         /// <summary>The afternoon bell rings once Sahra has 2 of the chapter's clues (she still needs a 3rd for nightfall).</summary>
         public const int CluesBeforeSearch = 2;
 
+        /// <summary>Hiding is possible in Chapter 2 by day, after Nura's news about the search, before the search, once.</summary>
+        public static bool CanHide(int chapter, bool isDay, bool nuraToldSearch, bool searchDone, bool alreadyHidden)
+        {
+            return chapter == Chapter && isDay && nuraToldSearch && !searchDone && !alreadyHidden;
+        }
+
         public static bool SearchDue(int cluesFound, bool searchDone) => !searchDone && cluesFound >= CluesBeforeSearch;
 
         public static HidingRank Parse(string place)
