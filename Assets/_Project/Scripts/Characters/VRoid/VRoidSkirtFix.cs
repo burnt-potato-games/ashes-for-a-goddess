@@ -30,8 +30,10 @@ namespace Ashes.Characters
             public float MinJointRadius = 0.035f;
             /// <summary>False for the long dress: its legs are cut under the skirt, and the leg colliders threw the cloth up when she runs.</summary>
             public bool SkirtCollidesWithLegs = true;
-            public float HairStiffnessScale = 0.25f;
-            public float HairDragScale = 0.4f;
+            public float HairStiffnessScale = 0.6f;
+            public float HairDragScale = 0.75f;
+            /// <summary>The model ships with no gravity on the hair; a little pull down keeps the longer ver5 strands from flying over her head when she runs.</summary>
+            public float HairMinGravity = 0.2f;
         }
 
         /// <summary>Text report of the springs: name, joints, colliders and the first joint's values.</summary>
@@ -148,7 +150,8 @@ namespace Ashes.Characters
                         float nearHead = index++ < 2 ? 0.6f : 1f;
                         j.m_stiffnessForce = marker.Stiffness * settings.HairStiffnessScale * nearHead;
                         j.m_dragForce = marker.Drag * settings.HairDragScale;
-                        j.m_gravityPower = marker.Gravity;
+                        j.m_gravityPower = Mathf.Max(marker.Gravity, settings.HairMinGravity);
+                        j.m_gravityDir = Vector3.down;
                     }
                     continue;
                 }
