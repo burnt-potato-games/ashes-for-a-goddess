@@ -66,21 +66,35 @@ namespace Ashes.Gameplay
 
         private void OnDanceFinished(DanceOutcome outcome) => _graceUntil = Time.time + _graceSeconds;
 
-        public string GetInteractPrompt() => "Dance";
+        public const string AudienceFirstHint = "First, an audience with the King";
+
+        public string GetInteractPrompt() => AudienceFirst(GameManager.Instance) ? AudienceFirstHint : "Dance";
+
+        // Merve 25.11: at nightfall in Chapter 3 the floor showed nothing; it now says the audience comes first.
+        private bool AudienceFirst(GameManager game)
+        {
+            return game != null && game.Flow.IsRunning && game.Flow.Phase == DayPhase.Night
+                   && !ConversationController.NightDanceOpen(game.Flow.Info, game.HasFlag(ConversationController.NightSceneFlag(game.Flow.Chapter)));
+        }
 
         public bool CanInteract(GameObject interactor)
         {
             GameManager game = GameManager.Instance;
             if (!isActiveAndEnabled || _dance == null || DanceMinigame.Dancing || ConversationController.AnyOpen) return false;
             if (game == null || !game.Flow.IsRunning) return true;
+            if (AudienceFirst(game)) return true; // shows the hint
             int chapter = game.Flow.Chapter;
-            return game.Flow.Phase == DayPhase.Night && ServesChapter(chapter)
-                   && ConversationController.NightDanceOpen(game.Flow.Info, game.HasFlag(ConversationController.NightSceneFlag(chapter)));
+            return game.Flow.Phase == DayPhase.Night && ServesChapter(chapter);
         }
 
         public void Interact(GameObject interactor)
         {
             if (!CanInteract(interactor)) return;
+            if (AudienceFirst(GameManager.Instance))
+            {
+                Ashes.UI.ToastView.Show("The king holds audience at the throne. Speak with him first.");
+                return;
+            }
             _dance.Begin(interactor != null ? interactor.GetComponentInParent<PlayerMovement>() : null);
         }
 
