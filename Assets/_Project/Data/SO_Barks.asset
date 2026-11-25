@@ -22,3 +22,11 @@ MonoBehaviour:
       steel.'
     - 'Guard: Not a word to the captain. Not until we''re sure.'
     ClueId: ch1_guards_blade
+  - Id: ch2_guards_searchhour
+    Speaker: Guards by the Guard Post
+    Chapter: 2
+    Lines:
+    - 'Guard: Afternoon bell, then the dancers'' rooms. Every chest, every tile.'
+    - 'Second guard: The captain says the order came from upstairs.'
+    - 'Guard: Then we''d better find something.'
+    ClueId: ch2_guards_search_hour

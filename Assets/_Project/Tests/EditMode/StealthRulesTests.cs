@@ -79,6 +79,15 @@ namespace Ashes.Tests
         }
 
         [Test]
+        public void ChapterGuards_OnDutyOnlyInTheirChapter_UntilTheirFlag()
+        {
+            Assert.IsTrue(StealthRules.OnDuty(0, 4, false), "every chapter");
+            Assert.IsTrue(StealthRules.OnDuty(2, 2, false));
+            Assert.IsFalse(StealthRules.OnDuty(2, 1, false));
+            Assert.IsFalse(StealthRules.OnDuty(2, 2, true), "the search is over");
+        }
+
+        [Test]
         public void WithinRadius_IgnoresHeight()
         {
             Assert.IsTrue(StealthRules.WithinRadius(Vector3.zero, new Vector3(10f, 5f, 0f), 14f));

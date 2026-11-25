@@ -3,6 +3,11 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 25.11.2026 (Chapter 2 complete; merged)
+- **Playtest fixes:** hiding only after Nura's news; no search before it; the search shown (sweep text, Zafir searched, "Check where you hid the knife" → empty → goal to the rehearsal; never hidden → sash empty); side characters know Sahra is the new dancer from the Lantern House; suggestions stay about the talk.
+- **Added:** chapter guards (`GuardAI` only-chapter and off-duty flag): the Chapter 2 extra guard at the Dancers' Quarters door until the search (placed by `Add Chapter 2 Knife Hiding Places`). Night: dance 2 → rehearsal in the practice room → Zafir's line by hiding place → ending → Chapter 3 card.
+- **Open:** Tariq's small favor is only in his prompt (no item); the search has no guards walking through yet.
+
 ## 25.11.2026 (Phase 13 start: Chapter 2; branch `feature/merve-chapter2`)
 - **Done:** per-chapter conversations (`ConversationController.PickScene`: the chapter's key scene if it is the character's, else their first scene of the chapter; none = a short line). Chapter 2 data from level-design §5 (written by Claude; the Master Lore doc could not be read here, Merve checks it): `Ch2_NuraDay` (intro: the duet, the search), Idris, Omar, Aisha, Tariq, Ilyas day scenes, `Ch2_ZafirRehearsal` (11 turns, beats `sahra_asks_why`, `one_true_thing`), 6 clues, the Guard Post eavesdrop `ch2_guards_searchhour`; Chapter 2 intro, after-dance goal and ending lines. Dance reward clue and length per chapter (30 s + 3 s per night). Do 1: `KnifeHidingPlace` (costume chest = obvious, loose tile = fair, brazier screen = best), `KnifeSearch` (afternoon bell at the 2nd clue: the knife is gone wherever it was, Zafir searched and clean; at the end Zafir's line by hiding place). Menus `Ashes > Level > Copy Chapter 1 Spots To Chapter 2 (Palace)` and `Ashes > Level > Add Chapter 2 Knife Hiding Places (Palace)`.
 - **Checked:** compiles (0 errors). New `ChapterScenesTests` (2), `KnifeRulesTests` (3); not run yet.
