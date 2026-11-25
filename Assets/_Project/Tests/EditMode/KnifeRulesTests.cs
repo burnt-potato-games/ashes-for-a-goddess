@@ -44,6 +44,16 @@ namespace Ashes.Tests
         }
 
         [Test]
+        public void Suggestions_AskingAboutTheNewDancer_AreDropped()
+        {
+            Assert.IsTrue(Ashes.Dialogue.ResponseValidator.AsksAboutHerself("Who is the new dancer really?"));
+            Assert.IsTrue(Ashes.Dialogue.ResponseValidator.AsksAboutHerself("The new dancer from the Lantern House?"));
+            Assert.IsTrue(Ashes.Dialogue.ResponseValidator.AsksAboutHerself("What about the Lantern House girl?"));
+            Assert.IsFalse(Ashes.Dialogue.ResponseValidator.AsksAboutHerself("Has anyone been asking about me?"));
+            Assert.IsFalse(Ashes.Dialogue.ResponseValidator.AsksAboutHerself("What dances does the king love?"));
+        }
+
+        [Test]
         public void HidingPlace_ParsesFromTheSave()
         {
             Assert.AreEqual(HidingRank.Best, KnifeRules.Parse("Best"));

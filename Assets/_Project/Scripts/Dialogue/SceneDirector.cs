@@ -668,7 +668,7 @@ namespace Ashes.Dialogue
             {
                 _streamedSuggestions = _stream.Suggestions.Count;
                 List<string> early = _stream.Suggestions
-                    .Where(t => t.Length > 0 && !ResponseValidator.LooksLikeDescription(t))
+                    .Where(t => t.Length > 0 && !ResponseValidator.LooksLikeDescription(t) && !ResponseValidator.AsksAboutHerself(t))
                     .Take(3)
                     .ToList();
                 SuggestionsStreaming?.Invoke(early);
