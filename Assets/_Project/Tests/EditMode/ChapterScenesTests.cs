@@ -30,6 +30,20 @@ namespace Ashes.Tests
         }
 
         [Test]
+        public void Chapter3_AudienceBeforeTheDance_PrivateFloorOnlyInChapters3And6()
+        {
+            ChapterInfo ch3 = ChapterDefaults.All().First(c => c.Number == 3);
+            Assert.AreEqual("Ch3_VashirAudience", ch3.NightSceneId);
+            Assert.IsFalse(Ashes.Gameplay.ConversationController.NightDanceOpen(ch3, false), "the audience comes first");
+            Assert.IsTrue(Ashes.Gameplay.ConversationController.NightDanceOpen(ch3, true));
+            Assert.IsTrue(Ashes.Gameplay.ConversationController.NightDanceOpen(ChapterDefaults.All().First(c => c.Number == 2), false), "no audience in Chapter 2");
+            Assert.IsFalse(DanceRules.StageServes(0, new[] { 3, 6 }, 3), "Throne Hall floor");
+            Assert.IsTrue(DanceRules.StageServes(0, new[] { 3, 6 }, 2));
+            Assert.IsTrue(DanceRules.StageServes(3, null, 3), "King's Chamber floor");
+            Assert.IsFalse(DanceRules.StageServes(3, null, 4));
+        }
+
+        [Test]
         public void ProjectData_Chapter2_HasDayScenes_TheKeyScene_AndSixClues()
         {
             string folder = Path.Combine(Application.dataPath, "_Project/Data/CSV");
@@ -44,6 +58,9 @@ namespace Ashes.Tests
                 Assert.IsNotNull(Ashes.Gameplay.ConversationController.PickScene(scenes, who, 2, ch2.KeySceneId, ""), who);
             Assert.AreEqual(6, clues.Count(c => c.Chapter == 2));
             Assert.AreEqual(1, clues.Count(c => c.Chapter == 2 && c.Source == ClueSource.DanceReward));
+            Assert.AreEqual(6, clues.Count(c => c.Chapter == 3));
+            Assert.IsTrue(scenes.Any(s => s.Id == "Ch3_VashirAudience" && s.Beats.Count == 2));
+            Assert.IsTrue(scenes.Any(s => s.Id == "Ch3_ZafirFountain" && s.Beats.Count == 2));
         }
     }
 }

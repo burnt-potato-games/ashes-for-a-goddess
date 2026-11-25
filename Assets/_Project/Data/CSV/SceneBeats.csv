@@ -3,3 +3,7 @@ Ch1_ZafirKeyScene,sahra_confronts_blade,"Sahra asks why a dancer carries this kn
 Ch1_ZafirKeyScene,uneasy_truce,"Both agree to keep quiet about each other. Only after sahra_confronts_blade, from turn 4.",yes,4,0
 Ch2_ZafirRehearsal,sahra_asks_why,Sahra asks why Zafir took the knife or protected her from the search. Any turn.,yes,0,0
 Ch2_ZafirRehearsal,one_true_thing,"Zafir tells Sahra one true thing about himself. Only after sahra_asks_why, from turn 5.",yes,5,0
+Ch3_VashirAudience,faith_shown,"Sahra shows her faith in the goddess, in her own words. Any turn.",yes,0,0
+Ch3_VashirAudience,invitation_given,"Vashir invites Sahra to dance for him alone in his chamber tonight. Only after faith_shown, from turn 3.",yes,3,0
+Ch3_ZafirFountain,jealousy_shows,"Zafir's jealousy shows for a moment, before he hides it. Any turn.",no,0,0
+Ch3_ZafirFountain,joke_covers_it,Zafir covers what he feels with a joke. From turn 4.,yes,4,0

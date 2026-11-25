@@ -108,7 +108,16 @@ namespace Ashes.Gameplay
 
             GameManager game = GameManager.Instance;
             // Merve 24.11: at night the side characters don't talk; they send Sahra to the Throne Hall (or to bed later on).
-            string nightLine = game != null && game.Flow.IsRunning ? NightRefusal(game.Flow.Phase, IsKeyScene(game, scene), scene) : null;
+            // Chapter 3: Vashir's audience is the night's own scene; it opens at nightfall, not by day.
+            bool nightScene = IsNightScene(game, scene);
+            if (nightScene && game.Flow.Phase == DayPhase.Day)
+            {
+                ToastView.Show(npc.DisplayName + " will hold audience at nightfall.");
+                npc.EndScene();
+                return;
+            }
+            string nightLine = game != null && game.Flow.IsRunning
+                ? NightRefusal(game.Flow.Phase, IsKeyScene(game, scene) || (nightScene && game.Flow.Phase == DayPhase.Night), scene) : null;
             if (nightLine != null)
             {
                 Debug.Log("[Ashes Talk] " + npc.DisplayName + " (night): " + nightLine);
@@ -160,6 +169,7 @@ namespace Ashes.Gameplay
                           ", beats " + string.Join(", ", director.BeatsMet) + ", values " + ValuesText(brain));
                 GameManager gm = GameManager.Instance;
                 if (gm != null && ShouldLockScene(outcome, director.TurnsUsed, IsKeyScene(gm, scene))) gm.MarkSceneSpent(scene.Id);
+                if (gm != null && IsNightScene(gm, scene) && director.TurnsUsed > 0) FinishNightScene(gm, brain);
                 SceneFinished?.Invoke(scene.Id, outcome);
             };
             director.StateChanged += state => Debug.Log("[Ashes Talk] Director: " + state);
@@ -222,6 +232,35 @@ namespace Ashes.Gameplay
         public static bool HasNewClueFor(string characterId, int chapter, IEnumerable<ClueData> clues, ICollection<string> foundClueIds)
         {
             return PromptBuilder.AvailableTalkClues(characterId, chapter, clues, foundClueIds).Any(c => !string.IsNullOrWhiteSpace(c.Topic));
+        }
+
+        private static bool IsNightScene(GameManager game, SceneCard scene)
+        {
+            return game != null && game.Flow.IsRunning && scene != null && !string.IsNullOrEmpty(game.Flow.Info.NightSceneId)
+                   && string.Equals(scene.Id, game.Flow.Info.NightSceneId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Favor needed for Vashir's own invitation at the audience (level-design §6); below it Nura brings it later.</summary>
+        public const int InvitationFavor = 60;
+
+        public const string LateInvitationLine = "Later, Nura finds you. \"The king will see you dance in his chamber after all. Don't make me regret it.\"";
+
+        /// <summary>True when the night's dance may begin: chapters with a night scene (Vashir's audience) need it done first.</summary>
+        public static bool NightDanceOpen(ChapterInfo info, bool nightSceneDone) => info == null || string.IsNullOrEmpty(info.NightSceneId) || nightSceneDone;
+
+        /// <summary>Flag set when the chapter's night scene is over.</summary>
+        public static string NightSceneFlag(int chapter) => "night_scene_done_ch" + chapter;
+
+        // Vashir's audience ended: his favor is saved; the invitation comes from him (Favor 60) or later through Nura.
+        private static void FinishNightScene(GameManager game, NPCBrain brain)
+        {
+            int favor = brain != null && brain.Has(NPCBrain.Favor) ? brain.Get(NPCBrain.Favor) : 0;
+            int saved = game.State.Values.TryGetValue("Vashir", out Dictionary<string, int> v) && v.TryGetValue("favor", out int f) ? f : 0;
+            game.AddValue("Vashir", "favor", favor - saved);
+            game.SetFlag(NightSceneFlag(game.Flow.Chapter));
+            if (favor < InvitationFavor) ToastView.Show(LateInvitationLine);
+            if (DayNightManager.Instance != null) DayNightManager.Instance.SetGoalOverride("Dance for the king in his chamber.");
+            Debug.Log("[Ashes Talk] Audience over: Vashir favor " + favor + (favor >= InvitationFavor ? " (invited)" : " (late invitation through Nura)"));
         }
 
         private static bool IsKeyScene(GameManager game, SceneCard scene)
@@ -311,6 +350,7 @@ namespace Ashes.Gameplay
             GameManager game = GameManager.Instance;
             // Chapter 1 Do 2: while Sahra tails Zafir to the fountain he can't be talked to; the knife comes first.
             string sceneId = _current != null ? _current.SceneIdFor(npc) : npc != null ? npc.SceneId : "";
+            if (npc != null && npc.SilentWithoutScene && string.IsNullOrEmpty(sceneId)) return false;
             if (ZafirTail.Active && npc != null && game != null && game.Flow.IsRunning
                 && string.Equals(sceneId, game.Flow.Info.KeySceneId, StringComparison.OrdinalIgnoreCase)) return false;
             bool introPending = game != null && game.IntroPending;

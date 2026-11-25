@@ -47,6 +47,9 @@ namespace Ashes.Core
         /// <summary>The short moment shown when the intro ends, before the question appears (camera and sound come with the cutscenes).</summary>
         public string IntroMoment = "";
 
+        /// <summary>A conversation held at nightfall before the dance (Chapter 3: Vashir's audience); empty = none.</summary>
+        public string NightSceneId = "";
+
         /// <summary>Goal line after the dance (Chapter 1: tail Zafir and take his knife); empty = the chapter question.</summary>
         public string KeySceneGoal = "";
 
@@ -103,7 +106,13 @@ namespace Ashes.Core
                     KeySceneGoal = "The court sleeps. Rehearse with Zafir in the practice room.",
                     EndingLine = "Alone in the practice room, the knife back in your hand, you watch the lanterns go out one by one.",
                 },
-                new ChapterInfo { Number = 3, Title = "The Private Dance", Question = "How does a dancer get a private audience with the king?", NightGoal = "Dance for the king", KeySceneId = "Ch3_ZafirFountain", Moon = "dark" },
+                new ChapterInfo
+                {
+                    Number = 3, Title = "The Private Dance", Question = "How does a dancer get a private audience with the king?", NightGoal = "Dance for the king", KeySceneId = "Ch3_ZafirFountain", Moon = "dark",
+                    NightSceneId = "Ch3_VashirAudience",
+                    KeySceneGoal = "Late night. Zafir is waiting by the fountain.",
+                    EndingLine = "You walk back through the dark garden, past the fountain where Zafir stood.",
+                },
                 new ChapterInfo { Number = 4, Title = "The King's Favor", Question = "Who is Zafir writing to?", KeySceneId = "Ch4_ZafirKnife", Moon = "waxing half" },
                 new ChapterInfo { Number = 5, Title = "Rooftop of Smoke", Question = "Who is watching me?", KeySceneId = "Ch5_ZafirRooftop", Moon = "almost full" },
                 new ChapterInfo { Number = 6, Title = "The Trap", Question = "Is everything ready?", NightGoal = "Dance for the king", KeySceneId = "Ch6_VashirTrap", RequiredClues = 0, Moon = "full" },

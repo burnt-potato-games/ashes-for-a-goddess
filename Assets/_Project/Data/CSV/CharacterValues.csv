@@ -1,5 +1,5 @@
 Character,Name,Start,MaxIncrease,MaxDecrease,Unlocks,HintUp,HintDown
 Zafir,trust,20,8,8,30:one_true_thing|50:admits_hunting_vashir|60:his_village,"Zafir's shoulders loosen, just a little.","Zafir's smile stays, but his eyes go flat."
 Zafir,affection,10,8,8,40:jealousy_shows|60:rooftop_confession,Zafir looks at you a moment too long.,"Zafir turns half away, toward the fountain."
-Vashir,favor,30,6,6,,"Vashir nods slowly, pleased.",Vashir's smile does not reach his eyes.
+Vashir,favor,30,6,6,60:invitation_given,"Vashir nods slowly, pleased.",Vashir's smile does not reach his eyes.
 Vashir,suspicion,10,10,5,,Vashir's gaze rests on you a breath too long.,"Vashir looks away, toward the flame."
