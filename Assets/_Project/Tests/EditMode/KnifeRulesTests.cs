@@ -15,6 +15,17 @@ namespace Ashes.Tests
         }
 
         [Test]
+        public void Hiding_OnlyAfterNurasNews_BeforeTheSearch_Once()
+        {
+            Assert.IsFalse(KnifeRules.CanHide(2, true, false, false, false), "before talking to Nura");
+            Assert.IsTrue(KnifeRules.CanHide(2, true, true, false, false));
+            Assert.IsFalse(KnifeRules.CanHide(2, true, true, true, false), "after the search");
+            Assert.IsFalse(KnifeRules.CanHide(2, true, true, false, true), "already hidden");
+            Assert.IsFalse(KnifeRules.CanHide(1, true, true, false, false), "only Chapter 2");
+            Assert.IsFalse(KnifeRules.CanHide(2, false, true, false, false), "only by day");
+        }
+
+        [Test]
         public void HidingPlace_ParsesFromTheSave()
         {
             Assert.AreEqual(HidingRank.Best, KnifeRules.Parse("Best"));
