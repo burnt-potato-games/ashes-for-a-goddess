@@ -38,3 +38,11 @@ MonoBehaviour:
     - 'Second guard: Always the same. He sends us away when they come to him alone.'
     - 'Guard: Fine by me. That room gives me chills.'
     ClueId: ch3_guards_sent_away
+  - Id: ch4_guards_houses
+    Speaker: Guards by the Guard Post
+    Chapter: 4
+    Lines:
+    - 'Guard: Three houses now. Their best dancer, gone before the festival.'
+    - 'Second guard: And nobody asks where. Not even the captain.'
+    - 'Guard: Keep your voice down. The walls listen.'
+    ClueId: ch4_guards_dance_houses
