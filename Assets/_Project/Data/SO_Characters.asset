@@ -373,7 +373,9 @@ MonoBehaviour:
       Start: 30
       MaxIncrease: 6
       MaxDecrease: 6
-      Unlocks: []
+      Unlocks:
+      - At: 60
+        Id: invitation_given
       HintUp: Vashir nods slowly, pleased.
       HintDown: Vashir's smile does not reach his eyes.
     - Name: suspicion

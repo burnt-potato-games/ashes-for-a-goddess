@@ -30,3 +30,11 @@ MonoBehaviour:
     - 'Second guard: The captain says the order came from upstairs.'
     - 'Guard: Then we''d better find something.'
     ClueId: ch2_guards_search_hour
+  - Id: ch3_guards_chamber
+    Speaker: Guards at the lattice screen
+    Chapter: 3
+    Lines:
+    - 'Guard: If he picks a dancer tonight, we''re off the chamber door.'
+    - 'Second guard: Always the same. He sends us away when they come to him alone.'
+    - 'Guard: Fine by me. That room gives me chills.'
+    ClueId: ch3_guards_sent_away

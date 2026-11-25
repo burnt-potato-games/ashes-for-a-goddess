@@ -3,6 +3,11 @@
 > Newest entry on top. Write one entry at the end of every work session.
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 
+## 25.11.2026 (Chapter 3; branch `feature/merve-chapter3`)
+- **Done:** Chapter 3 data (day scenes, `Ch3_VashirAudience` 7 turns, `Ch3_ZafirFountain` 11 turns, 6 clues, lattice eavesdrop; Vashir favor unlock 60). Night scene: Vashir's audience at nightfall ("Seek an audience with the King in the Throne Hall."), the dance only after it (the floor says "First, an audience with the King"); Favor 60 = his invitation, below it Nura brings it; the private dance on the King's Chamber floor (the Throne Hall floor skips Chapters 3 and 6). Do 1: `DoorScout` at the King's Chamber door (Zafir's scripted save: guards ignore Sahra for 6 s, `ch3_door_scouted`), a Chapter 3 door guard. Do 2: `DuskBell` at the 2nd clue sends Ilyas back to the temple. Menu `Ashes > Level > Set Up Chapter 3 (Palace)`.
+- **Playtest fixes:** suggestions never ask about "the new dancer"; to Vashir the clue choices say "you / my King" and third-person "the king" lines are dropped; replies are never swapped after they were shown (the stream ends at the complete JSON; a timed-out reply keeps its shown part); a log line for each validator rejection.
+- **Checked:** compiles (0 errors); tests `Chapter3RulesTests`, `PartialReplyTests` and more; Merve runs them.
+
 ## 25.11.2026 (Chapter 2 complete; merged)
 - **Playtest fixes:** hiding only after Nura's news; no search before it; the search shown (sweep text, Zafir searched, "Check where you hid the knife" → empty → goal to the rehearsal; never hidden → sash empty); side characters know Sahra is the new dancer from the Lantern House; suggestions stay about the talk.
 - **Added:** chapter guards (`GuardAI` only-chapter and off-duty flag): the Chapter 2 extra guard at the Dancers' Quarters door until the search (placed by `Add Chapter 2 Knife Hiding Places`). Night: dance 2 → rehearsal in the practice room → Zafir's line by hiding place → ending → Chapter 3 card.
