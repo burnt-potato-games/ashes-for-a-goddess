@@ -142,7 +142,7 @@ namespace Ashes.EditorTools
             System.Type blink = System.Type.GetType("Ashes.Characters.VRoidBlink, Ashes.VRoid");
             if (blink != null && model.GetComponent(blink) == null) model.AddComponent(blink);
             System.Type skirtFix = System.Type.GetType("Ashes.Characters.VRoidSkirtFix, Ashes.VRoid");
-            // The long dress (dress 1): the skirt follows the legs instead of free springs.
+            // Merve 25.11 'add back skirt animation, we cut the legs anyway': both dresses keep their skirt springs.
             if (skirtFix != null) log.AppendLine(name + " skirt: " + (longDress ? skirtFix.GetMethod("ApplyLong").Invoke(null, new object[] { model }) : skirtFix.GetMethod("Apply").Invoke(null, new object[] { model, null })));
             foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = false;
             return model;
@@ -183,8 +183,12 @@ namespace Ashes.EditorTools
                 if (legIndex.Count == 0 || kneeI < 0 || footI < 0) continue;
                 kneeY = mesh.bindposes[kneeI].inverse.MultiplyPoint3x4(Vector3.zero).y;
                 ankleY = mesh.bindposes[footI].inverse.MultiplyPoint3x4(Vector3.zero).y;
-                // Merve 25.11 'still shows up': cut down to just above the ankle (the hem of the long dress), not mid-calf.
-                float cutY = ankleY + (kneeY - ankleY) * 0.12f; // just above the shoe top
+                // Merve 25.11 'her legs look missing now': cut only where the skirt covers them, from the hem (rest pose) + 5 cm up,
+                // so the lower shins and ankles under the hem stay.
+                float hemY = HemHeight(model);
+                // The rest-pose hem sits at the ankles, but a low camera sees up into the wide skirt, so the lower shin stays too.
+                float cutY = Mathf.Clamp(Mathf.Max(hemY + HemMargin, ankleY + (kneeY - ankleY) * ShinKept), ankleY, kneeY);
+                report.Append(" hem " + hemY.ToString("0.000") + " cut " + cutY.ToString("0.000") + " (ankle " + ankleY.ToString("0.000") + ", knee " + kneeY.ToString("0.000") + ")");
 
                 Vector3[] vertices = mesh.vertices;
                 BoneWeight[] weights = mesh.boneWeights;
@@ -229,7 +233,30 @@ namespace Ashes.EditorTools
                 removedTotal += removed;
                 report.Append(" [" + smr.name + perPart + "]");
             }
-            return "legs hidden under the long dress: " + removedTotal + " triangles (hips to just above the ankles)" + report;
+            return "legs hidden under the long dress: " + removedTotal + " triangles (only where the skirt covers them)" + report;
+        }
+
+        public const float HemMargin = 0.05f;
+        public const float ShinKept = 0.4f;
+
+        /// <summary>The lowest point of the dress cloth (every part that is not skin, legwear, face or hair) in the rest pose.</summary>
+        public static float HemHeight(GameObject model)
+        {
+            float hem = float.MaxValue;
+            foreach (SkinnedMeshRenderer smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                Mesh mesh = smr.sharedMesh;
+                if (mesh == null) continue;
+                Vector3[] v = mesh.vertices;
+                Material[] materials = smr.sharedMaterials;
+                for (int sub = 0; sub < mesh.subMeshCount; sub++)
+                {
+                    string m = sub < materials.Length && materials[sub] != null ? materials[sub].name.ToLowerInvariant() : "";
+                    if (LegPart(m) || m.Contains("face") || m.Contains("eye") || m.Contains("hair") || m.Contains("skin") || !m.Contains("cloth")) continue;
+                    foreach (int i in mesh.GetTriangles(sub)) if (v[i].y < hem) hem = v[i].y;
+                }
+            }
+            return hem == float.MaxValue ? 0f : hem;
         }
 
         /// <summary>Parts that may be cut under the long dress: the body skin and legwear, never the dress cloth.</summary>

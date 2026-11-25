@@ -28,6 +28,8 @@ namespace Ashes.Characters
             public float MinDrag = 0.55f;
             public float GravityScale = 0.6f;
             public float MinJointRadius = 0.035f;
+            /// <summary>False for the long dress: its legs are cut under the skirt, and the leg colliders threw the cloth up when she runs.</summary>
+            public bool SkirtCollidesWithLegs = true;
         }
 
         /// <summary>Text report of the springs: name, joints, colliders and the first joint's values.</summary>
@@ -62,43 +64,34 @@ namespace Ashes.Characters
         }
 
         /// <summary>
-        /// A long dress (Merve 25.11: "her legs go out of the back of the dress"): thicker leg and hip colliders,
-        /// stiffer, more damped and heavier skirt springs, bigger joint radius.
+        /// A long dress whose legs are cut under the skirt (CharacterSetup.HideLegsUnderSkirt): heavier, more damped skirt
+        /// springs without leg colliders, and a swing limit so the panels sway but never fly up.
         /// </summary>
         public static string ApplyLong(GameObject model)
         {
-            // Merve 25.11 "still clipping, make the dress move more with the player anim and less all over": the
-            // long skirt drops its springs and follows the thighs instead (SkirtFollowLegs); hair keeps its springs.
-            string colliders = Apply(model);
+            // Merve 25.11 'add back skirt animation, we cut the legs anyway': the long skirt swings on its springs again.
+            string report = Apply(model, new Settings { StiffnessScale = 4f, MinDrag = 0.85f, GravityScale = 1.3f, SkirtCollidesWithLegs = false });
             var vrm = model.GetComponentInChildren<Vrm10Instance>(true);
+            if (vrm == null) return report;
+            var limit = model.TryGetComponent(out SkirtSwingLimit l0) ? l0 : model.AddComponent<SkirtSwingLimit>();
+            limit.Joints = vrm.SpringBone.Springs.Where(IsSkirt).SelectMany(s => s.Joints).Where(j => j != null).Select(j => j.transform).ToArray();
+            limit.MaxDegrees = 12f;
+            // A gentler stride under the gown: the front skirt cloth is partly skinned to the thighs and lifted with every big step.
             var animator = model.GetComponentInChildren<Animator>(true);
-            if (vrm == null || animator == null || !animator.isHuman) return colliders;
-            var strips = new List<Transform>();
-            foreach (var spring in vrm.SpringBone.Springs.Where(IsSkirt))
+            if (animator != null && animator.isHuman)
             {
-                VRM10SpringBoneJoint top = spring.Joints.FirstOrDefault(j => j != null);
-                if (top != null) strips.Add(top.transform);
+                var gown = model.TryGetComponent(out GownWalk g0) ? g0 : model.AddComponent<GownWalk>();
+                gown.LeftThigh = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+                gown.RightThigh = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+                gown.LeftShin = animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
+                gown.RightShin = animator.GetBoneTransform(HumanBodyBones.RightLowerLeg);
+                gown.LeftFoot = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+                gown.RightFoot = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+                gown.MaxThighSwing = 20f;
+                gown.MaxKneeBend = 30f;
+                gown.MaxLegLean = 12f;
             }
-            int removed = vrm.SpringBone.Springs.RemoveAll(IsSkirt);
-            var follow = model.TryGetComponent(out SkirtFollowLegs f0) ? f0 : model.AddComponent<SkirtFollowLegs>();
-            follow.Hips = animator.GetBoneTransform(HumanBodyBones.Hips);
-            follow.LeftThigh = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
-            follow.RightThigh = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
-            follow.Strips = strips.ToArray();
-            follow.Follow = 0.45f;
-            follow.FrontBackFollow = 0.25f;
-            // Gown walk: smaller strides so the feet stay under the hem (runs before the skirt follow).
-            var gown = model.TryGetComponent(out GownWalk g0) ? g0 : model.AddComponent<GownWalk>();
-            gown.LeftThigh = follow.LeftThigh;
-            gown.RightThigh = follow.RightThigh;
-            gown.LeftShin = animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
-            gown.RightShin = animator.GetBoneTransform(HumanBodyBones.RightLowerLeg);
-            gown.MaxThighSwing = 12f; // checked at run speed: 18° still kicked the back foot out behind the hem
-            gown.MaxKneeBend = 15f;
-            gown.LeftFoot = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
-            gown.RightFoot = animator.GetBoneTransform(HumanBodyBones.RightFoot);
-            gown.MaxLegLean = 10f;
-            return colliders + "; long skirt follows the legs: " + strips.Count + " strips, " + removed + " skirt springs removed; gown walk on";
+            return report + "; long dress: heavy skirt, swing limit on " + limit.Joints.Length + " joints";
         }
 
         /// <summary>Adds or updates the leg colliders and tunes the skirt springs. Returns a short report.</summary>
@@ -137,7 +130,8 @@ namespace Ashes.Characters
                 bool skirt = IsSkirt(spring), isHair = IsHair(spring);
                 if (!skirt && !isHair) continue;
                 spring.ColliderGroups.RemoveAll(g => g == null);
-                if (!spring.ColliderGroups.Contains(group)) spring.ColliderGroups.Add(group);
+                if (!isHair && !settings.SkirtCollidesWithLegs) spring.ColliderGroups.Remove(group);
+                else if (!spring.ColliderGroups.Contains(group)) spring.ColliderGroups.Add(group);
                 if (isHair) { hair++; continue; }
                 skirts++;
                 foreach (var j in spring.Joints.Where(j => j != null))
