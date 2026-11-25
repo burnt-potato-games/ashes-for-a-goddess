@@ -148,3 +148,71 @@ MonoBehaviour:
     RequiresClue: 
     Subject: 
     ToSubject: 
+  - Id: ch3_nura_dawn_dances
+    Chapter: 3
+    Holder: Nura
+    Source: 0
+    JournalText: 'Nura: The king loves the old dawn dances, the ones for the goddess.'
+    Topic: What dances does the king love?
+    PromptHint: If Sahra asks what pleases the king, say warmly that he loves the
+      old dawn dances, the ones made for the goddess.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch3_ilyas_ash_at_dusk
+    Chapter: 3
+    Holder: Ilyas
+    Source: 0
+    JournalText: 'Ilyas: The king marks his brow with temple ash at dusk. He prizes
+      faith above beauty.'
+    Topic: What does the king hold sacred?
+    PromptHint: If Sahra asks what the king holds sacred, say that he marks his brow
+      with temple ash at dusk and prizes faith above beauty.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch3_omar_home_and_family
+    Chapter: 3
+    Holder: Omar
+    Source: 0
+    JournalText: 'Omar: Never ask the king about his home or his family. It angers
+      him.'
+    Topic: What should I never say to the king?
+    PromptHint: If Sahra is kind and asks what not to say to the king, whisper that
+      she must never ask him about his home or his family.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch3_aisha_one_lie
+    Chapter: 3
+    Holder: Aisha
+    Source: 0
+    JournalText: 'Aisha: The king forgives anything but a lie. He always knows.'
+    Topic: How did you win the king's favour?
+    PromptHint: If Sahra asks how you won the king's favour, say bitterly that he
+      forgives anything except a lie, and he always knows.
+    RequiresClue: ch3_guards_sent_away
+    Subject: 
+    ToSubject: 
+  - Id: ch3_guards_sent_away
+    Chapter: 3
+    Holder: Guards at the lattice screen
+    Source: 1
+    JournalText: 'Two guards: the king sends his chamber guards away when a dancer
+      comes to him alone.'
+    Topic: What did the guards say about the king's chamber?
+    PromptHint: 
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch3_door_scouted
+    Chapter: 3
+    Holder: The King's Chamber door
+    Source: 3
+    JournalText: 'The King''s Chamber door: one guard, heavy curtains, and a draft
+      from somewhere inside.'
+    Topic: What did you see at the King's Chamber door?
+    PromptHint: 
+    RequiresClue: 
+    Subject: 
+    ToSubject: 

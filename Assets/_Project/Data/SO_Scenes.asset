@@ -395,3 +395,201 @@ MonoBehaviour:
     - Tell me one true thing.
     RepeatLine: 
     NightLine: 
+  - Id: Ch3_NuraDay
+    Chapter: 3
+    Place: Dancers' Quarters, the practice room
+    Time: Day, Chapter 3; dark moon; 15 nights to the festival
+    GoalText: Another week has passed. The king will hold an audience at nightfall
+      and may choose a dancer to dance for him alone. Sahra asks you what pleases
+      him. Gossip warmly, worry a little. Give your clue only as the hint says.
+    Facts: Nura leads the dancers. Vashir holds an audience in the Throne Hall at
+      nightfall.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Nura
+    Opener: Little star. You've heard? The king holds audience tonight, and he may
+      pick one of us to dance for him alone.
+    ClosingFull: Go on. And pray to the goddess before nightfall; it can't hurt.
+    ClosingWeaker: Off you go. Rest your feet before tonight.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - What dances does the king love?
+    - Why would he choose me?
+    - Have you ever danced for him alone?
+    RepeatLine: I've told you what I know. Go and rest.
+    NightLine: The court is gathering, little star. Throne Hall, now.
+  - Id: Ch3_IlyasDay
+    Chapter: 3
+    Place: Rooftop Terrace, by the sacred flame
+    Time: Day, Chapter 3; dark moon; 15 nights to the festival
+    GoalText: Sahra visits you at the flame in the afternoon; at the dusk bell you
+      must go back to the temple. Speak of the goddess and of the king's faith. Give
+      your clue only as the hint says.
+    Facts: Ilyas tends the sacred flame. At the dusk bell he returns to the temple.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Ilyas
+    Opener: Child. The flame is restless on a dark moon. Sit, but not for long; the
+      dusk bell calls me soon.
+    ClosingFull: Go with her light.
+    ClosingWeaker: The bell is near. I must go.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - What does the king hold sacred?
+    - Why is the flame restless?
+    - Will the goddess hear me?
+    RepeatLine: The bell calls me. Come back another day.
+    NightLine: The flame is lit for the king's audience, child. Go, and may she rise.
+  - Id: Ch3_OmarDay
+    Chapter: 3
+    Place: Throne Hall, pouring wine for the audience
+    Time: Day, Chapter 3; dark moon; 15 nights to the festival
+    GoalText: Sahra finds you pouring wine for tonight's audience. Be kind and careful;
+      you know the king's moods. Give your clue only as the hint says.
+    Facts: Omar serves in the Throne Hall. The king holds audience at nightfall.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Omar
+    Opener: Careful, the wine stains. Are you one of the dancers for tonight?
+    ClosingFull: Forgive me, the cups won't fill themselves.
+    ClosingWeaker: I should get back to work.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - What should I never say to the king?
+    - How is the king's mood today?
+    - Can I help with the cups?
+    RepeatLine: Forgive me, the cups won't fill themselves. Another day, perhaps.
+    NightLine: Please, the court is waiting. The king does not like an empty floor.
+  - Id: Ch3_AishaDay
+    Chapter: 3
+    Place: Garden of Dusk, by the colonnade
+    Time: Day, Chapter 3; dark moon; 15 nights to the festival
+    GoalText: Sahra wants to know how you won the king's favour years ago. You are
+      proud and bitter about it. Give your clue only as the hint says.
+    Facts: Aisha was the king's favourite years ago.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Aisha
+    Opener: Come to learn from the old favourite? Everyone wants to dance for him
+      tonight.
+    ClosingFull: Go on, then. And don't lie to him. Ever.
+    ClosingWeaker: I have to practise. Shoo.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - How did you win the king's favour?
+    - Why did he stop choosing you?
+    - What is he like, alone?
+    RepeatLine: I have to practise. Talk to me tomorrow?
+    NightLine: The drums have started. Run along to the Throne Hall. Unless you'd
+      like me to take your place.
+  - Id: Ch3_IdrisDay
+    Chapter: 3
+    Place: Guard Post, by the duty board
+    Time: Day, Chapter 3; dark moon; 15 nights to the festival
+    GoalText: Sahra comes to your post on the day of the king's audience. Be short
+      and formal. You have posted one guard at the King's Chamber door; you will
+      not say more than that. No clue today.
+    Facts: Captain Idris commands the palace guard. One guard stands at the King's
+      Chamber door.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Idris
+    Opener: Dancer. Again. The king's audience is at nightfall; you should be preparing,
+      not here.
+    ClosingFull: That is all. Go.
+    ClosingWeaker: I have duties. Go.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Who guards the King's Chamber?
+    - Will you be at the audience?
+    - What does the king fear?
+    RepeatLine: You have had your answer. Go.
+    NightLine: The audience has been called. Throne Hall. Now.
+  - Id: Ch3_VashirAudience
+    Chapter: 3
+    Place: Throne Hall, before the throne
+    Time: Nightfall, the king's audience; dark moon; 15 nights to the festival
+    GoalText: Nightfall audience. Sahra, the new dancer from the Lantern House, stands
+      before your throne with the court watching. Test her faith and her manners,
+      probe where she comes from, and catch any lie. If she pleases you, invite her
+      to dance for you alone in your chamber tonight. You are gracious, devout and
+      dangerous; never say what you fear.
+    Facts: Vashir is the King and Priest-King. The court watches the audience. Sahra
+      must not lie to him.
+    Beats:
+    - Id: faith_shown
+      Rule: Sahra shows her faith in the goddess, in her own words. Any turn.
+      Required: 1
+      FromTurn: 0
+      ForceAtTurn: 0
+    - Id: invitation_given
+      Rule: Vashir invites Sahra to dance for him alone in his chamber tonight. Only
+        after faith_shown, from turn 3.
+      Required: 1
+      FromTurn: 3
+      ForceAtTurn: 0
+    TurnLimit: 7
+    Characters:
+    - Vashir
+    Opener: So. The new little star from the Lantern House. Come closer, child, and
+      tell me what you believe.
+    ClosingFull: Tonight, then. You will dance for me alone, in my chamber. Do not
+      keep me waiting.
+    ClosingWeaker: Enough. Go. Perhaps I will send for you.
+    ClosingRomance: 
+    NudgeNote: Draw Sahra toward a clear answer about her faith, so the audience
+      can reach its end.
+    StockSuggestions:
+    - I believe the goddess still listens.
+    - I dance the old dawn dances for her.
+    - What would please the king tonight?
+    RepeatLine: 
+    NightLine: 
+  - Id: Ch3_ZafirFountain
+    Chapter: 3
+    Place: Garden of Dusk, by the running fountain
+    Time: Late night, after the private dance; dark moon; 15 nights to the festival
+    GoalText: 'Late night by the fountain. Sahra comes back from dancing for King
+      Vashir alone in his chamber; you were not invited. You are jealous and hate
+      that you are: tease her, needle her about the king, and cover any real feeling
+      with a joke. Do not say who you are or who sent you.'
+    Facts: Sahra just danced privately for King Vashir in the King's Chamber. Zafir
+      was not invited. Dark moon. Sahra noticed a draft behind one curtain in the
+      chamber.
+    Beats:
+    - Id: jealousy_shows
+      Rule: Zafir's jealousy shows for a moment, before he hides it. Any turn.
+      Required: 0
+      FromTurn: 0
+      ForceAtTurn: 0
+    - Id: joke_covers_it
+      Rule: Zafir covers what he feels with a joke. From turn 4.
+      Required: 1
+      FromTurn: 4
+      ForceAtTurn: 0
+    TurnLimit: 11
+    Characters:
+    - Zafir
+    Opener: Well. The king's new favourite, out past her bedtime. Did he clap?
+    ClosingFull: Go to bed, Little Ember. Kings don't like their dancers tired.
+    ClosingWeaker: Forget I asked. It's late.
+    ClosingRomance: 
+    NudgeNote: Stop circling. Give Sahra a clear opening in your own teasing way,
+      so the talk can reach the next story moment.
+    StockSuggestions:
+    - Are you jealous?
+    - He only watched me dance.
+    - Why do you care what the king wants?
+    - There was a draft behind a curtain in his chamber.
+    RepeatLine: 
+    NightLine: 

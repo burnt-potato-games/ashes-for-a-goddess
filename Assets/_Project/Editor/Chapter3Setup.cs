@@ -78,6 +78,58 @@ namespace Ashes.EditorTools
             privSo.ApplyModifiedPropertiesWithoutUndo();
             if (chamber == null) Debug.LogWarning("[Ashes Ch3] No RestrictedZone (King's Chamber) found; drag DanceStage_KingsChamber into the chamber.");
 
+            // Do 1: the door (the chamber's edge nearest the Throne Hall), a Chapter 3 guard on it, the scouting trigger.
+            GameObject oldDo = GameObject.Find("Chapter3Do");
+            if (oldDo != null) Object.DestroyImmediate(oldDo);
+            var root = new GameObject("Chapter3Do").transform;
+            Vector3 door = chamber != null && chamber.TryGetComponent(out Collider room) ? room.bounds.ClosestPoint(hall.transform.position) : spot;
+            Vector3 outward = Vector3.ProjectOnPlane(hall.transform.position - door, Vector3.up).normalized;
+            if (outward.sqrMagnitude < 0.01f) outward = Vector3.forward;
+            Vector3 scoutPos = door + outward * 2.5f;
+            if (NavMesh.SamplePosition(scoutPos, out NavMeshHit scoutHit, 6f, NavMesh.AllAreas)) scoutPos = scoutHit.position;
+            var scout = new GameObject("P_DoorScout_KingsChamber");
+            scout.transform.SetParent(root, false);
+            scout.transform.position = scoutPos;
+            var scoutBox = scout.AddComponent<BoxCollider>();
+            scoutBox.isTrigger = true;
+            scoutBox.center = new Vector3(0f, 1f, 0f);
+            scoutBox.size = new Vector3(3f, 2f, 3f);
+            scout.AddComponent<DoorScout>();
+
+            GameObject template = GameObject.Find("P_Guard_Centre");
+            if (template == null) template = GameObject.Find("P_Guard_Throne");
+            if (template != null)
+            {
+                GameObject guard = Object.Instantiate(template, root);
+                guard.name = "P_Guard_Ch3_ChamberDoor";
+                Vector3 post = door + outward * 1f;
+                if (NavMesh.SamplePosition(post, out NavMeshHit postHit, 6f, NavMesh.AllAreas)) post = postHit.position;
+                guard.transform.SetPositionAndRotation(post, Quaternion.LookRotation(outward));
+                var postPoint = new GameObject("Post_Ch3_ChamberDoor").transform;
+                postPoint.SetParent(root, false);
+                postPoint.SetPositionAndRotation(post, Quaternion.LookRotation(outward));
+                var gso = new SerializedObject(guard.GetComponent<GuardAI>());
+                SerializedProperty route = gso.FindProperty("_route");
+                route.arraySize = 1;
+                route.GetArrayElementAtIndex(0).FindPropertyRelative("Point").objectReferenceValue = postPoint;
+                route.GetArrayElementAtIndex(0).FindPropertyRelative("Wait").floatValue = 0f;
+                gso.FindProperty("_onlyChapter").intValue = 3;
+                gso.FindProperty("_offDutyFlag").stringValue = "";
+                gso.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            // Do 2: the dusk bell sends Ilyas back to the temple.
+            var bell = new GameObject("P_DuskBell");
+            bell.transform.SetParent(root, false);
+            DuskBell dusk = bell.AddComponent<DuskBell>();
+            foreach (TalkableNPC npc in Object.FindObjectsByType<TalkableNPC>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (npc.CharacterId != "Ilyas") continue;
+                var dso = new SerializedObject(dusk);
+                dso.FindProperty("_ilyas").objectReferenceValue = npc;
+                dso.ApplyModifiedPropertiesWithoutUndo();
+            }
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Selection.activeGameObject = privateStage;

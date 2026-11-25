@@ -181,6 +181,7 @@ namespace Ashes.Gameplay
             GameManager game = GameManager.Instance;
             if (game != null && game.Flow.IsRunning && !StealthRules.GuardsActive(game.Flow.Phase)) return false;
             if (!OnDuty(game)) return false;
+            if (Time.time < _ignoreSahraUntil) return false; // a scripted save (Chapter 3: Zafir distracts the door guard)
             if (game != null && game.Flow.IsRunning && game.Flow.Phase == DayPhase.KeyScene && DanceStage.PerformerExcused(_sahra.transform.position, transform.position)) return false;
             Vector3 eye = transform.position + Vector3.up * _eyeHeight;
             Vector3 chest = _sahra.transform.position + Vector3.up * 1.2f;
@@ -191,6 +192,11 @@ namespace Ashes.Gameplay
             }
             return true;
         }
+
+        private static float _ignoreSahraUntil;
+
+        /// <summary>No guard sees Sahra for a few seconds (scripted saves).</summary>
+        public static void IgnoreSahraFor(float seconds) => _ignoreSahraUntil = Mathf.Max(_ignoreSahraUntil, Time.time + seconds);
 
         private Renderer[] _renderers;
         private bool _shown = true;

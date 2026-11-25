@@ -74695,6 +74695,54 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5873442724030690027, guid: 3a9a12365c86c184ca01bea16ba5efc6, type: 3}
   m_PrefabInstance: {fileID: 301777287}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &302056092
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 302056093}
+  - component: {fileID: 302056094}
+  m_Layer: 0
+  m_Name: Ch3_Zafir_PracticeRoom
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &302056093
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 302056092}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0.5317481, z: -0, w: 0.8469026}
+  m_LocalPosition: {x: -33.26, y: -0.82699966, z: 90.986}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2075546327}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &302056094
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 302056092}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47628cceaf557d949a4bfbf8b4c5819e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Level.NPCSpawnPoint
+  _character: {fileID: 1311148744}
+  _fromChapter: 3
+  _toChapter: 3
+  _phases: 1
 --- !u!1001 &302104952
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -75081,6 +75129,54 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7386212222922432977, guid: 0eddd2fc7b4774b4bae7b559b2d0540c, type: 3}
   m_PrefabInstance: {fileID: 1761621978}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &303325246
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 303325247}
+  - component: {fileID: 303325248}
+  m_Layer: 0
+  m_Name: Ch3_Night_Aisha
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &303325247
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 303325246}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.9890159, z: -0, w: 0.1478094}
+  m_LocalPosition: {x: -4.72, y: 2.0833359, z: 97.42}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2075546327}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &303325248
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 303325246}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47628cceaf557d949a4bfbf8b4c5819e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Level.NPCSpawnPoint
+  _character: {fileID: 148259132}
+  _fromChapter: 3
+  _toChapter: 3
+  _phases: 6
 --- !u!4 &303419894 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 942587993825941732, guid: 37a31e0c7fbe3524c8aaea315f2dcceb, type: 3}
@@ -125389,6 +125485,54 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 834600426147602034, guid: 68e4454fcb2d88442a102bc288b56c82, type: 3}
   m_PrefabInstance: {fileID: 1883109471}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &505124839
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 505124840}
+  - component: {fileID: 505124841}
+  m_Layer: 0
+  m_Name: Ch3_Spawn_Omar_Ch1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &505124840
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 505124839}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.99033433, z: -0, w: -0.13870122}
+  m_LocalPosition: {x: 3, y: 2.2333336, z: 112.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2075546327}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &505124841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 505124839}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47628cceaf557d949a4bfbf8b4c5819e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Level.NPCSpawnPoint
+  _character: {fileID: 483445448}
+  _fromChapter: 3
+  _toChapter: 3
+  _phases: 15
 --- !u!1001 &505444849
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -141000,6 +141144,54 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c91f91281947a434491a1030edb8dd47, type: 3}
+--- !u!1 &570615561
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 570615562}
+  - component: {fileID: 570615563}
+  m_Layer: 0
+  m_Name: Ch3_Spawn_Ilyas_Ch1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &570615562
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 570615561}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.99888074, z: -0, w: 0.04730053}
+  m_LocalPosition: {x: -23.96, y: -1, z: 42}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2075546327}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &570615563
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 570615561}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47628cceaf557d949a4bfbf8b4c5819e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Level.NPCSpawnPoint
+  _character: {fileID: 1764959070}
+  _fromChapter: 3
+  _toChapter: 3
+  _phases: -1
 --- !u!4 &570635129 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3337581817462461585, guid: c91f91281947a434491a1030edb8dd47, type: 3}
@@ -164192,6 +164384,157 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 68e4454fcb2d88442a102bc288b56c82, type: 3}
+--- !u!1 &674261805
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 674261808}
+  - component: {fileID: 674261807}
+  - component: {fileID: 674261806}
+  m_Layer: 0
+  m_Name: P_DanceMinigame
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &674261806
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 674261805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ceab26d84ad47d0900c3512b95efda1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Gameplay.DanceMinigame
+  _charts: {fileID: 11400000, guid: 23ffec9d27ab1b9458ee5f16ccb1ae6e, type: 2}
+  _music: {fileID: 674261807}
+  _headingFont: {fileID: 11400000, guid: ae3fb59b34b5a9a4a9d48eaf7417829d, type: 2}
+  _bodyFont: {fileID: 11400000, guid: f56db7e333153fd4dacc2ddeea59d01e, type: 2}
+  _noteSprite: {fileID: 21300000, guid: d724141f50806fc4cb39f46a013d3129, type: 3}
+  _frameSprite: {fileID: 21300000, guid: 8d429c4df68aada4989c962aca1bb8d3, type: 3}
+  _fallSeconds: 1.6
+  _favorCharacter: Vashir
+  _rewardHolder: Nobles in the Throne Hall
+--- !u!82 &674261807
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 674261805}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!4 &674261808
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 674261805}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1964436967}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &674363186 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4082113331219498089, guid: 50d86197e2e35cc47b4c1f4e3cbf9580, type: 3}
@@ -164909,6 +165252,54 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4082113331219498089, guid: 50d86197e2e35cc47b4c1f4e3cbf9580, type: 3}
   m_PrefabInstance: {fileID: 617356638}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &676503275
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 676503276}
+  - component: {fileID: 676503277}
+  m_Layer: 0
+  m_Name: Ch3_Night_Idris
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &676503276
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 676503275}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.4025915, z: -0, w: 0.91537976}
+  m_LocalPosition: {x: 2.79, y: 2.0833359, z: 107.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2075546327}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &676503277
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 676503275}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47628cceaf557d949a4bfbf8b4c5819e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Level.NPCSpawnPoint
+  _character: {fileID: 994437870}
+  _fromChapter: 3
+  _toChapter: 3
+  _phases: 6
 --- !u!4 &676882244 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2778021203833003729, guid: 6ebdd4597227c55438c794b37cf37584, type: 3}
@@ -182768,6 +183159,54 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 50d86197e2e35cc47b4c1f4e3cbf9580, type: 3}
+--- !u!1 &741811303
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 741811304}
+  - component: {fileID: 741811305}
+  m_Layer: 0
+  m_Name: Ch3_Spawn_Vashir_Ch1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &741811304
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 741811303}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: 0, y: 3.2307854, z: 112.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2075546327}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &741811305
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 741811303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47628cceaf557d949a4bfbf8b4c5819e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Level.NPCSpawnPoint
+  _character: {fileID: 1705007608}
+  _fromChapter: 3
+  _toChapter: 3
+  _phases: 15
 --- !u!1001 &742395662
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -198014,6 +198453,54 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4028639918737607191, guid: ac32630f93f54374885a360953730301, type: 3}
   m_PrefabInstance: {fileID: 64560879}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &801052606
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 801052607}
+  - component: {fileID: 801052608}
+  m_Layer: 0
+  m_Name: Ch3_Night_Tariq
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &801052607
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 801052606}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.90630776, z: -0, w: -0.4226184}
+  m_LocalPosition: {x: 4.37, y: 2.0833359, z: 101.71}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2075546327}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &801052608
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 801052606}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47628cceaf557d949a4bfbf8b4c5819e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Level.NPCSpawnPoint
+  _character: {fileID: 1146863120}
+  _fromChapter: 3
+  _toChapter: 3
+  _phases: 6
 --- !u!1001 &801231319
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -210375,6 +210862,54 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5304394116690858175, guid: e792dad6d737feb4e9850b77e274c2ef, type: 3}
   m_PrefabInstance: {fileID: 283634753}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &853372063
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 853372064}
+  - component: {fileID: 853372065}
+  m_Layer: 0
+  m_Name: Ch3_Spawn_Aisha_Ch1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &853372064
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 853372063}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0.61541224, z: -0, w: 0.78820544}
+  m_LocalPosition: {x: -39.73, y: -1, z: 98.27}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2075546327}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &853372065
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 853372063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47628cceaf557d949a4bfbf8b4c5819e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Level.NPCSpawnPoint
+  _character: {fileID: 148259132}
+  _fromChapter: 3
+  _toChapter: 3
+  _phases: -1
 --- !u!1001 &853855633
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -272337,6 +272872,8 @@ MonoBehaviour:
   _dance: {fileID: 492240273}
   _safeRadius: 14
   _graceSeconds: 4
+  _onlyChapter: 0
+  _exceptChapters: 0300000006000000
 --- !u!65 &1079445052
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -307780,6 +308317,54 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6ebdd4597227c55438c794b37cf37584, type: 3}
+--- !u!1 &1217406119
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1217406120}
+  - component: {fileID: 1217406121}
+  m_Layer: 0
+  m_Name: Ch3_Zafir_KeyScene
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1217406120
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1217406119}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.98319525, z: -0, w: -0.18255736}
+  m_LocalPosition: {x: 3, y: -3.8036633, z: 76.50001}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2075546327}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1217406121
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1217406119}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47628cceaf557d949a4bfbf8b4c5819e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Level.NPCSpawnPoint
+  _character: {fileID: 1311148744}
+  _fromChapter: 3
+  _toChapter: 3
+  _phases: 12
 --- !u!1001 &1217425990
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -385508,6 +386093,54 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 009cbb9d55c450a41841c8bec663cd12, type: 3}
+--- !u!1 &1533596392
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1533596393}
+  - component: {fileID: 1533596394}
+  m_Layer: 0
+  m_Name: Ch3_Night_Nura
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1533596393
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1533596392}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.90630776, z: -0, w: 0.4226184}
+  m_LocalPosition: {x: -4.38, y: 2.086235, z: 101.66}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2075546327}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1533596394
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1533596392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47628cceaf557d949a4bfbf8b4c5819e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Level.NPCSpawnPoint
+  _character: {fileID: 291780066}
+  _fromChapter: 3
+  _toChapter: 3
+  _phases: 6
 --- !u!4 &1533800878 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3337581817462461585, guid: c91f91281947a434491a1030edb8dd47, type: 3}
@@ -386676,6 +387309,54 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f8c1f2d2df425f947bd39cd0121b3940, type: 3}
+--- !u!1 &1539061783
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1539061784}
+  - component: {fileID: 1539061785}
+  m_Layer: 0
+  m_Name: Ch3_Zafir_DanceFloor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1539061784
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1539061783}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0.7071068, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 4.01, y: 2.1963358, z: 100.35}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2075546327}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1539061785
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1539061783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47628cceaf557d949a4bfbf8b4c5819e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Level.NPCSpawnPoint
+  _character: {fileID: 1311148744}
+  _fromChapter: 3
+  _toChapter: 3
+  _phases: 2
 --- !u!1001 &1539118494
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -387164,6 +387845,54 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2778021203833003729, guid: 6ebdd4597227c55438c794b37cf37584, type: 3}
   m_PrefabInstance: {fileID: 370722171}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1541321429
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1541321430}
+  - component: {fileID: 1541321431}
+  m_Layer: 0
+  m_Name: Ch3_Spawn_Nura_Ch1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1541321430
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1541321429}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.78820544, z: -0, w: 0.61541224}
+  m_LocalPosition: {x: -36.51, y: -1, z: 90.87}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2075546327}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1541321431
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1541321429}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47628cceaf557d949a4bfbf8b4c5819e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Level.NPCSpawnPoint
+  _character: {fileID: 291780066}
+  _fromChapter: 3
+  _toChapter: 3
+  _phases: -1
 --- !u!1001 &1541429432
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -425439,7 +426168,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 595152516611179291, guid: f929c3823ccd591418adea2b1aa74807, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1705007610}
+    - targetCorrespondingSourceObject: {fileID: 595152516611179291, guid: f929c3823ccd591418adea2b1aa74807, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1705007609}
   m_SourcePrefab: {fileID: 100100000, guid: f929c3823ccd591418adea2b1aa74807, type: 3}
 --- !u!4 &1705007607 stripped
 Transform:
@@ -425451,6 +426186,46 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 595152516611179291, guid: f929c3823ccd591418adea2b1aa74807, type: 3}
   m_PrefabInstance: {fileID: 1705007606}
   m_PrefabAsset: {fileID: 0}
+--- !u!135 &1705007609
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1705007608}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 1.5
+  m_Center: {x: 0, y: 1, z: 0}
+--- !u!114 &1705007610
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1705007608}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 555a1aca6ea281b459ac9279f891eb84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Gameplay.TalkableNPC
+  _displayName: King Vashir
+  _characterId: Vashir
+  _sceneId: Ch3_VashirAudience
+  _usesLLM: 1
+  _promptHeight: 2.4
+  _unavailableLine: 
+  _silentWithoutScene: 1
 --- !u!4 &1705069342 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2599177082842042817, guid: 60761ac46a3fa9e49a38c90f81abe37b, type: 3}
@@ -464828,6 +465603,54 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 009cbb9d55c450a41841c8bec663cd12, type: 3}
+--- !u!1 &1859205801
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1859205802}
+  - component: {fileID: 1859205803}
+  m_Layer: 0
+  m_Name: Ch3_Spawn_Idris_Ch1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1859205802
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1859205801}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.055190314, z: -0, w: 0.99847585}
+  m_LocalPosition: {x: -1.1099616, y: -3.873127, z: 61.99024}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2075546327}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1859205803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1859205801}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47628cceaf557d949a4bfbf8b4c5819e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Level.NPCSpawnPoint
+  _character: {fileID: 994437870}
+  _fromChapter: 3
+  _toChapter: 3
+  _phases: 15
 --- !u!1001 &1859274239
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -490562,6 +491385,78 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2089860962961550323, guid: 67784930a52c2bd4fb7d3c99af068854, type: 3}
   m_PrefabInstance: {fileID: 1866185886}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1964436964
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1964436967}
+  - component: {fileID: 1964436966}
+  - component: {fileID: 1964436965}
+  m_Layer: 0
+  m_Name: DanceStage_KingsChamber
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1964436965
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1964436964}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ff05aa104114f1092568724202e6621, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Gameplay.DanceStage
+  _dance: {fileID: 674261806}
+  _safeRadius: 10
+  _graceSeconds: 4
+  _onlyChapter: 3
+  _exceptChapters: 
+--- !u!65 &1964436966
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1964436964}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 4, y: 2, z: 4}
+  m_Center: {x: 0, y: 1, z: 0}
+--- !u!4 &1964436967
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1964436964}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.005001068, y: 13.0709, z: 146.49417}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 674261808}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1964524985
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -517526,6 +518421,51 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 158a263b48de8214f9897f48972945cc, type: 3}
+--- !u!1 &2075546326
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2075546327}
+  m_Layer: 0
+  m_Name: Chapter3Spots
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2075546327
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2075546326}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1541321430}
+  - {fileID: 1859205802}
+  - {fileID: 741811304}
+  - {fileID: 2078461507}
+  - {fileID: 570615562}
+  - {fileID: 505124840}
+  - {fileID: 801052607}
+  - {fileID: 853372064}
+  - {fileID: 676503276}
+  - {fileID: 303325247}
+  - {fileID: 1533596393}
+  - {fileID: 302056093}
+  - {fileID: 1539061784}
+  - {fileID: 1217406120}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &2075651754 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8837361991485207066, guid: 776f83e0b258a67488bab4a30c708443, type: 3}
@@ -517714,6 +518654,54 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1218076164706031066, guid: f8c1f2d2df425f947bd39cd0121b3940, type: 3}
   m_PrefabInstance: {fileID: 1435949544}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2078461506
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2078461507}
+  - component: {fileID: 2078461508}
+  m_Layer: 0
+  m_Name: Ch3_Spawn_Tariq_Ch1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2078461507
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2078461506}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0.05909216, z: -0, w: 0.9982526}
+  m_LocalPosition: {x: 1.0679578, y: -3.8861084, z: 63.011024}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2075546327}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2078461508
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2078461506}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47628cceaf557d949a4bfbf8b4c5819e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes::Ashes.Level.NPCSpawnPoint
+  _character: {fileID: 1146863120}
+  _fromChapter: 3
+  _toChapter: 3
+  _phases: 15
 --- !u!4 &2078959930 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4082113331219498089, guid: 50d86197e2e35cc47b4c1f4e3cbf9580, type: 3}
@@ -547186,6 +548174,8 @@ MonoBehaviour:
   _route:
   - Point: {fileID: 1234343967}
     Wait: 0
+  _onlyChapter: 0
+  _offDutyFlag: 
   _animator: {fileID: 1749573804650300401}
   _walkSpeed: 1.6
   _noticeSeconds: 1.5
@@ -548222,6 +549212,8 @@ MonoBehaviour:
   _route:
   - Point: {fileID: 227881833}
     Wait: 0
+  _onlyChapter: 0
+  _offDutyFlag: 
   _animator: {fileID: 6343706404127526434}
   _walkSpeed: 1.6
   _noticeSeconds: 1.5
@@ -548558,6 +549550,8 @@ MonoBehaviour:
     Wait: 3
   - Point: {fileID: 208252549}
     Wait: 3
+  _onlyChapter: 0
+  _offDutyFlag: 
   _animator: {fileID: 91152670535178915}
   _walkSpeed: 1.6
   _noticeSeconds: 1.5
@@ -550280,6 +551274,8 @@ MonoBehaviour:
     Wait: 12
   - Point: {fileID: 688793841}
     Wait: 3
+  _onlyChapter: 0
+  _offDutyFlag: 
   _animator: {fileID: 4946010631129437872}
   _walkSpeed: 1.6
   _noticeSeconds: 1.5
@@ -550341,6 +551337,8 @@ MonoBehaviour:
   _route:
   - Point: {fileID: 1611090691}
     Wait: 0
+  _onlyChapter: 0
+  _offDutyFlag: 
   _animator: {fileID: 5539792720121826165}
   _walkSpeed: 1.6
   _noticeSeconds: 1.5
@@ -555946,3 +556944,5 @@ SceneRoots:
   - {fileID: 1822778059}
   - {fileID: 1597874690}
   - {fileID: 994539193}
+  - {fileID: 2075546327}
+  - {fileID: 1964436967}
