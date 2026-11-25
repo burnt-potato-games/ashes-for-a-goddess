@@ -49,7 +49,11 @@ namespace Ashes.EditorTools
                 }
                 GameObject m1 = InstallVrm(root, dress1, "Model", sahraAc, log);
                 GameObject m2 = dress2 != null ? InstallVrm(root, dress2, "Model_Dress2", sahraAc, log, longDress: true) : null;
-                if (m2 != null) m2.SetActive(false);
+                if (m2 != null)
+                {
+                    log.AppendLine(HideLegsUnderSkirt(m2, "Assets/_Project/Art/Characters/Sahra_VRoid/Sahra_Dress2_LegsHidden.asset"));
+                    m2.SetActive(false);
+                }
                 Animator a1 = m1.GetComponent<Animator>();
                 var movement = root.GetComponent<PlayerMovement>();
                 if (movement != null) { var mso = new SerializedObject(movement); mso.FindProperty("_animator").objectReferenceValue = a1; mso.ApplyModifiedPropertiesWithoutUndo(); }
@@ -141,6 +145,79 @@ namespace Ashes.EditorTools
             if (skirtFix != null) log.AppendLine(name + " skirt: " + (longDress ? skirtFix.GetMethod("ApplyLong").Invoke(null, new object[] { model }) : skirtFix.GetMethod("Apply").Invoke(null, new object[] { model, null })));
             foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = false;
             return model;
+        }
+
+        /// <summary>
+        /// Merve 25.11: the long dress still showed the legs through it. For that model only, the skin triangles of the
+        /// legs from the hips down to mid-calf are left out of a copy of the body mesh (saved as an asset); the ankles
+        /// and feet below the hem stay. The other dress keeps the original mesh.
+        /// </summary>
+        private static string HideLegsUnderSkirt(GameObject model, string assetPath)
+        {
+            Animator animator = model.GetComponent<Animator>();
+            if (animator == null || !animator.isHuman) return "legs: no humanoid animator";
+            var legs = new[] { HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg };
+            int removedTotal = 0;
+            foreach (SkinnedMeshRenderer smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                Mesh mesh = smr.sharedMesh;
+                if (mesh == null || smr.bones == null) continue;
+                // Leg bones (and their twist children) of this renderer, and the cut height: halfway between knee and ankle.
+                var legIndex = new System.Collections.Generic.HashSet<int>();
+                float kneeY = 0f, ankleY = 0f;
+                for (int b = 0; b < smr.bones.Length; b++)
+                {
+                    Transform bone = smr.bones[b];
+                    if (bone == null) continue;
+                    foreach (HumanBodyBones leg in legs)
+                    {
+                        Transform legBone = animator.GetBoneTransform(leg);
+                        if (legBone != null && (bone == legBone || bone.IsChildOf(legBone) && !bone.IsChildOf(animator.GetBoneTransform(leg == HumanBodyBones.LeftUpperLeg || leg == HumanBodyBones.LeftLowerLeg ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot))))
+                            legIndex.Add(b);
+                    }
+                }
+                Transform knee = animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg), foot = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+                int kneeI = System.Array.IndexOf(smr.bones, knee), footI = System.Array.IndexOf(smr.bones, foot);
+                if (legIndex.Count == 0 || kneeI < 0 || footI < 0) continue;
+                kneeY = mesh.bindposes[kneeI].inverse.MultiplyPoint3x4(Vector3.zero).y;
+                ankleY = mesh.bindposes[footI].inverse.MultiplyPoint3x4(Vector3.zero).y;
+                float cutY = (kneeY + ankleY) * 0.5f;
+
+                Vector3[] vertices = mesh.vertices;
+                BoneWeight[] weights = mesh.boneWeights;
+                if (weights == null || weights.Length != vertices.Length) continue;
+                bool Hidden(int v)
+                {
+                    BoneWeight w = weights[v];
+                    float legWeight = (legIndex.Contains(w.boneIndex0) ? w.weight0 : 0f) + (legIndex.Contains(w.boneIndex1) ? w.weight1 : 0f)
+                                    + (legIndex.Contains(w.boneIndex2) ? w.weight2 : 0f) + (legIndex.Contains(w.boneIndex3) ? w.weight3 : 0f);
+                    return legWeight > 0.5f && vertices[v].y > cutY;
+                }
+
+                Mesh copy = Object.Instantiate(mesh);
+                copy.name = mesh.name + "_LegsHidden";
+                Material[] materials = smr.sharedMaterials;
+                int removed = 0;
+                for (int sub = 0; sub < copy.subMeshCount; sub++)
+                {
+                    string material = sub < materials.Length && materials[sub] != null ? materials[sub].name.ToLowerInvariant() : "";
+                    if (!material.Contains("skin") && !material.Contains("body")) continue; // only the skin, never the dress cloth
+                    int[] tris = copy.GetTriangles(sub);
+                    var kept = new System.Collections.Generic.List<int>(tris.Length);
+                    for (int t = 0; t < tris.Length; t += 3)
+                    {
+                        if (Hidden(tris[t]) && Hidden(tris[t + 1]) && Hidden(tris[t + 2])) { removed++; continue; }
+                        kept.Add(tris[t]); kept.Add(tris[t + 1]); kept.Add(tris[t + 2]);
+                    }
+                    copy.SetTriangles(kept, sub);
+                }
+                if (removed == 0) { Object.DestroyImmediate(copy); continue; }
+                AssetDatabase.DeleteAsset(assetPath);
+                AssetDatabase.CreateAsset(copy, assetPath);
+                smr.sharedMesh = copy;
+                removedTotal += removed;
+            }
+            return "legs hidden under the long dress: " + removedTotal + " triangles (hips to mid-calf)";
         }
 
         private static float Height(GameObject model)

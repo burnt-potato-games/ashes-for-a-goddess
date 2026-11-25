@@ -14,8 +14,10 @@ namespace Ashes.Characters
         public Transform LeftThigh;
         public Transform RightThigh;
         public Transform[] Strips = new Transform[0];
-        [Tooltip("How much of the thigh swing a strip takes (1 = all of it).")]
-        [Range(0f, 1f)] public float Follow = 0.85f;
+        [Tooltip("How much of the thigh swing a side strip takes (1 = all of it). Merve 25.11: gentle.")]
+        [Range(0f, 1f)] public float Follow = 0.45f;
+        [Tooltip("How much the front and back strips (between both legs) take.")]
+        [Range(0f, 1f)] public float FrontBackFollow = 0.25f;
 
         private Quaternion[] _stripRest;
         private float[] _leftWeight;
@@ -46,7 +48,7 @@ namespace Ashes.Characters
             {
                 if (Strips[i] == null) continue;
                 Quaternion swing = Quaternion.Slerp(right, left, _leftWeight[i]);
-                swing = Quaternion.Slerp(Quaternion.identity, swing, Follow);
+                swing = Quaternion.Slerp(Quaternion.identity, swing, SkirtRules.FollowFor(_leftWeight[i], Follow, FrontBackFollow));
                 Strips[i].rotation = Hips.rotation * swing * _stripRest[i];
             }
         }
@@ -54,6 +56,13 @@ namespace Ashes.Characters
 
     public static class SkirtRules
     {
+        /// <summary>Side strips follow more, front and back strips (weight about 0.5) less.</summary>
+        public static float FollowFor(float leftWeight, float sideFollow, float frontBackFollow)
+        {
+            float side = Mathf.Clamp01(Mathf.Abs(leftWeight - 0.5f) * 2f);
+            return Mathf.Lerp(frontBackFollow, sideFollow, side);
+        }
+
         /// <summary>How much a strip follows the left thigh: 1 right over it, 0.5 between both legs (front and back), 0 over the right one.</summary>
         public static float LeftWeight(float distanceToLeft, float distanceToRight)
         {

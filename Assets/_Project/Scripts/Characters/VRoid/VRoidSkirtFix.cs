@@ -85,6 +85,8 @@ namespace Ashes.Characters
             follow.LeftThigh = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
             follow.RightThigh = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
             follow.Strips = strips.ToArray();
+            follow.Follow = 0.45f;
+            follow.FrontBackFollow = 0.25f;
             return colliders + "; long skirt follows the legs: " + strips.Count + " strips, " + removed + " skirt springs removed";
         }
 
