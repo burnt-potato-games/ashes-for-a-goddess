@@ -65,11 +65,28 @@ namespace Ashes.Characters
         /// A long dress (Merve 25.11: "her legs go out of the back of the dress"): thicker leg and hip colliders,
         /// stiffer, more damped and heavier skirt springs, bigger joint radius.
         /// </summary>
-        public static string ApplyLong(GameObject model) => Apply(model, new Settings
+        public static string ApplyLong(GameObject model)
         {
-            ThighRadius = 0.1f, ShinRadius = 0.075f, HipRadius = 0.15f,
-            StiffnessScale = 2.6f, MinDrag = 0.75f, GravityScale = 1f, MinJointRadius = 0.05f,
-        });
+            // Merve 25.11 "still clipping, make the dress move more with the player anim and less all over": the
+            // long skirt drops its springs and follows the thighs instead (SkirtFollowLegs); hair keeps its springs.
+            string colliders = Apply(model);
+            var vrm = model.GetComponentInChildren<Vrm10Instance>(true);
+            var animator = model.GetComponentInChildren<Animator>(true);
+            if (vrm == null || animator == null || !animator.isHuman) return colliders;
+            var strips = new List<Transform>();
+            foreach (var spring in vrm.SpringBone.Springs.Where(IsSkirt))
+            {
+                VRM10SpringBoneJoint top = spring.Joints.FirstOrDefault(j => j != null);
+                if (top != null) strips.Add(top.transform);
+            }
+            int removed = vrm.SpringBone.Springs.RemoveAll(IsSkirt);
+            var follow = model.TryGetComponent(out SkirtFollowLegs f0) ? f0 : model.AddComponent<SkirtFollowLegs>();
+            follow.Hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+            follow.LeftThigh = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+            follow.RightThigh = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+            follow.Strips = strips.ToArray();
+            return colliders + "; long skirt follows the legs: " + strips.Count + " strips, " + removed + " skirt springs removed";
+        }
 
         /// <summary>Adds or updates the leg colliders and tunes the skirt springs. Returns a short report.</summary>
         public static string Apply(GameObject model, Settings settings = null)
