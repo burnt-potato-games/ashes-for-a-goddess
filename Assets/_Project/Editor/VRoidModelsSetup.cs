@@ -181,7 +181,8 @@ namespace Ashes.EditorTools
                 if (legIndex.Count == 0 || kneeI < 0 || footI < 0) continue;
                 kneeY = mesh.bindposes[kneeI].inverse.MultiplyPoint3x4(Vector3.zero).y;
                 ankleY = mesh.bindposes[footI].inverse.MultiplyPoint3x4(Vector3.zero).y;
-                float cutY = (kneeY + ankleY) * 0.5f;
+                // Merve 25.11 'still shows up': cut down to just above the ankle (the hem of the long dress), not mid-calf.
+                float cutY = ankleY + (kneeY - ankleY) * 0.18f;
 
                 Vector3[] vertices = mesh.vertices;
                 BoneWeight[] weights = mesh.boneWeights;
@@ -191,7 +192,7 @@ namespace Ashes.EditorTools
                     BoneWeight w = weights[v];
                     float legWeight = (legIndex.Contains(w.boneIndex0) ? w.weight0 : 0f) + (legIndex.Contains(w.boneIndex1) ? w.weight1 : 0f)
                                     + (legIndex.Contains(w.boneIndex2) ? w.weight2 : 0f) + (legIndex.Contains(w.boneIndex3) ? w.weight3 : 0f);
-                    return legWeight > 0.5f && vertices[v].y > cutY;
+                    return legWeight > 0.25f && vertices[v].y > cutY; // skin that moves partly with the hips (upper thighs) goes too
                 }
 
                 Mesh copy = Object.Instantiate(mesh);
@@ -201,7 +202,7 @@ namespace Ashes.EditorTools
                 for (int sub = 0; sub < copy.subMeshCount; sub++)
                 {
                     string material = sub < materials.Length && materials[sub] != null ? materials[sub].name.ToLowerInvariant() : "";
-                    if (!material.Contains("skin") && !material.Contains("body")) continue; // only the skin, never the dress cloth
+                    if (!(material.Contains("body") && material.Contains("skin"))) continue; // only the body skin (Body_00_SKIN), never the cloth
                     int[] tris = copy.GetTriangles(sub);
                     var kept = new System.Collections.Generic.List<int>(tris.Length);
                     for (int t = 0; t < tris.Length; t += 3)
@@ -217,7 +218,7 @@ namespace Ashes.EditorTools
                 smr.sharedMesh = copy;
                 removedTotal += removed;
             }
-            return "legs hidden under the long dress: " + removedTotal + " triangles (hips to mid-calf)";
+            return "legs hidden under the long dress: " + removedTotal + " triangles (hips to just above the ankles)";
         }
 
         private static float Height(GameObject model)
