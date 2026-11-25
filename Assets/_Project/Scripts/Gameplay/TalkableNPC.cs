@@ -20,7 +20,12 @@ namespace Ashes.Gameplay
         [Tooltip("Said (as a toast) while this character has no scene yet, e.g. Vashir in Chapter 1.")]
         [SerializeField] private string _unavailableLine = "";
 
+        [Tooltip("No prompt at all in chapters without a scene for this character (Vashir: only present until Chapter 3).")]
+        [SerializeField] private bool _silentWithoutScene;
+
         private PlayerMovement _talkingWith;
+
+        public bool SilentWithoutScene => _silentWithoutScene;
 
         /// <summary>Name shown to the player.</summary>
         public string DisplayName => _displayName;

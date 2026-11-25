@@ -16,7 +16,12 @@ namespace Ashes.EditorTools
         private const string PalacePath = "Assets/_Project/Scenes/Palace.unity";
 
         [MenuItem("Ashes/Level/Copy Chapter 1 Spots To Chapter 2 (Palace)")]
-        public static void Run()
+        public static void Run() => Run(2);
+
+        [MenuItem("Ashes/Level/Copy Chapter 1 Spots To Chapter 3 (Palace)")]
+        public static void Run3() => Run(3);
+
+        public static void Run(int chapter)
         {
             Scene scene = SceneManager.GetActiveScene();
             if (scene.path != PalacePath)
@@ -24,9 +29,9 @@ namespace Ashes.EditorTools
                 if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
                 scene = EditorSceneManager.OpenScene(PalacePath);
             }
-            GameObject old = GameObject.Find("Chapter2Spots");
+            GameObject old = GameObject.Find("Chapter" + chapter + "Spots");
             if (old != null) Object.DestroyImmediate(old);
-            var root = new GameObject("Chapter2Spots").transform;
+            var root = new GameObject("Chapter" + chapter + "Spots").transform;
 
             ZafirTail tail = Object.FindFirstObjectByType<ZafirTail>();
             GameObject zafir = null;
@@ -38,7 +43,7 @@ namespace Ashes.EditorTools
             foreach (NPCSpawnPoint point in points)
             {
                 if (point.Character == null || point.Character == zafir || point.FromChapter > 1 || point.ToChapter != 1) continue;
-                Add(root, point.Character, point.transform.position, point.transform.rotation, point.Phases, "Ch2_" + point.name);
+                Add(root, point.Character, point.transform.position, point.transform.rotation, point.Phases, "Ch" + chapter + "_" + point.name, chapter);
                 copied++;
             }
 
@@ -47,23 +52,27 @@ namespace Ashes.EditorTools
             {
                 Transform practice = tail.transform.Find("Zafir_Practice");
                 Transform floor = tail.transform.Find("Zafir_DanceFloor");
-                if (practice != null) Add(root, zafir, practice.position, practice.rotation, DayPhaseMask.Day | DayPhaseMask.KeyScene | DayPhaseMask.Ending, "Ch2_Zafir_PracticeRoom");
-                if (floor != null) Add(root, zafir, floor.position, floor.rotation, DayPhaseMask.Night, "Ch2_Zafir_DanceFloor");
+                Transform fountain = tail.transform.Find("Zafir_Fountain");
+                // Chapter 2: the rehearsal is in the practice room; Chapter 3: late night by the fountain.
+                Transform late = chapter == 3 ? fountain : practice;
+                if (practice != null) Add(root, zafir, practice.position, practice.rotation, DayPhaseMask.Day, "Ch" + chapter + "_Zafir_PracticeRoom", chapter);
+                if (floor != null) Add(root, zafir, floor.position, floor.rotation, DayPhaseMask.Night, "Ch" + chapter + "_Zafir_DanceFloor", chapter);
+                if (late != null) Add(root, zafir, late.position, late.rotation, DayPhaseMask.KeyScene | DayPhaseMask.Ending, "Ch" + chapter + "_Zafir_KeyScene", chapter);
             }
             else Debug.LogWarning("[Ashes Spots] Run Ashes > Level > Add Zafir Schedule first for Zafir's Chapter 2 spots.");
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Selection.activeGameObject = root.gameObject;
-            Debug.Log("[Ashes Spots] Copied " + copied + " Chapter 1 spawn points to Chapter 2 (under Chapter2Spots) and added Zafir's Chapter 2 spots.");
+            Debug.Log("[Ashes Spots] Copied " + copied + " Chapter 1 spawn points to Chapter " + chapter + " and added Zafir's spots.");
         }
 
-        private static void Add(Transform root, GameObject character, Vector3 position, Quaternion rotation, DayPhaseMask phases, string name)
+        private static void Add(Transform root, GameObject character, Vector3 position, Quaternion rotation, DayPhaseMask phases, string name, int chapter)
         {
             var go = new GameObject(name);
             go.transform.SetParent(root, false);
             go.transform.SetPositionAndRotation(position, rotation);
-            go.AddComponent<NPCSpawnPoint>().Configure(character, 2, 2, phases);
+            go.AddComponent<NPCSpawnPoint>().Configure(character, chapter, chapter, phases);
         }
     }
 }
