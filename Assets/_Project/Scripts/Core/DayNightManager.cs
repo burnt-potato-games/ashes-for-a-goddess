@@ -243,8 +243,10 @@ namespace Ashes.Core
         {
             // Sahra reads the closing line and leaves the conversation first.
             while (ConversationController.AnyOpen) yield return null;
-            // The real in-engine ending (Timeline cutscene) replaces this wait in Phase 12.
-            yield return new WaitForSeconds(_endingSeconds);
+            // Placeholder for the in-engine ending (Timeline cutscene later): the chapter's ending line, then the next card.
+            ChapterFlow flow = Flow;
+            if (flow != null && !string.IsNullOrEmpty(flow.Info.EndingLine)) Ashes.UI.ToastView.Show(flow.Info.EndingLine);
+            yield return new WaitForSeconds(Mathf.Max(_endingSeconds, 3.5f));
             _ending = null;
             Flow?.CompleteEnding();
         }

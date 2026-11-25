@@ -47,6 +47,12 @@ namespace Ashes.Core
         /// <summary>The short moment shown when the intro ends, before the question appears (camera and sound come with the cutscenes).</summary>
         public string IntroMoment = "";
 
+        /// <summary>Goal line after the dance (Chapter 1: tail Zafir and take his knife); empty = the chapter question.</summary>
+        public string KeySceneGoal = "";
+
+        /// <summary>The in-engine ending line shown before the next chapter card (Phase 12 placeholder for the cutscene).</summary>
+        public string EndingLine = "";
+
         public bool HasKeyScene => !string.IsNullOrEmpty(KeySceneId);
 
         public bool HasIntro => !string.IsNullOrEmpty(IntroSceneId);
@@ -85,6 +91,8 @@ namespace Ashes.Core
                     IntroGoal = "Find Nura in the Dancers' Quarters. She shows the new dancers around.",
                     IntroSceneId = "Ch1_NuraDay",
                     IntroMoment = "Zafir brushes past you on his way out. Was that... a blade under his silks?",
+                    KeySceneGoal = "Follow Zafir unseen and take his knife. Then face him.",
+                    EndingLine = "You walk back to the Dancers' Quarters, his knife warm in your hand.",
                 },
                 new ChapterInfo { Number = 2, Title = "The Practice Room", Question = "Why are the guards searching the dancers?", KeySceneId = "Ch2_ZafirRehearsal", Moon = "waning half" },
                 new ChapterInfo { Number = 3, Title = "The Private Dance", Question = "How does a dancer get a private audience with the king?", NightGoal = "Dance for the king", KeySceneId = "Ch3_ZafirFountain", Moon = "dark" },

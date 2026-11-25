@@ -159,7 +159,7 @@ namespace Ashes.Core
             {
                 case DayPhase.Day: return introPending && info.HasIntro && !string.IsNullOrEmpty(info.IntroGoal) ? info.IntroGoal : info.Question;
                 case DayPhase.Night: return info.NightGoal;
-                case DayPhase.KeyScene: return info.Question;
+                case DayPhase.KeyScene: return string.IsNullOrEmpty(info.KeySceneGoal) ? info.Question : info.KeySceneGoal;
                 default: return "";
             }
         }

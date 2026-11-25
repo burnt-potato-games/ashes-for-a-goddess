@@ -306,6 +306,9 @@ namespace Ashes.Gameplay
         private static bool CanTalkNow(TalkableNPC npc)
         {
             GameManager game = GameManager.Instance;
+            // Chapter 1 Do 2: while Sahra tails Zafir to the fountain he can't be talked to; the knife comes first.
+            if (ZafirTail.Active && npc != null && game != null && game.Flow.IsRunning
+                && string.Equals(npc.SceneId, game.Flow.Info.KeySceneId, StringComparison.OrdinalIgnoreCase)) return false;
             bool introPending = game != null && game.IntroPending;
             return TalkAllowedDuringIntro(introPending, introPending ? game.Flow.Info.IntroSceneId : "", npc != null ? npc.SceneId : "");
         }
