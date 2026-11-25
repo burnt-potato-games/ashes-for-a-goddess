@@ -48,7 +48,7 @@ namespace Ashes.EditorTools
                     if (t != null) Object.DestroyImmediate(t.gameObject);
                 }
                 GameObject m1 = InstallVrm(root, dress1, "Model", sahraAc, log);
-                GameObject m2 = dress2 != null ? InstallVrm(root, dress2, "Model_Dress2", sahraAc, log) : null;
+                GameObject m2 = dress2 != null ? InstallVrm(root, dress2, "Model_Dress2", sahraAc, log, longDress: true) : null;
                 if (m2 != null) m2.SetActive(false);
                 Animator a1 = m1.GetComponent<Animator>();
                 var movement = root.GetComponent<PlayerMovement>();
@@ -123,7 +123,7 @@ namespace Ashes.EditorTools
             Debug.Log(log.ToString() + "Done. Quaternius fallback: Ashes > Debug > Use Base Sahra.");
         }
 
-        private static GameObject InstallVrm(GameObject root, GameObject vrm, string name, AnimatorController ac, StringBuilder log)
+        private static GameObject InstallVrm(GameObject root, GameObject vrm, string name, AnimatorController ac, StringBuilder log, bool longDress = false)
         {
             var model = (GameObject)PrefabUtility.InstantiatePrefab(vrm, root.transform);
             model.name = name;
@@ -137,7 +137,8 @@ namespace Ashes.EditorTools
             System.Type blink = System.Type.GetType("Ashes.Characters.VRoidBlink, Ashes.VRoid");
             if (blink != null && model.GetComponent(blink) == null) model.AddComponent(blink);
             System.Type skirtFix = System.Type.GetType("Ashes.Characters.VRoidSkirtFix, Ashes.VRoid");
-            if (skirtFix != null) log.AppendLine(name + " skirt: " + skirtFix.GetMethod("Apply").Invoke(null, new object[] { model, null }));
+            // Dress 2 is the long one (190 skirt bones): stronger colliders and springs so the legs stay inside.
+            if (skirtFix != null) log.AppendLine(name + " skirt: " + (longDress ? skirtFix.GetMethod("ApplyLong").Invoke(null, new object[] { model }) : skirtFix.GetMethod("Apply").Invoke(null, new object[] { model, null })));
             foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = false;
             return model;
         }
