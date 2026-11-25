@@ -30,6 +30,8 @@ namespace Ashes.Characters
             public float MinJointRadius = 0.035f;
             /// <summary>False for the long dress: its legs are cut under the skirt, and the leg colliders threw the cloth up when she runs.</summary>
             public bool SkirtCollidesWithLegs = true;
+            public float HairStiffnessScale = 0.62f;
+            public float HairDragScale = 0.8f;
         }
 
         /// <summary>Text report of the springs: name, joints, colliders and the first joint's values.</summary>
@@ -132,7 +134,20 @@ namespace Ashes.Characters
                 spring.ColliderGroups.RemoveAll(g => g == null);
                 if (!isHair && !settings.SkirtCollidesWithLegs) spring.ColliderGroups.Remove(group);
                 else if (!spring.ColliderGroups.Contains(group)) spring.ColliderGroups.Add(group);
-                if (isHair) { hair++; continue; }
+                if (isHair)
+                {
+                    hair++;
+                    // Merve 25.11 'move Sahra's hair more, it's a bit too stiff': softer and less damped, same gravity.
+                    foreach (var j in spring.Joints.Where(j => j != null))
+                    {
+                        var marker = j.TryGetComponent(out VRoidSkirtJointOriginal h0) ? h0 : j.gameObject.AddComponent<VRoidSkirtJointOriginal>();
+                        if (!marker.Saved) marker.Save(j);
+                        j.m_stiffnessForce = marker.Stiffness * settings.HairStiffnessScale;
+                        j.m_dragForce = marker.Drag * settings.HairDragScale;
+                        j.m_gravityPower = marker.Gravity;
+                    }
+                    continue;
+                }
                 skirts++;
                 foreach (var j in spring.Joints.Where(j => j != null))
                 {
