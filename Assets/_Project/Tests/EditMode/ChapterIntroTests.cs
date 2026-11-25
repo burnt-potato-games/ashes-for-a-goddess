@@ -28,7 +28,7 @@ namespace Ashes.Tests
         public void ChaptersWithoutAnIntro_KeepTheirQuestion()
         {
             var flow = new ChapterFlow();
-            flow.StartChapter(2);
+            flow.StartChapter(3);
             Assert.IsFalse(flow.Info.HasIntro);
             Assert.AreEqual(flow.Info.Question, flow.GoalLine(true));
         }

@@ -1,3 +1,5 @@
 Scene,Id,Rule,Required,FromTurn,ForceAtTurn
 Ch1_ZafirKeyScene,sahra_confronts_blade,"Sahra asks why a dancer carries this knife, or names the rumor about his blade. Any turn.",yes,0,0
 Ch1_ZafirKeyScene,uneasy_truce,"Both agree to keep quiet about each other. Only after sahra_confronts_blade, from turn 4.",yes,4,0
+Ch2_ZafirRehearsal,sahra_asks_why,Sahra asks why Zafir took the knife or protected her from the search. Any turn.,yes,0,0
+Ch2_ZafirRehearsal,one_true_thing,"Zafir tells Sahra one true thing about himself. Only after sahra_asks_why, from turn 5.",yes,5,0
