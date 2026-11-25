@@ -30,10 +30,10 @@ namespace Ashes.Characters
             public float MinJointRadius = 0.035f;
             /// <summary>False for the long dress: its legs are cut under the skirt, and the leg colliders threw the cloth up when she runs.</summary>
             public bool SkirtCollidesWithLegs = true;
-            public float HairStiffnessScale = 0.6f;
-            public float HairDragScale = 0.75f;
+            public float HairStiffnessScale = 0.25f; // tuned for Sahra ver4's hair bones
+            public float HairDragScale = 0.4f;
             /// <summary>The model ships with no gravity on the hair; a little pull down keeps the longer ver5 strands from flying over her head when she runs.</summary>
-            public float HairMinGravity = 0.2f;
+            public float HairMinGravity = 0f;
         }
 
         /// <summary>Text report of the springs: name, joints, colliders and the first joint's values.</summary>
