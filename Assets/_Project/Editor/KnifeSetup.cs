@@ -37,6 +37,30 @@ namespace Ashes.EditorTools
             search.transform.SetParent(root, false);
             search.AddComponent<KnifeSearch>();
 
+            // Level-design §5: an extra guard outside the Dancers' Quarters in Chapter 2 until the search ends.
+            GameObject template = GameObject.Find("P_Guard_Centre");
+            if (template == null) template = GameObject.Find("P_Guard_Throne");
+            if (template != null)
+            {
+                GameObject extra = Object.Instantiate(template, root);
+                extra.name = "P_Guard_Ch2_DancersDoor";
+                Vector3 door = c + practice.forward * 4f;
+                if (NavMesh.SamplePosition(door, out NavMeshHit doorHit, 3f, NavMesh.AllAreas)) door = doorHit.position;
+                extra.transform.SetPositionAndRotation(door, Quaternion.LookRotation(Vector3.ProjectOnPlane(c - door, Vector3.up).normalized + Vector3.forward * 0.001f));
+                var post = new GameObject("Post_Ch2_DancersDoor").transform;
+                post.SetParent(root, false);
+                post.SetPositionAndRotation(extra.transform.position, extra.transform.rotation);
+                var so = new SerializedObject(extra.GetComponent<GuardAI>());
+                SerializedProperty route = so.FindProperty("_route");
+                route.arraySize = 1;
+                route.GetArrayElementAtIndex(0).FindPropertyRelative("Point").objectReferenceValue = post;
+                route.GetArrayElementAtIndex(0).FindPropertyRelative("Wait").floatValue = 0f;
+                so.FindProperty("_onlyChapter").intValue = 2;
+                so.FindProperty("_offDutyFlag").stringValue = KnifeRules.SearchFlag;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            else Debug.LogWarning("[Ashes Knife] No guard to copy (run Add Guards And Hiding Spots first); no Chapter 2 door guard.");
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Selection.activeGameObject = root.gameObject;

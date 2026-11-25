@@ -27,6 +27,10 @@ namespace Ashes.Gameplay
         }
 
         [SerializeField] private List<Stop> _route = new List<Stop>();
+        [Tooltip("Only on duty in this chapter (0 = every chapter), e.g. 2 for the extra guard at the Dancers' Quarters.")]
+        [SerializeField, Range(0, 7)] private int _onlyChapter;
+        [Tooltip("Off duty once this story flag is set (empty = never), e.g. ch2_search_done.")]
+        [SerializeField] private string _offDutyFlag = "";
         [SerializeField] private Animator _animator;
         [SerializeField, Min(0.5f)] private float _walkSpeed = 1.6f;
         [SerializeField, Min(0f)] private float _noticeSeconds = 1.5f;
@@ -135,6 +139,7 @@ namespace Ashes.Gameplay
             {
                 yield return wait;
                 if (_animator != null) _animator.SetFloat(SpeedHash, _agent.velocity.magnitude, 0.15f, SuspicionMeter.TickSeconds);
+                if (!OnDuty(GameManager.Instance)) { SeesSahra = false; continue; }
                 SeesSahra = CanSeeSahra();
                 if (!SeesSahra)
                 {
@@ -175,6 +180,7 @@ namespace Ashes.Gameplay
             if (dayNight != null && dayNight.IsBusy) return false;
             GameManager game = GameManager.Instance;
             if (game != null && game.Flow.IsRunning && !StealthRules.GuardsActive(game.Flow.Phase)) return false;
+            if (!OnDuty(game)) return false;
             if (game != null && game.Flow.IsRunning && game.Flow.Phase == DayPhase.KeyScene && DanceStage.PerformerExcused(_sahra.transform.position, transform.position)) return false;
             Vector3 eye = transform.position + Vector3.up * _eyeHeight;
             Vector3 chest = _sahra.transform.position + Vector3.up * 1.2f;
@@ -184,6 +190,23 @@ namespace Ashes.Gameplay
                 return hit.transform == _sahra.transform || hit.transform.IsChildOf(_sahra.transform);
             }
             return true;
+        }
+
+        private Renderer[] _renderers;
+        private bool _shown = true;
+
+        /// <summary>Chapter guards (Phase 13): off duty and out of sight outside their chapter or after their flag.</summary>
+        private bool OnDuty(GameManager game)
+        {
+            bool duty = game == null || !game.Flow.IsRunning
+                        || StealthRules.OnDuty(_onlyChapter, game.Flow.Chapter, !string.IsNullOrEmpty(_offDutyFlag) && game.HasFlag(_offDutyFlag));
+            if (duty != _shown)
+            {
+                _shown = duty;
+                if (_renderers == null) _renderers = GetComponentsInChildren<Renderer>(true);
+                foreach (Renderer r in _renderers) if (r != null) r.enabled = duty;
+            }
+            return duty;
         }
 
         private void Face(Vector3 direction)

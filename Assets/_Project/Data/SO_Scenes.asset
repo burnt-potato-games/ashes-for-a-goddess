@@ -204,3 +204,194 @@ MonoBehaviour:
     RepeatLine: I have to practise. Talk to me tomorrow?
     NightLine: The drums have started. Run along to the Throne Hall. Unless you'd
       like me to take your place.
+  - Id: Ch2_NuraDay
+    Chapter: 2
+    Place: Dancers' Quarters, the practice room
+    Time: Day, Chapter 2; waning half moon; 22 nights to the festival
+    GoalText: 'A week has passed. Tell Sahra the news: the king wants a duet for
+      the festival and you have paired her with Zafir; rehearsals start tonight.
+      Mention that the palace is nervous today and the guards will search the dancers''
+      rooms at the afternoon bell. Gossip, but you know nothing about why.'
+    Facts: Nura leads the dancers. The guards search the dancers' rooms at the afternoon
+      bell today. Nobody has told the dancers why.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Nura
+    Opener: There you are, little star. Good news and bad. The king wants a duet
+      for the festival, and I've paired you with Zafir. And the guards are turning
+      our rooms over at the afternoon bell.
+    ClosingFull: Go on, then. And whatever you keep under your pillow, think about
+      it before the bell.
+    ClosingWeaker: Off you go. Rehearsal tonight, don't be late.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Why me and Zafir?
+    - Why are the guards searching our rooms?
+    - What do they hope to find?
+    RepeatLine: I've told you all I know. Go and get ready.
+    NightLine: The court is waiting, little star. Throne Hall, now.
+  - Id: Ch2_IdrisDay
+    Chapter: 2
+    Place: Guard Post, by the duty board
+    Time: Day, Chapter 2; waning half moon; 22 nights to the festival
+    GoalText: Sahra, the new dancer from the Lantern House, comes to your post on
+      the day of the search. Be short and formal; you are busy giving orders. Give
+      your clue only as the hint says.
+    Facts: Captain Idris commands the palace guard. The search of the dancers' rooms
+      starts at the afternoon bell.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Idris
+    Opener: Dancer. This is a guard post, not a rehearsal room. Speak quickly.
+    ClosingFull: That is all. Back to your quarters.
+    ClosingWeaker: I have a search to run. Go.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Who ordered the search?
+    - What are you looking for?
+    - Will you search Zafir too?
+    RepeatLine: You have had your answer. Go.
+    NightLine: The dance has been called. Go to the Throne Hall. Now.
+  - Id: Ch2_OmarDay
+    Chapter: 2
+    Place: Throne Hall, among the serving tables
+    Time: Day, Chapter 2; waning half moon; 22 nights to the festival
+    GoalText: Sahra finds you setting the tables in the Throne Hall. Be kind and
+      a little anxious; servants hear everything. Give your clue only as the hint
+      says.
+    Facts: Omar serves in the Throne Hall. The palace is nervous about the search
+      today.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Omar
+    Opener: Oh, it's you. Careful, the floor is still wet. Is something wrong?
+    ClosingFull: Forgive me, I must finish the tables before the king comes.
+    ClosingWeaker: I should get back to work.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Has anyone been asking about me?
+    - Why is everyone so nervous today?
+    - Can I help you with the tables?
+    RepeatLine: Forgive me, the trays won't carry themselves. Another day, perhaps.
+    NightLine: Please, the court is waiting. The king does not like an empty floor.
+  - Id: Ch2_AishaDay
+    Chapter: 2
+    Place: Dancers' Quarters, by the mirror wall
+    Time: Day, Chapter 2; waning half moon; 22 nights to the festival
+    GoalText: Sahra talks to you on the day of the search. You still sulk about the
+      new girl, but you hate the guards more. Give your clue only as the hint says.
+    Facts: Aisha has been a dancer here for years. The guards have searched the dancers'
+      rooms before.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Aisha
+    Opener: Come to borrow my mirror? Everyone's hiding their little treasures today.
+    ClosingFull: Go hide your treasures, new girl. The bell won't wait.
+    ClosingWeaker: I have to practise. Shoo.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Where would you hide something from the guards?
+    - Have they searched us before?
+    - What are you hiding?
+    RepeatLine: I have to practise. Talk to me tomorrow?
+    NightLine: The drums have started. Run along to the Throne Hall. Unless you'd
+      like me to take your place.
+  - Id: Ch2_TariqDay
+    Chapter: 2
+    Place: Guard Post, behind the weapon rack
+    Time: Day, Chapter 2; waning half moon; 22 nights to the festival
+    GoalText: Sahra finds you off shift behind the weapon rack. Grumble; you want
+      a small favor first (a cup of wine from the kitchen), then gossip. Give your
+      clue only as the hint says.
+    Facts: Tariq is a guard, off shift today. The guards like to wager.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Tariq
+    Opener: Off shift and still no peace. What do you want, dancer?
+    ClosingFull: Off with you, then. And you never saw me.
+    ClosingWeaker: Shift bell's about to ring. Go bother someone else.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - What are the guards betting on?
+    - What favor do you want?
+    - Who do the guards suspect?
+    RepeatLine: Gossip isn't free twice in one day, dancer.
+    NightLine: Bell's rung, dancer. Throne Hall. Now. I'm not taking the blame for
+      you.
+  - Id: Ch2_IlyasDay
+    Chapter: 2
+    Place: Rooftop Terrace, by the sacred flame
+    Time: Day, Chapter 2; waning half moon; 22 nights to the festival
+    GoalText: 'Sahra visits you at the flame. Small talk only: the moon, the festival,
+      the goddess. You have no clue to give today.'
+    Facts: Ilyas tends the sacred flame on the rooftop.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Ilyas
+    Opener: The flame burns low today, child. Even the fire is nervous.
+    ClosingFull: Go with her light.
+    ClosingWeaker: The flame needs me. Go.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Why is the palace so nervous?
+    - Tell me about the festival.
+    - What does the goddess want?
+    RepeatLine: The fires need me now. Come back when the sun is new.
+    NightLine: The flame is lit for the king's dance, child. Go, and may she rise.
+  - Id: Ch2_ZafirRehearsal
+    Chapter: 2
+    Place: Dancers' Quarters, the practice room by lamplight
+    Time: Night, after the court sleeps; waning half moon; 22 nights to the festival
+    GoalText: It is late; the court sleeps. Sahra comes to rehearse the festival
+      duet with you in the practice room. Today the guards searched the dancers'
+      rooms for a blade and found nothing; you lifted her knife before they could,
+      and they searched you first. The knife is in your sash. Tease her about it
+      and give it back at the end. She will ask why you protected her. Do not say
+      who you are or who sent you. If she earns your trust, tell her one true thing
+      about yourself.
+    Facts: 'Zafir has the small knife in his sash: his own knife, which Sahra took
+      on the first night and hid today. The guards searched the dancers'' rooms at
+      the afternoon bell and found nothing; they searched Zafir first. Nura paired
+      Sahra and Zafir for the festival duet.'
+    Beats:
+    - Id: sahra_asks_why
+      Rule: Sahra asks why Zafir took the knife or protected her from the search.
+        Any turn.
+      Required: 1
+      FromTurn: 0
+      ForceAtTurn: 0
+    - Id: one_true_thing
+      Rule: Zafir tells Sahra one true thing about himself. Only after sahra_asks_why,
+        from turn 5.
+      Required: 1
+      FromTurn: 5
+      ForceAtTurn: 0
+    TurnLimit: 11
+    Characters:
+    - Zafir
+    Opener: You're late, Little Ember. Lose something today?
+    ClosingFull: Here. Your knife. Hide it better next time; I won't always be watching.
+    ClosingWeaker: Rehearsal's over. Take your knife and go to bed, Little Ember.
+    ClosingRomance: 
+    NudgeNote: Stop circling. Give Sahra a clear opening in your own teasing way,
+      so the talk can reach the next story moment.
+    StockSuggestions:
+    - Did you take my knife?
+    - Why did you protect me from the search?
+    - Who are you really, Zafir?
+    - Let's just dance.
+    - Tell me one true thing.
+    RepeatLine: 
+    NightLine: 
