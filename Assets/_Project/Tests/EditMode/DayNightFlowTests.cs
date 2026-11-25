@@ -116,7 +116,7 @@ namespace Ashes.Tests
             Assert.AreEqual(3, flow.Chapter);
             Assert.AreEqual(DayPhase.Day, flow.Phase);
             Assert.AreEqual(1, starts);
-            Assert.AreEqual("Dance for the king", flow.Info.NightGoal);
+            StringAssert.StartsWith("Vashir holds audience", flow.Info.NightGoal, "Chapter 3: the audience comes before the private dance");
         }
 
         [Test]
