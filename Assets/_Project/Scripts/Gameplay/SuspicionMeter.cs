@@ -142,6 +142,13 @@ namespace Ashes.Gameplay
                 player.transform.SetPositionAndRotation(_nightSpot, _nightRotation);
                 if (body != null) body.enabled = true;
             }
+            else if (_game != null && _game.Flow.IsRunning && StealthRules.CaughtByDayKeepsProgress(_game.Flow.Phase))
+            {
+                // Merve 25.11: caught by day = back to the Dancers' Quarters; Nura met, clues, talks and Zafir's place stay.
+                PlayerSpawnPoint room = PlayerSpawnPoint.For(_game.Flow.Chapter);
+                if (room != null && player != null) room.Place(player.transform);
+                Debug.Log("[Ashes Stealth] Caught by day: back to the room, progress kept.");
+            }
             else if (_game != null) _game.RestartChapter();
             GuardAI.ResetAll();
             yield return new WaitForSeconds(0.5f);

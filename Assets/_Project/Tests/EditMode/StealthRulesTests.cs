@@ -74,6 +74,8 @@ namespace Ashes.Tests
             Assert.IsFalse(StealthRules.GuardsActive(Ashes.Core.DayPhase.Ending));
             Assert.IsTrue(StealthRules.CaughtRestartsTheDay(Ashes.Core.DayPhase.Day));
             Assert.IsFalse(StealthRules.CaughtRestartsTheDay(Ashes.Core.DayPhase.KeyScene), "caught at night: back to just after the dance");
+            Assert.IsTrue(StealthRules.CaughtByDayKeepsProgress(Ashes.Core.DayPhase.Day), "by day: back to the room, the quest goes on");
+            Assert.IsFalse(StealthRules.CaughtByDayKeepsProgress(Ashes.Core.DayPhase.KeyScene), "after the dance the night checkpoint is used");
         }
 
         [Test]
