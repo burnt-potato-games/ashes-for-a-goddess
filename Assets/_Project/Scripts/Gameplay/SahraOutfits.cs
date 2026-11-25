@@ -44,6 +44,11 @@ namespace Ashes.Gameplay
             for (int i = 0; i < _outfits.Length; i++) if (_outfits[i] != null) _outfits[i].SetActive(i == index);
             GameObject body = _outfits[index];
             if (body == null) return;
+            // Shows in the Console during Play which body is worn (the long dress uses a mesh with the legs hidden).
+            foreach (SkinnedMeshRenderer smr in body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (smr.name.StartsWith("Body") && smr.sharedMesh != null)
+                    Debug.Log("[Ashes Outfit] Wearing " + NameOf(index) + " (" + body.name + "), body mesh " + smr.sharedMesh.name +
+                              (smr.sharedMesh.name.EndsWith("_LegsHidden") ? ": legs hidden under the dress" : ""));
             Animator animator = body.GetComponent<Animator>();
             if (TryGetComponent(out PlayerMovement movement)) movement.SetAnimator(animator);
             if (TryGetComponent(out CharacterTalkAnimation talk)) talk.SetAnimator(animator);
