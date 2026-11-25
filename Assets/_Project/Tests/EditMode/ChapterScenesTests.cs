@@ -61,6 +61,11 @@ namespace Ashes.Tests
             Assert.AreEqual(6, clues.Count(c => c.Chapter == 3));
             Assert.IsTrue(scenes.Any(s => s.Id == "Ch3_VashirAudience" && s.Beats.Count == 2));
             Assert.IsTrue(scenes.Any(s => s.Id == "Ch3_ZafirFountain" && s.Beats.Count == 2));
+            Assert.AreEqual(6, clues.Count(c => c.Chapter == 4));
+            Assert.IsTrue(scenes.Any(s => s.Id == "Ch4_ZafirKnife" && s.Beats.Count == 2));
+            ChapterInfo ch4 = ChapterDefaults.All().First(c => c.Number == 4);
+            StringAssert.Contains("anklet", ch4.MorningLines);
+            Assert.AreEqual("anklet_on", ch4.StartFlag);
         }
     }
 }

@@ -7,3 +7,5 @@ Ch3_VashirAudience,faith_shown,"Sahra shows her faith in the goddess, in her own
 Ch3_VashirAudience,invitation_given,"Vashir invites Sahra to dance for him alone in his chamber tonight. Only after faith_shown, from turn 3.",yes,3,0
 Ch3_ZafirFountain,jealousy_shows,"Zafir's jealousy shows for a moment, before he hides it. Any turn.",no,0,0
 Ch3_ZafirFountain,joke_covers_it,Zafir covers what he feels with a joke. From turn 4.,yes,4,0
+Ch4_ZafirKnife,zafir_reveals_target,Zafir tells Sahra who his real target is. Any turn.,yes,0,0
+Ch4_ZafirKnife,alliance_agreed,"Zafir and Sahra agree to work together. Only after zafir_reveals_target, from turn 5.",yes,5,0

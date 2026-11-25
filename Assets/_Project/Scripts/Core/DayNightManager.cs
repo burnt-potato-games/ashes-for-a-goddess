@@ -165,6 +165,10 @@ namespace Ashes.Core
             ApplyWorld(info.Number, info.FirstPhase);
             ChapterCardRequested?.Invoke(info);
             Debug.Log("[Ashes Flow] " + info.Heading + " · " + info.FirstPhase);
+            // The chapter's morning moment (Chapter 4: the anklet and Zafir's letter), after the card.
+            if (_game != null && !string.IsNullOrEmpty(info.StartFlag)) _game.SetFlag(info.StartFlag);
+            if (!string.IsNullOrEmpty(info.MorningLines))
+                foreach (string line in info.MorningLines.Split('|')) Ashes.UI.ToastView.Show(line.Trim());
         }
 
         private void OnPhaseChanged(DayPhase old, DayPhase phase)

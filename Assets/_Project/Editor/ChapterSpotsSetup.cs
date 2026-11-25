@@ -21,6 +21,9 @@ namespace Ashes.EditorTools
         [MenuItem("Ashes/Level/Copy Chapter 1 Spots To Chapter 3 (Palace)")]
         public static void Run3() => Run(3);
 
+        [MenuItem("Ashes/Level/Copy Chapter 1 Spots To Chapter 4 (Palace)")]
+        public static void Run4() => Run(4);
+
         public static void Run(int chapter)
         {
             Scene scene = SceneManager.GetActiveScene();
@@ -33,7 +36,8 @@ namespace Ashes.EditorTools
             if (old != null) Object.DestroyImmediate(old);
             var root = new GameObject("Chapter" + chapter + "Spots").transform;
 
-            ZafirTail tail = Object.FindFirstObjectByType<ZafirTail>();
+            GameObject tailGo = GameObject.Find("ZafirTail");
+            ZafirTail tail = tailGo != null ? tailGo.GetComponent<ZafirTail>() : null;
             GameObject zafir = null;
             foreach (TalkableNPC npc in Object.FindObjectsByType<TalkableNPC>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (npc.CharacterId == "Zafir") zafir = npc.gameObject;

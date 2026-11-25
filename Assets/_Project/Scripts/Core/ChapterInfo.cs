@@ -47,6 +47,12 @@ namespace Ashes.Core
         /// <summary>The short moment shown when the intro ends, before the question appears (camera and sound come with the cutscenes).</summary>
         public string IntroMoment = "";
 
+        /// <summary>The in-engine morning moment, shown after the chapter card ("|" between lines); empty = none.</summary>
+        public string MorningLines = "";
+
+        /// <summary>Story flag set at the chapter start (Chapter 4: anklet_on, the anklet replaces the cord); empty = none.</summary>
+        public string StartFlag = "";
+
         /// <summary>A conversation held at nightfall before the dance (Chapter 3: Vashir's audience); empty = none.</summary>
         public string NightSceneId = "";
 
@@ -113,7 +119,15 @@ namespace Ashes.Core
                     KeySceneGoal = "Late night. Zafir is waiting by the fountain.",
                     EndingLine = "You walk back through the dark garden, past the fountain where Zafir stood.",
                 },
-                new ChapterInfo { Number = 4, Title = "The King's Favor", Question = "Who is Zafir writing to?", KeySceneId = "Ch4_ZafirKnife", Moon = "waxing half" },
+                new ChapterInfo
+                {
+                    Number = 4, Title = "The King's Favor", Question = "Who is Zafir writing to?", KeySceneId = "Ch4_ZafirKnife", Moon = "waxing half",
+                    MorningLines = "The king's servant brings a jeweled anklet \"to replace that old cord\", and takes the cord away \"to be blessed at the temple\".|" +
+                                   "Later you see Zafir slip a sealed letter to Omar. Royal wax.",
+                    StartFlag = "anklet_on",
+                    KeySceneGoal = "At the midnight bell, follow Zafir without being seen.",
+                    EndingLine = "The knife lowered, Zafir leaves the practice room first. Alone, you look down at the king's anklet.",
+                },
                 new ChapterInfo { Number = 5, Title = "Rooftop of Smoke", Question = "Who is watching me?", KeySceneId = "Ch5_ZafirRooftop", Moon = "almost full" },
                 new ChapterInfo { Number = 6, Title = "The Trap", Question = "Is everything ready?", NightGoal = "Dance for the king", KeySceneId = "Ch6_VashirTrap", RequiredClues = 0, Moon = "full" },
                 new ChapterInfo { Number = 7, Title = "The Pyre", Question = "Gather the six embers of her soul.", NightGoal = "Gather the six embers of her soul.", RequiredClues = 0, HasDay = false, Moon = "full" },
