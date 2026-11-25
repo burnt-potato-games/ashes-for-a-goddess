@@ -157,15 +157,57 @@ namespace Ashes.Gameplay
             else Place(target);
         }
 
-        /// <summary>The knife spot: this object (Merve's marker by the waterfall), dropped onto the walkable floor below or near it.</summary>
-        private Vector3 KnifeSpot => NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 15f, NavMesh.AllAreas) ? hit.position : transform.position;
+        /// <summary>
+        /// The knife spot: this object (Merve's marker by the waterfall). Merve 25.11 "he floats / moves over water": the
+        /// marker hangs above the pool, so he stops at the closest point he can really walk to from the dance floor.
+        /// </summary>
+        private Vector3 KnifeSpot
+        {
+            get
+            {
+                var nav = new NavMeshPath();
+                if (NavMesh.CalculatePath(Snap(DanceFloorPosition), Snap(transform.position), NavMesh.AllAreas, nav) && nav.status != NavMeshPathStatus.PathInvalid && nav.corners.Length > 0)
+                {
+                    // The last step of a partial path can climb onto a railing by the pool: stop on the floor before it.
+                    int last = nav.corners.Length - 1;
+                    while (last > 0 && nav.status == NavMeshPathStatus.PathPartial && ClimbsOntoProp(nav.corners[last - 1], nav.corners[last])) last--;
+                    return Ground(nav.corners[last]);
+                }
+                return Ground(Snap(transform.position));
+            }
+        }
+
+        // A short, steep last step (a railing or a ledge), not a ramp or a long staircase.
+        private static bool ClimbsOntoProp(Vector3 a, Vector3 b)
+        {
+            float rise = b.y - a.y, run = new Vector2(b.x - a.x, b.z - a.z).magnitude;
+            return rise > 0.3f && rise > run * 0.6f;
+        }
+
+        /// <summary>Feet on the floor: the first solid surface under a point that is not a character (Merve 25.11 "Zafir is floating").</summary>
+        private Vector3 Ground(Vector3 p)
+        {
+            RaycastHit[] hits = Physics.RaycastAll(p + Vector3.up * 1.2f, Vector3.down, 3f, ~0, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue;
+            Vector3 result = p;
+            foreach (RaycastHit h in hits)
+            {
+                if (h.distance >= best) continue;
+                if (_zafir != null && h.transform.IsChildOf(_zafir.transform)) continue;
+                if (h.collider.GetComponentInParent<CharacterController>() != null) continue;
+                best = h.distance;
+                result = h.point;
+            }
+            return result;
+        }
 
         private Vector3 DanceFloorPosition => _danceFloor != null ? _danceFloor.position : _start != null ? _start.position : _zafir.transform.position;
 
         private void Place(Transform target)
         {
-            _zafir.transform.SetPositionAndRotation(target.position, target.rotation);
-            _lastPosition = target.position;
+            Vector3 at = Ground(target.position);
+            _zafir.transform.SetPositionAndRotation(at, target.rotation);
+            _lastPosition = at;
         }
 
         // ------------------------------------------------------------------ walking (own path follower)
@@ -188,7 +230,8 @@ namespace Ashes.Gameplay
             bool found = NavMesh.CalculatePath(a, b, NavMesh.AllAreas, nav) && nav.status != NavMeshPathStatus.PathInvalid && nav.corners.Length > 1;
             _path.Add(from);
             if (found) for (int i = 1; i < nav.corners.Length; i++) _path.Add(nav.corners[i]);
-            if (!found || nav.status == NavMeshPathStatus.PathPartial) _path.Add(to);
+            // Merve 25.11 "he moves over water": a partial path ends where he can really walk; no straight line on from there.
+            if (!found) _path.Add(to);
             Debug.Log("[Ashes Zafir] " + what + ": " + (found ? nav.status + " NavMesh path, " + _path.Count + " points" : "no NavMesh path (from " + from + " to " + to + "), walking straight"));
             _animator = _zafir.GetComponentInChildren<Animator>();
             if (_animator != null) _animator.applyRootMotion = false;
@@ -201,13 +244,15 @@ namespace Ashes.Gameplay
             if (_paused || _corner >= _path.Count) { SetSpeed(0f); return _corner >= _path.Count; }
             Transform z = _zafir.transform;
             Vector3 to = _path[_corner] - z.position;
-            float stride = _walkSpeed * seconds;
+            float speed = _walkSpeed * (Active ? TailRules.TailSpeedScale : 1f);
+            float stride = speed * seconds;
             Vector3 flat = new Vector3(to.x, 0f, to.z);
             if (flat.sqrMagnitude > 0.0001f) z.rotation = Quaternion.Slerp(z.rotation, Quaternion.LookRotation(flat), 10f * seconds);
             if (to.magnitude <= stride) { z.position = _path[_corner]; _corner++; }
             else z.position += to.normalized * stride;
+            z.position = Ground(z.position);
             _lastPosition = z.position;
-            SetSpeed(_walkSpeed);
+            SetSpeed(speed);
             return _corner >= _path.Count;
         }
 
@@ -344,7 +389,24 @@ namespace Ashes.Gameplay
 
         private void Notice()
         {
-            if (_seenFails)
+            // Merve 25.11 "when he turns back he does not get angry... we must not be seen by him": every tail fails when he
+            // sees her; the same fade as a guard catch puts Sahra back where the dance ended, and he starts again.
+            if (!TailRules.FailsTail(true, HidingSpot.SahraHidden)) return;
+            if (_takeKnife && SuspicionMeter.Instance != null)
+            {
+                Debug.Log("[Ashes Zafir] saw Sahra: the tail starts again.");
+                StopAll();
+                if (_sahra != null)
+                {
+                    Vector3 look = _sahra.transform.position - _zafir.transform.position;
+                    look.y = 0f;
+                    if (look.sqrMagnitude > 0.01f) _zafir.transform.rotation = Quaternion.LookRotation(look);
+                }
+                SuspicionMeter.Instance.CatchNow(TailRules.SeenFailLine); // OnCaught does not fire twice: Active is off now
+                StartCoroutine(RestartLater());
+                return;
+            }
+            if (_seenFails || _takeKnife)
             {
                 // Chapter 4: being seen fails the tail; he doubles back and starts again (level-design §7).
                 ToastView.Show("Zafir turns. He saw you. He doubles back toward the Dancers' Quarters; try again.");
