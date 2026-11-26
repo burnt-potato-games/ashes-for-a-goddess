@@ -225,6 +225,8 @@ namespace Ashes.Gameplay
             _path.Clear();
             _corner = 1;
             _paused = false;
+            _bestToCorner = float.MaxValue;
+            _stuckFor = 0f;
             Vector3 a = Snap(from), b = Snap(to);
             var nav = new NavMeshPath();
             bool found = NavMesh.CalculatePath(a, b, NavMesh.AllAreas, nav) && nav.status != NavMeshPathStatus.PathInvalid && nav.corners.Length > 1;
@@ -238,19 +240,35 @@ namespace Ashes.Gameplay
             _zafir.transform.position = from;
         }
 
+        private float _bestToCorner = float.MaxValue, _stuckFor;
+
         /// <summary>One step along the path; true once at the end.</summary>
         private bool Step(float seconds)
         {
             if (_paused || _corner >= _path.Count) { SetSpeed(0f); return _corner >= _path.Count; }
             Transform z = _zafir.transform;
-            Vector3 to = _path[_corner] - z.position;
+            // Merve 26.11 "he is stuck there": grounding put his feet on the stair steps, a little off the NavMesh
+            // corner's height, so a 3D distance check never reached the corner. Walk and arrive on the flat only.
+            Vector3 corner = _path[_corner];
+            Vector3 flat = new Vector3(corner.x - z.position.x, 0f, corner.z - z.position.z);
             float speed = _walkSpeed * (Active ? TailRules.TailSpeedScale : 1f);
             float stride = speed * seconds;
-            Vector3 flat = new Vector3(to.x, 0f, to.z);
             if (flat.sqrMagnitude > 0.0001f) z.rotation = Quaternion.Slerp(z.rotation, Quaternion.LookRotation(flat), 10f * seconds);
-            if (to.magnitude <= stride) { z.position = _path[_corner]; _corner++; }
-            else z.position += to.normalized * stride;
-            z.position = Ground(z.position);
+            Vector3 next;
+            if (flat.magnitude <= stride) { next = corner; _corner++; }
+            else next = z.position + flat.normalized * stride;
+            next.y = Mathf.Lerp(next.y, corner.y, 0.5f); // toward the path height, then onto the floor
+            z.position = Ground(next);
+            // Safety net: no headway toward this corner for 1.5 s → go on to the next one.
+            float d = flat.magnitude;
+            if (d < _bestToCorner - 0.05f) { _bestToCorner = d; _stuckFor = 0f; }
+            else if ((_stuckFor += seconds) > 1.5f && _corner < _path.Count)
+            {
+                Debug.LogWarning("[Ashes Zafir] no headway toward corner " + _corner + ", going on to the next one.");
+                _corner++;
+                _stuckFor = 0f;
+            }
+            if (flat.magnitude <= stride) { _bestToCorner = float.MaxValue; _stuckFor = 0f; }
             _lastPosition = z.position;
             SetSpeed(speed);
             return _corner >= _path.Count;
