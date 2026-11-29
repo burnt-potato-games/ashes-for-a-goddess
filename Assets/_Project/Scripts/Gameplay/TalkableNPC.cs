@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, talkable character placeholder: "E: Talk" starts a scene event and stops Sahra (Phase 2; the real conversation comes in Phase 5). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, talkable character placeholder: "E: Talk" starts a scene event and stops Sahra (Phase 2; the real conversation comes in Phase 5; unavailable line for characters without a scene yet: 23.11.2026; talk gate before the chapter intro: 24.11.2026). Reviewed by: pending.
 using System;
 using Ashes.Player;
 using UnityEngine;
@@ -17,7 +17,18 @@ namespace Ashes.Gameplay
         [SerializeField] private bool _usesLLM = true;
         [SerializeField] private float _promptHeight = 2.1f;
 
+        [Tooltip("Said (as a toast) while this character has no scene yet, e.g. Vashir in Chapter 1.")]
+        [SerializeField] private string _unavailableLine = "";
+
+        [Tooltip("No prompt at all in chapters without a scene for this character (Vashir: only present until Chapter 3).")]
+        [SerializeField] private bool _silentWithoutScene;
+
         private PlayerMovement _talkingWith;
+        private Quaternion _postRotation;
+        private float _turnBack; // seconds left turning back to the post after a talk
+        private const float TurnSpeed = 540f; // degrees a second: about a third of a second for a half turn
+
+        public bool SilentWithoutScene => _silentWithoutScene;
 
         /// <summary>Name shown to the player.</summary>
         public string DisplayName => _displayName;
@@ -27,6 +38,9 @@ namespace Ashes.Gameplay
 
         /// <summary>Row id in SO_Scenes.</summary>
         public string SceneId => _sceneId;
+
+        /// <summary>The short line shown when there is no scene with this character yet (empty = none).</summary>
+        public string UnavailableLine => _unavailableLine;
 
         /// <summary>False for the king's servant and ambient NPCs (fixed lines).</summary>
         public bool UsesLLM => _usesLLM;
@@ -47,9 +61,16 @@ namespace Ashes.Gameplay
             return InConversation ? "Leave" : "Talk";
         }
 
+        /// <summary>
+        /// Set by ConversationController: false hides the "E: Talk" prompt for a character (Chapter 1: only Nura
+        /// can be talked to until Sahra has met her). Null = everyone can be talked to.
+        /// </summary>
+        public static Func<TalkableNPC, bool> TalkAllowed;
+
         public bool CanInteract(GameObject interactor)
         {
-            return isActiveAndEnabled;
+            if (!isActiveAndEnabled) return false;
+            return InConversation || TalkAllowed == null || TalkAllowed(this);
         }
 
         public void Interact(GameObject interactor)
@@ -60,6 +81,9 @@ namespace Ashes.Gameplay
                 return;
             }
             _talkingWith = interactor.GetComponent<PlayerMovement>();
+            // Merve 25.11 "if we are talking to an NPC they must face us": turn to Sahra, back to the post afterwards.
+            if (_turnBack <= 0f) _postRotation = transform.rotation;
+            _turnBack = 0f;
             if (_talkingWith != null)
             {
                 _talkingWith.SetGameplayInputEnabled(false);
@@ -76,8 +100,24 @@ namespace Ashes.Gameplay
                 _talkingWith.SetGameplayInputEnabled(true);
             }
             _talkingWith = null;
+            _turnBack = 1f;
             Debug.Log("End scene: " + _displayName);
             SceneEnded?.Invoke(this);
+        }
+
+        private void LateUpdate()
+        {
+            if (_talkingWith != null)
+            {
+                Vector3 look = _talkingWith.transform.position - transform.position;
+                look.y = 0f;
+                if (look.sqrMagnitude > 0.01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(look), TurnSpeed * Time.deltaTime);
+            }
+            else if (_turnBack > 0f)
+            {
+                _turnBack -= Time.deltaTime;
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, _postRotation, TurnSpeed * Time.deltaTime);
+            }
         }
 
         public void SetInteractionFocus(bool focused)

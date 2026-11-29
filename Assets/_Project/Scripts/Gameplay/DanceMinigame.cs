@@ -1,0 +1,260 @@
+// AI-assisted: Claude Code, 24.11.2026, the nightly dance in the Throne Hall: a 4-lane rhythm game timed on the audio clock (dspTime + PlayScheduled, or real time without a song), its own small screen in the UI kit look, the result feeds Vashir's favor or suspicion and the reward clue, then the night moves on (Phase 11). Reviewed by: pending.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using Ashes.Core;
+using Ashes.Data;
+using Ashes.Player;
+using Ashes.UI;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Ashes.Gameplay
+{
+    /// <summary>
+    /// P_DanceMinigame (under the Throne Hall's DanceStage). Begin() takes over the input (Dance map: ← ↑ ↓ →),
+    /// plays the chart "Night&lt;chapter&gt;" from SO_DanceCharts (a placeholder chart when there is none), grades it
+    /// with <see cref="DanceGrader"/>, applies the result and calls DayNightManager.Advance (night → after the dance).
+    /// </summary>
+    public class DanceMinigame : MonoBehaviour
+    {
+        [SerializeField] private DanceChartTable _charts;
+        [SerializeField] private AudioSource _music;
+        [SerializeField] private TMP_FontAsset _headingFont;
+        [SerializeField] private TMP_FontAsset _bodyFont;
+        [SerializeField] private Sprite _noteSprite;
+        [SerializeField] private Sprite _frameSprite;
+        [Tooltip("Seconds a note takes to fall from the top to the line.")]
+        [SerializeField, Min(0.5f)] private float _fallSeconds = 1.6f;
+        [SerializeField] private string _favorCharacter = "Vashir";
+        [SerializeField] private string _rewardHolder = "Nobles in the Throne Hall";
+
+        private static readonly Color Gold = new Color32(0xC9, 0xA2, 0x5B, 0xFF);
+        private static readonly Color Cream = new Color32(0xF1, 0xE3, 0xC8, 0xFF);
+        private static readonly Color Panel = new Color32(0x1A, 0x0B, 0x16, 0xD0);
+        private static readonly string[] Arrows = { "←", "↑", "↓", "→" };
+        private const float LaneWidth = 120f, HitY = -300f, TopY = 420f;
+
+        public static bool Dancing { get; private set; }
+
+        /// <summary>The dance ended with this outcome (before the night moves on).</summary>
+        public static event Action<DanceOutcome> Finished;
+
+        private DanceGrader _grader;
+        private PlayerInputRouter _router;
+        private double _start;
+        private bool _useDsp;
+        private GameObject _ui;
+        private RectTransform _laneRoot;
+        private TMP_Text _score;
+        private readonly Dictionary<int, Image> _notes = new Dictionary<int, Image>();
+        private readonly Image[] _laneFlash = new Image[4];
+
+        public void Begin(PlayerMovement player)
+        {
+            if (Dancing) return;
+            StartCoroutine(Run(player));
+        }
+
+        private float Now() => (float)((_useDsp ? AudioSettings.dspTime : Time.realtimeSinceStartupAsDouble) - _start);
+
+        private IEnumerator Run(PlayerMovement player)
+        {
+            Dancing = true;
+            GameManager game = GameManager.Instance;
+            int chapter = game != null && game.Flow.IsRunning ? game.Flow.Chapter : 1;
+            DanceChart chart = _charts != null ? _charts.Find("Night" + chapter) : null;
+            if (chart == null || chart.Notes.Count == 0)
+            {
+                // Placeholder until Tuana's chart: 30 s + 3 s per night (level-design), the chapter's dance-reward clue.
+                ClueData reward = game != null ? System.Linq.Enumerable.FirstOrDefault(game.Journal.Catalog, c => c.Chapter == chapter && c.Source == ClueSource.DanceReward) : null;
+                chart = DanceGrader.PlaceholderChart("Night" + chapter, 100f, 27f + 3f * chapter, reward != null ? reward.Id : "");
+            }
+            _grader = new DanceGrader(chart);
+            _grader.Judged += OnJudged;
+
+            _router = FindFirstObjectByType<PlayerInputRouter>();
+            Interactor interactor = FindFirstObjectByType<Interactor>();
+            if (player != null) player.SetGameplayInputEnabled(false);
+            if (interactor != null) interactor.enabled = false;
+            if (_router != null) { _router.SetMode(InputMode.Dance); _router.DanceLanePressed += OnLane; }
+            BuildUi();
+
+            _useDsp = chart.Song != null && _music != null;
+            if (_useDsp)
+            {
+                _start = AudioSettings.dspTime + 0.1;
+                _music.clip = chart.Song;
+                _music.PlayScheduled(_start + DanceGrader.LeadIn); // beat 0 = the first note's time
+            }
+            else _start = Time.realtimeSinceStartupAsDouble;
+
+            while (!_grader.Finished || Now() < _grader.EndTime + 0.3f)
+            {
+                float t = Now();
+                _grader.Expire(t);
+                DrawNotes(t);
+                yield return null;
+            }
+
+            if (_router != null) _router.DanceLanePressed -= OnLane;
+            if (_useDsp) _music.Stop();
+            DanceOutcome outcome = DanceGrader.Outcome(chart, _grader.Accuracy);
+            ShowResult(outcome);
+            Apply(game, outcome, chart);
+            yield return new WaitForSecondsRealtime(3f);
+
+            Destroy(_ui);
+            _notes.Clear();
+            if (_router != null) _router.SetMode(InputMode.Exploration);
+            if (player != null) player.SetGameplayInputEnabled(true);
+            if (interactor != null) interactor.enabled = true;
+            Dancing = false;
+            Finished?.Invoke(outcome);
+            if (DayNightManager.Instance != null) DayNightManager.Instance.Advance(); // night → after the dance (checkpoint, guards resume)
+        }
+
+        private void OnLane(int lane)
+        {
+            if (_grader == null) return;
+            _grader.Press(lane, Now());
+            if (lane >= 1 && lane <= 4 && _laneFlash[lane - 1] != null) StartCoroutine(Flash(_laneFlash[lane - 1]));
+        }
+
+        private void OnJudged(int note, bool hit)
+        {
+            if (_notes.TryGetValue(note, out Image image))
+            {
+                Destroy(image.gameObject);
+                _notes.Remove(note);
+            }
+            if (_score != null) _score.text = Mathf.RoundToInt(100f * _grader.Hits / Mathf.Max(1, _grader.Hits + _grader.Misses)) + "%";
+        }
+
+        private void Apply(GameManager game, DanceOutcome outcome, DanceChart chart)
+        {
+            switch (outcome)
+            {
+                case DanceOutcome.Great:
+                    ToastView.Show("The hall falls silent, then roars. Vashir watches you over his cup.");
+                    if (game != null)
+                    {
+                        game.AddValue(_favorCharacter, "favor", 10);
+                        if (!string.IsNullOrWhiteSpace(chart.RewardClue)) game.AddClue(chart.RewardClue, _rewardHolder);
+                    }
+                    break;
+                case DanceOutcome.Fine:
+                    ToastView.Show("A polite murmur. You kept time; no one will remember it.");
+                    break;
+                default:
+                    ToastView.Show("A stumble. Vashir's eyes narrow. The court will talk.");
+                    if (game != null) game.AddValue(_favorCharacter, "suspicion", 10);
+                    break;
+            }
+            Debug.Log("[Ashes Dance] " + chart.Id + ": " + Mathf.RoundToInt(_grader.Accuracy * 100f) + "% → " + outcome);
+        }
+
+        // ------------------------------------------------------------------ screen (built at runtime, UI kit look)
+        private void BuildUi()
+        {
+            _ui = new GameObject("UI_Dance", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            _ui.transform.SetParent(transform, false);
+            var canvas = _ui.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 20;
+            var scaler = _ui.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            RectTransform board = Rect("Board", _ui.transform, new Vector2(4 * LaneWidth + 60, 940), Vector2.zero);
+            Image back = board.gameObject.AddComponent<Image>();
+            back.color = Panel;
+            if (_frameSprite != null) { back.sprite = _frameSprite; back.type = Image.Type.Sliced; back.color = Color.white; }
+            _laneRoot = Rect("Lanes", board, new Vector2(4 * LaneWidth, 900), Vector2.zero);
+            Text("Title", board, "The King's Dance", _headingFont, 28, Gold, new Vector2(0, 440));
+            _score = Text("Score", board, "", _bodyFont, 22, Cream, new Vector2(0, 400));
+            Image line = Rect("HitLine", _laneRoot, new Vector2(4 * LaneWidth, 4), new Vector2(0, HitY)).gameObject.AddComponent<Image>();
+            line.color = Gold;
+            for (int lane = 0; lane < 4; lane++)
+            {
+                float x = LaneX(lane + 1);
+                _laneFlash[lane] = Rect("Flash" + lane, _laneRoot, new Vector2(LaneWidth - 12, 70), new Vector2(x, HitY)).gameObject.AddComponent<Image>();
+                _laneFlash[lane].color = new Color(Gold.r, Gold.g, Gold.b, 0f);
+                TMP_Text arrow = Text("Key" + lane, _laneRoot, Arrows[lane], TMP_Settings.defaultFontAsset, 40, Cream, new Vector2(x, HitY - 60));
+                arrow.fontStyle = FontStyles.Bold;
+            }
+        }
+
+        private void DrawNotes(float t)
+        {
+            float height = TopY - HitY;
+            for (int i = 0; i < _grader.Count; i++)
+            {
+                if (!_grader.IsWaiting(i)) continue;
+                float ahead = _grader.Times[i] - t;
+                if (ahead > _fallSeconds) break; // sorted by time: the rest are later
+                if (!_notes.TryGetValue(i, out Image note))
+                {
+                    note = Rect("Note" + i, _laneRoot, new Vector2(LaneWidth - 20, 40), Vector2.zero).gameObject.AddComponent<Image>();
+                    if (_noteSprite != null) { note.sprite = _noteSprite; note.type = Image.Type.Sliced; }
+                    note.color = _noteSprite != null ? Color.white : Gold;
+                    TMP_Text label = Text("Arrow", note.transform, Arrows[_grader.Lanes[i] - 1], TMP_Settings.defaultFontAsset, 26, Cream, Vector2.zero);
+                    label.raycastTarget = false;
+                    _notes[i] = note;
+                }
+                note.rectTransform.anchoredPosition = new Vector2(LaneX(_grader.Lanes[i]), HitY + Mathf.Max(-40f, ahead / _fallSeconds * height));
+            }
+        }
+
+        private void ShowResult(DanceOutcome outcome)
+        {
+            string text = outcome == DanceOutcome.Great ? "Magnificent" : outcome == DanceOutcome.Fine ? "Well enough" : "Clumsy";
+            TMP_Text result = Text("Result", _ui.transform, text + "\n" + Mathf.RoundToInt(_grader.Accuracy * 100f) + "%", _headingFont, 48, Gold, new Vector2(0, 80));
+            result.rectTransform.sizeDelta = new Vector2(800, 200);
+        }
+
+        private static float LaneX(int lane) => (lane - 2.5f) * LaneWidth;
+
+        private static RectTransform Rect(string name, Transform parent, Vector2 size, Vector2 position)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rect = (RectTransform)go.transform;
+            rect.sizeDelta = size;
+            rect.anchoredPosition = position;
+            return rect;
+        }
+
+        private static TMP_Text Text(string name, Transform parent, string value, TMP_FontAsset font, float size, Color colour, Vector2 position)
+        {
+            TextMeshProUGUI text = Rect(name, parent, new Vector2(500, 60), position).gameObject.AddComponent<TextMeshProUGUI>();
+            if (font != null) text.font = font;
+            text.text = value;
+            text.fontSize = size;
+            text.color = colour;
+            text.alignment = TextAlignmentOptions.Center;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        private static IEnumerator Flash(Image image)
+        {
+            for (float t = 0f; t < 0.15f; t += Time.unscaledDeltaTime)
+            {
+                if (image == null) yield break;
+                Color c = image.color;
+                c.a = 0.6f * (1f - t / 0.15f);
+                image.color = c;
+                yield return null;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (Dancing && _router != null) _router.DanceLanePressed -= OnLane;
+            Dancing = false;
+        }
+    }
+}

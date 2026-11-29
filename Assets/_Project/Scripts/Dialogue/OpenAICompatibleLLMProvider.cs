@@ -48,6 +48,8 @@ namespace Ashes.Dialogue
             float started = Time.realtimeSinceStartup;
             float firstToken = -1f;
             var parser = new ServerSentEventsParser();
+            bool jsonDone = false;
+            TaskCompletionSource<bool> finishedEarly = null;
             using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
             {
             var handler = new StreamHandler(parser, piece =>
@@ -69,6 +71,12 @@ namespace Ashes.Dialogue
                     }
                 }
                 onToken?.Invoke(piece);
+                // The JSON reply is complete: stop here instead of waiting for the model to stop writing.
+                if (!jsonDone && PartialReply.IsCompleteObject(parser.Text))
+                {
+                    jsonDone = true;
+                    finishedEarly?.TrySetResult(true);
+                }
             });
 
             string body = ChatRequestBody.Build(request, _model);
@@ -85,13 +93,21 @@ namespace Ashes.Dialogue
                 }
 
                 timeout.CancelAfter(TimeSpan.FromSeconds(_hardLimitSeconds));
-                var finished = new TaskCompletionSource<bool>();
+                // Continuations must not run inside the download handler's callback: ending the request there
+                // (Abort + Dispose while UnityWebRequest is still calling us) crashed the editor (Merve 25.11).
+                var finished = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                finishedEarly = finished;
                 UnityWebRequestAsyncOperation operation = web.SendWebRequest();
                 operation.completed += _ => finished.TrySetResult(true);
                 using (timeout.Token.Register(() => finished.TrySetResult(false)))
                 {
                     bool completed = await finished.Task;
                     float total = Time.realtimeSinceStartup - started;
+                    if (jsonDone && !web.isDone)
+                    {
+                        web.Abort(); // the reply is whole; llama-server stops generating
+                        return new LLMResult { Success = true, Text = parser.Text, FirstTokenSeconds = firstToken, TotalSeconds = total };
+                    }
                     if (!completed)
                     {
                         web.Abort(); // closes the connection, so llama-server stops generating

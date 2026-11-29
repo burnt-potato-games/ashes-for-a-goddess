@@ -28,6 +28,9 @@ namespace Ashes.Player
         private float _groundY, _groundVelocity;
         private bool _hasGround;
 
+        /// <summary>The active body stood on the ground (outfit change).</summary>
+        public void SetGroundedModel(Transform model) => _groundedModel = model;
+
         /// <summary>Current visual offset (smoothed minus real height) in metres; for debugging and tests.</summary>
         public float CurrentOffset { get; private set; }
 

@@ -12,4 +12,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1c0baa79c421544b8ff43596c53a651, type: 3}
   m_Name: SO_Barks
   m_EditorClassIdentifier: Ashes::Ashes.Data.BarkTable
-  _rows: []
+  _rows:
+  - Id: ch1_guards_lattice
+    Speaker: Guards at the lattice screen
+    Chapter: 1
+    Lines:
+    - 'Guard: You saw it too? When Zafir turned in the last spin.'
+    - 'Second guard: A blade. Thin and curved, under his silks. Dancers don''t carry
+      steel.'
+    - 'Guard: Not a word to the captain. Not until we''re sure.'
+    ClueId: ch1_guards_blade
+  - Id: ch2_guards_searchhour
+    Speaker: Guards by the Guard Post
+    Chapter: 2
+    Lines:
+    - 'Guard: Afternoon bell, then the dancers'' rooms. Every chest, every tile.'
+    - 'Second guard: The captain says the order came from upstairs.'
+    - 'Guard: Then we''d better find something.'
+    ClueId: ch2_guards_search_hour
+  - Id: ch3_guards_chamber
+    Speaker: Guards at the lattice screen
+    Chapter: 3
+    Lines:
+    - 'Guard: If he picks a dancer tonight, we''re off the chamber door.'
+    - 'Second guard: Always the same. He sends us away when they come to him alone.'
+    - 'Guard: Fine by me. That room gives me chills.'
+    ClueId: ch3_guards_sent_away
+  - Id: ch4_guards_houses
+    Speaker: Guards by the Guard Post
+    Chapter: 4
+    Lines:
+    - 'Guard: Three houses now. Their best dancer, gone before the festival.'
+    - 'Second guard: And nobody asks where. Not even the captain.'
+    - 'Guard: Keep your voice down. The walls listen.'
+    ClueId: ch4_guards_dance_houses

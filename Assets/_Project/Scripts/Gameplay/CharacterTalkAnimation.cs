@@ -15,6 +15,9 @@ namespace Ashes.Gameplay
 
         private static readonly int TalkingHash = Animator.StringToHash("Talking");
 
+        /// <summary>The active body's animator (outfit change).</summary>
+        public void SetAnimator(Animator animator) => _animator = animator;
+
         private void OnEnable()
         {
             TalkableNPC.SceneStarted += OnStarted;

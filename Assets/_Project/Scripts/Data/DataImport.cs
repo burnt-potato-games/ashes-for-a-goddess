@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, turns the CSV tables in Assets/_Project/Data/CSV into data rows (Phase 4; plain C# so Edit Mode tests can run it; value unlocks, hint lines, beat turns, nudge notes, offline trees: Phase 7, 18.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, turns the CSV tables in Assets/_Project/Data/CSV into data rows (Phase 4; plain C# so Edit Mode tests can run it; value unlocks, hint lines, beat turns, nudge notes, offline trees: Phase 7, 18.11.2026; scene repeat line: Phase 9 fix, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -12,10 +12,10 @@ namespace Ashes.Data
     /// CharacterSecrets.csv: Character, Chapter, Text
     /// CharacterValues.csv: Character, Name, Start, MaxIncrease, MaxDecrease, Unlocks ("30:one_true_thing|50:..."), HintUp, HintDown
     /// SpoilerKeywords.csv: Character, Keyword, UnlockChapter
-    /// Scenes.csv: Id, Chapter, Place, Time, GoalText, Facts, TurnLimit, Characters, Opener, ClosingFull, ClosingWeaker, ClosingRomance, NudgeNote, StockSuggestions
+    /// Scenes.csv: Id, Chapter, Place, Time, GoalText, Facts, TurnLimit, Characters, Opener, ClosingFull, ClosingWeaker, ClosingRomance, NudgeNote, StockSuggestions, RepeatLine, NightLine
     /// SceneBeats.csv: Scene, Id, Rule, Required, FromTurn, ForceAtTurn
     /// OfflineTrees.csv: Scene, Node, Sahra, Answer, Emotion, Changes ("trust+2|affection+3"), Beats, Clues, Next (node id or "end"), Closing (full, weaker)
-    /// Clues.csv: Id, Chapter, Holder, Source, JournalText, Topic, PromptHint, RequiresClue
+    /// Clues.csv: Id, Chapter, Holder, Source, JournalText, Topic, PromptHint, RequiresClue, Subject, ToSubject
     /// FallbackLines.csv: Id, Character, Type, Scene, Beat, Emotion, Clue, Line, AIAssisted
     /// LoreBible.csv: Id, Text
     /// </summary>
@@ -98,6 +98,8 @@ namespace Ashes.Data
                     ClosingRomance = row["ClosingRomance"],
                     NudgeNote = row["NudgeNote"],
                     StockSuggestions = SplitList(row["StockSuggestions"]),
+                    RepeatLine = row["RepeatLine"],
+                    NightLine = row["NightLine"],
                 });
             }
             foreach (CsvRow row in CsvReader.Read(beatsCsv))
@@ -139,9 +141,29 @@ namespace Ashes.Data
                     Topic = row["Topic"],
                     PromptHint = row["PromptHint"],
                     RequiresClue = row["RequiresClue"].ToLowerInvariant(),
+                    Subject = row["Subject"],
+                    ToSubject = row["ToSubject"],
                 });
             }
             return clues;
+        }
+
+        /// <summary>Barks.csv: Id, Speaker, Chapter, Lines ("|" between lines), ClueId. Eavesdrops and ambient barks (Phase 10).</summary>
+        public static List<BarkData> Barks(string csv, List<string> errors)
+        {
+            var barks = new List<BarkData>();
+            foreach (CsvRow row in CsvReader.Read(csv))
+            {
+                barks.Add(new BarkData
+                {
+                    Id = row["Id"].ToLowerInvariant(),
+                    Speaker = row["Speaker"],
+                    Chapter = Int(row, "Chapter", 1, "Barks", errors),
+                    Lines = SplitList(row["Lines"]),
+                    ClueId = row["ClueId"].ToLowerInvariant(),
+                });
+            }
+            return barks;
         }
 
         public static List<FallbackLine> FallbackLines(string csv, List<string> errors)
