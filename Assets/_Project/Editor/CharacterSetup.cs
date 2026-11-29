@@ -20,7 +20,7 @@ namespace Ashes.EditorTools
     /// (base head + outfit + hair on one skeleton), Animator Controllers, and the swap into P_Sahra / P_Zafir.
     /// Safe to run again.
     /// </summary>
-    public static class CharacterSetup
+    public static partial class CharacterSetup
     {
         private const string Q = "Assets/ThirdParty/Quaternius";
         private const string BaseChars = Q + "/UniversalBaseCharacters/Base Characters";

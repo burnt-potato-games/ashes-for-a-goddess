@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, Scene Director: opener, turns, validated replies, beats, values, closing line (Phase 5; stock suggestions, warm-up when ready, offline flag: Phase 6 fixes 4, 6, 7; state machine, NPCBrain, nudge, forced beats, offline trees: Phase 7, 18.11.2026; emotion and choices shown while the reply streams: Phase 7 playtest fix). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, Scene Director: opener, turns, validated replies, beats, values, closing line (Phase 5; stock suggestions, warm-up when ready, offline flag: Phase 6 fixes 4, 6, 7; state machine, NPCBrain, nudge, forced beats, offline trees: Phase 7, 18.11.2026; emotion and choices shown while the reply streams: Phase 7 playtest fix; journal clues known from the start, ClueFound, clue topics as suggestions: Phase 9, 23.11.2026; own clue topic as a choice and the authored clue answer, online and offline: Phase 9 fix, 23.11.2026; side characters give clues only from written lines, clue questions locked until the chapter intro: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -65,7 +65,7 @@ namespace Ashes.Dialogue
         private int _streamedSuggestions;
 
         public SceneDirector(LLMClient client, CharacterCard card, SceneCard scene, string loreBible, IReadOnlyList<ClueData> clues,
-            NPCBrain brain = null, IEnumerable<OfflineNode> offlineTree = null)
+            NPCBrain brain = null, IEnumerable<OfflineNode> offlineTree = null, IEnumerable<string> knownClueIds = null)
         {
             _client = client ?? throw new ArgumentNullException(nameof(client));
             _card = card ?? throw new ArgumentNullException(nameof(card));
@@ -76,7 +76,32 @@ namespace Ashes.Dialogue
             _tree = new OfflineTreeWalker(offlineTree);
             _brain.HintShown += OnHint;
             _brain.ThresholdReached += OnThreshold;
+            if (knownClueIds != null)
+            {
+                foreach (string id in knownClueIds)
+                {
+                    if (!string.IsNullOrWhiteSpace(id)) _foundClues.Add(id);
+                }
+            }
         }
+
+        /// <summary>A clue id came in a validated reply or an offline answer (the journal checks and keeps it).</summary>
+        public event Action<string> ClueFound;
+
+        /// <summary>
+        /// Side characters (set before Start): clues only from the clue question with the written line. The model gets
+        /// no clue hints, is told not to invent facts, and model-flagged clue ids are ignored (Merve's 23.11 playtest:
+        /// a small model rephrased a hint into the wrong fact). Key scenes keep the model / offline tree path.
+        /// </summary>
+        public bool AuthoredCluesOnly { get; set; }
+
+        /// <summary>
+        /// Set before Start while the chapter intro is not done (Chapter 1: Sahra has not met Nura yet): this character
+        /// keeps the clue question back and gives no clue; they just chat.
+        /// </summary>
+        public bool CluesLocked { get; set; }
+
+        private bool _givingTopicClue;
 
         public CharacterCard Card => _card;
         public SceneCard Scene => _scene;
@@ -164,7 +189,7 @@ namespace Ashes.Dialogue
         {
             if (!IsEnded && _client.WillUseModel)
             {
-                _ = _client.WarmUpAsync(PromptBuilder.Build(_card, _lore, _scene, BuildState(), _history, "..."));
+                _ = _client.WarmUpAsync(PromptBuilder.Build(_card, _lore, _scene, BuildState(), _history, "...", AuthoredCluesOnly));
             }
         }
 
@@ -190,6 +215,11 @@ namespace Ashes.Dialogue
                     return PickTreeReply(choice);
                 }
             }
+            ClueData topicClue = TopicClueFor(line);
+            if (topicClue != null)
+            {
+                return GiveTopicClue(line, topicClue);
+            }
 
             LinePosted?.Invoke("Sahra", line);
             SetThinking(true);
@@ -198,8 +228,10 @@ namespace Ashes.Dialogue
             _streamedSuggestions = 0;
             _cancel = new CancellationTokenSource();
 
-            List<ClueData> available = PromptBuilder.AvailableTalkClues(_card.Id, _scene.Chapter, _clues, _foundClues);
-            LLMRequest request = PromptBuilder.Build(_card, _lore, _scene, BuildState(), _history, line);
+            List<ClueData> available = AuthoredCluesOnly
+                ? new List<ClueData>()
+                : PromptBuilder.AvailableTalkClues(_card.Id, _scene.Chapter, _clues, _foundClues);
+            LLMRequest request = PromptBuilder.Build(_card, _lore, _scene, BuildState(), _history, line, AuthoredCluesOnly);
             request.CurrentEmotion = Emotion;
             request.PushedBeat = NextRequiredBeat()?.Id ?? "";
             ValidationContext context = ValidationContext.FromCard(_card, _scene, available.Select(c => c.Id));
@@ -271,6 +303,95 @@ namespace Ashes.Dialogue
             return note;
         }
 
+        // ---------------------------------------------------------------- clue topics (Phase 9 fix, 23.11.2026)
+        private static readonly HashSet<string> TopicStopWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "what", "when", "where", "which", "while", "does", "doesn", "have", "been", "seen", "your", "about", "tell", "know",
+            "there", "this", "that", "with", "from", "would", "could", "should", "they", "them", "their", "like", "into", "were",
+            "will", "just", "some", "anything", "something", "ever", "very", "really",
+        };
+
+        /// <summary>
+        /// The talk clues this character can give now (their own, this chapter, not found yet, unlocked), each with a topic.
+        /// Their topics come first in the reply choices, so a clue never depends on the model flagging it.
+        /// </summary>
+        public List<ClueData> HeldTopicClues()
+        {
+            if (CluesLocked) return new List<ClueData>();
+            return PromptBuilder.AvailableTalkClues(_card.Id, _scene.Chapter, _clues, _foundClues)
+                .Where(c => !string.IsNullOrWhiteSpace(c.Topic))
+                .ToList();
+        }
+
+        /// <summary>
+        /// The held clue Sahra's line asks about: the topic itself (a picked choice), or a typed line with the
+        /// topic's key words (two of them, or the only one). Null = a normal turn for the model or the offline line.
+        /// </summary>
+        public ClueData TopicClueFor(string line)
+        {
+            if (string.IsNullOrWhiteSpace(line)) return null;
+            string said = Normalise(line);
+            List<string> words = Words(line);
+            foreach (ClueData clue in HeldTopicClues())
+            {
+                if (Normalise(clue.Topic) == said || Normalise(clue.TopicFor(_card.Id)) == said) return clue;
+                List<string> keys = Words(clue.Topic).Where(w => w.Length >= 4 && !TopicStopWords.Contains(w)).Distinct().ToList();
+                if (keys.Count == 0) continue;
+                int hits = keys.Count(k => words.Any(w => w.StartsWith(k.Substring(0, Math.Min(k.Length, 5)), StringComparison.Ordinal)));
+                if (hits >= Math.Min(2, keys.Count)) return clue;
+            }
+            return null;
+        }
+
+        /// <summary>What the holder says when the clue is given: the journal text without the "Name:" in front.</summary>
+        public static string SpokenClueLine(ClueData clue, CharacterCard card)
+        {
+            string text = (clue.JournalText ?? "").Trim();
+            int colon = text.IndexOf(':');
+            if (colon > 0 && colon < 30)
+            {
+                string who = text.Substring(0, colon).Trim();
+                if (string.Equals(who, clue.Holder, StringComparison.OrdinalIgnoreCase) || string.Equals(who, card.DisplayName, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(who, card.Id, StringComparison.OrdinalIgnoreCase))
+                {
+                    text = text.Substring(colon + 1).Trim();
+                }
+            }
+            return text;
+        }
+
+        // The authored clue answer, the same online and offline; it goes into the journal like a model-flagged clue.
+        private TurnReply GiveTopicClue(string line, ClueData clue)
+        {
+            LinePosted?.Invoke("Sahra", line);
+            SetThinking(true);
+            var response = new LLMResponse
+            {
+                Reply = SpokenClueLine(clue, _card),
+                Emotion = string.IsNullOrWhiteSpace(Emotion) ? _card.FallbackEmotion : Emotion,
+            };
+            response.Clues.Add(clue.Id);
+            var reply = new TurnReply { Response = response, FromFallback = !_client.WillUseModel, Attempts = 0 };
+            reply.Notes.Add("clue topic " + clue.Id);
+            _givingTopicClue = true;
+            try { Apply(line, reply); }
+            finally { _givingTopicClue = false; }
+            SetThinking(false);
+            ReplyReady?.Invoke(reply);
+            AfterTurn(OfflineClosing.None, false);
+            return reply;
+        }
+
+        private static string Normalise(string text)
+        {
+            return new string((text ?? "").ToLowerInvariant().Where(ch => char.IsLetterOrDigit(ch) || ch == ' ').ToArray()).Trim();
+        }
+
+        private static List<string> Words(string text)
+        {
+            return Normalise(text).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+        }
+
         private TurnReply PickTreeReply(int index)
         {
             string line = _tree.Choices[index];
@@ -310,9 +431,12 @@ namespace Ashes.Dialogue
                     newBeat = true;
                 }
             }
-            foreach (string clue in r.Clues)
+            if ((!AuthoredCluesOnly || _givingTopicClue) && !CluesLocked)
             {
-                _foundClues.Add(clue);
+                foreach (string clue in r.Clues)
+                {
+                    if (_foundClues.Add(clue)) ClueFound?.Invoke(clue);
+                }
             }
             if (!string.IsNullOrWhiteSpace(r.Reply))
             {
@@ -437,20 +561,42 @@ namespace Ashes.Dialogue
                 return;
             }
             var list = new List<string>();
-            foreach (string text in fromReply.Concat(_scene.StockSuggestions))
+            // Merve 25.11: the model's lines must not name the listener in the third person ("the king" to Vashir).
+            List<string> reply = fromReply.Where(t => !ResponseValidator.TalksAboutListener(t, _card.Id)).ToList();
+            // Phase 9: this character's own clue topic comes first (picking it gives the clue), then the model's
+            // choices, then a topic from a clue someone else gave, then the scene's stock lines.
+            // Merve 24.11: at most one clue topic among the 3 choices (Zafir's key scene showed three at once).
+            IEnumerable<string> held = HeldTopicClues().Take(1).Select(c => c.TopicFor(_card.Id));
+            var topics = new HashSet<string>(held.Concat(ClueTopics()), StringComparer.OrdinalIgnoreCase);
+            bool topicShown = false;
+            foreach (string text in held.Concat(reply.Take(2)).Concat(ClueTopics()).Concat(reply.Skip(2)).Concat(_scene.StockSuggestions))
             {
                 if (list.Count >= 3)
                 {
                     break;
                 }
                 bool said = _history.Any(t => t.FromPlayer && string.Equals(t.Text, text, StringComparison.OrdinalIgnoreCase));
-                if (!string.IsNullOrWhiteSpace(text) && !said && !list.Contains(text, StringComparer.OrdinalIgnoreCase))
-                {
-                    list.Add(text);
-                }
+                if (string.IsNullOrWhiteSpace(text) || said || list.Contains(text, StringComparer.OrdinalIgnoreCase)) continue;
+                bool isTopic = topics.Contains(text);
+                if (isTopic && topicShown) continue;
+                list.Add(text);
+                if (isTopic) topicShown = true;
             }
             Suggestions = list;
             SuggestionsChanged?.Invoke(Suggestions);
+        }
+
+        /// <summary>
+        /// Topics of clues found this chapter that another character gave (suggested replies). Said to the subject
+        /// of the clue (Zafir), they use the second-person line ("Where do you go after the dance?").
+        /// </summary>
+        public List<string> ClueTopics()
+        {
+            return _clues
+                .Where(c => c.Chapter == _scene.Chapter && _foundClues.Contains(c.Id) && !string.IsNullOrWhiteSpace(c.Topic)
+                            && !string.Equals(c.Holder, _card.Id, StringComparison.OrdinalIgnoreCase))
+                .Select(c => c.TopicFor(_card.Id))
+                .ToList();
         }
 
         /// <summary>
@@ -485,7 +631,17 @@ namespace Ashes.Dialogue
             {
                 state.Values[value.Key] = value.Value;
             }
-            state.ClueHints.AddRange(PromptBuilder.ClueHintsFor(_card.Id, _scene.Chapter, _clues, _foundClues));
+            if (!AuthoredCluesOnly)
+            {
+                state.ClueHints.AddRange(PromptBuilder.ClueHintsFor(_card.Id, _scene.Chapter, _clues, _foundClues));
+            }
+            foreach (ClueData clue in _clues)
+            {
+                if (clue.Chapter == _scene.Chapter && _foundClues.Contains(clue.Id) && !string.IsNullOrWhiteSpace(clue.JournalText))
+                {
+                    state.KnownClues.Add(clue.JournalText);
+                }
+            }
             if (State == DirectorState.Nudge)
             {
                 state.DirectorNote = NudgeText();
@@ -513,7 +669,8 @@ namespace Ashes.Dialogue
             {
                 _streamedSuggestions = _stream.Suggestions.Count;
                 List<string> early = _stream.Suggestions
-                    .Where(t => t.Length > 0 && !ResponseValidator.LooksLikeDescription(t))
+                    .Where(t => t.Length > 0 && !ResponseValidator.LooksLikeDescription(t) && !ResponseValidator.AsksAboutHerself(t)
+                                && !ResponseValidator.TalksAboutListener(t, _card.Id))
                     .Take(3)
                     .ToList();
                 SuggestionsStreaming?.Invoke(early);

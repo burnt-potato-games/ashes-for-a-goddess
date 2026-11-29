@@ -1,5 +1,8 @@
-// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026; clues into the Rumor Journal, key scene gate: Phase 9, 23.11.2026; one talk per day with a repeat line: Phase 9 fix, 23.11.2026; AnyOpenChanged for the HUD, side characters' clues only from written lines, chapter intro (Nura first) and clue questions locked until then: Phase 9 playtest fix, 23.11.2026; a short line for characters without a scene yet: 23.11.2026; only the intro character can be talked to before the intro: 24.11.2026). Reviewed by: pending.
+using System;
 using System.Collections.Generic;
+using System.Linq;
+using Ashes.Core;
 using Ashes.Data;
 using Ashes.Dialogue;
 using Ashes.Player;
@@ -38,6 +41,26 @@ namespace Ashes.Gameplay
         private LocalModelService _service;
         private LocalModelService _clientService;
 
+        /// <summary>A conversation scene ended (scene id, outcome); DayNightManager ends the key scene phase on it.</summary>
+        public static event Action<string, SceneOutcome> SceneFinished;
+
+        /// <summary>True while any conversation screen is open (the chapter ending waits for it).</summary>
+        public static bool AnyOpen
+        {
+            get => _anyOpen;
+            private set
+            {
+                if (_anyOpen == value) return;
+                _anyOpen = value;
+                AnyOpenChanged?.Invoke(value);
+            }
+        }
+
+        private static bool _anyOpen;
+
+        /// <summary>A conversation screen opened (true) or closed (false); the HUD goal line hides while one is open.</summary>
+        public static event Action<bool> AnyOpenChanged;
+
         // One brain per character for this play session, so values carry over between talks (GameManager later).
         private readonly Dictionary<string, NPCBrain> _brains = new Dictionary<string, NPCBrain>(System.StringComparer.OrdinalIgnoreCase);
         private readonly FirstWordsLog _firstWords = new FirstWordsLog();
@@ -45,13 +68,18 @@ namespace Ashes.Gameplay
         private void OnEnable()
         {
             TalkableNPC.SceneStarted += OnSceneStarted;
+            TalkableNPC.TalkAllowed = CanTalkNow;
+            _current = this;
             if (_view != null) _view.Closed += Close;
         }
 
         private void OnDisable()
         {
             TalkableNPC.SceneStarted -= OnSceneStarted;
+            if (TalkableNPC.TalkAllowed == (System.Func<TalkableNPC, bool>)CanTalkNow) TalkableNPC.TalkAllowed = null;
+            if (_current == this) _current = null;
             if (_view != null) _view.Closed -= Close;
+            if (_npc != null) AnyOpen = false;
         }
 
         private void OnSceneStarted(TalkableNPC npc)
@@ -61,10 +89,57 @@ namespace Ashes.Gameplay
                 return;
             }
             CharacterCard card = _characters != null ? _characters.Find(npc.CharacterId) : null;
-            SceneCard scene = _scenes != null ? _scenes.Find(npc.SceneId) : null;
+            SceneCard scene = _scenes != null ? _scenes.Find(SceneIdFor(npc)) : null;
+            if (scene == null && _scenes != null)
+            {
+                // No scene with this character in this chapter: one short line, no conversation.
+                string busy = string.IsNullOrWhiteSpace(npc.UnavailableLine) ? "Not now. I have work to do." : npc.UnavailableLine;
+                Debug.Log("[Ashes Talk] " + npc.DisplayName + " (no scene this chapter): " + busy);
+                ToastView.Show(npc.DisplayName + ": " + busy);
+                npc.EndScene();
+                return;
+            }
             if (card == null || scene == null || _view == null)
             {
                 Debug.LogWarning("[Ashes Talk] No card or scene for " + npc.CharacterId + " / " + npc.SceneId + "; run Ashes > Data > Import.");
+                npc.EndScene();
+                return;
+            }
+
+            GameManager game = GameManager.Instance;
+            // Merve 24.11: at night the side characters don't talk; they send Sahra to the Throne Hall (or to bed later on).
+            // Chapter 3: Vashir's audience is the night's own scene; it opens at nightfall, not by day.
+            bool nightScene = IsNightScene(game, scene);
+            if (nightScene && game.Flow.Phase == DayPhase.Day)
+            {
+                ToastView.Show(npc.DisplayName + " will hold audience at nightfall.");
+                npc.EndScene();
+                return;
+            }
+            string nightLine = game != null && game.Flow.IsRunning
+                ? NightRefusal(game.Flow.Phase, IsKeyScene(game, scene) || (nightScene && game.Flow.Phase == DayPhase.Night), scene) : null;
+            if (nightLine != null)
+            {
+                Debug.Log("[Ashes Talk] " + npc.DisplayName + " (night): " + nightLine);
+                ToastView.Show(npc.DisplayName + ": " + nightLine);
+                npc.EndScene();
+                return;
+            }
+            if (game != null) game.UseClues(_clues);
+            if (game != null && game.IsSceneSpent(scene.Id)
+                && !HasNewClueFor(card.Id, scene.Chapter, _clues != null ? _clues.Rows : null, game.Journal.FoundIds.ToList()))
+            {
+                string line = RepeatLine(scene);
+                Debug.Log("[Ashes Talk] " + npc.DisplayName + " (already talked today): " + line);
+                ToastView.Show(npc.DisplayName + ": " + line);
+                npc.EndScene();
+                return;
+            }
+            string refusal = KeySceneRefusal(game, npc, scene);
+            if (refusal != null)
+            {
+                Debug.Log("[Ashes Talk] " + npc.DisplayName + " refuses: " + refusal);
+                ToastView.Show(refusal);
                 npc.EndScene();
                 return;
             }
@@ -76,20 +151,143 @@ namespace Ashes.Gameplay
                 _brains[card.Id] = brain;
             }
             _director = new SceneDirector(Client(), card, scene, _loreBible != null ? _loreBible.Text : "", _clues != null ? _clues.Rows : null,
-                brain, _offlineTrees != null ? _offlineTrees.ForScene(scene.Id) : null);
+                brain, _offlineTrees != null ? _offlineTrees.ForScene(scene.Id) : null, game != null ? game.Journal.FoundIds : null);
+            // Side characters give clues only from their written lines; key scenes keep the model / offline tree path.
+            _director.AuthoredCluesOnly = !IsKeyScene(game, scene);
+            // Before the chapter intro (Chapter 1: meet Nura first) the others keep their clue questions back.
+            _director.CluesLocked = ClueQuestionsLocked(game, scene);
             SceneDirector director = _director;
-            director.SceneEnded += outcome => Debug.Log("[Ashes Talk] Scene " + scene.Id + " ended: " + outcome + ", turns " + director.TurnsUsed +
-                                                         ", beats " + string.Join(", ", director.BeatsMet) + ", values " + ValuesText(brain));
+            string holder = card.Id;
+            director.ClueFound += id =>
+            {
+                ClueAddResult result = GameManager.Instance != null ? GameManager.Instance.AddClue(id, holder) : ClueAddResult.Unknown;
+                if (result != ClueAddResult.Added) Debug.Log("[Ashes Clue] " + id + " from " + holder + " not added: " + result);
+            };
+            director.SceneEnded += outcome =>
+            {
+                Debug.Log("[Ashes Talk] Scene " + scene.Id + " ended: " + outcome + ", turns " + director.TurnsUsed +
+                          ", beats " + string.Join(", ", director.BeatsMet) + ", values " + ValuesText(brain));
+                GameManager gm = GameManager.Instance;
+                if (gm != null && ShouldLockScene(outcome, director.TurnsUsed, IsKeyScene(gm, scene))) gm.MarkSceneSpent(scene.Id);
+                if (gm != null && IsNightScene(gm, scene) && director.TurnsUsed > 0) FinishNightScene(gm, brain);
+                SceneFinished?.Invoke(scene.Id, outcome);
+            };
             director.StateChanged += state => Debug.Log("[Ashes Talk] Director: " + state);
             director.ThresholdReached += id => Debug.Log("[Ashes Talk] Unlocked: " + id);
             director.ReplyReady += OnReplyReady;
             SetPlayerInConversation(true);
-            _view.Show(_director, _chapterTitle, _chapterGoal);
+            AnyOpen = true;
+            ChapterFlow flow = GameManager.Instance != null ? GameManager.Instance.Flow : null;
+            bool running = flow != null && flow.IsRunning;
+            _view.Show(_director, running ? flow.Info.Heading : _chapterTitle, running ? flow.Info.Question : _chapterGoal);
             _service = LocalModelService.Instance;
             if (_service != null)
             {
                 _service.StateChanged += OnModelStateChanged;
             }
+        }
+
+        /// <summary>Said when Sahra comes back to a day conversation already held, if the scene card has no line.</summary>
+        public const string GenericRepeatLine = "I've told you what I know. Come back another day.";
+
+        /// <summary>The scene's repeat line, or the generic one.</summary>
+        public static string RepeatLine(SceneCard scene)
+        {
+            return scene != null && !string.IsNullOrWhiteSpace(scene.RepeatLine) ? scene.RepeatLine.Trim() : GenericRepeatLine;
+        }
+
+        /// <summary>Said at night by a side character whose scene card has no NightLine.</summary>
+        public const string GenericNightLine = "The bell has rung. Go to the Throne Hall before the king notices you're missing.";
+
+        /// <summary>Said by side characters after the dance (key scene and chapter end), when the night is nearly over.</summary>
+        public const string LateNightLine = "It's late, dancer. Go and rest.";
+
+        /// <summary>
+        /// Side characters don't hold conversations at night (Merve 24.11). Night: the scene's NightLine (a nudge to
+        /// the Throne Hall) or the generic one. After the dance (KeyScene, Ending): a short "go and rest".
+        /// The chapter's key scene keeps its own rules (KeySceneRefusal). Null = the conversation may start.
+        /// </summary>
+        public static string NightRefusal(DayPhase phase, bool isKeyScene, SceneCard scene)
+        {
+            if (isKeyScene) return null;
+            if (phase == DayPhase.Night)
+                return scene != null && !string.IsNullOrWhiteSpace(scene.NightLine) ? scene.NightLine.Trim() : GenericNightLine;
+            if (phase == DayPhase.KeyScene || phase == DayPhase.Ending) return LateNightLine;
+            return null;
+        }
+
+        /// <summary>
+        /// A day conversation is used up once at least one turn was spoken (Leave before talking keeps it open).
+        /// Key scenes keep their own rules (they end the chapter's day/night loop).
+        /// </summary>
+        public static bool ShouldLockScene(SceneOutcome outcome, int turnsUsed, bool isKeyScene)
+        {
+            return !isKeyScene && turnsUsed > 0 && outcome != SceneOutcome.None && outcome != SceneOutcome.Left;
+        }
+
+        /// <summary>
+        /// A held conversation opens again when the character now has a clue to give that unlocked since
+        /// (level-design: a second talk with Nura after any other clue gives ch1_nura_lantern_house).
+        /// </summary>
+        public static bool HasNewClueFor(string characterId, int chapter, IEnumerable<ClueData> clues, ICollection<string> foundClueIds)
+        {
+            return PromptBuilder.AvailableTalkClues(characterId, chapter, clues, foundClueIds).Any(c => !string.IsNullOrWhiteSpace(c.Topic));
+        }
+
+        private static bool IsNightScene(GameManager game, SceneCard scene)
+        {
+            return game != null && game.Flow.IsRunning && scene != null && !string.IsNullOrEmpty(game.Flow.Info.NightSceneId)
+                   && string.Equals(scene.Id, game.Flow.Info.NightSceneId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Favor needed for Vashir's own invitation at the audience (level-design §6); below it Nura brings it later.</summary>
+        public const int InvitationFavor = 60;
+
+        public const string LateInvitationLine = "Later, Nura finds you. \"The king will see you dance in his chamber after all. Don't make me regret it.\"";
+
+        /// <summary>True when the night's dance may begin: chapters with a night scene (Vashir's audience) need it done first.</summary>
+        public static bool NightDanceOpen(ChapterInfo info, bool nightSceneDone) => info == null || string.IsNullOrEmpty(info.NightSceneId) || nightSceneDone;
+
+        /// <summary>Flag set when the chapter's night scene is over.</summary>
+        public static string NightSceneFlag(int chapter) => "night_scene_done_ch" + chapter;
+
+        // Vashir's audience ended: his favor is saved; the invitation comes from him (Favor 60) or later through Nura.
+        private static void FinishNightScene(GameManager game, NPCBrain brain)
+        {
+            int favor = brain != null && brain.Has(NPCBrain.Favor) ? brain.Get(NPCBrain.Favor) : 0;
+            int saved = game.State.Values.TryGetValue("Vashir", out Dictionary<string, int> v) && v.TryGetValue("favor", out int f) ? f : 0;
+            game.AddValue("Vashir", "favor", favor - saved);
+            game.SetFlag(NightSceneFlag(game.Flow.Chapter));
+            if (favor < InvitationFavor) ToastView.Show(LateInvitationLine);
+            if (DayNightManager.Instance != null) DayNightManager.Instance.SetGoalOverride("Dance for the king in his chamber.");
+            Debug.Log("[Ashes Talk] Audience over: Vashir favor " + favor + (favor >= InvitationFavor ? " (invited)" : " (late invitation through Nura)"));
+        }
+
+        private static bool IsKeyScene(GameManager game, SceneCard scene)
+        {
+            return game != null && game.Flow.IsRunning && scene != null
+                   && string.Equals(scene.Id, game.Flow.Info.KeySceneId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// The chapter's key scene opens only in the KeyScene phase, which comes after nightfall, and night falls
+        /// only with the required clues (Phase 9 gate: Zafir refuses with 2 clues and talks with 3).
+        /// Null = the scene may start. Scenes that are not the current key scene are never refused.
+        /// </summary>
+        public static string KeySceneRefusal(GameManager game, TalkableNPC npc, SceneCard scene)
+        {
+            if (game == null || !game.Flow.IsRunning || scene == null) return null;
+            ChapterFlow flow = game.Flow;
+            ChapterInfo info = flow.Info;
+            if (!string.Equals(scene.Id, info.KeySceneId, StringComparison.OrdinalIgnoreCase)) return null;
+            if (flow.Phase == DayPhase.KeyScene) return null;
+            int missing = info.RequiredClues - game.Journal.CountIn(flow.Chapter);
+            if (flow.Phase == DayPhase.Day && missing > 0)
+            {
+                return npc.DisplayName + " brushes you off. Learn more first (" + missing + (missing == 1 ? " more clue)." : " more clues).");
+            }
+            if (flow.Phase == DayPhase.Ending) return npc.DisplayName + " has said enough for tonight.";
+            return npc.DisplayName + " is not ready to talk yet. " + (flow.Phase == DayPhase.Day ? "Go to perform first." : "Finish the night first.");
         }
 
         // 13.11 playtest fix 6: when the model finishes loading mid-scene, warm it up at once and let Sahra type.
@@ -121,11 +319,97 @@ namespace Ashes.Gameplay
             }
             _director?.End();
             _view.Hide();
+            SceneCard closedScene = _director?.Scene;
             TalkableNPC npc = _npc;
             _npc = null;
             _director = null;
-            SetPlayerInConversation(false);
+            AnyOpen = false;
+            // End the NPC's scene before the Interactor comes back on, so its first scan reads "Talk", not "Leave".
             npc.EndScene();
+            SetPlayerInConversation(false);
+            CompleteIntroIfThisWasIt(closedScene);
+        }
+
+        /// <summary>
+        /// The intro conversation was closed (any close counts): the short moment shows (Chapter 1: Sahra glimpses
+        /// Zafir's blade), then the chapter question, and the clue questions open for everyone.
+        /// </summary>
+        private static void CompleteIntroIfThisWasIt(SceneCard scene)
+        {
+            GameManager game = GameManager.Instance;
+            if (game == null || scene == null || !game.IntroPending || !IsIntroScene(game, scene)) return;
+            ChapterInfo info = game.Flow.Info;
+            game.CompleteIntro();
+            if (!string.IsNullOrWhiteSpace(info.IntroMoment)) ToastView.Show(info.IntroMoment);
+            ToastView.Show("New question: " + info.Question);
+        }
+
+        // Merve 24.11: until Sahra has found Nura, nobody else can be talked to (no "E: Talk" prompt at all).
+        private static bool CanTalkNow(TalkableNPC npc)
+        {
+            GameManager game = GameManager.Instance;
+            // Chapter 1 Do 2: while Sahra tails Zafir to the fountain he can't be talked to; the knife comes first.
+            string sceneId = _current != null ? _current.SceneIdFor(npc) : npc != null ? npc.SceneId : "";
+            if (npc != null && npc.SilentWithoutScene && string.IsNullOrEmpty(sceneId)) return false;
+            if (ZafirTail.Active && npc != null && game != null && game.Flow.IsRunning
+                && string.Equals(sceneId, game.Flow.Info.KeySceneId, StringComparison.OrdinalIgnoreCase)) return false;
+            bool introPending = game != null && game.IntroPending;
+            return TalkAllowedDuringIntro(introPending, introPending ? game.Flow.Info.IntroSceneId : "", sceneId);
+        }
+
+        private static ConversationController _current;
+
+        /// <summary>The scene this character holds in the current chapter (Phase 13: one scene id per character per chapter).</summary>
+        public string SceneIdFor(TalkableNPC npc)
+        {
+            if (npc == null) return "";
+            GameManager game = GameManager.Instance;
+            if (_scenes == null || game == null || !game.Flow.IsRunning) return npc.SceneId;
+            SceneCard scene = PickScene(_scenes.Rows, npc.CharacterId, game.Flow.Chapter, game.Flow.Info.KeySceneId, npc.SceneId,
+                                        game.Flow.Info.IntroSceneId, game.IntroPending);
+            return scene != null ? scene.Id : "";
+        }
+
+        /// <summary>
+        /// The character's scene in this chapter: the chapter's key scene if it is theirs, otherwise their first scene
+        /// of the chapter (e.g. Ch2_NuraDay), otherwise the scene set on the character if it belongs to this chapter.
+        /// Null = no scene this chapter (a short "unavailable" line instead).
+        /// </summary>
+        public static SceneCard PickScene(IEnumerable<SceneCard> scenes, string characterId, int chapter, string keySceneId, string fallbackId,
+                                          string introSceneId = "", bool introPending = false)
+        {
+            if (scenes == null) return null;
+            var mine = scenes.Where(s => s != null && s.Chapter == chapter && s.Characters != null
+                                        && s.Characters.Any(c => string.Equals(c, characterId, StringComparison.OrdinalIgnoreCase))).ToList();
+            // Chapter 4: Omar has a morning visit (the intro) and a day scene; the intro first, then the day scene.
+            SceneCard intro = mine.FirstOrDefault(s => !string.IsNullOrEmpty(introSceneId) && string.Equals(s.Id, introSceneId, StringComparison.OrdinalIgnoreCase));
+            if (intro != null)
+            {
+                if (introPending) return intro;
+                if (mine.Count > 1) mine.Remove(intro);
+            }
+            SceneCard key = mine.FirstOrDefault(s => string.Equals(s.Id, keySceneId, StringComparison.OrdinalIgnoreCase));
+            if (key != null) return key;
+            if (mine.Count > 0) return mine[0];
+            return scenes.FirstOrDefault(s => s != null && s.Chapter == chapter && string.Equals(s.Id, fallbackId, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>While the chapter intro is pending, only the intro conversation (Chapter 1: Nura) can be started.</summary>
+        public static bool TalkAllowedDuringIntro(bool introPending, string introSceneId, string npcSceneId)
+        {
+            return !introPending || string.Equals(npcSceneId, introSceneId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>True while the chapter intro is not done and this is not the intro conversation (or a key scene).</summary>
+        public static bool ClueQuestionsLocked(GameManager game, SceneCard scene)
+        {
+            return game != null && scene != null && game.IntroPending && !IsIntroScene(game, scene) && !IsKeyScene(game, scene);
+        }
+
+        private static bool IsIntroScene(GameManager game, SceneCard scene)
+        {
+            return game != null && game.Flow.IsRunning && scene != null
+                   && string.Equals(scene.Id, game.Flow.Info.IntroSceneId, StringComparison.OrdinalIgnoreCase);
         }
 
         // GDD 13.5 early warning number: time to the first words of each model reply.

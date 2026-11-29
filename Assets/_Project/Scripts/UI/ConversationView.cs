@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, conversation screen logic: log, word-by-word reply, thinking line, portrait by emotion, 3 replies, 200-character input, Send, Leave (Phase 5; choices only offline, replies kept at 3: Phase 6 fixes 4 and 7; mood hint line and scene outcome: Phase 7, 18.11.2026; portrait and choices while the reply streams: Phase 7 playtest fix). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, conversation screen logic: log, word-by-word reply, thinking line, portrait by emotion, 3 replies, 200-character input, Send, Leave (Phase 5; choices only offline, replies kept at 3: Phase 6 fixes 4 and 7; mood hint line and scene outcome: Phase 7, 18.11.2026; portrait and choices while the reply streams: Phase 7 playtest fix; only the character's latest line on screen, the whole talk in a History panel, UI kit: 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -27,9 +27,20 @@ namespace Ashes.UI
         [SerializeField] private TMP_Text _nameText;
 
         [Header("Dialogue")]
+        [Tooltip("History panel: the whole conversation (scrolls).")]
         [SerializeField] private ScrollRect _scroll;
         [SerializeField] private TMP_Text _dialogueText;
         [SerializeField] private TMP_Text _thinkingText;
+
+        [Tooltip("Main box: only the character's latest line (word by word while the model writes). Empty = the old full log on screen.")]
+        [SerializeField] private TMP_Text _lineText;
+        [Tooltip("Quiet italic hint line (e.g. \"Zafir looks at you a moment too long.\").")]
+        [SerializeField] private TMP_Text _hintText;
+
+        [Header("History")]
+        [SerializeField] private GameObject _historyPanel;
+        [SerializeField] private Button _historyButton;
+        [SerializeField] private Button _historyCloseButton;
 
         [Header("Portrait")]
         [SerializeField] private Image _portrait;
@@ -54,6 +65,10 @@ namespace Ashes.UI
         private const string HintHex = "#F1E3C8"; // Token: Sem_Hint (Moon cream, italic)
         private const string HintSpeaker = "\u0001hint"; // not a real speaker name
 
+        // History is shown on parchment (UI kit 23.11), so it uses dark ink colours instead of the light screen ones.
+        private const string HistoryNpcHex = "#6B1E2E"; // Token: Core_Secondary (Burgundy)
+        private const string HistoryHintHex = "#5A4636"; // dark ink, italic
+
         private static readonly Dictionary<string, Color> PlaceholderColours = new Dictionary<string, Color>(StringComparer.OrdinalIgnoreCase)
         {
             ["neutral"] = new Color32(0x6B, 0x1E, 0x2E, 0xFF),  // Core_Secondary (Burgundy)
@@ -67,6 +82,10 @@ namespace Ashes.UI
         private readonly StringBuilder _log = new StringBuilder();
         private SceneDirector _director;
         private string _live = "";
+        private string _lastLine = "";
+
+        /// <summary>The text in the main box (the character's latest line), for tests and checks.</summary>
+        public string CurrentLine => _lineText != null ? _lineText.text : "";
         private float _thinkingSince;
         private bool _ended;
         private string _previousInput = "";
@@ -89,6 +108,9 @@ namespace Ashes.UI
                 }
             }
             if (_sendButton != null) _sendButton.onClick.AddListener(SendTyped);
+            if (_historyButton != null) _historyButton.onClick.AddListener(ToggleHistory);
+            if (_historyCloseButton != null) _historyCloseButton.onClick.AddListener(() => SetHistoryOpen(false));
+            if (_historyPanel != null) _historyPanel.SetActive(false);
             if (_leaveButton != null) _leaveButton.onClick.AddListener(Leave);
             if (_input != null)
             {
@@ -108,8 +130,11 @@ namespace Ashes.UI
             _director = director;
             _log.Clear();
             _live = "";
+            _lastLine = "";
             _ended = false;
             _root.SetActive(true);
+            SetHistoryOpen(false);
+            if (_hintText != null) _hintText.text = "";
             if (_titleText != null) _titleText.text = title;
             if (_goalText != null) _goalText.text = goal;
             if (_nameText != null) _nameText.text = director.Card.DisplayName;
@@ -221,14 +246,32 @@ namespace Ashes.UI
             if (speaker == HintSpeaker)
             {
                 _live = "";
-                _log.Append("<color=").Append(HintHex).Append("><i>").Append(line).Append("</i></color>\n\n");
+                _log.Append("<color=").Append(HistoryHintHex).Append("><i>").Append(line).Append("</i></color>\n\n");
+                if (_hintText != null) _hintText.text = line;
                 RedrawLog();
                 return;
             }
             _live = "";
-            string colour = speaker == "Sahra" ? SahraHex : ZafirHex;
+            string colour = speaker == "Sahra" ? SahraHex : HistoryNpcHex;
             _log.Append("<color=").Append(colour).Append("><b>").Append(speaker).Append(":</b></color> ").Append(line).Append("\n\n");
+            if (speaker != "Sahra")
+            {
+                _lastLine = line; // the main box shows only the character's latest line (Merve 23.11)
+                if (_hintText != null) _hintText.text = "";
+            }
             RedrawLog();
+        }
+
+        /// <summary>Opens or closes the History panel (the whole conversation).</summary>
+        public void ToggleHistory() => SetHistoryOpen(_historyPanel != null && !_historyPanel.activeSelf);
+
+        public bool HistoryOpen => _historyPanel != null && _historyPanel.activeSelf;
+
+        private void SetHistoryOpen(bool open)
+        {
+            if (_historyPanel == null) return;
+            _historyPanel.SetActive(open);
+            if (open) RedrawLog();
         }
 
         private void OnReplyStreaming(string partial)
@@ -240,10 +283,16 @@ namespace Ashes.UI
 
         private void RedrawLog()
         {
+            if (_lineText != null)
+            {
+                // Main box: the latest character line, or the one being written right now.
+                _lineText.text = _live.Length > 0 ? _live : _lastLine;
+            }
             string live = _live.Length > 0 && _director != null
-                ? "<color=" + ZafirHex + "><b>" + _director.Card.DisplayName + ":</b></color> " + _live
+                ? "<color=" + HistoryNpcHex + "><b>" + _director.Card.DisplayName + ":</b></color> " + _live
                 : "";
-            _dialogueText.text = _log + live;
+            if (_dialogueText != null) _dialogueText.text = _log + live;
+            if (_lineText != null && !HistoryOpen) return; // the history is redrawn when it opens
             Canvas.ForceUpdateCanvases();
             if (_scroll != null)
             {
@@ -278,7 +327,7 @@ namespace Ashes.UI
         {
             if (_turnsText != null)
             {
-                _turnsText.text = "Turns left: " + left + " · Tab: log";
+                _turnsText.text = "Turns left: " + left;
             }
         }
 
@@ -309,6 +358,10 @@ namespace Ashes.UI
             }
             string wanted = "T_Portrait_" + _director.Card.Id + "_" + emotion;
             Sprite sprite = _portraits.Find(s => s != null && string.Equals(s.name, wanted, StringComparison.OrdinalIgnoreCase));
+            // Frameless portraits (24.11): a missing emotion falls back to the character's neutral face, then any of theirs, not a colour block.
+            string own = "T_Portrait_" + _director.Card.Id + "_";
+            if (sprite == null) sprite = _portraits.Find(s => s != null && string.Equals(s.name, own + "neutral", StringComparison.OrdinalIgnoreCase));
+            if (sprite == null) sprite = _portraits.Find(s => s != null && s.name.StartsWith(own, StringComparison.OrdinalIgnoreCase));
             _portrait.sprite = sprite;
             _portrait.color = sprite != null
                 ? Color.white

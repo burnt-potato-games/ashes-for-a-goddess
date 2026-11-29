@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, scene card for key scenes (Phase 4; fields from the UE era FSceneCardRow; Facts and StockSuggestions Phase 6; beat turns, nudge note, romance closing Phase 7). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, scene card for key scenes (Phase 4; fields from the UE era FSceneCardRow; Facts and StockSuggestions Phase 6; beat turns, nudge note, romance closing Phase 7; repeat line: Phase 9 fix, 23.11.2026). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 
@@ -45,5 +45,11 @@ namespace Ashes.Data
 
         /// <summary>Safe reply choices that top up the model's suggestions to 3 and serve as choices offline (fix 4).</summary>
         public List<string> StockSuggestions = new List<string>();
+
+        /// <summary>What the character says when Sahra comes back after this conversation was held (empty = a generic line).</summary>
+        public string RepeatLine = "";
+
+        /// <summary>What a side character says at night instead of talking: a nudge to the Throne Hall (empty = a generic line). Merve 24.11.</summary>
+        public string NightLine = "";
     }
 }

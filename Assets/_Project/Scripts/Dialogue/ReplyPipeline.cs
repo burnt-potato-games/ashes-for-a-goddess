@@ -54,6 +54,8 @@ namespace Ashes.Dialogue
 
                 ValidationResult checkedReply = ResponseValidator.Validate(result.Text, context);
                 turn.Notes.AddRange(checkedReply.Notes);
+                if (!checkedReply.IsOk)
+                    UnityEngine.Debug.Log("[Ashes AI] Reply rejected (" + checkedReply.Outcome + "): " + string.Join("; ", checkedReply.Notes));
                 if (checkedReply.IsOk)
                 {
                     turn.Response = checkedReply.Response;

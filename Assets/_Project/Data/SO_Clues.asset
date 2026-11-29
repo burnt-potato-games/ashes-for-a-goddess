@@ -22,6 +22,8 @@ MonoBehaviour:
     PromptHint: If Sahra asks about Zafir, say he never misses a dance and is never
       there after it.
     RequiresClue: 
+    Subject: Zafir
+    ToSubject: Where do you go after the dance? You're never there.
   - Id: ch1_guards_blade
     Chapter: 1
     Holder: Guards at the lattice screen
@@ -30,6 +32,8 @@ MonoBehaviour:
     Topic: They say Zafir carries a blade.
     PromptHint: 
     RequiresClue: 
+    Subject: Zafir
+    ToSubject: The guards say you carry a blade.
   - Id: ch1_omar_kings_door
     Chapter: 1
     Holder: Omar
@@ -39,6 +43,8 @@ MonoBehaviour:
     PromptHint: If Sahra is kind and asks about Zafir, say you have seen him near
       the King's Chamber at night, then look away.
     RequiresClue: 
+    Subject: Zafir
+    ToSubject: You've been seen near the King's Chamber at night.
   - Id: ch1_tariq_soldier_walk
     Chapter: 1
     Holder: Tariq
@@ -48,6 +54,8 @@ MonoBehaviour:
     PromptHint: 'For a coin or a bit of gossip, say Zafir walks like a soldier: heel
       first, always with a wall at his back.'
     RequiresClue: 
+    Subject: Zafir
+    ToSubject: You walk like a soldier, not a dancer.
   - Id: ch1_nura_lantern_house
     Chapter: 1
     Holder: Nura
@@ -58,6 +66,8 @@ MonoBehaviour:
     PromptHint: 'Only after Sahra has one other clue: say Zafir asked you weeks ago
       whether any new dancers were coming from the Lantern House.'
     RequiresClue: any
+    Subject: Zafir
+    ToSubject: Why did you ask about dancers from the Lantern House?
   - Id: ch1_nobles_doors
     Chapter: 1
     Holder: Nobles in the Throne Hall
@@ -66,3 +76,211 @@ MonoBehaviour:
     Topic: Zafir watches the doors.
     PromptHint: 
     RequiresClue: 
+    Subject: Zafir
+    ToSubject: You dance like you're watching the doors, not the king.
+  - Id: ch2_idris_search_order
+    Chapter: 2
+    Holder: Idris
+    Source: 0
+    JournalText: 'Idris: The search order came from the King himself.'
+    Topic: Who ordered the search?
+    PromptHint: If Sahra asks about the search, say stiffly that the order came from
+      the King himself, and that it is not your place to ask why.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch2_guards_search_hour
+    Chapter: 2
+    Holder: Guards by the Guard Post
+    Source: 1
+    JournalText: 'Two guards: the search starts at the afternoon bell, the dancers''
+      rooms first.'
+    Topic: When does the search start?
+    PromptHint: 
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch2_omar_someone_asked
+    Chapter: 2
+    Holder: Omar
+    Source: 0
+    JournalText: 'Omar: A man asked him last night which dancer came from the Lantern
+      House. He meant you.'
+    Topic: Has anyone been asking about me?
+    PromptHint: If Sahra is kind and asks whether anyone has been asking about her,
+      say quietly that a man asked you last night which dancer came from the Lantern
+      House, meaning her; you did not see his face.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch2_aisha_loose_tile
+    Chapter: 2
+    Holder: Aisha
+    Source: 0
+    JournalText: 'Aisha: The guards always check the loose tile under the mirror
+      first.'
+    Topic: Where would you hide something from the guards?
+    PromptHint: If Sahra asks where to hide something, say with a sniff that the
+      guards always check the loose tile under the mirror first; everyone knows it.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch2_tariq_wagers
+    Chapter: 2
+    Holder: Tariq
+    Source: 0
+    JournalText: 'Tariq: The guards are wagering on which dancer they''ll catch;
+      most bet on Zafir.'
+    Topic: What are the guards betting on?
+    PromptHint: If Sahra asks what the guards are betting on, grin and say they are
+      wagering which dancer gets caught today, and most bet on Zafir.
+    RequiresClue: 
+    Subject: Zafir
+    ToSubject: The guards are betting you'll be the one they catch.
+  - Id: ch2_nobles_kings_table
+    Chapter: 2
+    Holder: Nobles in the Throne Hall
+    Source: 2
+    JournalText: 'Nobles: The king dines alone now and eats nothing his priest has
+      not tasted.'
+    Topic: What do the nobles say about the king?
+    PromptHint: 
+    RequiresClue: 
+    Subject: Vashir
+    ToSubject: Is it true you eat nothing your priest has not tasted, my King?
+  - Id: ch3_nura_dawn_dances
+    Chapter: 3
+    Holder: Nura
+    Source: 0
+    JournalText: 'Nura: The king loves the old dawn dances, the ones for the goddess.'
+    Topic: What dances does the king love?
+    PromptHint: If Sahra asks what pleases the king, say warmly that he loves the
+      old dawn dances, the ones made for the goddess.
+    RequiresClue: 
+    Subject: Vashir
+    ToSubject: Which dances please you most, my King?
+  - Id: ch3_ilyas_ash_at_dusk
+    Chapter: 3
+    Holder: Ilyas
+    Source: 0
+    JournalText: 'Ilyas: The king marks his brow with temple ash at dusk. He prizes
+      faith above beauty.'
+    Topic: What does the king hold sacred?
+    PromptHint: If Sahra asks what the king holds sacred, say that he marks his brow
+      with temple ash at dusk and prizes faith above beauty.
+    RequiresClue: 
+    Subject: Vashir
+    ToSubject: What do you hold sacred, my King?
+  - Id: ch3_omar_home_and_family
+    Chapter: 3
+    Holder: Omar
+    Source: 0
+    JournalText: 'Omar: Never ask the king about his home or his family. It angers
+      him.'
+    Topic: What should I never say to the king?
+    PromptHint: If Sahra is kind and asks what not to say to the king, whisper that
+      she must never ask him about his home or his family.
+    RequiresClue: 
+    Subject: Vashir
+    ToSubject: Do you ever speak of your home, my King?
+  - Id: ch3_aisha_one_lie
+    Chapter: 3
+    Holder: Aisha
+    Source: 0
+    JournalText: 'Aisha: The king forgives anything but a lie. He always knows.'
+    Topic: How did you win the king's favour?
+    PromptHint: If Sahra asks how you won the king's favour, say bitterly that he
+      forgives anything except a lie, and he always knows.
+    RequiresClue: ch3_guards_sent_away
+    Subject: Vashir
+    ToSubject: They say you forgive anything but a lie, my King.
+  - Id: ch3_guards_sent_away
+    Chapter: 3
+    Holder: Guards at the lattice screen
+    Source: 1
+    JournalText: 'Two guards: the king sends his chamber guards away when a dancer
+      comes to him alone.'
+    Topic: What did the guards say about the king's chamber?
+    PromptHint: 
+    RequiresClue: 
+    Subject: Vashir
+    ToSubject: Do you send your guards away when a dancer comes to you, my King?
+  - Id: ch3_door_scouted
+    Chapter: 3
+    Holder: The King's Chamber door
+    Source: 3
+    JournalText: 'The King''s Chamber door: one guard, heavy curtains, and a draft
+      from somewhere inside.'
+    Topic: What did you see at the King's Chamber door?
+    PromptHint: 
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch4_omar_letters
+    Chapter: 4
+    Holder: Omar
+    Source: 0
+    JournalText: 'Omar: Zafir''s letters go to the king''s rider at the City Gate,
+      sealed with the royal wax.'
+    Topic: What did Zafir give you this morning?
+    PromptHint: If Sahra is kind and patient and asks about Zafir's letter, admit
+      in a whisper that you carry Zafir's sealed letters with the royal wax to the
+      king's rider at the City Gate.
+    RequiresClue: 
+    Subject: Zafir
+    ToSubject: What did you give Omar this morning?
+  - Id: ch4_nura_recommendation
+    Chapter: 4
+    Holder: Nura
+    Source: 0
+    JournalText: 'Nura: Zafir recommended Sahra to the king for the private dance.'
+    Topic: Who recommended me to the king?
+    PromptHint: If Sahra asks who recommended her to the king, say with a knowing
+      smile that it was Zafir.
+    RequiresClue: 
+    Subject: Zafir
+    ToSubject: You recommended me to the king, didn't you?
+  - Id: ch4_idris_rider
+    Chapter: 4
+    Holder: Idris
+    Source: 0
+    JournalText: 'Idris: A royal rider leaves through the City Gate at the midnight
+      bell.'
+    Topic: Who leaves the palace at night?
+    PromptHint: If Sahra asks who leaves the palace at night, say stiffly that a
+      royal rider leaves through the City Gate at the midnight bell, on the king's
+      business.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch4_guards_dance_houses
+    Chapter: 4
+    Holder: Guards by the Guard Post
+    Source: 1
+    JournalText: 'Two guards: dancers from three houses have vanished before festivals.'
+    Topic: What did the guards say about the dance houses?
+    PromptHint: 
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch4_tariq_sold_gossip
+    Chapter: 4
+    Holder: Tariq
+    Source: 0
+    JournalText: 'Tariq: Someone paid him well for gossip about Sahra.'
+    Topic: Who have you sold gossip about me to?
+    PromptHint: If Sahra offers you a coin and asks who you sold gossip to, grin
+      and say someone paid you well for gossip about her; you won't say who.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch4_nobles_cord
+    Chapter: 4
+    Holder: Nobles in the Throne Hall
+    Source: 2
+    JournalText: 'Nobles: The temple never blesses a dancer''s cord; it burns them.'
+    Topic: What did the nobles say about my cord?
+    PromptHint: 
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
