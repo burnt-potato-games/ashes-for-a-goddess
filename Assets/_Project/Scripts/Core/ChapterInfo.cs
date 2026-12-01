@@ -129,7 +129,15 @@ namespace Ashes.Core
                     KeySceneGoal = "At the midnight bell, follow Zafir without being seen.",
                     EndingLine = "The knife lowered, Zafir leaves the practice room first. Alone, you look down at the king's anklet.",
                 },
-                new ChapterInfo { Number = 5, Title = "Rooftop of Smoke", Question = "Who is watching me?", KeySceneId = "Ch5_ZafirRooftop", Moon = "almost full" },
+                new ChapterInfo
+                {
+                    Number = 5, Title = "Rooftop of Smoke", Question = "Who is watching me?", KeySceneId = "Ch5_ZafirRooftop", Moon = "almost full",
+                    NightGoal = "Dance the duet with Zafir in the Throne Hall.",
+                    // Level-design §8 (lines to check against the Master Lore): the cord never came back; the servant follows her.
+                    MorningLines = "Three nights to the festival. Your cord never came back from the temple.|The king's servant is waiting outside your door. He follows you wherever you go.",
+                    KeySceneGoal = "Zafir is waiting on the Rooftop Terrace.",
+                    EndingLine = "On the rooftop, the mended cord back on your ankle, you look out toward the red glow of the Crimson Zenith.",
+                },
                 new ChapterInfo { Number = 6, Title = "The Trap", Question = "Is everything ready?", NightGoal = "Dance for the king", KeySceneId = "Ch6_VashirTrap", RequiredClues = 0, Moon = "full" },
                 new ChapterInfo { Number = 7, Title = "The Pyre", Question = "Gather the six embers of her soul.", NightGoal = "Gather the six embers of her soul.", RequiredClues = 0, HasDay = false, Moon = "full" },
             };

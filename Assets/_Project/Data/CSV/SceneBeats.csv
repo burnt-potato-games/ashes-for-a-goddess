@@ -9,3 +9,5 @@ Ch3_ZafirFountain,jealousy_shows,"Zafir's jealousy shows for a moment, before he
 Ch3_ZafirFountain,joke_covers_it,Zafir covers what he feels with a joke. From turn 4.,yes,4,0
 Ch4_ZafirKnife,zafir_reveals_target,Zafir tells Sahra who his real target is. Any turn.,yes,0,0
 Ch4_ZafirKnife,alliance_agreed,"Zafir and Sahra agree to work together. Only after zafir_reveals_target, from turn 5.",yes,5,0
+Ch5_ZafirRooftop,cord_returned,Zafir gives Sahra her mended cord back. Any turn.,yes,0,0
+Ch5_ZafirRooftop,come_back_out,"Zafir asks Sahra to come back out to the rooftop with him after the festival. Only after cord_returned, from turn 5.",yes,5,0
