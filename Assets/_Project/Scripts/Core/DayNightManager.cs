@@ -266,7 +266,13 @@ namespace Ashes.Core
             while (ConversationController.AnyOpen) yield return null;
             // Placeholder for the in-engine ending (Timeline cutscene later): the chapter's ending line, then the next card.
             ChapterFlow flow = Flow;
-            if (flow != null && !string.IsNullOrEmpty(flow.Info.EndingLine)) Ashes.UI.ToastView.Show(flow.Info.EndingLine);
+            // Chapter 6: several lines ('|'), one after the other.
+            string[] lines = flow != null && !string.IsNullOrEmpty(flow.Info.EndingLine) ? flow.Info.EndingLine.Split('|') : new string[0];
+            foreach (string line in lines)
+            {
+                Ashes.UI.ToastView.Show(line.Trim());
+                if (lines.Length > 1) yield return new WaitForSeconds(3.5f);
+            }
             yield return new WaitForSeconds(Mathf.Max(_endingSeconds, 3.5f));
             _ending = null;
             Flow?.CompleteEnding();

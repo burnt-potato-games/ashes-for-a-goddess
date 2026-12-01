@@ -82,6 +82,9 @@ namespace Ashes.Gameplay
         public static bool GuardsActive(Ashes.Core.DayPhase phase) => phase == Ashes.Core.DayPhase.Day || phase == Ashes.Core.DayPhase.KeyScene;
 
         /// <summary>Caught by day: back to the Dancers' Quarters. Caught after the dance: back to just after the dance.</summary>
+        /// <summary>Level-design §9–10: Chapter 6 has no fail state and Chapter 7 no guards, so Suspicion only counts before them.</summary>
+        public static bool SuspicionOn(int chapter) => chapter < 6;
+
         public static bool CaughtRestartsTheDay(Ashes.Core.DayPhase phase) => phase == Ashes.Core.DayPhase.Day;
 
         /// <summary>

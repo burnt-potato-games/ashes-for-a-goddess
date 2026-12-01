@@ -353,3 +353,73 @@ MonoBehaviour:
     RequiresClue: 
     Subject: 
     ToSubject: 
+  - Id: ch6_passage_unlocked
+    Chapter: 6
+    Holder: The servants' passage
+    Source: 3
+    JournalText: 'The servants'' passage behind the King''s Chamber curtain: unlocked,
+      swept clean. As if someone expects to use it.'
+    Topic: Is the servants' passage ready?
+    PromptHint: 
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch6_guards_gate_carts
+    Chapter: 6
+    Holder: Guards at the lattice screen
+    Source: 1
+    JournalText: 'Two guards: the City Gate opens before dawn for the temple carts.
+      Nobody checks the carts.'
+    Topic: Will the City Gate open before dawn?
+    PromptHint: 
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch6_nura_guards_dismissed
+    Chapter: 6
+    Holder: Nura
+    Source: 0
+    JournalText: 'Nura: The chamber guards have all been dismissed for tonight. All
+      of them.'
+    Topic: Where are the chamber guards tonight?
+    PromptHint: If Sahra asks about the guards tonight, say brightly that the chamber
+      guards have all been dismissed for the night, all of them, and laugh that the
+      king must trust her.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch6_omar_servant_gone
+    Chapter: 6
+    Holder: Omar
+    Source: 0
+    JournalText: 'Omar: The king''s servant is gone. Nobody has seen him since yesterday.'
+    Topic: Where is the king's servant?
+    PromptHint: If Sahra asks about the king's servant, whisper that he is gone;
+      nobody has seen him since yesterday.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch6_tariq_idris_called
+    Chapter: 6
+    Holder: Tariq
+    Source: 0
+    JournalText: 'Tariq: Captain Idris was called to the king''s chamber at dawn.
+      Hasn''t been back.'
+    Topic: Where is Captain Idris?
+    PromptHint: If Sahra asks where Captain Idris is, grumble that he was called
+      to the king's chamber at dawn and hasn't been back.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch6_ilyas_no_village
+    Chapter: 6
+    Holder: Ilyas
+    Source: 0
+    JournalText: 'Ilyas: No village was given to the fire this year. The festival
+      is waiting for something else.'
+    Topic: Who will be offered to the fire?
+    PromptHint: If Sahra asks who will be offered to the fire, say shakily that no
+      village was given this year; the festival is waiting for something else.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
