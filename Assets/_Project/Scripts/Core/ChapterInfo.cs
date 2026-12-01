@@ -90,6 +90,9 @@ namespace Ashes.Core
         /// <summary>Chapter number after the last chapter: the Epilogue.</summary>
         public const int Epilogue = 8;
 
+        /// <summary>Level-design §11, until the 2D Epilogue exists (lines to check against the Master Lore).</summary>
+        public const string EpilogueLines = "Epilogue · The Long Flame|Sahra rises from the sacred fire, unburned: the phoenix.|She turns its fire on Vashir, and the sun returns.|Somewhere, a stolen knife. \"Careful, Little Ember.\"|The End";
+
         public static List<ChapterInfo> All()
         {
             return new List<ChapterInfo>
@@ -148,7 +151,13 @@ namespace Ashes.Core
                     KeySceneGoal = "The king is waiting in his chamber.",
                     EndingLine = "Vashir: \"Take her. Alive.\"|You fight with Zafir's knife. A guard's blade finds you.|Zafir tears free and catches you as you fall.|Vashir: \"Take her to the temple.\"",
                 },
-                new ChapterInfo { Number = 7, Title = "The Pyre", Question = "Gather the six embers of her soul.", NightGoal = "Gather the six embers of her soul.", RequiredClues = 0, HasDay = false, Moon = "full" },
+                new ChapterInfo
+                {
+                    Number = 7, Title = "The Pyre", Question = "Gather the six embers of her soul.", NightGoal = "Gather the six embers of her soul (0 / 6)", RequiredClues = 0, HasDay = false, Moon = "full",
+                    // Level-design §10 (lines to check against the Master Lore): the empty ghost palace, the festival fire over the walls.
+                    MorningLines = "Festival night. The palace is empty; the court has gone to the Crimson Zenith.|Your body burns on the pyre. Your spirit walks the palace. Gather the six embers of your soul.",
+                    EndingLine = "With the last ember, the fire over the walls turns from red to gold.|For one heartbeat, the sky lightens.",
+                },
             };
         }
     }
