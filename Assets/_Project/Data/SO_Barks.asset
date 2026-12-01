@@ -63,3 +63,11 @@ MonoBehaviour:
       weave from the burned villages.'
     - 'Noble: Hush. The new favourite wears one too.'
     ClueId: ch5_nobles_desert_weave
+  - Id: ch6_guards_carts
+    Speaker: Guards at the lattice screen
+    Chapter: 6
+    Lines:
+    - 'Guard: Gate opens before dawn tomorrow. Temple carts.'
+    - 'Second guard: Nobody checks the temple carts. Never have.'
+    - 'Guard: Easy night, then. The chamber''s empty anyway.'
+    ClueId: ch6_guards_gate_carts

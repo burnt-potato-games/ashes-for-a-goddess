@@ -41,7 +41,7 @@ namespace Ashes.EditorTools
             Transform ilyasCh1 = Object.FindObjectsByType<NPCSpawnPoint>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                 .Where(p => p.Character != null && p.Character == (Npc("Ilyas") != null ? Npc("Ilyas").gameObject : null) && p.FromChapter == 1).Select(p => p.transform).FirstOrDefault();
             // The Palace greybox has no Rooftop Terrace yet: the highest open-sky walkable place Sahra can reach stands in for it.
-            Vector3 rooftop = HighestOpenSpot(PlayerSpawnPoint.For(5) != null ? PlayerSpawnPoint.For(5).transform.position : Vector3.zero);
+            Vector3 rooftop = HighestOpenSpot(GameObject.Find("DanceStage") != null ? GameObject.Find("DanceStage").transform.position : Vector3.zero);
             Quaternion rooftopFacing = Quaternion.identity;
 
             // Zafir: not seen by day; the duet at night; the Rooftop Terrace for the key scene and the ending.
@@ -178,12 +178,14 @@ namespace Ashes.EditorTools
         public static Vector3 HighestOpenSpot(Vector3 from)
         {
             Vector3 best = from; float bestY = float.MinValue;
+            // The start itself (Sahra's room) does not count as a rooftop.
             var path = new NavMeshPath();
-            NavMesh.SamplePosition(from, out NavMeshHit start, 4f, NavMesh.AllAreas);
+            if (!NavMesh.SamplePosition(from, out NavMeshHit start, 15f, NavMesh.AllAreas)) { Debug.LogWarning("[Ashes Ch5] The start is not near the NavMesh; no rooftop stand-in."); return from; }
             for (float x = -70f; x <= 70f; x += 4f)
             for (float z = -40f; z <= 180f; z += 4f)
             {
                 if (!NavMesh.SamplePosition(new Vector3(x, 40f, z), out NavMeshHit hit, 45f, NavMesh.AllAreas)) continue;
+                if ((hit.position - start.position).sqrMagnitude < 15f * 15f) continue;
                 if (hit.position.y <= bestY || Physics.Raycast(hit.position + Vector3.up * 2.2f, Vector3.up, 30f, ~0, QueryTriggerInteraction.Ignore)) continue;
                 if (!NavMesh.CalculatePath(start.position, hit.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
                 best = hit.position; bestY = hit.position.y;

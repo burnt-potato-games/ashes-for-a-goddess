@@ -968,3 +968,156 @@ MonoBehaviour:
     - What are you really afraid of?
     RepeatLine: 
     NightLine: 
+  - Id: Ch6_NuraDay
+    Chapter: 6
+    Place: Dancers' Quarters, packing festival silks
+    Time: Day, the night before the festival; the moon almost full; banners everywhere
+    GoalText: Sahra visits you on the eve of the festival. You are busy, excited
+      and a little uneasy. Give your clue only as the hint says.
+    Facts: Nura leads the dancers. Tonight Sahra dances for the king alone. Tomorrow
+      is the Festival of the Long Flame.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Nura
+    Opener: Tonight, little star. The king alone. Half the troupe would kill for
+      it, and the other half already tried.
+    ClosingFull: Go and get ready. You'll be the talk of the festival.
+    ClosingWeaker: Off you go. I've silks to fold.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Is everything ready for tonight?
+    - Where are the chamber guards tonight?
+    - Are you coming to the festival?
+    RepeatLine: I've told you what I know. Go and get ready.
+    NightLine: Go, little star. The king is waiting.
+  - Id: Ch6_OmarDay
+    Chapter: 6
+    Place: Throne Hall, among the festival tables
+    Time: Day, the night before the festival; the moon almost full; banners everywhere
+    GoalText: Sahra finds you setting the festival tables. Be kind and uneasy. Give
+      your clue only as the hint says.
+    Facts: Omar serves in the Throne Hall. The king's servant who followed Sahra
+      is gone.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Omar
+    Opener: So much to set out... and so few hands. Forgive me, I can barely think.
+    ClosingFull: Be careful tonight.
+    ClosingWeaker: Forgive me. The tables.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Where is the king's servant?
+    - Is the king in a good mood?
+    - Will you be at the festival?
+    RepeatLine: Forgive me. I have the tables to set.
+    NightLine: Go. The king won't wait.
+  - Id: Ch6_TariqDay
+    Chapter: 6
+    Place: Guard Post, by the empty duty board
+    Time: Day, the night before the festival; the moon almost full; banners everywhere
+    GoalText: Sahra finds you alone at the Guard Post. Grumble; you are covering
+      for the captain. Give your clue only as the hint says.
+    Facts: Tariq guards the Guard Post. Captain Idris is not at his post today.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Tariq
+    Opener: Captain's gone, so guess who's doing his job. Me. On festival eve.
+    ClosingFull: Now let me suffer in peace.
+    ClosingWeaker: Go on. I'm busy being two men.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Where is Captain Idris?
+    - Who called him away?
+    - Is the guard changing tonight?
+    RepeatLine: That's all. Go on.
+    NightLine: Shouldn't you be dancing for somebody?
+  - Id: Ch6_IlyasDay
+    Chapter: 6
+    Place: Garden of Dusk, on his way to the temple
+    Time: Day, the night before the festival; the moon almost full; banners everywhere
+    GoalText: Ilyas stops on his way to the temple for the festival. He is shaken.
+      Give your clue only as the hint says.
+    Facts: Ilyas is going to the temple for the Festival of the Long Flame tomorrow.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Ilyas
+    Opener: Child. I can't stay. The temple needs every hand for tomorrow's fire.
+    ClosingFull: May she rise. May she rise for you, child.
+    ClosingWeaker: The temple calls. Go with her light.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - What will happen at the festival?
+    - Who will be offered to the fire?
+    - Why are you afraid?
+    RepeatLine: The temple calls me. May she rise.
+    NightLine: Go with her light, child.
+  - Id: Ch6_AishaDay
+    Chapter: 6
+    Place: Rooftop Terrace, alone with the smoke
+    Time: Day, the night before the festival; the moon almost full; banners everywhere
+    GoalText: Sahra finds you on the rooftop. You are quiet and strange, almost kind;
+      you will not explain. No clue.
+    Facts: Aisha used to be the king's favourite.
+    Beats: []
+    TurnLimit: 3
+    Characters:
+    - Aisha
+    Opener: Enjoy tonight. Really. Enjoy it.
+    ClosingFull: Goodbye, Sahra.
+    ClosingWeaker: Goodbye.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - What do you mean?
+    - Did you dance for him alone too?
+    RepeatLine: Goodbye.
+    NightLine: Go to him.
+  - Id: Ch6_VashirTrap
+    Chapter: 6
+    Place: The King's Chamber, rose-red lamps
+    Time: Night, after the solo dance; the night before the festival
+    GoalText: Sahra has just finished dancing for you alone. You noticed the old
+      desert cord on her ankle and you know what she is. Stay soft and certain like
+      a priest; name her as the last daughter of the burned villages and tell her
+      what the dance contracts were for. Whatever she says, you have already won.
+      Do not raise your voice.
+    Facts: Vashir knows Sahra's cord is the desert weave of the burned villages.
+      The dance contracts bought dancers for the festival fire. Zafir is held by
+      hidden guards behind the curtain; Captain Idris stands at the door.
+    Beats:
+    - Id: vashir_names_her
+      Rule: Vashir names Sahra as a daughter of the burned villages. Forced by turn
+        2.
+      Required: 1
+      FromTurn: 0
+      ForceAtTurn: 2
+    - Id: contract_revealed
+      Rule: 'Vashir tells Sahra what the dance contracts were for: dancers bought
+        for the festival fire. Only after vashir_names_her, forced by turn 5.'
+      Required: 1
+      FromTurn: 3
+      ForceAtTurn: 5
+    TurnLimit: 7
+    Characters:
+    - Vashir
+    Opener: Beautiful. Truly. And that cord, child... I have not seen that weave
+      since the villages burned.
+    ClosingFull: Take her. Alive. The goddess wants her whole.
+    ClosingWeaker: Take her. Alive. The goddess wants her whole.
+    ClosingRomance: 
+    NudgeNote: Lead the talk toward naming who Sahra really is, then toward the contracts.
+    StockSuggestions:
+    - Who do you think I am?
+    - What contracts?
+    - Let Zafir go.
+    - You burned my village.
+    RepeatLine: 
+    NightLine: 

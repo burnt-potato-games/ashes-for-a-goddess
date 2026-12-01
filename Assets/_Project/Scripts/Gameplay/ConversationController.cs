@@ -163,6 +163,15 @@ namespace Ashes.Gameplay
                 ClueAddResult result = GameManager.Instance != null ? GameManager.Instance.AddClue(id, holder) : ClueAddResult.Unknown;
                 if (result != ClueAddResult.Added) Debug.Log("[Ashes Clue] " + id + " from " + holder + " not added: " + result);
             };
+            // Chapter 7 (level-design §10): each soul ember replays a line Sahra really said; her key-scene lines come first.
+            bool keyScene = IsKeyScene(game, scene);
+            director.LinePosted += (who, line) =>
+            {
+                GameManager gm = GameManager.Instance;
+                if (gm == null || who != "Sahra" || !gm.Flow.IsRunning) return;
+                int chapter = gm.Flow.Chapter;
+                if (keyScene || !gm.State.PlayerLines.ContainsKey(chapter)) gm.State.PlayerLines[chapter] = line;
+            };
             director.SceneEnded += outcome =>
             {
                 Debug.Log("[Ashes Talk] Scene " + scene.Id + " ended: " + outcome + ", turns " + director.TurnsUsed +
