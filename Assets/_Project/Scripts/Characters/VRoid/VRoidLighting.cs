@@ -11,7 +11,9 @@ namespace Ashes.Characters
     public class VRoidLighting : MonoBehaviour
     {
         [Tooltip("Shade colour = authored shade × this. Lower = darker in shadow and indoors.")]
-        [Range(0f, 1f)] public float ShadeDarkness = 0.15f;
+        [Range(0f, 1f)] public float ShadeDarkness = 0.2f;
+        [Tooltip("Warmth added to the shade colour so faces in deep shade don't turn blue from the sky light.")]
+        public Color ShadeWarmth = new Color(1.3f, 1.05f, 0.75f, 1f);
         [Tooltip("0 = ambient light follows the surface direction like the level, 1 = flat (VRoid default 0.9).")]
         [Range(0f, 1f)] public float GiEqualization = 0.3f;
         [Tooltip("Shading toony factor (VRoid ~0.9 = hard cel edge, most of the body fully lit). Lower = light falls off like the level's.")]
@@ -42,7 +44,7 @@ namespace Ashes.Characters
                 foreach (Material m in r.materials) // this character's own copies
                 {
                     if (m == null || m.shader == null || !m.shader.name.Contains("MToon")) continue;
-                    if (m.HasProperty(ShadeColor)) m.SetColor(ShadeColor, MToonRules.Shade(m.GetColor(ShadeColor), ShadeDarkness));
+                    if (m.HasProperty(ShadeColor)) m.SetColor(ShadeColor, MToonRules.Tint(MToonRules.Shade(m.GetColor(ShadeColor), ShadeDarkness), ShadeWarmth));
                     if (m.HasProperty(GiEq)) m.SetFloat(GiEq, Mathf.Min(m.GetFloat(GiEq), GiEqualization));
                     if (m.HasProperty(Emission)) m.SetColor(Emission, MToonRules.Scale(m.GetColor(Emission), EmissionScale));
                     if (m.HasProperty(ToonyId)) m.SetFloat(ToonyId, Mathf.Min(m.GetFloat(ToonyId), Toony));
@@ -57,6 +59,9 @@ namespace Ashes.Characters
     {
         /// <summary>The shade colour darkened toward black (alpha kept).</summary>
         public static Color Shade(Color authored, float darkness) => new Color(authored.r * darkness, authored.g * darkness, authored.b * darkness, authored.a);
+
+        /// <summary>A colour multiplied channel by channel (alpha kept).</summary>
+        public static Color Tint(Color c, Color by) => new Color(c.r * by.r, c.g * by.g, c.b * by.b, c.a);
 
         /// <summary>A colour scaled (alpha kept).</summary>
         public static Color Scale(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, c.a);

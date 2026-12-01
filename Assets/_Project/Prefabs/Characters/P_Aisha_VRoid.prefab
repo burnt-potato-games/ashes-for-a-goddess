@@ -5605,7 +5605,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6d2a16ac42a4eae80746301d02141f3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidLighting
-  ShadeDarkness: 0.15
+  ShadeDarkness: 0.2
   GiEqualization: 0.3
   Toony: 0.5
   ShadingShift: -0.2

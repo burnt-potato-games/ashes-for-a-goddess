@@ -62,7 +62,7 @@ namespace Ashes.Gameplay
             if (_walk != null) StopCoroutine(_walk);
             _walk = null;
             // Merve 25.11: he is already at the door when the chapter starts (no long walk in).
-            _visitor.transform.SetPositionAndRotation(spot.position, spot.rotation);
+            _visitor.transform.SetPositionAndRotation(Ashes.Level.NPCSpawnPoint.FloorBelow(spot.position, _visitor.transform), spot.rotation);
         }
 
         private void OnIntroCompleted(ChapterInfo info)
