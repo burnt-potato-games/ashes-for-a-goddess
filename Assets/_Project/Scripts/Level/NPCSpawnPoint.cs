@@ -40,8 +40,23 @@ namespace Ashes.Level
         public void Place()
         {
             if (_character == null) return;
-            Teleport.To(_character.transform, transform.position, transform.rotation);
+            // Merve 01.12: Omar stood 16 cm above the floor; every character placed here stands on the floor below the point.
+            Teleport.To(_character.transform, FloorBelow(transform.position, _character.transform), transform.rotation);
             _character.SetActive(true);
+        }
+
+        /// <summary>The first solid surface under a point (within 1 m above and 2 m below), ignoring triggers and the character itself.</summary>
+        public static Vector3 FloorBelow(Vector3 p, Transform ignore)
+        {
+            float best = float.MaxValue;
+            Vector3 result = p;
+            foreach (RaycastHit h in Physics.RaycastAll(p + Vector3.up, Vector3.down, 3f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (h.distance >= best || (ignore != null && h.transform.IsChildOf(ignore)) || h.collider.GetComponentInParent<CharacterController>() != null) continue;
+                best = h.distance;
+                result = h.point;
+            }
+            return result;
         }
 
         private void OnDrawGizmos()
