@@ -96,6 +96,7 @@ namespace Ashes.Core
             ConversationController.SceneFinished += OnSceneFinished;
             _game.Journal.ClueAdded += OnClueAdded;
             _game.IntroCompleted += OnIntroCompleted;
+            _game.Flow.Finished += OnFlowFinished;
             if (_game.Flow.IsRunning) OnChapterStarted(_game.Flow.Info);
         }
 
@@ -106,6 +107,7 @@ namespace Ashes.Core
             if (_game == null || _game.Flow == null) return;
             _game.Journal.ClueAdded -= OnClueAdded;
             _game.IntroCompleted -= OnIntroCompleted;
+            _game.Flow.Finished -= OnFlowFinished;
             _game.Flow.ChapterStarted -= OnChapterStarted;
             _game.Flow.PhaseChanged -= OnPhaseChanged;
         }
@@ -278,6 +280,18 @@ namespace Ashes.Core
             Flow?.CompleteEnding();
         }
 
+        // After Chapter 7: the Epilogue lines until the 2D Epilogue scene exists.
+        private void OnFlowFinished() => StartCoroutine(PlayEpilogue());
+
+        private IEnumerator PlayEpilogue()
+        {
+            foreach (string line in ChapterDefaults.EpilogueLines.Split('|'))
+            {
+                Ashes.UI.ToastView.Show(line);
+                yield return new WaitForSeconds(4f);
+            }
+        }
+
         private void StopRunning()
         {
             if (_fade != null) StopCoroutine(_fade);
@@ -306,7 +320,8 @@ namespace Ashes.Core
             }
             foreach (KeyValuePair<GameObject, List<NPCSpawnPoint>> pair in byCharacter)
             {
-                NPCSpawnPoint best = ChapterRules.Pick(pair.Value, chapter, phase);
+                // Chapter 7 is the ghost palace: nobody is there (level-design §10).
+                NPCSpawnPoint best = chapter == Ashes.Gameplay.StealthRules.GhostChapter ? null : ChapterRules.Pick(pair.Value, chapter, phase);
                 if (best != null) best.Place();
                 else pair.Key.SetActive(false);
             }

@@ -44,7 +44,9 @@ namespace Ashes.Gameplay
         // Ilyas is back in his place from nightfall on (the day/night manager places him again).
         private void OnPhaseChanged(DayPhase old, DayPhase phase)
         {
-            if (phase != DayPhase.Day && _ilyas != null) _ilyas.gameObject.SetActive(true);
+            // Only after the Chapter 3 dusk bell hid him (Chapter 7: nobody is in the ghost palace).
+            GameManager game = GameManager.Instance;
+            if (phase != DayPhase.Day && _ilyas != null && game != null && game.Flow.Chapter == 3) _ilyas.gameObject.SetActive(true);
         }
     }
 }
