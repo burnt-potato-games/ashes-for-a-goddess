@@ -57,6 +57,8 @@ namespace Ashes.Gameplay
                 yield break;
             }
             var poll = new WaitForSeconds(0.25f);
+            // Chapter 5: nobody talks while the king's servant is watching Sahra.
+            if (KingsServant.Watching) { ToastView.Show("The king's servant is watching you. Nobody will talk near him."); _listening = null; yield break; }
             while (!GuardHere()) yield return poll;
             foreach (string line in bark.Lines)
             {
@@ -84,6 +86,8 @@ namespace Ashes.Gameplay
 
         private bool GuardHere()
         {
+            // Chapter 5: two nobles in the Throne Hall, no guards (an empty speaker list means the talkers are always there).
+            if (_speakers == null || _speakers.Length == 0) return true;
             foreach (GuardAI guard in _speakers)
             {
                 if (guard == null || !guard.isActiveAndEnabled) continue;

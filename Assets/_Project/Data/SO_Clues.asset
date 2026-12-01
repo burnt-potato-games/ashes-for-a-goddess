@@ -284,3 +284,72 @@ MonoBehaviour:
     RequiresClue: 
     Subject: 
     ToSubject: 
+  - Id: ch5_nura_kings_eyes
+    Chapter: 5
+    Holder: Nura
+    Source: 0
+    JournalText: 'Nura: The king''s servant is the king''s eyes. Everyone he follows
+      ends up in the king''s chamber, or gone.'
+    Topic: Who is watching me?
+    PromptHint: If Sahra asks who is watching her, say the king's servant is the
+      king's eyes, and everyone he follows ends up in the king's chamber or gone.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch5_nobles_desert_weave
+    Chapter: 5
+    Holder: Nobles in the Throne Hall
+    Source: 1
+    JournalText: 'Two nobles: the dancers who vanished all wore cords of the old
+      desert weave. Like yours.'
+    Topic: What did the nobles say about the cords?
+    PromptHint: 
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch5_guards_servant_beaten
+    Chapter: 5
+    Holder: Guards by the Guard Post
+    Source: 1
+    JournalText: 'Two guards: someone beat the king''s servant in the night and took
+      something from him.'
+    Topic: What happened to the king's servant?
+    PromptHint: 
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch5_idris_doubled_guard
+    Chapter: 5
+    Holder: Idris
+    Source: 0
+    JournalText: 'Idris: The doubled guard is the king''s own order. Not to keep
+      anyone out. To keep the dancers in.'
+    Topic: Why the doubled guard?
+    PromptHint: If Sahra asks about the doubled guard, say stiffly that it is the
+      king's own order, and that it is meant to keep the dancers in, not others out.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch5_ilyas_thread_read
+    Chapter: 5
+    Holder: Ilyas
+    Source: 0
+    JournalText: 'Ilyas: The temple did not bless my cord. The priests read its weave
+      like a letter, and sent word to the king.'
+    Topic: What happened to my cord at the temple?
+    PromptHint: If Sahra asks about her cord, admit sadly that the priests did not
+      bless it; they read its weave like a letter and sent word to the king.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch5_servant_cord_stolen
+    Chapter: 5
+    Holder: The king's servant
+    Source: 3
+    JournalText: 'The king''s servant: My cord never reached the temple''s fire.
+      It was stolen from him on the way back to the king.'
+    Topic: Where is my cord?
+    PromptHint: 
+    RequiresClue: 
+    Subject: 
+    ToSubject: 

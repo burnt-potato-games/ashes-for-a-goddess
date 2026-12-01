@@ -805,3 +805,166 @@ MonoBehaviour:
     - Why does the king send me gifts?
     RepeatLine: The king's errands don't wait. Forgive me.
     NightLine: Please, the court is waiting. The king does not like an empty floor.
+  - Id: Ch5_NuraDay
+    Chapter: 5
+    Place: Dancers' Quarters, the practice room
+    Time: Day, Chapter 5; almost full moon; 3 nights to the festival; plum blossoms
+      in the garden
+    GoalText: Sahra comes to you; the king's servant has been following her all morning
+      and two extra guards stand at the Dancers' Quarters. You are scared for her
+      and cross about it. Give your clue only as the hint says.
+    Facts: Nura leads the dancers. The king's servant follows Sahra everywhere today.
+      Two extra guards stand at the Dancers' Quarters. Sahra's cord was taken to
+      the temple and never came back.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Nura
+    Opener: Don't look now. Your shadow's back. The king's servant has been at the
+      door all morning.
+    ClosingFull: Go on. And lose that shadow before the duet.
+    ClosingWeaker: Off you go. Mind who's watching.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Who is watching me?
+    - Why are there more guards today?
+    - Where is my cord?
+    RepeatLine: I've told you what I know. Lose your shadow.
+    NightLine: The court is waiting, little star. The duet, now.
+  - Id: Ch5_IdrisDay
+    Chapter: 5
+    Place: Dancers' Quarters, by the doubled guard
+    Time: Day, Chapter 5; almost full moon; 3 nights to the festival; plum blossoms
+      in the garden
+    GoalText: Sahra speaks to you while you walk the new guard around the Dancers'
+      Quarters. Be short and formal. Give your clue only as the hint says.
+    Facts: Captain Idris has doubled the guard around the Dancers' Quarters three
+      nights before the festival.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Idris
+    Opener: Keep walking, dancer. The festival is three nights off and I have no
+      time.
+    ClosingFull: That's all. Back to your practice.
+    ClosingWeaker: Dismissed.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Why the doubled guard?
+    - Who ordered it?
+    - Are we in danger?
+    RepeatLine: That's all you get. Move along.
+    NightLine: Throne Hall. Now. The king is waiting for his duet.
+  - Id: Ch5_IlyasDay
+    Chapter: 5
+    Place: Garden of Dusk, under the plum blossoms
+    Time: Day, Chapter 5; almost full moon; 3 nights to the festival; plum blossoms
+      in the garden
+    GoalText: Ilyas is back from the temple and finds Sahra in the garden. He is
+      gentle and troubled. Give your clue only as the hint says.
+    Facts: Ilyas has come back from the temple. Sahra's cord was taken there to be
+      blessed. The festival is three nights away.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Ilyas
+    Opener: May she rise, child. The plum trees bloom early this year. Like a warning.
+    ClosingFull: Go with her light.
+    ClosingWeaker: The temple calls me back. Go.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - What happened to my cord at the temple?
+    - Why do the plum blossoms worry you?
+    - What will the festival be like?
+    RepeatLine: The temple needs me. Go with her light.
+    NightLine: The duet is tonight, child. May she rise.
+  - Id: Ch5_OmarDay
+    Chapter: 5
+    Place: Throne Hall, among the festival banners
+    Time: Day, Chapter 5; almost full moon; 3 nights to the festival; plum blossoms
+      in the garden
+    GoalText: Sahra finds you hanging banners. Be kind and nervous; the king's servant
+      is watching both of you. No clue today; small talk only.
+    Facts: Omar serves in the Throne Hall. The king's servant watches the dancers.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Omar
+    Opener: Not here... he's watching. Hand me that banner, would you?
+    ClosingFull: Mind yourself today.
+    ClosingWeaker: I have work. Forgive me.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Who is that servant?
+    - Is the king pleased with me?
+    - How was the anklet received?
+    RepeatLine: Forgive me. I have banners to hang.
+    NightLine: The duet. They're waiting for you.
+  - Id: Ch5_AishaDay
+    Chapter: 5
+    Place: Dancers' Quarters, by the mirror wall
+    Time: Day, Chapter 5; almost full moon; 3 nights to the festival; plum blossoms
+      in the garden
+    GoalText: 'Sahra tries to talk to you. You avoid her: one or two cold lines,
+      then you leave. No clue.'
+    Facts: Aisha avoids Sahra now that she is the king's favourite.
+    Beats: []
+    TurnLimit: 3
+    Characters:
+    - Aisha
+    Opener: Not today.
+    ClosingFull: Leave me alone.
+    ClosingWeaker: Leave me alone.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Are you avoiding me?
+    - What did I do to you?
+    RepeatLine: Not today.
+    NightLine: Go dance your duet.
+  - Id: Ch5_ZafirRooftop
+    Chapter: 5
+    Place: Rooftop Terrace, smoke and moonlight
+    Time: Night, after the duet; almost full moon; 3 nights to the festival
+    GoalText: After your public duet, Sahra finds you on the Rooftop Terrace. You
+      stole her cord back from the king's servant and mended it yourself; give it
+      back to her. Be warm under the teasing. If she asks, tell her to come back
+      out here with you after the festival. If her affection is high enough, let
+      a true feeling slip. Do not reveal who sent you.
+    Facts: Zafir took the cord back from the king's servant and mended it. The king
+      has invited Sahra to dance for him alone the night before the festival. From
+      the rooftop the glow of the Crimson Zenith is visible.
+    Beats:
+    - Id: cord_returned
+      Rule: Zafir gives Sahra her mended cord back. Any turn.
+      Required: 1
+      FromTurn: 0
+      ForceAtTurn: 0
+    - Id: come_back_out
+      Rule: Zafir asks Sahra to come back out to the rooftop with him after the festival.
+        Only after cord_returned, from turn 5.
+      Required: 1
+      FromTurn: 5
+      ForceAtTurn: 0
+    TurnLimit: 11
+    Characters:
+    - Zafir
+    Opener: You dance like you mean it, Little Ember. That was almost frightening.
+      Here. I believe this is yours.
+    ClosingFull: Wear it to the festival. And after... come back out here with me.
+    ClosingWeaker: Keep the cord. Keep your secrets. Just... be careful, Little Ember.
+    ClosingRomance: Wear it to the festival. And after, come back out here. With
+      me. I mean it.
+    NudgeNote: Stop circling. Give Sahra a clear moment in your teasing way, so the
+      talk can reach the next story moment.
+    StockSuggestions:
+    - How did you get my cord back?
+    - Why did you mend it?
+    - Will you come back out here after the festival?
+    - What are you really afraid of?
+    RepeatLine: 
+    NightLine: 
