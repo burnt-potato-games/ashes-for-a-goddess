@@ -28,6 +28,8 @@ namespace Ashes.EditorTools
             new NpcModel { Id = "Aisha", Vrm = "Assets/_Project/Art/Characters/Aisha_VRoid/Aisha_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Aisha.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Aisha_VRoid.prefab",
                             LegsHiddenMesh = "Assets/_Project/Art/Characters/Aisha_VRoid/Aisha_LegsHidden.asset" }, // long dress, same fix as Sahra's
             new NpcModel { Id = "Idris", Vrm = "Assets/_Project/Art/Characters/Idris_VRoid/Idris_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Idris.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Idris_VRoid.prefab" },
+            new NpcModel { Id = "Tariq", Vrm = "Assets/_Project/Art/Characters/Tariq_VRoid/Tariq_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Tariq.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Tariq_VRoid.prefab" },
+            new NpcModel { Id = "Vashir", Vrm = "Assets/_Project/Art/Characters/Vashir_VRoid/Vashir_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Vashir.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Vashir_VRoid.prefab" },
             new NpcModel { Id = "Zafir", Vrm = "Assets/_Project/Art/Characters/Zafir_VRoid/Zafir_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Zafir.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Zafir_VRoid.prefab" },
         };
 
@@ -162,6 +164,9 @@ namespace Ashes.EditorTools
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             System.Type blink = System.Type.GetType("Ashes.Characters.VRoidBlink, Ashes.VRoid");
             if (blink != null && model.GetComponent(blink) == null) model.AddComponent(blink);
+            // Merve 01.12 "they look too bright all the time": the level's light and shadows darken them.
+            System.Type lighting = System.Type.GetType("Ashes.Characters.VRoidLighting, Ashes.VRoid");
+            if (lighting != null && model.GetComponent(lighting) == null) model.AddComponent(lighting);
             System.Type skirtFix = System.Type.GetType("Ashes.Characters.VRoidSkirtFix, Ashes.VRoid");
             // Merve 25.11 'add back skirt animation, we cut the legs anyway': both dresses keep their skirt springs.
             if (skirtFix != null) log.AppendLine(name + " skirt: " + (longDress ? skirtFix.GetMethod("ApplyLong").Invoke(null, new object[] { model }) : skirtFix.GetMethod("Apply").Invoke(null, new object[] { model, null })));
