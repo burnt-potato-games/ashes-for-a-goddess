@@ -214,7 +214,9 @@ namespace Ashes.EditorTools
                 servant.transform.SetParent(group.transform, false);
                 servant.transform.SetPositionAndRotation(at, face);
                 var body = servant.AddComponent<CapsuleCollider>(); body.center = new Vector3(0f, 0.9f, 0f); body.height = 1.8f; body.radius = 0.25f;
-                InstallVrm(servant, all[i], "Model", ac, log);
+                GameObject sm = InstallVrm(servant, all[i], "Model", ac, log);
+                var sp = sm.GetComponent(System.Type.GetType("Ashes.Characters.VRoidPerformance, Ashes.VRoid"));
+                if (sp != null) { var spo = new SerializedObject(sp); spo.FindProperty("StandingOnly").boolValue = true; spo.ApplyModifiedPropertiesWithoutUndo(); }
                 log.AppendLine("Servant " + all[i].name + " at " + at.ToString("F1"));
             }
         }
@@ -235,6 +237,9 @@ namespace Ashes.EditorTools
             // Merve 01.12 "they look too bright all the time": the level's light and shadows darken them.
             System.Type lighting = System.Type.GetType("Ashes.Characters.VRoidLighting, Ashes.VRoid");
             if (lighting != null && model.GetComponent(lighting) == null) model.AddComponent(lighting);
+            // Merve 01.12 "the game feels slightly less optimized": far or unseen NPCs pause, near ones cast shadows (Sahra skips this).
+            System.Type perf = System.Type.GetType("Ashes.Characters.VRoidPerformance, Ashes.VRoid");
+            if (perf != null && model.GetComponent(perf) == null) model.AddComponent(perf);
             System.Type skirtFix = System.Type.GetType("Ashes.Characters.VRoidSkirtFix, Ashes.VRoid");
             // Merve 25.11 'add back skirt animation, we cut the legs anyway': both dresses keep their skirt springs.
             if (skirtFix != null) log.AppendLine(name + " skirt: " + (longDress ? skirtFix.GetMethod("ApplyLong").Invoke(null, new object[] { model }) : skirtFix.GetMethod("Apply").Invoke(null, new object[] { model, null })));
