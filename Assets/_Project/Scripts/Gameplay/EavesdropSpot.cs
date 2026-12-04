@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 24.11.2026, eavesdrop stop next to a hiding spot: while Sahra hides there and a guard waits at the stop, the guards' exchange plays line by line (from SO_Barks) and gives its clue (Phase 10). Reviewed by: pending.
+// AI-assisted: Claude Code, 24.11.2026, eavesdrop stop next to a hiding spot: while Sahra hides there and a guard waits at the stop, the guards' exchange plays line by line (from SO_Barks) and gives its clue (Phase 10) (Celestial notice kind: Phase 15, 04.12.2026). Reviewed by: pending.
 using System.Collections;
 using System.Linq;
 using Ashes.Core;
@@ -60,7 +60,7 @@ namespace Ashes.Gameplay
             while (!GuardHere()) yield return poll;
             foreach (string line in bark.Lines)
             {
-                ToastView.Show(line);
+                ToastView.Show(line, NoticeKind.Secret); // Celestial "Secret overheard" notice (Phase 15)
                 yield return new WaitForSeconds(_lineSeconds);
             }
             if (game != null && !string.IsNullOrWhiteSpace(bark.ClueId)) game.AddClue(bark.ClueId, _holder);

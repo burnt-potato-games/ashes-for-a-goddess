@@ -1,0 +1,8 @@
+All four families are released under the SIL Open Font License 1.1 and are free to embed in a commercial game.
+
+Cinzel, Cinzel Decorative   Copyright (c) 2012 Natanael Gama
+Cormorant Garamond          Copyright (c) 2015 Christian Thalmann (Catharsis Fonts)
+IBM Plex Mono               Copyright (c) 2017 IBM Corp.
+
+Licence text: https://openfontlicense.org/open-font-license-official-text/
+Downloaded from Google Fonts. Keep this file with the fonts. The OFL lets you bundle them in the game but not sell the font files on their own.
