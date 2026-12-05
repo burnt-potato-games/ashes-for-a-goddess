@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 24.11.2026, the guards' Suspicion meter: guards report what they see, a 10 Hz tick moves the meter, Caught at 100 restarts the chapter (Phase 10). Reviewed by: pending.
+// AI-assisted: Claude Code, 24.11.2026, the guards' Suspicion meter: guards report what they see, a 10 Hz tick moves the meter, Caught at 100 restarts the chapter (Phase 10) (Celestial notice kind: Phase 15, 04.12.2026). Reviewed by: pending.
 using System;
 using System.Collections;
 using Ashes.Core;
@@ -162,7 +162,7 @@ namespace Ashes.Gameplay
             else if (_game != null) _game.RestartChapter();
             GuardAI.ResetAll();
             yield return new WaitForSeconds(0.5f);
-            ToastView.Show(line ?? (night ? CaughtAtNightLine : CaughtLine));
+            ToastView.Show(line ?? (night ? CaughtAtNightLine : CaughtLine), NoticeKind.Caught); // Celestial "Caught" notice (Phase 15)
             yield return Fade(black, 1f, 0f, 0.8f);
             if (player != null) player.SetGameplayInputEnabled(true);
             _seen = false;
