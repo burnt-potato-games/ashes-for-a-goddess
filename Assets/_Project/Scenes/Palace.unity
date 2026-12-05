@@ -508101,7 +508101,7 @@ Transform:
   m_GameObject: {fileID: 1638605845}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.18999863, y: -7.0055156, z: 100.34999}
+  m_LocalPosition: {x: -0.18999863, y: 2.959, z: 100.34999}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -544376,7 +544376,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashes::Ashes.Level.ChapterDressing
   _fromChapter: 7
   _toChapter: 7
-  _phases: 15
+  _phases: -1
   _objects: []
 --- !u!4 &1766217169
 Transform:
@@ -547198,7 +547198,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1776112265
 Transform:
   m_ObjectHideFlags: 0
