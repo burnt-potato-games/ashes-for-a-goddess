@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 24.11.2026, the nightly dance in the Throne Hall: a 4-lane rhythm game timed on the audio clock (dspTime + PlayScheduled, or real time without a song), its own small screen in the UI kit look, the result feeds Vashir's favor or suspicion and the reward clue, then the night moves on (Phase 11). Reviewed by: pending.
+// AI-assisted: Claude Code, 24.11.2026, the nightly dance in the Throne Hall: a 4-lane rhythm game timed on the audio clock (dspTime + PlayScheduled, or real time without a song), its own small screen in the UI kit look, the result feeds Vashir's favor or suspicion and the reward clue, then the night moves on (Phase 11) (Celestial notice kind, the Celestial Night Survived results: Phase 15, 04.12.2026; the Celestial dance screen UI_Dance and the reward after the results plate starts: Phase 15 step 8). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -29,6 +29,8 @@ namespace Ashes.Gameplay
         [SerializeField, Min(0.5f)] private float _fallSeconds = 1.6f;
         [SerializeField] private string _favorCharacter = "Vashir";
         [SerializeField] private string _rewardHolder = "Nobles in the Throne Hall";
+        [Tooltip("Celestial dance screen (UI_Dance). Empty = the plain screen built in code.")]
+        [SerializeField] private DanceScreenView _screenPrefab;
 
         private static readonly Color Gold = new Color32(0xC9, 0xA2, 0x5B, 0xFF);
         private static readonly Color Cream = new Color32(0xF1, 0xE3, 0xC8, 0xFF);
@@ -50,6 +52,7 @@ namespace Ashes.Gameplay
         private TMP_Text _score;
         private readonly Dictionary<int, Image> _notes = new Dictionary<int, Image>();
         private readonly Image[] _laneFlash = new Image[4];
+        private DanceScreenView _view;
 
         public void Begin(PlayerMovement player)
         {
@@ -79,7 +82,7 @@ namespace Ashes.Gameplay
             if (player != null) player.SetGameplayInputEnabled(false);
             if (interactor != null) interactor.enabled = false;
             if (_router != null) { _router.SetMode(InputMode.Dance); _router.DanceLanePressed += OnLane; }
-            BuildUi();
+            BuildUi(chapter);
 
             _useDsp = chart.Song != null && _music != null;
             if (_useDsp)
@@ -101,11 +104,25 @@ namespace Ashes.Gameplay
             if (_router != null) _router.DanceLanePressed -= OnLane;
             if (_useDsp) _music.Stop();
             DanceOutcome outcome = DanceGrader.Outcome(chart, _grader.Accuracy);
-            ShowResult(outcome);
-            Apply(game, outcome, chart);
-            yield return new WaitForSecondsRealtime(3f);
+            NightSurvivedView survived = NightSurvivedView.Instance;
+            if (survived != null)
+            {
+                // Celestial Night Survived (Phase 15): the lanes go, the results plate tells the night; a key continues.
+                if (_view != null) yield return _view.Close(); // the Celestial board fades and settles first
+                Destroy(_ui);
+                // The plate starts first (it is showing from its first line), so the reward clue's notice waits until it closes.
+                Coroutine plate = survived.StartCoroutine(survived.Play(LongCount.NightOf(chapter), OutcomeLine(outcome), _grader.Accuracy)); // the night of the Long Count (Ch2 = night IX)
+                Apply(game, outcome, chart, showLine: false);
+                yield return plate;
+            }
+            else
+            {
+                ShowResult(outcome);
+                Apply(game, outcome, chart, showLine: true);
+                yield return new WaitForSecondsRealtime(3f);
+            }
 
-            Destroy(_ui);
+            if (_ui != null) Destroy(_ui);
             _notes.Clear();
             if (_router != null) _router.SetMode(InputMode.Exploration);
             if (player != null) player.SetGameplayInputEnabled(true);
@@ -119,6 +136,7 @@ namespace Ashes.Gameplay
         {
             if (_grader == null) return;
             _grader.Press(lane, Now());
+            if (_view != null) { _view.Press(lane); return; }
             if (lane >= 1 && lane <= 4 && _laneFlash[lane - 1] != null) StartCoroutine(Flash(_laneFlash[lane - 1]));
         }
 
@@ -126,18 +144,33 @@ namespace Ashes.Gameplay
         {
             if (_notes.TryGetValue(note, out Image image))
             {
-                Destroy(image.gameObject);
+                if (_view != null) _view.Judge(image, _grader.Lanes[note], hit); // flares or sinks, then goes
+                else Destroy(image.gameObject);
                 _notes.Remove(note);
             }
-            if (_score != null) _score.text = Mathf.RoundToInt(100f * _grader.Hits / Mathf.Max(1, _grader.Hits + _grader.Misses)) + "%";
+            int percent = Mathf.RoundToInt(100f * _grader.Hits / Mathf.Max(1, _grader.Hits + _grader.Misses));
+            if (_view != null) _view.SetScore(percent);
+            else if (_score != null) _score.text = percent + "%";
         }
 
-        private void Apply(GameManager game, DanceOutcome outcome, DanceChart chart)
+        /// <summary>What the hall does after the dance.</summary>
+        public static string OutcomeLine(DanceOutcome outcome)
         {
             switch (outcome)
             {
+                case DanceOutcome.Great: return "The hall falls silent, then roars. Vashir watches you over his cup.";
+                case DanceOutcome.Fine: return "A polite murmur. You kept time; no one will remember it.";
+                default: return "A stumble. Vashir's eyes narrow. The court will talk.";
+            }
+        }
+
+        // showLine = false when the Night Survived screen shows the line itself.
+        private void Apply(GameManager game, DanceOutcome outcome, DanceChart chart, bool showLine)
+        {
+            if (showLine) ToastView.Show(OutcomeLine(outcome), outcome == DanceOutcome.Great ? NoticeKind.Favor : NoticeKind.Plain); // "Favor of the king" (Phase 15)
+            switch (outcome)
+            {
                 case DanceOutcome.Great:
-                    ToastView.Show("The hall falls silent, then roars. Vashir watches you over his cup.");
                     if (game != null)
                     {
                         game.AddValue(_favorCharacter, "favor", 10);
@@ -145,10 +178,8 @@ namespace Ashes.Gameplay
                     }
                     break;
                 case DanceOutcome.Fine:
-                    ToastView.Show("A polite murmur. You kept time; no one will remember it.");
                     break;
                 default:
-                    ToastView.Show("A stumble. Vashir's eyes narrow. The court will talk.");
                     if (game != null) game.AddValue(_favorCharacter, "suspicion", 10);
                     break;
             }
@@ -156,8 +187,18 @@ namespace Ashes.Gameplay
         }
 
         // ------------------------------------------------------------------ screen (built at runtime, UI kit look)
-        private void BuildUi()
+        private void BuildUi(int chapter)
         {
+            _view = null;
+            if (_screenPrefab != null)
+            {
+                // Celestial (Phase 15 step 8): the UI_Dance prefab draws the board; the timing stays here.
+                _view = Instantiate(_screenPrefab, transform);
+                _ui = _view.gameObject;
+                _laneRoot = _view.Lanes;
+                _view.Open(LongCount.NightOf(chapter));
+                return;
+            }
             _ui = new GameObject("UI_Dance", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             _ui.transform.SetParent(transform, false);
             var canvas = _ui.GetComponent<Canvas>();
@@ -195,6 +236,14 @@ namespace Ashes.Gameplay
                 if (!_grader.IsWaiting(i)) continue;
                 float ahead = _grader.Times[i] - t;
                 if (ahead > _fallSeconds) break; // sorted by time: the rest are later
+                if (_view != null)
+                {
+                    int lane = _grader.Lanes[i];
+                    if (!_notes.TryGetValue(i, out Image gem)) _notes[i] = gem = _view.MakeNote(lane);
+                    gem.rectTransform.anchoredPosition = new Vector2(DanceScreenView.LaneX(lane), DanceScreenView.NoteY(ahead, _fallSeconds));
+                    _view.Approach(gem, ahead);
+                    continue;
+                }
                 if (!_notes.TryGetValue(i, out Image note))
                 {
                     note = Rect("Note" + i, _laneRoot, new Vector2(LaneWidth - 20, 40), Vector2.zero).gameObject.AddComponent<Image>();

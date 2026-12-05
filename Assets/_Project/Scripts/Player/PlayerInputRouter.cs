@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, Input System router: enables one action map per mode and exposes the player's input (Phase 1; Tab for the Rumor Journal: Phase 9, 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, Input System router: enables one action map per mode and exposes the player's input (Phase 1; Tab for the Rumor Journal: Phase 9, 23.11.2026; Esc in conversations too: Phase 15 Pause, 04.12.2026). Reviewed by: pending.
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -30,6 +30,7 @@ namespace Ashes.Player
         private InputAction _run;
         private InputAction _interact;
         private InputAction _pause;
+        private InputAction _conversationPause;
         private InputAction _journal;
 
         /// <summary>The active mode.</summary>
@@ -47,7 +48,7 @@ namespace Ashes.Player
         /// <summary>E was pressed (talk, interact, hide, pick up an ember).</summary>
         public event Action InteractPressed;
 
-        /// <summary>Esc was pressed.</summary>
+        /// <summary>Esc was pressed in exploration or in a conversation (opens the pause menu).</summary>
         public event Action PausePressed;
 
         /// <summary>Tab in exploration: open or close the Rumor Journal (Phase 9).</summary>
@@ -77,6 +78,8 @@ namespace Ashes.Player
             _interact = _exploration.FindAction("Interact", true);
             _pause = _exploration.FindAction("Pause", true);
             _journal = _exploration.FindAction("OpenJournal", false);
+            InputActionMap conversation = _actions.FindActionMap("Conversation", false);
+            if (conversation != null) _conversationPause = conversation.FindAction("Pause", false);
             InputActionMap dance = _actions.FindActionMap("Dance", false);
             if (dance != null) for (int i = 0; i < 4; i++) _lanes[i] = dance.FindAction("DanceLane" + (i + 1), false);
         }
@@ -89,6 +92,7 @@ namespace Ashes.Player
             }
             _interact.performed += OnInteract;
             _pause.performed += OnPause;
+            if (_conversationPause != null) _conversationPause.performed += OnPause;
             if (_journal != null) _journal.performed += OnJournal;
             for (int i = 0; i < 4; i++)
             {
@@ -107,6 +111,7 @@ namespace Ashes.Player
             }
             _interact.performed -= OnInteract;
             _pause.performed -= OnPause;
+            if (_conversationPause != null) _conversationPause.performed -= OnPause;
             if (_journal != null) _journal.performed -= OnJournal;
             for (int i = 0; i < 4; i++) if (_lanes[i] != null && _laneHandlers[i] != null) _lanes[i].performed -= _laneHandlers[i];
             SetMode(InputMode.None);

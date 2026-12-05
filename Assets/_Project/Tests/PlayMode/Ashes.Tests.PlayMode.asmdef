@@ -3,6 +3,9 @@
     "rootNamespace": "Ashes.Tests",
     "references": [
         "Ashes",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

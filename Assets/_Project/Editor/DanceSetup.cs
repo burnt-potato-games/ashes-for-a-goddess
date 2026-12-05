@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 24.11.2026, places the dance floor in front of the throne in Palace and adds a placeholder Night1 chart to SO_DanceCharts (Phase 11; Tuana's chart and animations replace the placeholders). Reviewed by: pending.
+// AI-assisted: Claude Code, 24.11.2026, places the dance floor in front of the throne in Palace and adds a placeholder Night1 chart to SO_DanceCharts (Phase 11; Tuana's chart and animations replace the placeholders; keeps the Celestial dance screen, Phase 15 step 8, 04.12.2026). Reviewed by: pending.
 using System.Collections.Generic;
 using Ashes.Data;
 using Ashes.Gameplay;
@@ -81,6 +81,7 @@ namespace Ashes.EditorTools
             so.FindProperty("_bodyFont").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontFolder + "F_EBGaramond SDF.asset");
             so.FindProperty("_noteSprite").objectReferenceValue = UiKitSetup.Kit("UI_Button_Normal");
             so.FindProperty("_frameSprite").objectReferenceValue = UiKitSetup.Kit("UI_Frame_Dialogue");
+            so.FindProperty("_screenPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Ashes.UI.DanceScreenView>(CelestialDanceSetup.PrefabPath); // Celestial screen (Phase 15 step 8), when built
             so.ApplyModifiedPropertiesWithoutUndo();
 
             DanceStage floor = stage.AddComponent<DanceStage>();
