@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, chapter card: number and title, one line of verse and the chapter question for 3 seconds (Phase 8; no question when the chapter opens with an intro goal: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, chapter card: number and title, one line of verse and the chapter question for 3 seconds (Phase 8; no question when the chapter opens with an intro goal: Phase 9 playtest fix, 23.11.2026; steps aside for the Celestial Chapter Reveal: Phase 15, 04.12.2026). Reviewed by: pending.
 using System;
 using System.Collections;
 using Ashes.Core;
@@ -39,6 +39,12 @@ namespace Ashes.UI
 
         private void Start()
         {
+            // The Celestial Chapter Reveal replaces this card where it is in the scene (Phase 15).
+            if (FindFirstObjectByType<ChapterRevealView>() != null)
+            {
+                enabled = false;
+                return;
+            }
             _manager = DayNightManager.Instance;
             if (_manager == null) return;
             _manager.ChapterCardRequested += Show;

@@ -1,0 +1,27 @@
+{
+    "name": "Ashes.Editor.Recording",
+    "rootNamespace": "Ashes.EditorTools",
+    "references": [
+        "Ashes",
+        "UnityEngine.UI",
+        "Unity.Recorder",
+        "Unity.Recorder.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.recorder",
+            "expression": "5.0.0",
+            "define": "ASHES_RECORDER"
+        }
+    ],
+    "noEngineReferences": false
+}

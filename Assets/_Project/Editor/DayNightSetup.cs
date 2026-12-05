@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, one-click Phase 8 setup: flow prefabs, night Volume profile, HUD goal line, chapter card, title menu, Test scene wiring (Phase 8; readable night HUD, card without the verse gap: Phase 8 fix). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, one-click Phase 8 setup: flow prefabs, night Volume profile, HUD goal line, chapter card, title menu, Test scene wiring (Phase 8; readable night HUD, card without the verse gap: Phase 8 fix; Settings button on the title: Phase 15, 04.12.2026). Reviewed by: pending.
 using Ashes.Core;
 using Ashes.Gameplay;
 using Ashes.Level;
@@ -357,11 +357,13 @@ namespace Ashes.EditorTools
             var resources = new TMP_DefaultControls.Resources();
             Button newGame = TitleButton(resources, root.transform, "NewGame", "New Game", 40);
             Button continueGame = TitleButton(resources, root.transform, "Continue", "Continue", -50);
-            Button quit = TitleButton(resources, root.transform, "Quit", "Quit", -140);
+            Button settings = TitleButton(resources, root.transform, "Settings", "Settings", -140);
+            Button quit = TitleButton(resources, root.transform, "Quit", "Quit", -230);
             TitleMenu menu = root.AddComponent<TitleMenu>();
             var so = new SerializedObject(menu);
             so.FindProperty("_newGameButton").objectReferenceValue = newGame;
             so.FindProperty("_continueButton").objectReferenceValue = continueGame;
+            so.FindProperty("_settingsButton").objectReferenceValue = settings; // opens UI_PauseMenu's Settings page (Phase 15)
             so.FindProperty("_quitButton").objectReferenceValue = quit;
             so.ApplyModifiedPropertiesWithoutUndo();
             return root;
