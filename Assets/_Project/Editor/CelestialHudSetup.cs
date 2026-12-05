@@ -133,7 +133,8 @@ namespace Ashes.EditorTools
             // The kit icon in its medallion on the left (step 9), the label after it.
             IconMedallion("Icon", button.transform, new Vector2(0f, 0.5f), new Vector2(30f, 0f), 54f, icon);
             label.rectTransform.offsetMin = new Vector2(64f, label.rectTransform.offsetMin.y);
-            rect.anchoredPosition = new Vector2(-34, -30 - row * 66);
+            // Merve 05.12: side by side, the Map (M) to the left of the Journal (TAB).
+            rect.anchoredPosition = new Vector2(-34 - row * 290, -30);
             KeyHintButton hint = button.gameObject.AddComponent<KeyHintButton>();
             var so = new SerializedObject(hint);
             so.FindProperty("_action").enumValueIndex = (int)action;
