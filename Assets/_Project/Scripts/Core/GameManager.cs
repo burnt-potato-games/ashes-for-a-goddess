@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, persistent game state: chapter flow, checkpoint save at chapter start, New Game / Continue / restart (Phase 8; ClueJournal kept in the save state, saved on each new clue: Phase 9, 23.11.2026; spent day conversations: Phase 9 fix, 23.11.2026; editor Start Fresh On Play, chapter intro: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, persistent game state: chapter flow, checkpoint save at chapter start, New Game / Continue / restart (Phase 8; ClueJournal kept in the save state, saved on each new clue: Phase 9, 23.11.2026; spent day conversations: Phase 9 fix, 23.11.2026; editor Start Fresh On Play, chapter intro: Phase 9 playtest fix, 23.11.2026; load progress for the loading ritual: Phase 15, 04.12.2026). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -178,9 +178,23 @@ namespace Ashes.Core
         private IEnumerator LoadThenStart(string sceneName, bool continueGame)
         {
             AsyncOperation load = SceneManager.LoadSceneAsync(sceneName);
-            while (load != null && !load.isDone) yield return null;
+            IsLoading = true;
+            LoadProgress = 0f;
+            while (load != null && !load.isDone)
+            {
+                LoadProgress = Mathf.Clamp01(load.progress / 0.9f); // Unity reports 0.9 when the load itself is done
+                yield return null;
+            }
+            LoadProgress = 1f;
+            IsLoading = false;
             if (!continueGame || !Continue()) NewGame();
         }
+
+        /// <summary>True while StartInScene loads its scene (the Celestial loading ritual shows the progress).</summary>
+        public bool IsLoading { get; private set; }
+
+        /// <summary>0..1 progress of the StartInScene load.</summary>
+        public float LoadProgress { get; private set; }
 
         /// <summary>Caught or a failed tail: back to this chapter's checkpoint with the state it had then.</summary>
         public void RestartChapter()
