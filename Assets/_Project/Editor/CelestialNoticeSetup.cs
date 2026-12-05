@@ -85,7 +85,7 @@ namespace Ashes.EditorTools
             stage.anchorMin = stage.anchorMax = new Vector2(1f, 1f);
             stage.pivot = new Vector2(1f, 1f);
             stage.sizeDelta = new Vector2(1920, 1080);
-            stage.anchoredPosition = Vector2.zero;
+            stage.anchoredPosition = new Vector2(0f, -64f); // Merve 05.12: below the Map / Journal buttons (now side by side)
             Material kit = CelestialChapterRevealSetup.KitImageMaterial();
 
             // L1 plate (parent of everything that moves with it).

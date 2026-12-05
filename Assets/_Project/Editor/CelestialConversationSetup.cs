@@ -148,13 +148,13 @@ namespace Ashes.EditorTools
             historyDim.color = new Color(0.03f, 0.02f, 0.04f, 0.72f);
             RectTransform sheet = Box("Parchment", historyPanel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-560, -400), new Vector2(560, 330));
             CelestialUiParts.Image(sheet.gameObject, Parchment);
-            TMP_Text historyTitle = Label("Title", sheet, Deco, 30, InkTitle, TextAlignmentOptions.Center, new Vector2(0, 1), new Vector2(1, 1), new Vector2(80, -110), new Vector2(-80, -50), 10f);
-            historyTitle.text = "History";
+            TMP_Text historyTitle = Label("Title", sheet, Deco, 30, InkTitle, TextAlignmentOptions.Center, new Vector2(0, 1), new Vector2(1, 1), new Vector2(80, -170), new Vector2(-80, -112), 10f);
+            historyTitle.text = "History"; // Merve 05.12: on the paper, not on its torn edge over the dark
             var scrollGo = new GameObject("Scroll", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
             scrollGo.transform.SetParent(sheet, false);
             var scrollRect = (RectTransform)scrollGo.transform;
             scrollRect.anchorMin = Vector2.zero; scrollRect.anchorMax = Vector2.one;
-            scrollRect.offsetMin = new Vector2(110, 120); scrollRect.offsetMax = new Vector2(-110, -120);
+            scrollRect.offsetMin = new Vector2(110, 120); scrollRect.offsetMax = new Vector2(-110, -180);
             scrollGo.GetComponent<Image>().color = new Color(0, 0, 0, 0.01f);
             scrollGo.AddComponent<RectMask2D>();
             RectTransform content = Box("Content", scrollGo.transform, new Vector2(0, 1), new Vector2(1, 1), Vector2.zero, Vector2.zero);
