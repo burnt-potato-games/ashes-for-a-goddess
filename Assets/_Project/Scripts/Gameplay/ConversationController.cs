@@ -126,8 +126,9 @@ namespace Ashes.Gameplay
                 return;
             }
             if (game != null) game.UseClues(_clues);
+            // Merve 06.12 "why can I spam talks with Nura": a used-up talk opens again only for a clue that became available since.
             if (game != null && game.IsSceneSpent(scene.Id)
-                && !HasNewClueFor(card.Id, scene.Chapter, _clues != null ? _clues.Rows : null, game.Journal.FoundIds.ToList()))
+                && !HasCluesBeyond(card.Id, scene.Chapter, _clues != null ? _clues.Rows : null, game.Journal.FoundIds.ToList(), SpentWith(scene.Id)))
             {
                 string line = RepeatLine(scene);
                 Debug.Log("[Ashes Talk] " + npc.DisplayName + " (already talked today): " + line);
@@ -177,7 +178,11 @@ namespace Ashes.Gameplay
                 Debug.Log("[Ashes Talk] Scene " + scene.Id + " ended: " + outcome + ", turns " + director.TurnsUsed +
                           ", beats " + string.Join(", ", director.BeatsMet) + ", values " + ValuesText(brain));
                 GameManager gm = GameManager.Instance;
-                if (gm != null && ShouldLockScene(outcome, director.TurnsUsed, IsKeyScene(gm, scene))) gm.MarkSceneSpent(scene.Id);
+                if (gm != null && ShouldLockScene(outcome, director.TurnsUsed, IsKeyScene(gm, scene)))
+                {
+                    gm.MarkSceneSpent(scene.Id);
+                    _availableWhenSpent[scene.Id] = new HashSet<string>(PromptBuilder.AvailableTalkClues(card.Id, scene.Chapter, _clues != null ? _clues.Rows : null, gm.Journal.FoundIds.ToList()).Select(c => c.Id));
+                }
                 if (gm != null && IsNightScene(gm, scene) && director.TurnsUsed > 0) FinishNightScene(gm, brain);
                 SceneFinished?.Invoke(scene.Id, outcome);
             };
@@ -231,13 +236,23 @@ namespace Ashes.Gameplay
         /// </summary>
         public static bool ShouldLockScene(SceneOutcome outcome, int turnsUsed, bool isKeyScene)
         {
-            return !isKeyScene && turnsUsed > 0 && outcome != SceneOutcome.None && outcome != SceneOutcome.Left;
+            // Merve 06.12 "why can I spam talks with Nura": leaving after talking also uses the conversation up (it opens again only for a new clue).
+            return !isKeyScene && turnsUsed > 0 && outcome != SceneOutcome.None;
         }
 
         /// <summary>
         /// A held conversation opens again when the character now has a clue to give that unlocked since
         /// (level-design: a second talk with Nura after any other clue gives ch1_nura_lantern_house).
         /// </summary>
+        // The clues this character could still give when the talk was used up (this session; a loaded save knows none).
+        private static readonly Dictionary<string, HashSet<string>> _availableWhenSpent = new Dictionary<string, HashSet<string>>();
+
+        private static ICollection<string> SpentWith(string sceneId) => _availableWhenSpent.TryGetValue(sceneId, out HashSet<string> ids) ? ids : null;
+
+        /// <summary>A clue with a topic that is available now and was not when the talk was used up (null = none known: any available clue).</summary>
+        public static bool HasCluesBeyond(string characterId, int chapter, IEnumerable<ClueData> clues, ICollection<string> foundClueIds, ICollection<string> availableWhenSpent) =>
+            PromptBuilder.AvailableTalkClues(characterId, chapter, clues, foundClueIds).Any(c => !string.IsNullOrWhiteSpace(c.Topic) && (availableWhenSpent == null || !availableWhenSpent.Contains(c.Id)));
+
         public static bool HasNewClueFor(string characterId, int chapter, IEnumerable<ClueData> clues, ICollection<string> foundClueIds)
         {
             return PromptBuilder.AvailableTalkClues(characterId, chapter, clues, foundClueIds).Any(c => !string.IsNullOrWhiteSpace(c.Topic));

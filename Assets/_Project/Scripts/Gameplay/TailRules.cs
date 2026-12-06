@@ -11,7 +11,9 @@ namespace Ashes.Gameplay
         public const float FarBehind = 25f;
         public const float TooClose = 2.5f;
         public const float GlanceEvery = 7f;
-        public const float GlanceSeconds = 1f; // Merve 25.11: shorter look-backs
+        public const float GlanceSeconds = 1f;
+        /// <summary>Merve 06.12 "he sees me in the first 5 seconds": he doesn't watch for Sahra right after the tail starts.</summary>
+        public const float HeadStartSeconds = 8f; // Merve 25.11: shorter look-backs
         /// <summary>Merve 25.11 "it takes too long for him to reach the waterfall": he walks this much faster on a tail.</summary>
         public const float TailSpeedScale = 1.5f;
         public const string SeenFailLine = "Zafir spins around. \"Following me, Little Ember?\" Try again, and stay out of his sight.";
@@ -33,6 +35,9 @@ namespace Ashes.Gameplay
                 default: return ZafirSpot.TailEnd;
             }
         }
+
+        /// <summary>True during the head start (no 'too close', no look-back).</summary>
+        public static bool InHeadStart(float secondsSinceStart) => secondsSinceStart < HeadStartSeconds;
 
         /// <summary>He stops and waits when she is too far behind (she can't lose him, only be seen).</summary>
         public static bool ShouldWait(float distanceToSahra) => distanceToSahra > FarBehind;
