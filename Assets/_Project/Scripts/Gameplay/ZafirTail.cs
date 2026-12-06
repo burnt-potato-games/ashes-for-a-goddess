@@ -325,7 +325,7 @@ namespace Ashes.Gameplay
             BuildPath(from, end, "tail to the knife spot");
             ToastView.Show(_startLine);
             Transform z = _zafir.transform;
-            float lastGlance = Time.time, nextCheck = 0f;
+            float lastGlance = Time.time, nextCheck = 0f, started = Time.time;
             while (!Step(Time.deltaTime))
             {
                 yield return null;
@@ -333,8 +333,9 @@ namespace Ashes.Gameplay
                 nextCheck = Time.time + 0.1f;
                 float distance = Vector3.Distance(z.position, _sahra.transform.position);
                 _paused = TailRules.ShouldWait(distance);
-                if (TailRules.IsTooClose(distance) && !HidingSpot.SahraHidden) Notice();
-                if (TailRules.GlanceDue(Time.time - lastGlance))
+                // Merve 06.12: Sahra stands next to him when the tail starts; he only starts watching after a head start.
+                if (!TailRules.InHeadStart(Time.time - started) && TailRules.IsTooClose(distance) && !HidingSpot.SahraHidden) Notice();
+                if (!TailRules.InHeadStart(Time.time - started) && TailRules.GlanceDue(Time.time - lastGlance))
                 {
                     lastGlance = Time.time;
                     yield return Glance(z);
