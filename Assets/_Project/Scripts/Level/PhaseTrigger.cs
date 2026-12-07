@@ -63,7 +63,7 @@ namespace Ashes.Level
                 int missing = manager.CluesMissing;
                 ToastView.Show(missing > 0
                     ? "Not yet. You need " + missing + (missing == 1 ? " more clue" : " more clues") + " before tonight."
-                    : "Not yet.");
+                    : manager.NightHeld ? "Not yet. " + manager.Goal : "Not yet.");
             }
         }
 

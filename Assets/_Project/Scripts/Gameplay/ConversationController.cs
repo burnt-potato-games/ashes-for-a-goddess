@@ -365,7 +365,8 @@ namespace Ashes.Gameplay
             ChapterInfo info = game.Flow.Info;
             game.CompleteIntro();
             if (!string.IsNullOrWhiteSpace(info.IntroMoment)) ToastView.Show(info.IntroMoment);
-            ToastView.Show(info.Question, NoticeKind.Question); // the "New question" tag says what it is (Phase 15)
+            if (info.Number != 4) ToastView.Show(info.Question, NoticeKind.Question); // Chapter 4: only once she has heard of the letters (StoryQuests);
+            // the "New question" tag says what it is (Phase 15)
         }
 
         // Merve 24.11: until Sahra has found Nura, nobody else can be talked to (no "E: Talk" prompt at all).
@@ -377,6 +378,7 @@ namespace Ashes.Gameplay
             if (npc != null && npc.SilentWithoutScene && string.IsNullOrEmpty(sceneId)) return false;
             if (ZafirTail.Active && npc != null && game != null && game.Flow.IsRunning
                 && string.Equals(sceneId, game.Flow.Info.KeySceneId, StringComparison.OrdinalIgnoreCase)) return false;
+            if (StoryQuests.BlocksTalk(npc)) return false; // their moment in the story comes first
             bool introPending = game != null && game.IntroPending;
             return TalkAllowedDuringIntro(introPending, introPending ? game.Flow.Info.IntroSceneId : "", sceneId);
         }

@@ -79,7 +79,7 @@ namespace Ashes.Gameplay
             _playing = false;
             if (EmberRules.AllGathered(gathered))
             {
-                if (DayNightManager.Instance != null) { DayNightManager.Instance.SetGoalOverride(null); DayNightManager.Instance.Advance(); }
+                if (DayNightManager.Instance != null) { if (StoryQuests.Instance != null) StoryQuests.Instance.BeginPyre(); else { DayNightManager.Instance.SetGoalOverride(null); DayNightManager.Instance.Advance(); } }
             }
             else if (DayNightManager.Instance != null) DayNightManager.Instance.SetGoalOverride(EmberRules.Goal(gathered));
         }

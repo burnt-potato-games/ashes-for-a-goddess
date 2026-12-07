@@ -109,6 +109,7 @@ namespace Ashes.Core
                 new ChapterInfo
                 {
                     Number = 2, Title = "The Practice Room", Question = "Why are the guards searching the dancers?", KeySceneId = "Ch2_ZafirRehearsal", Moon = "waning half",
+                    MorningLines = "A week has passed. Zafir knows you have his knife, and he has told no one.",
                     IntroGoal = "Nura is waiting for you in the Dancers' Quarters.",
                     IntroSceneId = "Ch2_NuraDay",
                     IntroMoment = "Across the garden, guards gather at the Guard Post. Hide Zafir's knife before the afternoon bell.",
@@ -118,6 +119,7 @@ namespace Ashes.Core
                 new ChapterInfo
                 {
                     Number = 3, Title = "The Private Dance", Question = "How does a dancer get a private audience with the king?", NightGoal = "Seek an audience with the King in the Throne Hall.", KeySceneId = "Ch3_ZafirFountain", Moon = "dark",
+                    MorningLines = "The search found nothing. You and Zafir have rehearsed every night since.|Tonight the king holds audience. One dancer will dance for him alone.",
                     NightSceneId = "Ch3_VashirAudience",
                     KeySceneGoal = "Late night. Zafir is waiting by the fountain.",
                     EndingLine = "You walk back through the dark garden, past the fountain where Zafir stood.",
@@ -126,28 +128,29 @@ namespace Ashes.Core
                 {
                     Number = 4, Title = "The King's Favor", Question = "Who is Zafir writing to?", KeySceneId = "Ch4_ZafirKnife", Moon = "waxing half",
                     // Merve 25.11: Omar comes to Sahra's door with the king's silks (Merve 06.12: clothes instead of the anklet) (the intro conversation), then walks back.
+                    MorningLines = "You danced for the king alone, and the whole palace knows it.",
                     IntroGoal = "Someone is knocking at your door.",
                     IntroSceneId = "Ch4_OmarMorning",
-                    IntroMoment = "Later, from the garden, you see Zafir slip a sealed letter to Omar. Royal wax.",
+                    IntroMoment = "Silks like Nura's, in fire colours. She will want to see them.",
                     KeySceneGoal = "At the midnight bell, follow Zafir without being seen.",
-                    EndingLine = "The knife lowered, Zafir leaves the practice room first. Alone, you smooth the king's silks.",
+                    EndingLine = "The knife lowered, Zafir opens the door for you. Allies, for now. Your own room is only across the hall.",
                 },
                 new ChapterInfo
                 {
                     Number = 5, Title = "Rooftop of Smoke", Question = "Who is watching me?", KeySceneId = "Ch5_ZafirRooftop", Moon = "almost full",
-                    NightGoal = "Dance the duet with Zafir in the Throne Hall.",
+                    NightGoal = "Dance the duet you rehearsed with Zafir, in the Throne Hall.",
                     // Level-design §8 (lines to check against the Master Lore): the cord never came back; the servant follows her.
-                    MorningLines = "Three nights to the festival. Your cord never came back from the temple.|The king's servant is waiting outside your door. He follows you wherever you go.",
+                    MorningLines = "Three nights to the festival. Your cord never came back from the temple.|The king's servant is waiting outside your door. He follows you wherever you go.|And tonight the king wants the duet you rehearsed with Zafir.",
                     KeySceneGoal = "Zafir is waiting on the Rooftop Terrace.",
-                    EndingLine = "On the rooftop, the mended cord back on your ankle, you look out toward the red glow of the Crimson Zenith.",
+                    EndingLine = "On the rooftop, the mended cord back on your ankle, you look out toward the red glow of the Crimson Zenith.|Before dawn the plan is made: his knife, the servants' passage, the City Gate. You end the king and leave together.",
                 },
                 new ChapterInfo
                 {
                     Number = 6, Title = "The Trap", Question = "Is everything ready? Check every part of the plan yourself.", KeySceneId = "Ch6_VashirTrap", Moon = "almost full",
                     NightGoal = "Dance for the king alone in the King's Chamber.",
                     StartFlag = "cord_mended",
-                    // Level-design §9 (lines to check against the Master Lore). Night falls after 3 clues (Merve 06.12).
-                    MorningLines = "The night before the festival. Banners everywhere; the palace is loud.|Tonight you dance for the king alone, Zafir's knife under your silks. Check the plan: the servants' passage, the City Gate, the guards.",
+                    // Zafir gives her the three checks, she reports back (QuestRules). Level-design §9 (lines to check against the Master Lore). Night falls after 3 clues (Merve 06.12).
+                    MorningLines = "The night before the festival. Banners everywhere; the palace is loud.|Tonight you dance for the king alone. Zafir is waiting outside your room.",
                     KeySceneGoal = "The king is waiting in his chamber.",
                     EndingLine = "Vashir: \"Take her. Alive.\"|You fight with Zafir's knife. A guard's blade finds you.|Zafir tears free and catches you as you fall.|Vashir: \"Take her to the temple.\"",
                 },

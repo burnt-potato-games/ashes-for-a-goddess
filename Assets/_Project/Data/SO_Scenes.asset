@@ -689,7 +689,7 @@ MonoBehaviour:
     ClosingRomance: 
     NudgeNote: 
     StockSuggestions:
-    - What did Zafir give you this morning?
+    - Do you carry Zafir's letters?
     - Who are the letters for?
     - Are you in trouble, Omar?
     RepeatLine: Forgive me, I have errands. Another day, perhaps.
@@ -743,13 +743,13 @@ MonoBehaviour:
     NightLine: The flame is lit for the king's dance, child. Go, and may she rise.
   - Id: Ch4_ZafirKnife
     Chapter: 4
-    Place: Dancers' Quarters, the practice room after midnight
+    Place: Zafir's room, across the hall from Sahra's, after midnight
     Time: Night, after the midnight tail; waxing half moon; 8 nights to the festival
     GoalText: Sahra followed you tonight and watched you hand a sealed letter to
-      the king's rider at the City Gate. Now she waits in the practice room with
-      your own knife at your throat. Stay calm and dangerous, tease even now. If
-      she earns enough trust, tell her who your target is; then agree to an alliance.
-      Do not reveal who sent you.
+      the king's rider at the City Gate. She hid in your room, waited for you in
+      the dark, and now holds your own knife to your throat. Stay calm and dangerous,
+      tease even now. If she earns enough trust, tell her who your target is; then
+      agree to an alliance. Do not reveal who sent you.
     Facts: Sahra holds your own knife at your throat; you call it my knife. She saw
       you give a sealed letter to the king's rider at the City Gate tonight. The
       king has sent Sahra silks in fire colours.
@@ -940,8 +940,10 @@ MonoBehaviour:
       out here with you after the festival. If her affection is high enough, let
       a true feeling slip. Do not reveal who sent you.
     Facts: Zafir took the cord back from the king's servant and mended it. The king
-      has invited Sahra to dance for him alone the night before the festival. From
-      the rooftop the glow of the Crimson Zenith is visible.
+      has invited Sahra to dance for him alone the night before the festival; she
+      and Zafir mean to end him that night with Zafir's knife and leave by the servants'
+      passage and the City Gate. From the rooftop the glow of the Crimson Zenith
+      is visible.
     Beats:
     - Id: cord_returned
       Rule: Zafir gives Sahra her mended cord back. Any turn.
@@ -1094,8 +1096,9 @@ MonoBehaviour:
       what the dance contracts were for. Whatever she says, you have already won.
       Do not raise your voice.
     Facts: Vashir knows Sahra's cord is the desert weave of the burned villages.
-      The dance contracts bought dancers for the festival fire. Zafir is held by
-      hidden guards behind the curtain; Captain Idris stands at the door.
+      The dance contracts bought dancers for the festival fire. Two guards dragged
+      Zafir out of the passage; he stands held between them and Sahra can see him.
+      Captain Idris stands at the door.
     Beats:
     - Id: vashir_names_her
       Rule: Vashir names Sahra as a daughter of the burned villages. Forced by turn
