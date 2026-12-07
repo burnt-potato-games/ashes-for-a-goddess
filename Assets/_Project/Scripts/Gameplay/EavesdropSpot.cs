@@ -42,6 +42,7 @@ namespace Ashes.Gameplay
             {
                 StopCoroutine(_listening);
                 _listening = null;
+                SpeechView.Clear();
                 ToastView.Show("You slip out before they finish.");
             }
         }
@@ -62,8 +63,8 @@ namespace Ashes.Gameplay
             while (!GuardHere()) yield return poll;
             foreach (string line in bark.Lines)
             {
-                ToastView.Show(line, NoticeKind.Secret); // Celestial "Secret overheard" notice (Phase 15)
-                yield return new WaitForSeconds(_lineSeconds);
+                SpeechView.Say(line); // Merve 06.12: talk goes in the middle text box, the clue notice stays top right
+                yield return new WaitForSeconds(Mathf.Max(_lineSeconds, SpeechRules.Seconds(line)));
             }
             if (game != null && !string.IsNullOrWhiteSpace(bark.ClueId)) game.AddClue(bark.ClueId, _holder);
             _listening = null;

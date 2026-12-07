@@ -70,9 +70,9 @@ namespace Ashes.Gameplay
             game.State.PlayerLines.TryGetValue(_chapter, out string said);
             ToastView.Show("Ember: " + _title);
             yield return new WaitForSeconds(2.5f);
-            ToastView.Show(EmberRules.Memory(said, _fallbackMemory));
+            SpeechView.Say(EmberRules.Memory(said, _fallbackMemory));
             yield return new WaitForSeconds(4f);
-            ToastView.Show(EmberRules.Confession[Mathf.Clamp(_ember - 1, 0, EmberRules.Confession.Length - 1)]);
+            SpeechView.Say(EmberRules.Confession[Mathf.Clamp(_ember - 1, 0, EmberRules.Confession.Length - 1)]);
             yield return new WaitForSeconds(4.5f);
             foreach (Transform child in transform) child.gameObject.SetActive(false);
             int gathered = Enumerable.Range(1, EmberRules.Count).Count(i => game.HasFlag(EmberRules.Flag(i)));

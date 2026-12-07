@@ -60,7 +60,7 @@ namespace Ashes.UI
         // Tokens from Docs/design.md 1.1.
         private static readonly Color CoreText = new Color32(0xF1, 0xE3, 0xC8, 0xFF);   // Token: Core_Text (Moon cream)
         private static readonly Color SemDanger = new Color32(0x9E, 0x1B, 0x32, 0xFF);  // Token: Sem_Danger (Rose red)
-        private const string SahraHex = "#E8642C"; // Token: Char_Sahra (Ember orange)
+        private const string SahraHex = "#CF9478"; // Char_Sahra softened for small text (Merve 06.12: "less orange, its too bright")
         private const string ZafirHex = "#C9A25B"; // Token: Char_Zafir (Old gold)
         private const string HintHex = "#F1E3C8"; // Token: Sem_Hint (Moon cream, italic)
         private const string HintSpeaker = "\u0001hint"; // not a real speaker name

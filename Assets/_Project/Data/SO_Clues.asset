@@ -104,7 +104,7 @@ MonoBehaviour:
     Chapter: 2
     Holder: Omar
     Source: 0
-    JournalText: 'Omar: A man asked him last night which dancer came from the Lantern
+    JournalText: 'Omar: A man asked me last night which dancer came from the Lantern
       House. He meant you.'
     Topic: Has anyone been asking about me?
     PromptHint: If Sahra is kind and asks whether anyone has been asking about her,
@@ -233,7 +233,7 @@ MonoBehaviour:
     Chapter: 4
     Holder: Nura
     Source: 0
-    JournalText: 'Nura: Zafir recommended Sahra to the king for the private dance.'
+    JournalText: 'Nura: Zafir recommended you to the king for the private dance.'
     Topic: Who recommended me to the king?
     PromptHint: If Sahra asks who recommended her to the king, say with a knowing
       smile that it was Zafir.
@@ -267,7 +267,7 @@ MonoBehaviour:
     Chapter: 4
     Holder: Tariq
     Source: 0
-    JournalText: 'Tariq: Someone paid him well for gossip about Sahra.'
+    JournalText: 'Tariq: Someone paid me well for gossip about you.'
     Topic: Who have you sold gossip about me to?
     PromptHint: If Sahra offers you a coin and asks who you sold gossip to, grin
       and say someone paid you well for gossip about her; you won't say who.
@@ -334,8 +334,8 @@ MonoBehaviour:
     Chapter: 5
     Holder: Ilyas
     Source: 0
-    JournalText: 'Ilyas: The temple did not bless my cord. The priests read its weave
-      like a letter, and sent word to the king.'
+    JournalText: 'Ilyas: The temple did not bless your cord. The priests read its
+      weave like a letter, and sent word to the king.'
     Topic: What happened to my cord at the temple?
     PromptHint: If Sahra asks about her cord, admit sadly that the priests did not
       bless it; they read its weave like a letter and sent word to the king.
@@ -346,7 +346,7 @@ MonoBehaviour:
     Chapter: 5
     Holder: The king's servant
     Source: 3
-    JournalText: 'The king''s servant: My cord never reached the temple''s fire.
+    JournalText: 'The king''s servant: Your cord never reached the temple''s fire.
       It was stolen from him on the way back to the king.'
     Topic: Where is my cord?
     PromptHint: 

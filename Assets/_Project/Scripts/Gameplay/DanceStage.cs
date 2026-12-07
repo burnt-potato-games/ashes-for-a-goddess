@@ -112,6 +112,7 @@ namespace Ashes.Gameplay
         /// <summary>A floor serves its only chapter, or every chapter not in its except list.</summary>
         public static bool StageServes(int onlyChapter, int[] exceptChapters, int chapter)
         {
+            if (chapter == StealthRules.GhostChapter) return false; // Merve 06.12: no dance in the ghost palace
             if (onlyChapter > 0) return onlyChapter == chapter;
             return exceptChapters == null || System.Array.IndexOf(exceptChapters, chapter) < 0;
         }

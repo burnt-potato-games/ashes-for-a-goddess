@@ -54,6 +54,17 @@ namespace Ashes.Dialogue
 
                 ValidationResult checkedReply = ResponseValidator.Validate(result.Text, context);
                 turn.Notes.AddRange(checkedReply.Notes);
+                if (!checkedReply.IsOk && !result.FromOffline)
+                {
+                    // Merve 06.12 "the answers come along fully": the words are already on screen, so keep them
+                    // (the good sentences) instead of starting again or going evasive.
+                    string kept = PartialReply.KeepGood(result.Text, text => ResponseValidator.Validate(text, context).IsOk);
+                    if (kept != null)
+                    {
+                        turn.Notes.Add("kept the good part of the reply");
+                        checkedReply = ResponseValidator.Validate(kept, context);
+                    }
+                }
                 if (!checkedReply.IsOk)
                     UnityEngine.Debug.Log("[Ashes AI] Reply rejected (" + checkedReply.Outcome + "): " + string.Join("; ", checkedReply.Notes));
                 if (checkedReply.IsOk)

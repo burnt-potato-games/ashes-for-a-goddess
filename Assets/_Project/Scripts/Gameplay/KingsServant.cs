@@ -159,7 +159,7 @@ namespace Ashes.Gameplay
             if (look.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(look);
             foreach (string line in ServantRules.CornerLines.Split('|'))
             {
-                ToastView.Show(line);
+                SpeechView.Say(line);
                 yield return new WaitForSeconds(3.2f);
             }
             GameManager game = GameManager.Instance;

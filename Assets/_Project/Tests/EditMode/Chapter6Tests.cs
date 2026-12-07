@@ -18,10 +18,10 @@ namespace Ashes.Tests
         }
 
         [Test]
-        public void Chapter6_NoClueGate_CordOn_TrapEnding()
+        public void Chapter6_ThreeClues_CordOn_TrapEnding()
         {
             ChapterInfo ch6 = ChapterDefaults.All().First(c => c.Number == 6);
-            Assert.AreEqual(0, ch6.RequiredClues);
+            Assert.AreEqual(3, ch6.RequiredClues);
             Assert.AreEqual("cord_mended", ch6.StartFlag);
             Assert.AreEqual("Ch6_VashirTrap", ch6.KeySceneId);
             Assert.GreaterOrEqual(ch6.EndingLine.Split('|').Length, 3);

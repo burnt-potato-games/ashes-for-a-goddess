@@ -451,7 +451,7 @@ namespace Ashes.Gameplay
             if (!AtFountain || _game == null) return;
             _game.SetFlag(TailRules.KnifeFlag);
             if (SeenByZafir) _game.AddValue("Zafir", "trust", -5);
-            ToastView.Show(TailRules.KnifeLine(SeenByZafir));
+            SpeechView.Say(TailRules.KnifeLine(SeenByZafir));
             ToastView.Show("The knife is yours. Talk to Zafir.");
             Active = false;
             AtFountain = false;

@@ -24,7 +24,7 @@ namespace Ashes.Gameplay
             // Zafir's scripted save: nobody sees her for a moment, the meter is cleared.
             GuardAI.IgnoreSahraFor(6f);
             if (SuspicionMeter.Instance != null) SuspicionMeter.Instance.ResetMeter();
-            ToastView.Show(Chapter3Rules.SaveLine);
+            SpeechView.Say(Chapter3Rules.SaveLine);
             game.AddClue(Chapter3Rules.DoorClue, _holder);
             Debug.Log("[Ashes Ch3] Door scouted (Zafir's save).");
         }

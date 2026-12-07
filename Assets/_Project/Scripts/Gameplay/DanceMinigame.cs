@@ -111,7 +111,7 @@ namespace Ashes.Gameplay
                 if (_view != null) yield return _view.Close(); // the Celestial board fades and settles first
                 Destroy(_ui);
                 // The plate starts first (it is showing from its first line), so the reward clue's notice waits until it closes.
-                Coroutine plate = survived.StartCoroutine(survived.Play(LongCount.NightOf(chapter), OutcomeLine(outcome), _grader.Accuracy)); // the night of the Long Count (Ch2 = night IX)
+                Coroutine plate = survived.StartCoroutine(survived.Play(LongCount.NightOf(chapter), OutcomeLine(outcome, chapter), _grader.Accuracy)); // the night of the Long Count (Ch2 = night IX)
                 Apply(game, outcome, chart, showLine: false);
                 yield return plate;
             }
@@ -164,10 +164,22 @@ namespace Ashes.Gameplay
             }
         }
 
+        /// <summary>What is said after the dance; alone with the king (Chapters 3 and 6) there is no hall (Merve 06.12).</summary>
+        public static string OutcomeLine(DanceOutcome outcome, int chapter)
+        {
+            if (chapter != 3 && chapter != 6) return OutcomeLine(outcome);
+            switch (outcome)
+            {
+                case DanceOutcome.Great: return "Silence. Then Vashir sets down his cup and claps, slowly, only for you.";
+                case DanceOutcome.Fine: return "Vashir nods once. You kept time; his eyes were elsewhere.";
+                default: return "A stumble. There is no one else to look at, and Vashir saw.";
+            }
+        }
+
         // showLine = false when the Night Survived screen shows the line itself.
         private void Apply(GameManager game, DanceOutcome outcome, DanceChart chart, bool showLine)
         {
-            if (showLine) ToastView.Show(OutcomeLine(outcome), outcome == DanceOutcome.Great ? NoticeKind.Favor : NoticeKind.Plain); // "Favor of the king" (Phase 15)
+            if (showLine) ToastView.Show(OutcomeLine(outcome, game != null && game.Flow.IsRunning ? game.Flow.Chapter : 1), outcome == DanceOutcome.Great ? NoticeKind.Favor : NoticeKind.Plain); // "Favor of the king" (Phase 15)
             switch (outcome)
             {
                 case DanceOutcome.Great:

@@ -168,7 +168,7 @@ namespace Ashes.Gameplay
             if (Time.time >= _nextBarkTime && !string.IsNullOrWhiteSpace(_noticeLine))
             {
                 _nextBarkTime = Time.time + 8f;
-                ToastView.Show(_noticeLine);
+                SpeechView.Say(_noticeLine);
             }
         }
 
