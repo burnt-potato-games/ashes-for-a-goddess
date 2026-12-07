@@ -10,6 +10,8 @@ namespace Ashes.Tests
         [Test]
         public void Wardrobe_GoesToTheNextDress_AndWraps()
         {
+            Assert.AreEqual(2, OutfitRules.Owned(3, false), "the king's silks come in Chapter 4");
+            Assert.AreEqual(3, OutfitRules.Owned(3, true));
             Assert.AreEqual(1, OutfitRules.Next(0, 2));
             Assert.AreEqual(0, OutfitRules.Next(1, 2));
             Assert.AreEqual(0, OutfitRules.Valid(5, 2), "a broken save shows the first dress");

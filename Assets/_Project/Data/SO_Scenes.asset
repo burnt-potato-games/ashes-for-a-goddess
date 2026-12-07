@@ -600,16 +600,16 @@ MonoBehaviour:
     Place: Dancers' Quarters, the practice room
     Time: Day, Chapter 4; waxing half moon; 8 nights to the festival; the first festival
       banners
-    GoalText: Sahra is now the king's favourite and wears his jeweled anklet; the
-      troupe is envious. You are proud of her and a little worried. Give your clue
-      only as the hint says.
-    Facts: Nura leads the dancers. Sahra danced privately for the king and now wears
-      his anklet.
+    GoalText: Sahra is now the king's favourite and wears the silks he sent her;
+      the troupe is envious. You are proud of her and a little worried. Give your
+      clue only as the hint says.
+    Facts: Nura leads the dancers. Sahra danced privately for the king and now has
+      the silks he sent her.
     Beats: []
     TurnLimit: 5
     Characters:
     - Nura
-    Opener: Well, look at you. The king's own anklet. Half the troupe hasn't spoken
+    Opener: Well, look at you. The king's own silks. Half the troupe hasn't spoken
       to me since.
     ClosingFull: Go on, favourite. And keep your head down.
     ClosingWeaker: Off you go. Practice is at noon.
@@ -618,7 +618,7 @@ MonoBehaviour:
     StockSuggestions:
     - Who recommended me to the king?
     - Why is the troupe so cold to me?
-    - What do you think of the anklet?
+    - What do you think of the silks?
     RepeatLine: I've told you what I know. Go and practise.
     NightLine: The court is waiting, little star. Throne Hall, now.
   - Id: Ch4_IdrisDay
@@ -751,8 +751,8 @@ MonoBehaviour:
       she earns enough trust, tell her who your target is; then agree to an alliance.
       Do not reveal who sent you.
     Facts: Sahra holds your own knife at your throat; you call it my knife. She saw
-      you give a sealed letter to the king's rider at the City Gate tonight. Sahra
-      wears the king's jeweled anklet.
+      you give a sealed letter to the king's rider at the City Gate tonight. The
+      king has sent Sahra silks in fire colours.
     Beats:
     - Id: zafir_reveals_target
       Rule: Zafir tells Sahra who his real target is. Any turn.
@@ -786,23 +786,25 @@ MonoBehaviour:
     Place: Dancers' Quarters, at Sahra's door
     Time: Early morning, Chapter 4; waxing half moon; 8 nights to the festival
     GoalText: 'Early morning. The king has sent you to Sahra''s room with a gift:
-      a jeweled anklet, to replace the old cord she wears. Give it to her with care,
-      and take the old cord away to be blessed at the temple, as you were told. Be
-      kind, shy and a little awed that the new favourite is so young.'
-    Facts: Omar serves the king. The king sends Sahra a jeweled anklet; the old cord
-      she wears goes to the temple to be blessed.
+      dancer''s silks cut like Nura''s and Aisha''s, but in flame orange and red.
+      Give them to her with care, and take the old cord she wears on her ankle away
+      to be blessed at the temple, as you were told. Be kind, shy and a little awed
+      that the new favourite is so young.'
+    Facts: Omar serves the king. The king sends Sahra dancing silks in flame orange
+      and red; the old cord she wears goes to the temple to be blessed.
     Beats: []
     TurnLimit: 3
     Characters:
     - Omar
-    Opener: 'Forgive me for waking you. The king sends this: a jeweled anklet, to
-      replace that old cord. I''m to take the cord to the temple, to be blessed.'
-    ClosingFull: There. It suits you. I must go; the king's errands don't wait.
+    Opener: 'Forgive me for waking you. The king sends you these: silks like Nura''s
+      and Aisha''s, but in fire colours. And I''m to take that old cord to the temple,
+      to be blessed.'
+    ClosingFull: There. They will suit you. I must go; the king's errands don't wait.
     ClosingWeaker: I must go now. Forgive me.
     ClosingRomance: 
     NudgeNote: 
     StockSuggestions:
-    - It's beautiful. Thank you, Omar.
+    - They're beautiful. Thank you, Omar.
     - Why must the cord go to the temple?
     - Why does the king send me gifts?
     RepeatLine: The king's errands don't wait. Forgive me.
@@ -903,7 +905,7 @@ MonoBehaviour:
     StockSuggestions:
     - Who is that servant?
     - Is the king pleased with me?
-    - How was the anklet received?
+    - Does the king like the silks on me?
     RepeatLine: Forgive me. I have banners to hang.
     NightLine: The duet. They're waiting for you.
   - Id: Ch5_AishaDay

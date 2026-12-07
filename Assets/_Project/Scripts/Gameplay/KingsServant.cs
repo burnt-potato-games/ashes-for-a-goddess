@@ -12,12 +12,18 @@ namespace Ashes.Gameplay
     /// <summary>Plain rules for the king's servant (Edit Mode testable).</summary>
     public static class ServantRules
     {
-        public const float FollowDistance = 7f;
+        public const float FollowDistance = 11f;
         public const float LoseAfterSeconds = 3f;
-        public const float SightRange = 20f;
+        /// <summary>A wall or a pillar between them is not enough: she has to get this far ahead, or hide.</summary>
+        public const float LoseDistance = 14f;
+        public const float SightRange = 28f;
         public const string Clue = "ch5_servant_cord_stolen";
         public const string Holder = "The king's servant";
-        public const string LostLine = "You've shaken off the king's servant. Now double back and corner him.";
+        public const float FoundRange = 12f;
+        public const float SearchAfterSeconds = 5f;
+
+        public static string LostLine(string where) => "You've shaken off the king's servant. He goes to ask " + where + " about you.";
+        public static string LostGoal(string where) => "The king's servant is asking " + where + " about you. Come up behind him and corner him.";
         public const string FoundAgainLine = "The king's servant has found you again.";
         public const string CornerLines = "Servant: All right! All right. I was told to watch you, that's all.|Servant: Your cord? I never got it to the temple's fire. Someone took it off me in the dark. Beat me for it.|Servant: Don't tell the king. Please. He'll think I sold it.";
 
@@ -45,20 +51,21 @@ namespace Ashes.Gameplay
         private Animator _animator;
         private float _unseen;
         private bool _lost, _cornered;
-        private NavMeshPath _path;
         private float _repath;
 
         public Vector3 PromptPosition => transform.position + Vector3.up * _promptHeight;
 
         private void OnEnable()
         {
-            if (_path == null) _path = new NavMeshPath();
             _sahra = FindFirstObjectByType<PlayerMovement>();
             _animator = GetComponentInChildren<Animator>();
             GameManager game = GameManager.Instance;
             _cornered = game != null && game.Journal.FoundIds.Contains(ServantRules.Clue);
             _lost = _cornered;
             _unseen = 0f;
+            _route = null;
+            _asks = null;
+            _trail.Clear();
         }
 
         private void OnDisable() => Watching = false;
@@ -79,51 +86,126 @@ namespace Ashes.Gameplay
             if (_lost)
             {
                 Watching = false;
-                SetSpeed(0f);
-                if (sees && Vector3.Distance(transform.position, _sahra.transform.position) > 4f)
+                Search();
+                // Only in front of him: she can come up from behind (Merve 06.12 "it's too hard to double back on him").
+                Vector3 eye = transform.position + Vector3.up * _eyeHeight;
+                float away = Vector3.Distance(transform.position, _sahra.transform.position);
+                if (sees && Time.time - _lostAt > ServantRules.SearchAfterSeconds && away > 4f
+                    && StealthRules.InViewCone(eye, transform.forward, _sahra.transform.position + Vector3.up * 1.2f, ServantRules.FoundRange))
                 {
                     // She walked back into his view from far away: he is on her again.
                     _lost = false;
+                    _trail.Clear();
                     _unseen = 0f;
                     ToastView.Show(ServantRules.FoundAgainLine);
+                    if (DayNightManager.Instance != null) DayNightManager.Instance.SetGoalOverride(null);
                 }
                 return;
             }
-            _unseen = sees ? 0f : _unseen + Time.deltaTime;
-            Watching = sees;
+            bool ahead = HidingSpot.SahraHidden || Vector3.Distance(transform.position, _sahra.transform.position) > ServantRules.LoseDistance;
+            _unseen = sees || !ahead ? 0f : _unseen + Time.deltaTime;
+            Watching = sees || !ahead;
             if (ServantRules.Lost(_unseen))
             {
                 _lost = true;
                 Watching = false;
-                ToastView.Show(ServantRules.LostLine);
-                if (DayNightManager.Instance != null) DayNightManager.Instance.SetGoalOverride("Double back and corner the king's servant.");
+                _lostAt = Time.time;
+                string where = ChooseSearchSpot();
+                ToastView.Show(ServantRules.LostLine(where));
+                if (DayNightManager.Instance != null) DayNightManager.Instance.SetGoalOverride(ServantRules.LostGoal(where));
                 return;
             }
-            Follow();
+            LeaveTrail();
+            Follow(sees);
         }
 
-        private void Follow()
+        private void Follow(bool sees)
         {
-            Vector3 target = _sahra.transform.position;
-            float distance = Vector3.Distance(transform.position, target);
-            Vector3 flatLook = target - transform.position; flatLook.y = 0f;
-            if (flatLook.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(flatLook), 6f * Time.deltaTime);
-            if (!ServantRules.ShouldWalk(distance)) { SetSpeed(0f); return; }
-            if ((_repath -= Time.deltaTime) <= 0f)
+            float distance = Vector3.Distance(transform.position, _sahra.transform.position);
+            if (sees && !ServantRules.ShouldWalk(distance))
+            {
+                Vector3 look = _sahra.transform.position - transform.position;
+                look.y = 0f;
+                if (look.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(look), 6f * Time.deltaTime);
+                SetSpeed(0f);
+                return;
+            }
+            // He hurries when she is well ahead.
+            float speed = distance > ServantRules.FollowDistance - 1f ? _walkSpeed * 1.5f : _walkSpeed;
+            while (_trail.Count > 1 && (_trail[1] - transform.position).sqrMagnitude < (_trail[0] - transform.position).sqrMagnitude) _trail.RemoveAt(0);
+            if (_trail.Count == 0) { SetSpeed(0f); return; }
+            if (NpcWalk.Step(transform, _trail[0], speed)) _trail.RemoveAt(0);
+            SetSpeed(speed);
+        }
+
+        // Merve 06.12 "he was not able to leave the Dancers' Quarters" (her room is off the NavMesh): he walks in her footsteps,
+        // so he gets through every door she went through.
+        private readonly System.Collections.Generic.List<Vector3> _trail = new System.Collections.Generic.List<Vector3>();
+
+        private void LeaveTrail()
+        {
+            Vector3 at = _sahra.transform.position;
+            if (_trail.Count > 0 && (_trail[_trail.Count - 1] - at).sqrMagnitude < 0.8f * 0.8f) return;
+            _trail.Add(at);
+            if (_trail.Count > 200) _trail.RemoveAt(0);
+        }
+
+        private System.Collections.Generic.List<Vector3> _route;
+        private int _corner;
+        private Vector3 _routeTo;
+
+        private void GoTo(Vector3 target, float speed)
+        {
+            _repath -= Time.deltaTime;
+            bool moved = (_routeTo - target).sqrMagnitude > 1f, ended = _route != null && _corner >= _route.Count;
+            if (_route == null || (_repath <= 0f && (moved || ended)))
             {
                 _repath = 0.5f;
-                NavMesh.CalculatePath(transform.position, target, NavMesh.AllAreas, _path);
+                _routeTo = target;
+                _route = NpcPath.Between(transform.position, target);
+                _corner = 1;
             }
-            Vector3 next = _path.corners.Length > 1 ? _path.corners[1] : target;
-            Vector3 flat = next - transform.position; flat.y = 0f;
-            if (flat.sqrMagnitude < 0.0004f) { SetSpeed(0f); return; }
-            Vector3 step = flat.normalized * Mathf.Min(_walkSpeed * Time.deltaTime, flat.magnitude);
-            Vector3 p = transform.position + step;
-            p.y = Mathf.Lerp(p.y, next.y, 0.5f);
-            if (Physics.Raycast(p + Vector3.up, Vector3.down, out RaycastHit floor, 2.5f, ~0, QueryTriggerInteraction.Ignore) && !floor.transform.IsChildOf(transform)) p.y = floor.point.y;
-            transform.position = p;
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(flat), 8f * Time.deltaTime);
-            SetSpeed(_walkSpeed);
+            if (_corner >= _route.Count) { SetSpeed(0f); return; }
+            if (NpcWalk.Step(transform, _route[_corner], speed)) _corner++;
+            SetSpeed(speed);
+        }
+
+        private float _lostAt;
+        private Vector3 _searchSpot;
+        private TalkableNPC _asks;
+        private float _outOfView;
+
+        /// <summary>Whom he goes to ask about her: somebody 14 m or more from Sahra. Returns the name for the goal line.</summary>
+        private string ChooseSearchSpot()
+        {
+            _route = null;
+            _outOfView = 0f;
+            _asks = FindObjectsByType<TalkableNPC>(FindObjectsSortMode.None)
+                .Where(n => n.isActiveAndEnabled && Vector3.Distance(n.transform.position, _sahra.transform.position) > 14f)
+                .OrderBy(n => Mathf.Abs(Vector3.Distance(n.transform.position, _sahra.transform.position) - 25f)).FirstOrDefault();
+            _searchSpot = transform.position;
+            if (_asks == null) return "everyone";
+            _searchSpot = _asks.transform.position + _asks.transform.forward * 1.8f;
+            if (NavMesh.SamplePosition(_searchSpot, out NavMeshHit hit, 2f, NavMesh.AllAreas)) _searchSpot = hit.position;
+            return _asks.DisplayName;
+        }
+
+        // Off to ask about her; once the player can't see him any more he is simply there, with his back to the room.
+        private void Search()
+        {
+            if (_asks == null) { SetSpeed(0f); return; }
+            Vector3 left = _searchSpot - transform.position;
+            left.y = 0f;
+            if (left.magnitude < 0.6f)
+            {
+                SetSpeed(0f);
+                NpcWalk.Face(transform, _asks.transform.position);
+                return;
+            }
+            GoTo(_searchSpot, _walkSpeed);
+            _outOfView = NpcWalk.VisibleToPlayer(transform.position, transform) ? 0f : _outOfView + Time.deltaTime;
+            if (_outOfView > 3f && !NpcWalk.VisibleToPlayer(_searchSpot))
+                transform.position = Ashes.Level.NPCSpawnPoint.FloorBelow(_searchSpot, transform);
         }
 
         private bool Sees()

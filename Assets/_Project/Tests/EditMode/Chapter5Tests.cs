@@ -9,7 +9,7 @@ namespace Ashes.Tests
     public class Chapter5Tests
     {
         [Test] public void Servant_LosesHerAfterThreeSeconds() { Assert.IsFalse(ServantRules.Lost(2.9f)); Assert.IsTrue(ServantRules.Lost(3f)); }
-        [Test] public void Servant_WaitsWhenClose() { Assert.IsFalse(ServantRules.ShouldWalk(5f)); Assert.IsTrue(ServantRules.ShouldWalk(9f)); }
+        [Test] public void Servant_WaitsWhenClose() { Assert.IsFalse(ServantRules.ShouldWalk(5f)); Assert.IsTrue(ServantRules.ShouldWalk(12f)); }
         [Test] public void Servant_CornerHasThreeLines() => Assert.AreEqual(3, ServantRules.CornerLines.Split('|').Length);
 
         [Test]
