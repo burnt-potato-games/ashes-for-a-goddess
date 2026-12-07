@@ -17,6 +17,9 @@ namespace Ashes.UI
     /// </summary>
     public class ConversationView : MonoBehaviour
     {
+        /// <summary>The box the character's line stands in (SpeechView wears the same frame).</summary>
+        public Image DialogueBox => _lineText != null ? _lineText.GetComponentInParent<Image>(true) : null;
+
         private const float MinThinkingSeconds = 0.4f;
 
         [Header("Screen")]

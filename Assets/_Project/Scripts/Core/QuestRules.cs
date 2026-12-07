@@ -6,6 +6,21 @@ namespace Ashes.Core
 {
     public static class QuestRules
     {
+        /// <summary>Chapter 1, the road from the carriage: the ways asked (or found without asking), then the palace reached.</summary>
+        public static readonly string[] Way = { "ch1_way_1", "ch1_way_2", "ch1_way_3" };
+        public const string AtPalace = "ch1_at_palace";
+
+        /// <summary>Sahra still has to find the palace (a new game starts at the carriage).</summary>
+        public static bool OnTheRoad(int chapter, DayPhase phase, Func<string, bool> flag, bool introPending)
+            => chapter == 1 && phase == DayPhase.Day && introPending && !flag(AtPalace);
+
+        private static readonly string[] WayGoals =
+        {
+            "Find the palace. Ask the driver the way.",
+            "Follow the old stones to the temple. Someone on the road may know more.",
+            "Go past the temple and up to the palace. Ask where the dancers are.",
+        };
+
         public const string HeardLetters = "ch4_heard_letters";
         public const string LetterSeen = "tail_done_ch4";
         public const string Ambush = "ch4_ambush";
@@ -32,8 +47,13 @@ namespace Ashes.Core
         /// <summary>The story step's goal line; null = the chapter's own goal.</summary>
         public static string Goal(int chapter, DayPhase phase, Func<string, bool> flag, Func<string, bool> clue, int cluesMissing, bool introPending)
         {
+            if (OnTheRoad(chapter, phase, flag, introPending))
+            {
+                for (int i = 0; i < Way.Length; i++) if (!flag(Way[i])) return WayGoals[i];
+                return "Climb the long stairs to the palace gate.";
+            }
             if (phase == DayPhase.Day && introPending) return null;
-            if (chapter == 4 && phase == DayPhase.Day && !flag(HeardLetters)) return "Show Nura the king's silks. She is in the Dancers' Quarters.";
+            if (chapter == 4 && phase == DayPhase.Day && !flag(HeardLetters)) return "Show Nura the king's silks. She is in the Hall of Dancers.";
             if (chapter == 4 && phase == DayPhase.KeyScene && flag(LetterSeen)) return flag(Ambush) ? "Make Zafir talk." : "Hide in Zafir's room, across from yours, before he comes back.";
             if (chapter == 5 && phase == DayPhase.Day && cluesMissing <= 0 && !flag(DuetTalk)) return "Find Zafir in the practice room before tonight's duet.";
             if (chapter == 6 && phase == DayPhase.Day)

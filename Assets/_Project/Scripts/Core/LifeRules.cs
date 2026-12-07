@@ -90,6 +90,23 @@ namespace Ashes.Core
             return rooms;
         }
 
+        /// <summary>Where a person's day starts in a chapter; null = where the level put them (the story needs them there).</summary>
+        public static string HomeOf(string id, int chapter)
+        {
+            string[] homes;
+            switch ((id ?? "").ToLowerInvariant())
+            {
+                case "nura": return "Room_HallOfDancers";
+                case "aisha": homes = new[] { "Room_HallOfDancers", "Fountain", "Garden", "Room_HallOfDancers", "Room_DancersQuarters_Corridor", null }; break;
+                case "omar": homes = new[] { "Throne", "Fountain", "Room_DancersQuarters_Corridor", "Courtyard", "Entrance", "Garden" }; break;
+                case "tariq": homes = new[] { "Entrance", "Courtyard", "Garden", "Entrance", "Fountain", "Courtyard" }; break;
+                case "idris": homes = new[] { "Courtyard", "Entrance", "Throne", "Entrance", "Room_DancersQuarters_Corridor", null }; break;
+                case "ilyas": homes = new[] { "Garden", "Fountain", "Garden", "Throne", "Fountain", "Throne" }; break;
+                default: return null;
+            }
+            return chapter >= 1 && chapter <= homes.Length ? homes[chapter - 1] : null;
+        }
+
         /// <summary>The same person goes to another place every chapter.</summary>
         public static int Seed(string id, int chapter)
         {

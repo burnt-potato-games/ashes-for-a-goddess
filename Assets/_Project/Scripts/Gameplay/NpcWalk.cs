@@ -49,12 +49,16 @@ namespace Ashes.Gameplay
             return there;
         }
 
+        private static readonly RaycastHit[] Hits = new RaycastHit[16];
+
         // A stair is stepped up (half a metre at most: never onto a table or a bed); down, the floor counts up to 2 m below.
         private static bool FloorAt(Vector3 p, Transform self, out float y)
         {
             y = float.MinValue;
-            foreach (RaycastHit hit in Physics.RaycastAll(p + Vector3.up * 0.5f, Vector3.down, 2.5f, ~0, QueryTriggerInteraction.Ignore))
+            int count = Physics.RaycastNonAlloc(p + Vector3.up * 0.5f, Vector3.down, Hits, 2.5f, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
             {
+                RaycastHit hit = Hits[i];
                 if (hit.transform.IsChildOf(self) || hit.point.y <= y) continue;
                 if (hit.collider.GetComponentInParent<CharacterController>() != null || hit.collider.GetComponentInParent<Animator>() != null) continue;
                 y = hit.point.y;
@@ -62,11 +66,19 @@ namespace Ashes.Gameplay
             return y > float.MinValue;
         }
 
+        private static readonly Dictionary<RuntimeAnimatorController, bool> HasSpeed = new Dictionary<RuntimeAnimatorController, bool>();
+
         public static void SetSpeed(Animator animator, float speed)
         {
             if (animator == null || animator.runtimeAnimatorController == null) return;
-            foreach (AnimatorControllerParameter p in animator.parameters)
-                if (p.nameHash == SpeedHash) { animator.SetFloat(SpeedHash, speed); return; }
+            // Asked once per controller: reading the parameter list every frame makes garbage.
+            if (!HasSpeed.TryGetValue(animator.runtimeAnimatorController, out bool has))
+            {
+                if (!animator.isActiveAndEnabled) return;
+                foreach (AnimatorControllerParameter p in animator.parameters) if (p.nameHash == SpeedHash) has = true;
+                HasSpeed[animator.runtimeAnimatorController] = has;
+            }
+            if (has) animator.SetFloat(SpeedHash, speed);
         }
 
         /// <summary>Would the player see somebody standing here: on screen, within 45 m, nothing solid in between?</summary>
