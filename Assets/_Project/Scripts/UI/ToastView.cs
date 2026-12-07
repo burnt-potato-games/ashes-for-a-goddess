@@ -44,6 +44,9 @@ namespace Ashes.UI
         public TMP_FontAsset LineFont => _notice != null ? _notice.LineFont : _text != null ? _text.font : null;
         public TMP_FontAsset TagFont => _notice != null ? _notice.TagFont : LineFont;
 
+        /// <summary>A kit picture of the notice (plate, rule), for the speech box; null without the kit notice.</summary>
+        public UnityEngine.UI.Image Art(string part) => _notice != null ? _notice.Art(part) : null;
+
         /// <summary>Lines waiting behind the current one.</summary>
         public int Waiting => _queue.Count;
 

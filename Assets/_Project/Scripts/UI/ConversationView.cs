@@ -67,6 +67,7 @@ namespace Ashes.UI
 
         // History is shown on parchment (UI kit 23.11), so it uses dark ink colours instead of the light screen ones.
         private const string HistoryNpcHex = "#6B1E2E"; // Token: Core_Secondary (Burgundy)
+        private const string HistorySahraHex = "#7A3B12"; // dark copper: Sahra's name on parchment (Merve 07.12: "too bright, not visible")
         private const string HistoryHintHex = "#5A4636"; // dark ink, italic
 
         private static readonly Dictionary<string, Color> PlaceholderColours = new Dictionary<string, Color>(StringComparer.OrdinalIgnoreCase)
@@ -252,7 +253,7 @@ namespace Ashes.UI
                 return;
             }
             _live = "";
-            string colour = speaker == "Sahra" ? SahraHex : HistoryNpcHex;
+            string colour = speaker == "Sahra" ? HistorySahraHex : HistoryNpcHex;
             _log.Append("<color=").Append(colour).Append("><b>").Append(speaker).Append(":</b></color> ").Append(line).Append("\n\n");
             if (speaker != "Sahra")
             {

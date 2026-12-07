@@ -98,6 +98,7 @@ namespace Ashes.Core
             _game.IntroCompleted += OnIntroCompleted;
             _game.Flow.Finished += OnFlowFinished;
             if (GetComponent<StoryQuests>() == null) gameObject.AddComponent<StoryQuests>(); // the story steps between the big scenes
+            if (GetComponent<PalaceLife>() == null) gameObject.AddComponent<PalaceLife>(); // everyone walks about and does things
             if (_game.Flow.IsRunning) OnChapterStarted(_game.Flow.Info);
         }
 
@@ -429,6 +430,8 @@ namespace Ashes.Core
                 DynamicGI.UpdateEnvironment();
             }
             if (_nightVolume != null) _nightVolume.weight = preset.NightVolumeWeight;
+            IndoorDaylight.Remember(this, preset);
+            LanternLights.Set(this, preset.NightVolumeWeight > 0.05f || preset.SunIntensity < 0.5f * _day.SunIntensity);
         }
 
         private LightingPreset CaptureScene(LightingPreset fallback)

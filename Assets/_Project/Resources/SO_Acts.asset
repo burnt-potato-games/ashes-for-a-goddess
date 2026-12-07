@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a9ee7156926edb40b367b9cc7538672, type: 3}
+  m_Name: SO_Acts
+  m_EditorClassIdentifier: Ashes::Ashes.Gameplay.ActSet
+  Acts:
+  - Name: LookAround
+    Clip: {fileID: 7400000, guid: 0631f3b803400a14cae0a228d92dd328, type: 3}
+  - Name: Yawn
+    Clip: {fileID: 7400000, guid: a163f218f9b3b434f90af5ed1322a5c3, type: 3}
+  - Name: LookLeft
+    Clip: {fileID: 1827226128182048838, guid: ec347c10cc7f89a488ff6db5ab35ce05, type: 3}
+  - Name: LookRight
+    Clip: {fileID: 1827226128182048838, guid: 19a8998a5d8af11489cb1da5d650b665, type: 3}
+  - Name: Shift
+    Clip: {fileID: 1827226128182048838, guid: d2d659d576d1871439eceda57fc99aa7, type: 3}
+  - Name: TouchCheek
+    Clip: {fileID: 1827226128182048838, guid: fd65c50e833c69d45a7c6e83cf257263, type: 3}
+  - Name: ScratchHead
+    Clip: {fileID: 1827226128182048838, guid: f0fa1041d39f1ce4f9b02387d7102000, type: 3}
+  - Name: FootTap
+    Clip: {fileID: 1827226128182048838, guid: 08e737d9d71198f4bbde55b0716ae457, type: 3}
+  - Name: Laugh1
+    Clip: {fileID: 1827226128182048838, guid: b2a21ce6a31979540abecbb60a5f510d, type: 3}
+  - Name: Laugh2
+    Clip: {fileID: 1827226128182048838, guid: 0738e8eea81a56f42965933aa3db0112, type: 3}
+  - Name: Agree
+    Clip: {fileID: 1827226128182048838, guid: 6ca12b2508b550843bba50c952ede64a, type: 3}
+  - Name: Disagree
+    Clip: {fileID: 1827226128182048838, guid: 445d801d4fafbb04d8ce32d605108d73, type: 3}
+  - Name: Explain1
+    Clip: {fileID: 1827226128182048838, guid: 112988e832f1154458c5531d8e1f9a27, type: 3}
+  - Name: Explain2
+    Clip: {fileID: 1827226128182048838, guid: 9301af25a286e3d40b160745241ba029, type: 3}
+  - Name: Greet
+    Clip: {fileID: 1827226128182048838, guid: 9108c0049d23eca43aba9da37acd1fd9, type: 3}
+  - Name: Wave
+    Clip: {fileID: 1827226128182048838, guid: 84ad735d4e59db741afd4a0bb273124d, type: 3}
+  - Name: Point
+    Clip: {fileID: 1827226128182048838, guid: 96cc2bd93c455694399221f2ccac1abc, type: 3}
+  - Name: Surprised
+    Clip: {fileID: 1827226128182048838, guid: 8334dbf02926187468aedb84a59e1627, type: 3}
+  - Name: Argue
+    Clip: {fileID: 1827226128182048838, guid: b2eb086eae4d01b4a94f1d0377f1035e, type: 3}
+  - Name: Kneel
+    Clip: {fileID: 1827226128182048838, guid: 678e9fa61e759b44a902850aa7d1dfaa, type: 3}
+  - Name: SitGround
+    Clip: {fileID: 1827226128182048838, guid: 3ba725cdac892944cb290d6ffa7385d6, type: 3}
+  - Name: SitGround2
+    Clip: {fileID: 1827226128182048838, guid: 1b19973ce8db70f49886aaf4705703a0, type: 3}
+  - Name: SitSeat
+    Clip: {fileID: 1827226128182048838, guid: c6cca7c302626ee4b9925d03f1aefbaf, type: 3}
+  - Name: Cheer
+    Clip: {fileID: 1827226128182048838, guid: cb546eddfb4c6da4fb02ab011c301dd1, type: 3}
+  - Name: TalkCalm
+    Clip: {fileID: 7400000, guid: 6426092b647daf24a884a0c3fc54109b, type: 3}
+  - Name: TalkWarm
+    Clip: {fileID: 7400000, guid: 2cebc27f8e4fe60419ab67efa7f618c0, type: 3}
+  - Name: TalkLively
+    Clip: {fileID: 7400000, guid: 6da389f6e848a734c9c2b5048792a753, type: 3}
+  - Name: TalkArgue
+    Clip: {fileID: 7400000, guid: f4d361c32a022ae45b8f8aa756e164c2, type: 3}
+  - Name: TalkSad
+    Clip: {fileID: 7400000, guid: bf7aa19873a608e468e61e3d628b5efe, type: 3}
+  - Name: TalkListen
+    Clip: {fileID: 7400000, guid: 2558016ceb22c5f4c9a3ac128b1039ec, type: 3}
+  - Name: TalkIdea
+    Clip: {fileID: 7400000, guid: 5040c7bba296e9747a476a45dfe04927, type: 3}
+  - Name: Dance1
+    Clip: {fileID: 7400000, guid: b280de7fcdc02e749974488a0a028e3d, type: 3}
+  - Name: Dance2
+    Clip: {fileID: 7400000, guid: 72dff22069a06ff40a770e4d5889dfe7, type: 3}
+  - Name: Dance3
+    Clip: {fileID: 7400000, guid: bfc227499ad76ee4883b27eed6be4bfa, type: 3}
+  - Name: DanceFast
+    Clip: {fileID: 7400000, guid: b9b400d7020c93a4687ac7933c5c521e, type: 3}
