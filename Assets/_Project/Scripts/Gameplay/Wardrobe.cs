@@ -22,7 +22,7 @@ namespace Ashes.Gameplay
         {
             if (!isActiveAndEnabled || _changing) return false;
             SahraOutfits outfits = interactor != null ? interactor.GetComponentInParent<SahraOutfits>() : null;
-            if (outfits == null || outfits.Count < 2) return false;
+            if (outfits == null || outfits.OwnedNow < 2) return false;
             float suspicion = SuspicionMeter.Instance != null ? SuspicionMeter.Instance.Value : 0f;
             return OutfitRules.CanChange(suspicion, ZafirTail.Active, DanceMinigame.Dancing, ConversationController.AnyOpen);
         }
@@ -41,7 +41,7 @@ namespace Ashes.Gameplay
             if (player != null) player.SetGameplayInputEnabled(false);
             yield return Fade(0f, 1f, 0.35f);
             GameManager game = GameManager.Instance;
-            int next = OutfitRules.Next(game != null ? game.State.Outfit : 0, outfits.Count);
+            int next = OutfitRules.Next(game != null ? game.State.Outfit : 0, outfits.OwnedNow);
             if (game != null) game.State.Outfit = next;
             outfits.Show(next);
             yield return new WaitForSeconds(0.3f);

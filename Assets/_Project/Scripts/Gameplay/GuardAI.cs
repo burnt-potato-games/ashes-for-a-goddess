@@ -215,6 +215,17 @@ namespace Ashes.Gameplay
             return duty;
         }
 
+        /// <summary>On duty and shown this chapter.</summary>
+        public bool IsWatching => isActiveAndEnabled && OnDuty(GameManager.Instance);
+
+        /// <summary>He stops and turns to somebody for a moment (Chapter 3: Zafir talks to him).</summary>
+        public void Attend(Transform who, float seconds)
+        {
+            _noticeUntil = Time.time + seconds;
+            if (_agent.isOnNavMesh) _agent.isStopped = true;
+            Face(who.position - transform.position);
+        }
+
         private void Face(Vector3 direction)
         {
             direction.y = 0f;

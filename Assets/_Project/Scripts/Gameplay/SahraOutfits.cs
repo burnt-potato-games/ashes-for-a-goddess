@@ -12,6 +12,12 @@ namespace Ashes.Gameplay
         /// <summary>The next outfit in the list (wraps around).</summary>
         public static int Next(int current, int count) => count <= 0 ? 0 : (Mathf.Clamp(current, 0, count - 1) + 1) % count;
 
+        /// <summary>The king's silks (the third outfit) are hers from Omar's visit in Chapter 4 on.</summary>
+        public const int DressesAtStart = 2;
+        public const string SilksFlag = "anklet_on"; // the visit's story flag (its old name, kept for saves)
+
+        public static int Owned(int count, bool hasSilks) => hasSilks ? count : System.Math.Min(count, DressesAtStart);
+
         /// <summary>An outfit index the player has (a broken save falls back to the first dress).</summary>
         public static int Valid(int index, int count) => index >= 0 && index < count ? index : 0;
 
@@ -26,6 +32,16 @@ namespace Ashes.Gameplay
         [SerializeField] private string[] _names = { "first dress", "second dress" };
 
         public int Count => _outfits.Length;
+
+        /// <summary>Outfits she owns now.</summary>
+        public int OwnedNow
+        {
+            get
+            {
+                GameManager game = GameManager.Instance;
+                return OutfitRules.Owned(Count, game != null && (game.HasFlag(OutfitRules.SilksFlag) || (game.Flow.IsRunning && game.Flow.Chapter > 4)));
+            }
+        }
 
         public string NameOf(int index) => index >= 0 && index < _names.Length ? _names[index] : "dress " + (index + 1);
 

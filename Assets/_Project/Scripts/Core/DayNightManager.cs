@@ -309,8 +309,41 @@ namespace Ashes.Core
             if (spawn != null) spawn.Place(_player.transform);
         }
 
+        private readonly List<Coroutine> _walks = new List<Coroutine>();
+        private int _worldChapter;
+        private DayPhase _worldPhase;
+
+        // Merve 06.12 "Zafir teleports after dances, he should walk". Chapters 1 and 4: his tail walks him (ZafirTail).
+        private static bool WalksInView(GameObject character, NPCSpawnPoint point)
+        {
+            int chapter = GameManager.Instance != null ? GameManager.Instance.Flow.Chapter : 0;
+            return chapter != 1 && chapter != 4 && character.activeInHierarchy
+                   && character.TryGetComponent(out Ashes.Gameplay.TalkableNPC npc) && npc.CharacterId == "Zafir" && !npc.InConversation
+                   && Vector3.Distance(character.transform.position, point.transform.position) > 1.5f;
+        }
+
+        // He walks off until the player has lost sight of him for 3 s, then he is at his place.
+        private IEnumerator WalkTo(GameObject character, NPCSpawnPoint point)
+        {
+            Ashes.Gameplay.NpcWalk.Walking.Add(character);
+            float lastSeen = Time.time;
+            yield return Ashes.Gameplay.NpcWalk.Walk(character.transform, point.transform.position, 2.4f, () =>
+            {
+                if (Ashes.Gameplay.NpcWalk.VisibleToPlayer(character.transform.position, character.transform)) lastSeen = Time.time;
+                return Time.time - lastSeen > 3f;
+            }, 45f);
+            point.Place();
+            Ashes.Gameplay.NpcWalk.Walking.Remove(character);
+        }
+
         private void ApplyWorld(int chapter, DayPhase phase)
         {
+            foreach (Coroutine walk in _walks) if (walk != null) StopCoroutine(walk);
+            if (_walks.Count > 0) Ashes.Gameplay.NpcWalk.Walking.Clear();
+            _walks.Clear();
+            bool walks = chapter == _worldChapter && phase > _worldPhase; // the day going on, not a chapter start or a checkpoint
+            _worldChapter = chapter;
+            _worldPhase = phase;
             var byCharacter = new Dictionary<GameObject, List<NPCSpawnPoint>>();
             foreach (NPCSpawnPoint point in _spawnPoints)
             {
@@ -322,7 +355,11 @@ namespace Ashes.Core
             {
                 // Chapter 7 is the ghost palace: nobody is there (level-design §10).
                 NPCSpawnPoint best = chapter == Ashes.Gameplay.StealthRules.GhostChapter ? null : ChapterRules.Pick(pair.Value, chapter, phase);
-                if (best != null) best.Place();
+                if (best != null)
+                {
+                    if (walks && WalksInView(pair.Key, best)) _walks.Add(StartCoroutine(WalkTo(pair.Key, best)));
+                    else best.Place();
+                }
                 else pair.Key.SetActive(false);
             }
             foreach (ChapterDressing item in _dressing) if (item != null) item.Apply(chapter, phase);
