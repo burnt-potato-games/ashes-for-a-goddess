@@ -40,6 +40,10 @@ namespace Ashes.UI
         /// <summary>The kind of the line on screen now.</summary>
         public NoticeKind CurrentKind { get; private set; }
 
+        /// <summary>The kit fonts of the notice, for the speech box.</summary>
+        public TMP_FontAsset LineFont => _notice != null ? _notice.LineFont : _text != null ? _text.font : null;
+        public TMP_FontAsset TagFont => _notice != null ? _notice.TagFont : LineFont;
+
         /// <summary>Lines waiting behind the current one.</summary>
         public int Waiting => _queue.Count;
 
@@ -108,6 +112,7 @@ namespace Ashes.UI
         {
             var canvas = GetComponent<Canvas>();
             if (canvas != null) canvas.enabled = !suspended;
+            SpeechView.Suspend(suspended);
         }
 
         public void Enqueue(string message) => Enqueue(message, NoticeKind.Plain);

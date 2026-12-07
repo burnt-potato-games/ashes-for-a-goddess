@@ -594,9 +594,18 @@ namespace Ashes.Dialogue
         {
             return _clues
                 .Where(c => c.Chapter == _scene.Chapter && _foundClues.Contains(c.Id) && !string.IsNullOrWhiteSpace(c.Topic)
-                            && !string.Equals(c.Holder, _card.Id, StringComparison.OrdinalIgnoreCase))
+                            && !string.Equals(c.Holder, _card.Id, StringComparison.OrdinalIgnoreCase)
+                            && TopicFits(c))
                 .Select(c => c.TopicFor(_card.Id))
                 .ToList();
+        }
+
+        // Merve 06.12 "why am I asking Vashir if the passage is ready?": the king is only asked what is about him, and a
+        // clue about nobody (a passage, a gate) is never brought up with someone else.
+        private bool TopicFits(ClueData c)
+        {
+            if (string.IsNullOrWhiteSpace(c.Subject)) return false;
+            return string.Equals(c.Subject, _card.Id, StringComparison.OrdinalIgnoreCase) || !string.Equals(_card.Id, "Vashir", StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>

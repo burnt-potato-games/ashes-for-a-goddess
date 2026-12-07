@@ -272,7 +272,7 @@ namespace Ashes.Core
             string[] lines = flow != null && !string.IsNullOrEmpty(flow.Info.EndingLine) ? flow.Info.EndingLine.Split('|') : new string[0];
             foreach (string line in lines)
             {
-                Ashes.UI.ToastView.Show(line.Trim());
+                if (Ashes.UI.SpeechRules.IsSpoken(line)) Ashes.UI.SpeechView.Say(line); else Ashes.UI.ToastView.Show(line.Trim());
                 if (lines.Length > 1) yield return new WaitForSeconds(3.5f);
             }
             yield return new WaitForSeconds(Mathf.Max(_endingSeconds, 3.5f));
@@ -381,6 +381,8 @@ namespace Ashes.Core
             preset.FogColor = RenderSettings.fogColor;
             preset.Skybox = RenderSettings.skybox;
             preset.NightVolumeWeight = 0f;
+            // Merve 06.12: the starry night sky at night (Resources/M_NightSky, the pack's night globe).
+            if (_night.Skybox == null) _night.Skybox = Resources.Load<Material>("M_NightSky");
             if (_night.Skybox == null) _night.Skybox = RenderSettings.skybox;
             return preset;
         }

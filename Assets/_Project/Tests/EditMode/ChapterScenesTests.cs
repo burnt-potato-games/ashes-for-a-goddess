@@ -39,6 +39,7 @@ namespace Ashes.Tests
             Assert.IsTrue(Ashes.Gameplay.ConversationController.NightDanceOpen(ChapterDefaults.All().First(c => c.Number == 2), false), "no audience in Chapter 2");
             Assert.IsFalse(DanceRules.StageServes(0, new[] { 3, 6 }, 3), "Throne Hall floor");
             Assert.IsTrue(DanceRules.StageServes(0, new[] { 3, 6 }, 2));
+            Assert.IsFalse(DanceRules.StageServes(0, new[] { 3, 6 }, 7), "no dance in the ghost palace");
             Assert.IsTrue(DanceRules.StageServes(3, null, 3), "King's Chamber floor");
             Assert.IsFalse(DanceRules.StageServes(3, null, 4));
         }

@@ -62,6 +62,9 @@ namespace Ashes.UI
         [SerializeField] private Sprite _glyphEye;
         [SerializeField] private Sprite _glyphEmber;
 
+        public TMP_FontAsset LineFont => _line != null ? _line.font : null;
+        public TMP_FontAsset TagFont => _tagText != null ? _tagText.font : LineFont;
+
         private Vector2 _plateRest;
         private Vector2 _tagRest;
         private bool _restRead;

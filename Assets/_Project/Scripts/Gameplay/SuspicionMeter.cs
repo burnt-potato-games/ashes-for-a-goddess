@@ -162,7 +162,8 @@ namespace Ashes.Gameplay
             else if (_game != null) _game.RestartChapter();
             GuardAI.ResetAll();
             yield return new WaitForSeconds(0.5f);
-            ToastView.Show(line ?? (night ? CaughtAtNightLine : CaughtLine), NoticeKind.Caught); // Celestial "Caught" notice (Phase 15)
+            if (line != null) SpeechView.Say(line); // Zafir's own words
+            else ToastView.Show(night ? CaughtAtNightLine : CaughtLine, NoticeKind.Caught); // Celestial "Caught" notice (Phase 15)
             yield return Fade(black, 1f, 0f, 0.8f);
             if (player != null) player.SetGameplayInputEnabled(true);
             _seen = false;

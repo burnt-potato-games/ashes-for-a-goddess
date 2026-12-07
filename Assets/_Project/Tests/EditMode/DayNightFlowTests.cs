@@ -135,7 +135,7 @@ namespace Ashes.Tests
             for (int i = 0; i < all.Count; i++) Assert.AreEqual(i + 1, all[i].Number);
             Assert.AreEqual("Chapter 1 · The Garden of Dusk", all[0].Heading);
             Assert.AreEqual("Ch1_ZafirKeyScene", all[0].KeySceneId);
-            Assert.AreEqual(0, all[5].RequiredClues);
+            Assert.AreEqual(3, all[5].RequiredClues);
             Assert.IsFalse(all[6].HasKeyScene);
         }
     }

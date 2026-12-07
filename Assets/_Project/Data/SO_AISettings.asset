@@ -23,7 +23,8 @@ MonoBehaviour:
   GpuLayers: -1
   StartupTimeoutSeconds: 90
   SoftLimitSeconds: 6
-  HardLimitSeconds: 20
+  HardLimitSeconds: 45
   EditorHardLimitSeconds: 60
+  WordsLimitSeconds: 120
   ExternalBaseUrl: 
   ExternalModel: 

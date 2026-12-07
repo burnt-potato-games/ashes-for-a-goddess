@@ -143,10 +143,10 @@ namespace Ashes.Core
                 },
                 new ChapterInfo
                 {
-                    Number = 6, Title = "The Trap", Question = "Is everything ready? Check every part of the plan yourself.", KeySceneId = "Ch6_VashirTrap", RequiredClues = 0, Moon = "almost full",
+                    Number = 6, Title = "The Trap", Question = "Is everything ready? Check every part of the plan yourself.", KeySceneId = "Ch6_VashirTrap", Moon = "almost full",
                     NightGoal = "Dance for the king alone in the King's Chamber.",
                     StartFlag = "cord_mended",
-                    // Level-design §9 (lines to check against the Master Lore). No clue gate: "Go to perform" when ready.
+                    // Level-design §9 (lines to check against the Master Lore). Night falls after 3 clues (Merve 06.12).
                     MorningLines = "The night before the festival. Banners everywhere; the palace is loud.|Tonight you dance for the king alone, Zafir's knife under your silks. Check the plan: the servants' passage, the City Gate, the guards.",
                     KeySceneGoal = "The king is waiting in his chamber.",
                     EndingLine = "Vashir: \"Take her. Alive.\"|You fight with Zafir's knife. A guard's blade finds you.|Zafir tears free and catches you as you fall.|Vashir: \"Take her to the temple.\"",

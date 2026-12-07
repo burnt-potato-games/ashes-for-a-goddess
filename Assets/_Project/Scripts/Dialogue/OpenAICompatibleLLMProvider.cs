@@ -122,6 +122,7 @@ namespace Ashes.Dialogue
                     if (web.result != UnityWebRequest.Result.Success)
                     {
                         LLMResult failed = LLMResult.Fail(LLMFailure.Http, web.error + " " + parser.ServerError);
+                        failed.Text = parser.Text; // words already on screen are kept
                         failed.TotalSeconds = total;
                         return failed;
                     }

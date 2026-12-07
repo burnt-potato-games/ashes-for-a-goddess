@@ -73,12 +73,12 @@ namespace Ashes.Dialogue
                     return result;
                 }
                 // Merve 25.11: the words were already on screen; keep them (cut at the last full sentence) instead of an evasive line.
-                if (result.Failure == LLMFailure.Timeout && gotWords)
+                if (gotWords)
                 {
                     string kept = PartialReply.Salvage(result.Text);
                     if (kept != null)
                     {
-                        Debug.Log("[Ashes AI] Reply cut by the time limit (" + result.Error + "); kept the part already shown.");
+                        Debug.Log("[Ashes AI] Reply cut short (" + result.Error + "); kept the part already shown.");
                         return new LLMResult { Success = true, Text = kept, FirstTokenSeconds = result.FirstTokenSeconds, TotalSeconds = result.TotalSeconds };
                     }
                 }

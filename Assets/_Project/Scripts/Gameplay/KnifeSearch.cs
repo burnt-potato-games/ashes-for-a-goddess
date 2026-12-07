@@ -62,7 +62,7 @@ namespace Ashes.Gameplay
         private void OnPhaseChanged(DayPhase old, DayPhase phase)
         {
             if (!InChapter || phase != DayPhase.Ending) return;
-            ToastView.Show(KnifeRules.ClosingLine(KnifeRules.Parse((_game.State.Ch2HidingPlace ?? "").Split(':')[0])));
+            SpeechView.Say(KnifeRules.ClosingLine(KnifeRules.Parse((_game.State.Ch2HidingPlace ?? "").Split(':')[0])));
             _game.SetFlag(TailRules.KnifeFlag);
         }
     }

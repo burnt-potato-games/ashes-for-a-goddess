@@ -23,9 +23,10 @@ MonoBehaviour:
       and turn her questions back on her. Do not admit what you are or who sent you.
       You suspect who she is; test her, but never say it. If she presses hard enough,
       end on a truce: each of you keeps the other''s secret, and she keeps the knife.'
-    Facts: Sahra is holding Zafir's small knife right now; she took it from his sash
-      a moment ago. Dancers may not carry blades. Sahra has no other weapon. Any
-      suggestion about the knife is about HIS knife, which she now holds.
+    Facts: Sahra is holding your own small knife right now; she took it from your
+      sash a moment ago. You call it "my knife". Dancers may not carry blades. Sahra
+      has no other weapon. Any suggestion about the knife is about HIS knife, which
+      she now holds.
     Beats:
     - Id: sahra_confronts_blade
       Rule: Sahra asks why a dancer carries this knife, or names the rumor about
@@ -356,15 +357,15 @@ MonoBehaviour:
     Time: Night, after the court sleeps; waning half moon; 22 nights to the festival
     GoalText: It is late; the court sleeps. Sahra comes to rehearse the festival
       duet with you in the practice room. Today the guards searched the dancers'
-      rooms for a blade and found nothing; you lifted her knife before they could,
-      and they searched you first. The knife is in your sash. Tease her about it
-      and give it back at the end. She will ask why you protected her. Do not say
-      who you are or who sent you. If she earns your trust, tell her one true thing
-      about yourself.
-    Facts: 'Zafir has the small knife in his sash: his own knife, which Sahra took
-      on the first night and hid today. The guards searched the dancers'' rooms at
-      the afternoon bell and found nothing; they searched Zafir first. Nura paired
-      Sahra and Zafir for the festival duet.'
+      rooms for a blade and found nothing; you took your own knife back from her
+      hiding place before they could, and they searched you first. The knife is in
+      your sash. Tease her about it and give it back at the end. She will ask why
+      you protected her. Do not say who you are or who sent you. If she earns your
+      trust, tell her one true thing about yourself.
+    Facts: The small knife in your sash is YOUR OWN knife, and you call it "my knife";
+      Sahra took it from you on the first night and hid it today. The guards searched
+      the dancers' rooms at the afternoon bell and found nothing; they searched Zafir
+      first. Nura paired Sahra and Zafir for the festival duet.
     Beats:
     - Id: sahra_asks_why
       Rule: Sahra asks why Zafir took the knife or protected her from the search.
@@ -382,13 +383,14 @@ MonoBehaviour:
     Characters:
     - Zafir
     Opener: You're late, Little Ember. Lose something today?
-    ClosingFull: Here. Your knife. Hide it better next time; I won't always be watching.
-    ClosingWeaker: Rehearsal's over. Take your knife and go to bed, Little Ember.
+    ClosingFull: Here. Keep my knife. Hide it better next time; I won't always be
+      watching.
+    ClosingWeaker: Rehearsal's over. Take my knife and go to bed, Little Ember.
     ClosingRomance: 
     NudgeNote: Stop circling. Give Sahra a clear opening in your own teasing way,
       so the talk can reach the next story moment.
     StockSuggestions:
-    - Did you take my knife?
+    - Did you take the knife back?
     - Why did you protect me from the search?
     - Who are you really, Zafir?
     - Let's just dance.
@@ -745,12 +747,12 @@ MonoBehaviour:
     Time: Night, after the midnight tail; waxing half moon; 8 nights to the festival
     GoalText: Sahra followed you tonight and watched you hand a sealed letter to
       the king's rider at the City Gate. Now she waits in the practice room with
-      her knife at your throat. Stay calm and dangerous, tease even now. If she earns
-      enough trust, tell her who your target is; then agree to an alliance. Do not
-      reveal who sent you.
-    Facts: Sahra holds her knife at Zafir's throat. She saw him give a sealed letter
-      to the king's rider at the City Gate tonight. Sahra wears the king's jeweled
-      anklet.
+      your own knife at your throat. Stay calm and dangerous, tease even now. If
+      she earns enough trust, tell her who your target is; then agree to an alliance.
+      Do not reveal who sent you.
+    Facts: Sahra holds your own knife at your throat; you call it my knife. She saw
+      you give a sealed letter to the king's rider at the City Gate tonight. Sahra
+      wears the king's jeweled anklet.
     Beats:
     - Id: zafir_reveals_target
       Rule: Zafir tells Sahra who his real target is. Any turn.

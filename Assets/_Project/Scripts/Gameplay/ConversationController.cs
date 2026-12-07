@@ -95,7 +95,7 @@ namespace Ashes.Gameplay
                 // No scene with this character in this chapter: one short line, no conversation.
                 string busy = string.IsNullOrWhiteSpace(npc.UnavailableLine) ? "Not now. I have work to do." : npc.UnavailableLine;
                 Debug.Log("[Ashes Talk] " + npc.DisplayName + " (no scene this chapter): " + busy);
-                ToastView.Show(npc.DisplayName + ": " + busy);
+                SpeechView.Say(npc.DisplayName + ": " + busy);
                 npc.EndScene();
                 return;
             }
@@ -121,7 +121,7 @@ namespace Ashes.Gameplay
             if (nightLine != null)
             {
                 Debug.Log("[Ashes Talk] " + npc.DisplayName + " (night): " + nightLine);
-                ToastView.Show(npc.DisplayName + ": " + nightLine);
+                SpeechView.Say(npc.DisplayName + ": " + nightLine);
                 npc.EndScene();
                 return;
             }
@@ -132,7 +132,7 @@ namespace Ashes.Gameplay
             {
                 string line = RepeatLine(scene);
                 Debug.Log("[Ashes Talk] " + npc.DisplayName + " (already talked today): " + line);
-                ToastView.Show(npc.DisplayName + ": " + line);
+                SpeechView.Say(npc.DisplayName + ": " + line);
                 npc.EndScene();
                 return;
             }
@@ -140,7 +140,7 @@ namespace Ashes.Gameplay
             if (refusal != null)
             {
                 Debug.Log("[Ashes Talk] " + npc.DisplayName + " refuses: " + refusal);
-                ToastView.Show(refusal);
+                SpeechView.Say(refusal);
                 npc.EndScene();
                 return;
             }
@@ -282,7 +282,7 @@ namespace Ashes.Gameplay
             int saved = game.State.Values.TryGetValue("Vashir", out Dictionary<string, int> v) && v.TryGetValue("favor", out int f) ? f : 0;
             game.AddValue("Vashir", "favor", favor - saved);
             game.SetFlag(NightSceneFlag(game.Flow.Chapter));
-            if (favor < InvitationFavor) ToastView.Show(LateInvitationLine);
+            if (favor < InvitationFavor) SpeechView.Say(LateInvitationLine);
             if (DayNightManager.Instance != null) DayNightManager.Instance.SetGoalOverride("Dance for the king in his chamber.");
             Debug.Log("[Ashes Talk] Audience over: Vashir favor " + favor + (favor >= InvitationFavor ? " (invited)" : " (late invitation through Nura)"));
         }
