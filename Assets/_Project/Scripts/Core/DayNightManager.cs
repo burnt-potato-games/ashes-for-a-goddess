@@ -97,6 +97,7 @@ namespace Ashes.Core
             _game.Journal.ClueAdded += OnClueAdded;
             _game.IntroCompleted += OnIntroCompleted;
             _game.Flow.Finished += OnFlowFinished;
+            if (GetComponent<StoryQuests>() == null) gameObject.AddComponent<StoryQuests>(); // the story steps between the big scenes
             if (_game.Flow.IsRunning) OnChapterStarted(_game.Flow.Info);
         }
 
@@ -115,7 +116,7 @@ namespace Ashes.Core
         /// <summary>"Go to perform": the player ends the day (only once the chapter's required clues are found).</summary>
         public bool GoToPerform()
         {
-            return Flow != null && !IsBusy && Flow.TryNightfall(FoundThisChapter, true);
+            return Flow != null && !IsBusy && !NightHeld && Flow.TryNightfall(FoundThisChapter, true);
         }
 
         /// <summary>Clues found in the current chapter.</summary>
@@ -123,6 +124,9 @@ namespace Ashes.Core
 
         /// <summary>Clues still needed before night can fall (0 when enough).</summary>
         public int CluesMissing => Flow != null ? Math.Max(0, Flow.Info.RequiredClues - FoundThisChapter) : 0;
+
+        /// <summary>A story step of this chapter has to come before the night (QuestRules).</summary>
+        public bool NightHeld => _game != null && Flow != null && QuestRules.HoldsNight(Flow.Chapter, _game.HasFlag);
 
         /// <summary>Debug menu: night falls whatever the clues say.</summary>
         public bool ForceNightfall()
@@ -133,7 +137,7 @@ namespace Ashes.Core
         /// <summary>ClueJournal (Phase 9) reports the clue count; night falls at the chapter's required count.</summary>
         public bool ReportClues(int foundClues)
         {
-            return Flow != null && !IsBusy && Flow.TryNightfall(foundClues, false);
+            return Flow != null && !IsBusy && !NightHeld && Flow.TryNightfall(foundClues, false);
         }
 
         /// <summary>Placeholder triggers and the debug menu: the next step of the chapter.</summary>
@@ -204,7 +208,15 @@ namespace Ashes.Core
 
         private string _goalOverride;
 
-        private string CurrentGoal(ChapterFlow flow) => !string.IsNullOrEmpty(_goalOverride) ? _goalOverride : flow.GoalLine(_game != null && _game.IntroPending);
+        private string CurrentGoal(ChapterFlow flow)
+        {
+            if (!string.IsNullOrEmpty(_goalOverride)) return _goalOverride;
+            bool intro = _game != null && _game.IntroPending;
+            string goal = flow.GoalLine(intro);
+            // By day the goal says how far along she is.
+            int needed = flow.Info.RequiredClues;
+            return flow.Phase == DayPhase.Day && needed > 0 && !(intro && flow.Info.HasIntro) ? goal + " (" + Math.Min(FoundThisChapter, needed) + " / " + needed + " clues)" : goal;
+        }
 
         /// <summary>
         /// A story step's goal line in front of the phase's own (Chapter 2: "Check where you hid the knife.");
@@ -222,7 +234,24 @@ namespace Ashes.Core
         // Night falls by itself at the required count, after the conversation that gave the clue is closed.
         private void OnClueAdded(Ashes.Data.ClueData clue)
         {
-            if (_nightfallWait == null && Flow != null && Flow.Phase == DayPhase.Day && CluesMissing == 0 && Flow.Info.RequiredClues > 0)
+            if (Flow != null && string.IsNullOrEmpty(_goalOverride)) SetGoalOverride(null); // the clue count in the goal
+            if (Flow != null && Flow.Phase == DayPhase.Day && clue != null && clue.Chapter == Flow.Chapter && FoundThisChapter == Flow.Info.RequiredClues)
+                StartCoroutine(SayEnough(QuestRules.EnoughClues(Flow.Chapter)));
+            NightfallIfReady();
+        }
+
+        // Sahra's own words once she knows enough: what she will do next and why.
+        private static IEnumerator SayEnough(string line)
+        {
+            while (ConversationController.AnyOpen) yield return null;
+            yield return new WaitForSeconds(1f);
+            Ashes.UI.SpeechView.Say(line);
+        }
+
+        /// <summary>Night falls when the clues and the chapter's story steps are done (asked after each of them).</summary>
+        public void NightfallIfReady()
+        {
+            if (_nightfallWait == null && Flow != null && Flow.Phase == DayPhase.Day && CluesMissing == 0 && Flow.Info.RequiredClues > 0 && !NightHeld)
             {
                 _nightfallWait = StartCoroutine(NightfallWhenFree());
             }
@@ -231,7 +260,7 @@ namespace Ashes.Core
         private IEnumerator NightfallWhenFree()
         {
             while (ConversationController.AnyOpen || IsBusy) yield return null;
-            yield return new WaitForSeconds(1.5f); // let the "New clue" toast be read first
+            yield return new WaitForSeconds(5f); // let the "New clue" toast be read first
             _nightfallWait = null;
             ReportClues(FoundThisChapter);
         }

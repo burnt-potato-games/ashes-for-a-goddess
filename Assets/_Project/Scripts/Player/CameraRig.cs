@@ -49,6 +49,9 @@ namespace Ashes.Player
         /// <summary>Current camera yaw in degrees; PlayerMovement walks relative to it.</summary>
         public float Yaw => _yaw;
 
+        /// <summary>Turns the camera behind Sahra after a story cut.</summary>
+        public void LookAlong(Vector3 direction) => _yaw = Quaternion.LookRotation(new Vector3(direction.x, 0f, direction.z)).eulerAngles.y;
+
         /// <summary>Pitch actually used this frame (player pitch + assist raise + slope tilt).</summary>
         public float EffectivePitch { get; private set; }
 

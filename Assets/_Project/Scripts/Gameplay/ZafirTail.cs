@@ -34,10 +34,6 @@ namespace Ashes.Gameplay
         [SerializeField] private bool _seenFails;
         [SerializeField] private string _startLine = "Zafir slips out of the Throne Hall. Follow him, and don't let him see you.";
         [SerializeField] private string _arriveLine = "";
-        [Tooltip("After the tail (no knife): where Zafir and Sahra meet for the key scene, behind a short fade.")]
-        [SerializeField] private Transform _meetZafir;
-        [SerializeField] private Transform _meetSahra;
-
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
         private NavMeshAgent _agent;
         private Animator _animator;
@@ -141,12 +137,6 @@ namespace Ashes.Gameplay
                     if (from.HasValue) _tailFrom = from;
                     else if (!_tailFrom.HasValue && !_takeKnife) _tailFrom = HallSpot();
                     _running = StartCoroutine(Tail(_tailFrom ?? DanceFloorPosition));
-                    return;
-                }
-                if (!_takeKnife && _meetZafir != null)
-                {
-                    _zafir.transform.SetPositionAndRotation(_meetZafir.position, _meetZafir.rotation);
-                    _lastPosition = _meetZafir.position;
                     return;
                 }
                 Vector3 spotOnFloor = KnifeSpot;
@@ -362,21 +352,13 @@ namespace Ashes.Gameplay
             _lastPosition = end;
             if (!_takeKnife)
             {
-                // Chapter 4: he hands his letter to the king's rider; later they meet in the practice room (cut until the cutscene system).
+                // Chapter 4: he hands his letter to the king's rider; Sahra goes back before him and hides in his room (StoryQuests).
                 if (!string.IsNullOrEmpty(_arriveLine)) ToastView.Show(_arriveLine);
                 yield return new WaitForSeconds(4f);
-                if (_meetZafir != null) z.SetPositionAndRotation(_meetZafir.position, _meetZafir.rotation);
-                if (_meetSahra != null && _sahra != null)
-                {
-                    var body = _sahra.GetComponent<CharacterController>();
-                    if (body != null) body.enabled = false;
-                    _sahra.transform.SetPositionAndRotation(_meetSahra.position, _meetSahra.rotation);
-                    if (body != null) body.enabled = true;
-                }
-                _lastPosition = z.position;
                 _game.SetFlag(TailDoneFlag);
                 Active = false;
-                ToastView.Show("Later, in the practice room, you are waiting for him. Talk to Zafir.");
+                if (SuspicionMeter.Instance != null) SuspicionMeter.Instance.TakeNightSpot();
+                if (StoryQuests.Instance != null) StoryQuests.Instance.LetterSeen();
                 _running = null;
                 yield break;
             }

@@ -222,7 +222,7 @@ MonoBehaviour:
     Source: 0
     JournalText: 'Omar: Zafir''s letters go to the king''s rider at the City Gate,
       sealed with the royal wax.'
-    Topic: What did Zafir give you this morning?
+    Topic: Do you carry Zafir's letters?
     PromptHint: If Sahra is kind and patient and asks about Zafir's letter, admit
       in a whisper that you carry Zafir's sealed letters with the royal wax to the
       king's rider at the City Gate.

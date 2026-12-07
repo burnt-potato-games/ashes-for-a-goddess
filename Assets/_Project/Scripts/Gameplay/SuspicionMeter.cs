@@ -91,6 +91,13 @@ namespace Ashes.Gameplay
         {
             if (!StealthRules.GuardsActive(phase)) ResetMeter();
             if (phase != DayPhase.KeyScene || _game == null) return;
+            TakeNightSpot();
+        }
+
+        /// <summary>Caught from now on this night: Sahra is back where she stands now.</summary>
+        public void TakeNightSpot()
+        {
+            if (_game == null) return;
             _game.TakeNightCheckpoint();
             PlayerMovement player = FindFirstObjectByType<PlayerMovement>();
             if (player != null) { _nightSpot = player.transform.position; _nightRotation = player.transform.rotation; }
