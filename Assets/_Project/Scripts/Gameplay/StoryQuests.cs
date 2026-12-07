@@ -146,6 +146,11 @@ namespace Ashes.Gameplay
         // A chapter or phase has just begun.
         private void Enter()
         {
+            if (QuestRules.OnTheRoad(_game.Flow.Chapter, _game.Flow.Phase, Flag, _game.IntroPending) && _sahra != null)
+            {
+                _road = Arrival.Road();
+                Look(_sahra.transform.forward);
+            }
             if (Is(4, DayPhase.Day) && _zafir != null) _zafir.gameObject.SetActive(false); // they gossip about him; he keeps his distance all day
             else if (Is(6, DayPhase.KeyScene)) Run(Trap());
             else if (Is(6, DayPhase.Ending)) Run(Caught());
@@ -159,6 +164,7 @@ namespace Ashes.Gameplay
         {
             DayNightManager day = DayNightManager.Instance;
             if (_game == null || !_game.Flow.IsRunning || day == null || _sahra == null) return;
+            OnTheRoad(day);
             string goal = QuestRules.Goal(_game.Flow.Chapter, _game.Flow.Phase, Flag, Clue, day.CluesMissing, _game.IntroPending);
             if (goal != null && day.Goal != goal) day.SetGoalOverride(goal);
             if (_step != null || ConversationController.AnyOpen) return;
@@ -170,6 +176,21 @@ namespace Ashes.Gameplay
             else if (Is(6, DayPhase.Day) && !Flag(QuestRules.Plan)) ZafirTalk("Place_SahraDoor", QuestRules.PlanTalk, QuestRules.Plan, GoToHisRoom());
             else if (Is(6, DayPhase.Day) && !Flag(QuestRules.Report) && QuestRules.OpenChecks(Clue).Count == 0)
                 ZafirTalk("Place_ZafirRoom", QuestRules.ReportTalk, QuestRules.Report);
+        }
+
+        private Vector3[] _road;
+
+        // Nobody has to be asked: far enough along the road, Sahra has found the way herself.
+        private void OnTheRoad(DayNightManager day)
+        {
+            if (_road == null || !QuestRules.OnTheRoad(_game.Flow.Chapter, _game.Flow.Phase, Flag, _game.IntroPending)) return;
+            float done = Arrival.Progress(_road, _sahra.transform.position);
+            float[] marks = { 0.25f, 0.65f, 0.95f };
+            for (int i = 0; i < marks.Length; i++) if (done > marks[i] && !Flag(QuestRules.Way[i])) _game.SetFlag(QuestRules.Way[i]);
+            Vector3 p = _sahra.transform.position;
+            if (p.z > -236f || Mathf.Abs(p.x) > 60f) return;
+            _game.SetFlag(QuestRules.AtPalace);
+            day.SetGoalOverride(null); // the chapter's own: find Nura
         }
 
         private static IEnumerator Say(params string[] lines)
@@ -226,14 +247,14 @@ namespace Ashes.Gameplay
         }
 
         /// <summary>A passer-by's few lines as a small scene; false while another scene runs.</summary>
-        public bool Chat(Transform who, string[] lines)
+        public bool Chat(Transform who, string[] lines, string flag = null)
         {
             if (_step != null || _sahra == null || ConversationController.AnyOpen) return false;
-            Run(ChatStep(who, lines));
+            Run(ChatStep(who, lines, flag));
             return true;
         }
 
-        private IEnumerator ChatStep(Transform who, string[] lines)
+        private IEnumerator ChatStep(Transform who, string[] lines, string flag)
         {
             NpcWalk.Face(who, _sahra.transform.position);
             StoryCinema.Begin(_sahra, who);
@@ -244,6 +265,7 @@ namespace Ashes.Gameplay
                 yield return Say(line);
             }
             StoryCinema.End();
+            if (flag != null && !Flag(flag)) _game.SetFlag(flag);
         }
 
         private IEnumerator GoToHisRoom()

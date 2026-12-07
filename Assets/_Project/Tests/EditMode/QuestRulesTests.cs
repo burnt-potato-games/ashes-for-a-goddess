@@ -14,6 +14,20 @@ namespace Ashes.Tests
         private string Goal(int chapter, DayPhase phase, int missing = 3, bool intro = false) => QuestRules.Goal(chapter, phase, _f.Contains, _c.Contains, missing, intro);
 
         [Test]
+        public void Chapter1_OpensOnTheRoad_ThenFindsNura()
+        {
+            StringAssert.Contains("driver", Goal(1, DayPhase.Day, 3, true));
+            _f.Add(QuestRules.Way[0]);
+            StringAssert.Contains("temple", Goal(1, DayPhase.Day, 3, true));
+            _f.Add(QuestRules.Way[1]);
+            _f.Add(QuestRules.Way[2]);
+            StringAssert.Contains("stairs", Goal(1, DayPhase.Day, 3, true));
+            _f.Add(QuestRules.AtPalace);
+            Assert.IsNull(Goal(1, DayPhase.Day, 3, true), "the chapter's own goal: find Nura");
+            Assert.IsNull(Goal(2, DayPhase.Day, 3, true));
+        }
+
+        [Test]
         public void Chapter4_LettersFirst_ThenHisRoom()
         {
             Assert.IsNull(Goal(4, DayPhase.Day, 3, true), "Omar's morning visit comes first");

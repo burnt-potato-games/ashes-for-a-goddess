@@ -97,6 +97,7 @@ namespace Ashes.Core
             _game.Journal.ClueAdded += OnClueAdded;
             _game.IntroCompleted += OnIntroCompleted;
             _game.Flow.Finished += OnFlowFinished;
+            if (Application.isPlaying) SceneThrift.Apply();
             if (GetComponent<StoryQuests>() == null) gameObject.AddComponent<StoryQuests>(); // the story steps between the big scenes
             if (GetComponent<PalaceLife>() == null) gameObject.AddComponent<PalaceLife>(); // everyone walks about and does things
             if (_game.Flow.IsRunning) OnChapterStarted(_game.Flow.Info);
@@ -335,6 +336,8 @@ namespace Ashes.Core
         private void PlacePlayer(int chapter)
         {
             if (_player == null) return;
+            // A new game opens at the carriage; caught or continued after she found the palace, it's her room again.
+            if (_game != null && QuestRules.OnTheRoad(chapter, DayPhase.Day, _game.HasFlag, _game.IntroPending) && Arrival.Place(_player.transform)) return;
             PlayerSpawnPoint spawn = PlayerSpawnPoint.For(chapter);
             if (spawn != null) spawn.Place(_player.transform);
         }

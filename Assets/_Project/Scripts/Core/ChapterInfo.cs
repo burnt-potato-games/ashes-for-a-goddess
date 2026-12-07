@@ -100,7 +100,7 @@ namespace Ashes.Core
                 new ChapterInfo
                 {
                     Number = 1, Title = "The Garden of Dusk", Question = "Why does the other dancer carry a blade?", KeySceneId = "Ch1_ZafirKeyScene", Moon = "full",
-                    IntroGoal = "Find Nura in the Dancers' Quarters. She shows the new dancers around.",
+                    IntroGoal = "Find Nura in the Hall of Dancers, past the fountain. She shows the new dancers around.",
                     IntroSceneId = "Ch1_NuraDay",
                     IntroMoment = "Zafir brushes past you on his way out. Was that... a blade under his silks?",
                     KeySceneGoal = "Follow Zafir unseen and take his knife. Then face him.",
@@ -110,7 +110,7 @@ namespace Ashes.Core
                 {
                     Number = 2, Title = "The Practice Room", Question = "Why are the guards searching the dancers?", KeySceneId = "Ch2_ZafirRehearsal", Moon = "waning half",
                     MorningLines = "A week has passed. Zafir knows you have his knife, and he has told no one.",
-                    IntroGoal = "Nura is waiting for you in the Dancers' Quarters.",
+                    IntroGoal = "Nura is waiting for you in the Hall of Dancers.",
                     IntroSceneId = "Ch2_NuraDay",
                     IntroMoment = "Across the garden, guards gather at the Guard Post. Hide Zafir's knife before the afternoon bell.",
                     KeySceneGoal = "The court sleeps. Rehearse with Zafir in the practice room.",

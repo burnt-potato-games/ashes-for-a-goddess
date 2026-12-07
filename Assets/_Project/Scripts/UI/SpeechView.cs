@@ -22,6 +22,7 @@ namespace Ashes.UI
         private Canvas _canvas;
         private CanvasGroup _group;
         private TMP_Text _speaker;
+        private GameObject _plate;
         private TMP_Text _line;
         private Coroutine _running;
         private string _last = "";
@@ -86,7 +87,7 @@ namespace Ashes.UI
                 Current = _queue.Dequeue();
                 SpeechRules.Split(Current, out string speaker, out string words);
                 _speaker.text = speaker;
-                _speaker.gameObject.SetActive(speaker.Length > 0);
+                _plate.SetActive(speaker.Length > 0);
                 _line.text = words;
                 LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)_group.transform);
                 float seconds = SpeechRules.Seconds(words);
@@ -116,55 +117,63 @@ namespace Ashes.UI
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
 
-            // Merve 07.12: lower, smaller, on Tuana's notice plate (its soft shadow is part of the picture, so the text sits inside).
+            // Merve 07.12: the square frame of the conversation screen, not the announcements' plate; the name sits on its own small frame.
             var box = new GameObject("Box", typeof(RectTransform), typeof(Image), typeof(CanvasGroup), typeof(VerticalLayoutGroup));
             var rect = (RectTransform)box.transform;
             rect.SetParent(root.transform, false);
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
             rect.pivot = new Vector2(0.5f, 0f);
-            rect.anchoredPosition = new Vector2(0f, 60f);
-            rect.sizeDelta = new Vector2(720f, 218f);
-            var plate = box.GetComponent<Image>();
-            plate.raycastTarget = false;
+            rect.anchoredPosition = new Vector2(0f, 110f); // clear of the film bars
+            rect.sizeDelta = new Vector2(860f, 150f);
             view._group = box.GetComponent<CanvasGroup>();
             view._group.alpha = 0f;
             view._group.blocksRaycasts = false;
             var layout = box.GetComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(82, 82, 34, 58);
-            layout.spacing = 2f;
+            layout.padding = new RectOffset(56, 56, 34, 26);
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlHeight = layout.childControlWidth = true;
             layout.childForceExpandHeight = false;
 
-            view._speaker = Text(rect, "Speaker", ToastView.Instance.TagFont, 20f, new Color(0.79f, 0.64f, 0.36f)); // Old gold
-            Image kit = ToastView.Instance.Art("StNotice"), gold = ToastView.Instance.Art("CnRule");
-            if (kit != null)
-            {
-                plate.sprite = kit.sprite;
-                plate.material = kit.material;
-            }
-            else
-            {
-                plate.color = new Color(0.1f, 0.05f, 0.1f, 0.88f); // Night plum
-                Rule(rect, 1f);
-                Rule(rect, 0f);
-            }
-            if (gold != null)
-            {
-                var line = new GameObject("GoldRule", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
-                line.transform.SetParent(rect, false);
-                var image = line.GetComponent<Image>();
-                image.sprite = gold.sprite;
-                image.material = gold.material;
-                image.preserveAspect = true;
-                image.raycastTarget = false;
-                line.GetComponent<LayoutElement>().preferredHeight = 10f;
-            }
+            ConversationView talk = FindFirstObjectByType<ConversationView>(FindObjectsInactive.Include);
+            Image kit = talk != null ? talk.DialogueBox : null;
+            var plate = box.GetComponent<Image>();
+            Frame(plate, kit);
+            if (kit == null) { Rule(rect, 1f); Rule(rect, 0f); }
+
+            var name = new GameObject("NamePlate", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            name.GetComponent<LayoutElement>().ignoreLayout = true;
+            var nameRect = (RectTransform)name.transform;
+            nameRect.SetParent(rect, false);
+            nameRect.anchorMin = nameRect.anchorMax = new Vector2(0f, 1f);
+            nameRect.anchoredPosition = new Vector2(160f, 2f);
+            nameRect.sizeDelta = new Vector2(240f, 50f);
+            Frame(name.GetComponent<Image>(), kit);
+            view._plate = name;
+            view._speaker = Text(nameRect, "Speaker", ToastView.Instance.TagFont, 20f, new Color(0.79f, 0.64f, 0.36f)); // Old gold
+            RectTransform words = view._speaker.rectTransform;
+            words.anchorMin = Vector2.zero;
+            words.anchorMax = Vector2.one;
+            words.offsetMin = new Vector2(14f, 0f);
+            words.offsetMax = new Vector2(-14f, 0f);
+            view._speaker.enableAutoSizing = true;
+            view._speaker.fontSizeMin = 13f;
+            view._speaker.fontSizeMax = 20f;
             view._line = Text(rect, "Line", ToastView.Instance.LineFont, 27f, new Color(0.945f, 0.89f, 0.784f)); // Moon cream
             view._line.enableAutoSizing = true;
             view._line.fontSizeMin = 17f;
             view._line.fontSizeMax = 27f;
             return view;
+        }
+
+        private static void Frame(Image image, Image kit)
+        {
+            image.raycastTarget = false;
+            if (kit == null) { image.color = new Color(0.1f, 0.05f, 0.1f, 0.88f); return; } // Night plum
+            image.sprite = kit.sprite;
+            image.material = kit.material;
+            image.type = kit.type;
+            image.color = kit.color;
+            image.pixelsPerUnitMultiplier = kit.pixelsPerUnitMultiplier;
         }
 
         private static void Rule(RectTransform box, float y)

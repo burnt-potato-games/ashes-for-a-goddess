@@ -30,6 +30,7 @@ namespace Ashes.Gameplay
             public readonly List<LifeSpot> Spots = new List<LifeSpot>();
             public readonly List<Vector3> Visits = new List<Vector3>();
             public bool Walks, Moving, Away;
+            public int Stuck;
             public float HoldUntil, GreetAt;
             public Person Partner;
         }
@@ -67,9 +68,9 @@ namespace Ashes.Gameplay
                 yield return null;
             }
             CharacterActs.On(_sahra.gameObject);
-            // The steps up to the Dancers' Quarters are too steep for the NavMesh: a link joins the two floors.
-            var steps = new NavMeshLinkData { startPosition = new Vector3(26.2f, -59.9f, -388.8f), endPosition = new Vector3(26.2f, -55.9f, -394.6f), width = 1.2f, bidirectional = true, costModifier = -1f, agentTypeID = 0 };
-            NavMesh.AddLink(steps);
+            // A NavMesh baked before 07.12 stops at the steep steps to the Dancers' Quarters: a link joins the two floors.
+            if (!Reachable(Shared["Courtyard"], new Vector3(26.2f, -55.9f, -403f), 400f, out _))
+                NavMesh.AddLink(new NavMeshLinkData { startPosition = new Vector3(26.2f, -59.9f, -388.8f), endPosition = new Vector3(26.2f, -55.9f, -394.6f), width = 1.2f, bidirectional = true, costModifier = -1f, agentTypeID = 0 });
             yield return null;
             if (_people.Count == 0) Rebuild();
         }
@@ -104,10 +105,12 @@ namespace Ashes.Gameplay
             foreach (TalkableNPC npc in FindObjectsByType<TalkableNPC>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (npc.GetComponent<KingsServant>() != null) continue; // he shadows Sahra
+                bool visiting = chapter == 4 && npc.CharacterId == "Omar" && running && game.IntroPending; // at Sahra's door
+                if (phase == DayPhase.Day && !visiting && npc.gameObject.activeInHierarchy) Settle(npc.transform, LifeRules.HomeOf(npc.CharacterId, chapter));
                 Add(npc.transform, npc.CharacterId, npc, LifeRules.JobOf(npc.CharacterId), LifeRules.Walks(npc.CharacterId, chapter, phase));
             }
             foreach (GuardAI guard in FindObjectsByType<GuardAI>(FindObjectsSortMode.None))
-                if (guard.IsStationary) Add(guard.transform, "Guard", null, LifeRules.Job.Guard, false);
+                if (guard.IsStationary) { Straighten(guard); Add(guard.transform, "Guard", null, LifeRules.Job.Guard, false); }
             Servants(chapter);
             Outside(chapter, phase);
 
@@ -147,9 +150,8 @@ namespace Ashes.Gameplay
                 bool here = chapter != StealthRules.GhostChapter;
                 if (s.gameObject.activeSelf != here) s.gameObject.SetActive(here);
                 if (!here) continue;
-                Vector3 post = _servantPosts[(i + (chapter - 1) * 3) % _servantPosts.Count];
-                if (Vector3.Distance(s.position, post) > 12f && !NpcWalk.VisibleToPlayer(s.position, s) && !NpcWalk.VisibleToPlayer(post))
-                    s.position = NPCSpawnPoint.FloorBelow(post, s);
+                string[] rooms = LifeRules.RoomsFor("Servant", LifeRules.Job.Servant, chapter, i * 3);
+                if (!NpcWalk.VisibleToPlayer(s.position, s)) Settle(s, rooms[0], rooms[1], rooms[2]);
                 Add(s, "Servant", null, LifeRules.Job.Servant, true);
             }
         }
@@ -162,9 +164,21 @@ namespace Ashes.Gameplay
         {
             bool here = phase == DayPhase.Day && chapter != StealthRules.GhostChapter;
             if (here && _villagers.Count == 0) MakeVillagers();
+            GameManager game = GameManager.Instance;
+            // Chapter 1: three of them stand along the road from the carriage.
+            Vector3[] road = here && game != null && QuestRules.OnTheRoad(chapter, phase, game.HasFlag, game.IntroPending) ? Arrival.Road() : null;
             for (int i = 0; i < _villagers.Count; i++)
             {
                 GameObject v = _villagers[i];
+                if (road != null && i < Arrival.Talks.Length && Arrival.Spot(road, i, out Vector3 at, out Quaternion facing))
+                {
+                    int person = i;
+                    v.SetActive(true);
+                    v.transform.SetPositionAndRotation(NPCSpawnPoint.FloorBelow(at, v.transform), facing);
+                    _talks[i].Use = _ => { if (StoryQuests.Instance != null) StoryQuests.Instance.Chat(v.transform, Arrival.Talks[person], QuestRules.Way[person]); };
+                    Add(v.transform, "Villager", null, LifeRules.Job.Villager, false);
+                    continue;
+                }
                 Vector2 spot = VillagerTalk.Spots[(i + (chapter - 1) * 2) % VillagerTalk.Spots.Length];
                 NavMeshHit hit = default;
                 bool found = here && NavMesh.SamplePosition(new Vector3(spot.x, -65f, spot.y), out hit, 25f, NavMesh.AllAreas) && Vector2.Distance(new Vector2(hit.position.x, hit.position.z), spot) < 6f;
@@ -193,6 +207,59 @@ namespace Ashes.Gameplay
             }
         }
 
+        private static bool RoomAt(string room, out Vector3 at)
+        {
+            at = default;
+            if (string.IsNullOrEmpty(room)) return false;
+            if (Shared.TryGetValue(room, out at)) return true;
+            GameObject marker = GameObject.Find(room);
+            if (marker == null) return false;
+            at = NPCSpawnPoint.FloorBelow(marker.transform.position, null);
+            return true;
+        }
+
+        // Puts a person on open floor in the first of these rooms the rest of the palace can be walked to from (Merve 07.12: "some of them got stuck").
+        private void Settle(Transform t, params string[] rooms)
+        {
+            foreach (string room in rooms)
+                if (RoomAt(room, out Vector3 centre) && OpenFloor(centre, 4f, out Vector3 at))
+                {
+                    Teleport.To(t, NPCSpawnPoint.FloorBelow(at, t), Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+                    return;
+                }
+        }
+
+        // A place with a metre of free floor around it, joined to the courtyard, nobody on it.
+        private bool OpenFloor(Vector3 centre, float radius, out Vector3 at)
+        {
+            at = centre;
+            for (int i = 0; i < 24; i++)
+            {
+                Vector2 r = Random.insideUnitCircle * radius;
+                if (!NavMesh.SamplePosition(centre + new Vector3(r.x, 0f, r.y), out NavMeshHit hit, 1.2f, NavMesh.AllAreas)) continue;
+                if (NavMesh.FindClosestEdge(hit.position, out NavMeshHit edge, NavMesh.AllAreas) && edge.distance < (i < 16 ? 0.8f : 0.3f)) continue;
+                if (_sahra != null && Vector3.Distance(_sahra.position, hit.position) < 2f) continue;
+                bool taken = false;
+                foreach (Person o in _people) if (o.T != null && Vector3.Distance(o.T.position, hit.position) < 1.4f) taken = true;
+                if (taken || !Reachable(hit.position, Shared["Courtyard"], 400f, out _)) continue;
+                at = hit.position;
+                return true;
+            }
+            return false;
+        }
+
+        // A guard on post who floats or stands in a wall: onto the floor beside it.
+        private static void Straighten(GuardAI guard)
+        {
+            // Chapter 5's two extra guards stood on the furniture in Sahra's room: into the quarters' hall.
+            if (guard.name.Contains("Doubled_1")) guard.transform.position = new Vector3(24.6f, -55.9f, -403f);
+            else if (guard.name.Contains("Doubled_2")) guard.transform.position = new Vector3(28.6f, -55.9f, -403f);
+            Vector3 p = guard.transform.position;
+            if (!NavMesh.SamplePosition(p, out NavMeshHit hit, 4f, NavMesh.AllAreas)) return;
+            Vector3 floor = NPCSpawnPoint.FloorBelow(hit.position, guard.transform);
+            if (Vector3.Distance(floor, p) > 0.12f) guard.transform.position = floor;
+        }
+
         private void Places(Person p, int chapter)
         {
             if (_markers == null) _markers = FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name.StartsWith("Spot_")).ToArray();
@@ -205,13 +272,8 @@ namespace Ashes.Gameplay
             // Two rooms to visit this chapter: the next ones that can be walked to.
             foreach (string room in LifeRules.RoomsFor(p.Id, p.Job, chapter, _people.IndexOf(p)))
             {
-                if (!Shared.TryGetValue(room, out Vector3 at))
-                {
-                    GameObject marker = GameObject.Find(room);
-                    if (marker == null) continue;
-                    at = NPCSpawnPoint.FloorBelow(marker.transform.position, null);
-                }
-                if (Vector3.Distance(at, p.Home) > 8f && Reachable(p.Home, at, 130f, out Vector3 there)) p.Visits.Add(there);
+                if (!RoomAt(room, out Vector3 at)) continue;
+                if (Vector3.Distance(at, p.Home) > 8f && Reachable(p.Home, at, 220f, out Vector3 there)) p.Visits.Add(there);
                 if (p.Visits.Count == 2) break;
             }
         }
@@ -304,14 +366,27 @@ namespace Ashes.Gameplay
                 if (Taken(to, p)) yield break;
                 facing = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
             }
-            List<Vector3> path = Route(p.T.position, to, 160f, out to);
-            if (path == null) { p.Away = false; yield break; }
+            List<Vector3> path = Route(p.T.position, to, 240f, out to);
+            if (path == null)
+            {
+                // Nowhere to go, four times over: stuck. Back onto open floor while nobody looks.
+                p.Away = false;
+                if (++p.Stuck >= 4 && !NpcWalk.VisibleToPlayer(p.T.position, p.T) && OpenFloor(RoomAt(LifeRules.HomeOf(p.Id, GameManager.Instance.Flow.Chapter), out Vector3 room) ? room : Shared["Courtyard"], 4f, out Vector3 open)
+                    && !NpcWalk.VisibleToPlayer(open))
+                {
+                    p.T.position = NPCSpawnPoint.FloorBelow(open, p.T);
+                    p.Home = p.Seen = p.T.position;
+                    p.Stuck = 0;
+                }
+                yield break;
+            }
+            p.Stuck = 0;
 
             p.Moving = true;
             p.Acts.Stop();
             yield return new WaitForSeconds(0.2f);
             int corner = 1;
-            float end = Time.time + 180f, stuck = 0f;
+            float end = Time.time + 240f, stuck = 0f;
             while (p.T != null && corner < path.Count && Time.time < end)
             {
                 bool moved = (p.T.position - p.Seen).sqrMagnitude > 0.25f; // a story scene took over: leave it to them

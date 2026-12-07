@@ -15,6 +15,8 @@ namespace Ashes.Characters
         [Min(1f)] public float PhysicsDistance = 25f;
         [Tooltip("Characters cast a shadow only within this distance of the camera.")]
         [Min(1f)] public float ShadowDistance = 20f;
+        [Tooltip("Characters further away than this are not drawn at all.")]
+        [Min(10f)] public float DrawDistance = 45f;
         [Tooltip("Ambient characters who only stand (servants): no hair physics and no shadow at all.")]
         public bool StandingOnly;
 
@@ -22,6 +24,7 @@ namespace Ashes.Characters
         private Animator _animator;
         private Renderer[] _renderers;
         private float _next;
+        private bool _drawn = true;
 
         private void Start()
         {
@@ -39,11 +42,18 @@ namespace Ashes.Characters
             Camera cam = Camera.main;
             if (cam == null) return;
             float distance = Vector3.Distance(cam.transform.position, transform.position);
+            // Merve 07.12 "optimization feels so bad": each VRoid is a dozen draws; far ones are left out (with 5 m to spare, so they don't flicker).
+            bool draw = PerformanceRules.Near(distance, _drawn ? DrawDistance + 5f : DrawDistance);
+            if (draw != _drawn)
+            {
+                _drawn = draw;
+                foreach (Renderer r in _renderers) if (r != null) r.forceRenderingOff = !draw;
+            }
             bool seen = false;
             foreach (Renderer r in _renderers) if (r != null && r.isVisible) { seen = true; break; }
-            bool physics = !StandingOnly && seen && PerformanceRules.Near(distance, PhysicsDistance);
+            bool physics = !StandingOnly && seen && PerformanceRules.Near(distance, Mathf.Min(PhysicsDistance, 12f));
             if (_vrm != null && _vrm.enabled != physics) _vrm.enabled = physics;
-            ShadowCastingMode shadow = !StandingOnly && PerformanceRules.Near(distance, ShadowDistance) ? ShadowCastingMode.On : ShadowCastingMode.Off;
+            ShadowCastingMode shadow = !StandingOnly && PerformanceRules.Near(distance, Mathf.Min(ShadowDistance, 12f)) ? ShadowCastingMode.On : ShadowCastingMode.Off;
             foreach (Renderer r in _renderers) if (r != null && r.shadowCastingMode != shadow) r.shadowCastingMode = shadow;
         }
     }
