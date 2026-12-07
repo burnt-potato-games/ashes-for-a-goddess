@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace Ashes.UI
 {
     /// <summary>
-    /// One spoken line at a time, centred over the lower middle of the screen: the speaker's name in gold, the words in
+    /// One spoken line at a time, at the bottom middle of the screen: the speaker's name in gold, the words in
     /// cream. Built in code on the first line (no prefab, no scene object). Waits under conversations, full-screen
     /// moments and the pause menu.
     /// </summary>
@@ -116,29 +116,54 @@ namespace Ashes.UI
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
 
-            var box = new GameObject("Box", typeof(RectTransform), typeof(Image), typeof(CanvasGroup), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            // Merve 07.12: lower, smaller, on Tuana's notice plate (its soft shadow is part of the picture, so the text sits inside).
+            var box = new GameObject("Box", typeof(RectTransform), typeof(Image), typeof(CanvasGroup), typeof(VerticalLayoutGroup));
             var rect = (RectTransform)box.transform;
             rect.SetParent(root.transform, false);
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.34f);
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(940f, 120f);
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
+            rect.pivot = new Vector2(0.5f, 0f);
+            rect.anchoredPosition = new Vector2(0f, 60f);
+            rect.sizeDelta = new Vector2(720f, 218f);
             var plate = box.GetComponent<Image>();
-            plate.color = new Color(0.1f, 0.05f, 0.1f, 0.88f); // Night plum
             plate.raycastTarget = false;
             view._group = box.GetComponent<CanvasGroup>();
             view._group.alpha = 0f;
             view._group.blocksRaycasts = false;
             var layout = box.GetComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(48, 48, 22, 26);
-            layout.spacing = 6f;
+            layout.padding = new RectOffset(82, 82, 34, 58);
+            layout.spacing = 2f;
+            layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlHeight = layout.childControlWidth = true;
             layout.childForceExpandHeight = false;
-            box.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            Rule(rect, 1f);
-            Rule(rect, 0f);
-            view._speaker = Text(rect, "Speaker", ToastView.Instance.TagFont, 24f, new Color(0.79f, 0.64f, 0.36f)); // Old gold
-            view._line = Text(rect, "Line", ToastView.Instance.LineFont, 32f, new Color(0.945f, 0.89f, 0.784f)); // Moon cream
+            view._speaker = Text(rect, "Speaker", ToastView.Instance.TagFont, 20f, new Color(0.79f, 0.64f, 0.36f)); // Old gold
+            Image kit = ToastView.Instance.Art("StNotice"), gold = ToastView.Instance.Art("CnRule");
+            if (kit != null)
+            {
+                plate.sprite = kit.sprite;
+                plate.material = kit.material;
+            }
+            else
+            {
+                plate.color = new Color(0.1f, 0.05f, 0.1f, 0.88f); // Night plum
+                Rule(rect, 1f);
+                Rule(rect, 0f);
+            }
+            if (gold != null)
+            {
+                var line = new GameObject("GoldRule", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+                line.transform.SetParent(rect, false);
+                var image = line.GetComponent<Image>();
+                image.sprite = gold.sprite;
+                image.material = gold.material;
+                image.preserveAspect = true;
+                image.raycastTarget = false;
+                line.GetComponent<LayoutElement>().preferredHeight = 10f;
+            }
+            view._line = Text(rect, "Line", ToastView.Instance.LineFont, 27f, new Color(0.945f, 0.89f, 0.784f)); // Moon cream
+            view._line.enableAutoSizing = true;
+            view._line.fontSizeMin = 17f;
+            view._line.fontSizeMax = 27f;
             return view;
         }
 

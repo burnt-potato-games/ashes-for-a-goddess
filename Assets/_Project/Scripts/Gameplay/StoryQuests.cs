@@ -128,6 +128,7 @@ namespace Ashes.Gameplay
 
         private void Stop()
         {
+            StoryCinema.End();
             if (_step != null) { StopCoroutine(_step); if (_waiting && _sahra != null) _sahra.SetGameplayInputEnabled(true); }
             _step = null;
             _waiting = false;
@@ -175,6 +176,7 @@ namespace Ashes.Gameplay
         {
             foreach (string line in lines)
             {
+                StoryCinema.Line(line);
                 SpeechView.Say(line);
                 yield return new WaitForSeconds(SpeechRules.Seconds(line) + 0.4f);
             }
@@ -216,9 +218,32 @@ namespace Ashes.Gameplay
 
         private IEnumerator Talk(string[] lines, string flag, IEnumerator after)
         {
+            StoryCinema.Begin(_sahra, _zafir.transform);
             yield return Say(lines);
+            StoryCinema.End();
             Done(flag);
             if (after != null) yield return after;
+        }
+
+        /// <summary>A passer-by's few lines as a small scene; false while another scene runs.</summary>
+        public bool Chat(Transform who, string[] lines)
+        {
+            if (_step != null || _sahra == null || ConversationController.AnyOpen) return false;
+            Run(ChatStep(who, lines));
+            return true;
+        }
+
+        private IEnumerator ChatStep(Transform who, string[] lines)
+        {
+            NpcWalk.Face(who, _sahra.transform.position);
+            StoryCinema.Begin(_sahra, who);
+            CharacterActs acts = CharacterActs.On(who.gameObject);
+            foreach (string line in lines)
+            {
+                if (!line.StartsWith("Sahra:")) acts.Play(CharacterActs.TalkActs[UnityEngine.Random.Range(0, 3)], SpeechRules.Seconds(line));
+                yield return Say(line);
+            }
+            StoryCinema.End();
         }
 
         private IEnumerator GoToHisRoom()
@@ -240,7 +265,10 @@ namespace Ashes.Gameplay
 
         private IEnumerator Letters()
         {
+            TalkableNPC nura = FindObjectsByType<TalkableNPC>(FindObjectsSortMode.None).FirstOrDefault(n => n.CharacterId == "Nura");
+            if (nura != null) StoryCinema.Begin(_sahra, nura.transform);
             yield return Say(QuestRules.LettersTalk);
+            StoryCinema.End();
             ToastView.Show(_game.Flow.Info.Question, NoticeKind.Question);
             Done(QuestRules.HeardLetters);
         }
@@ -323,7 +351,9 @@ namespace Ashes.Gameplay
             _extras.Add(Lamp(at + Vector3.up * 2.5f, 9f, 4f));
             ToastView.Show("The curtain tears open. Guards drag Zafir out of the passage.");
             yield return Fade(0f, 0.6f);
+            if (_zafir != null) StoryCinema.Begin(_sahra, _zafir.transform);
             yield return Say(QuestRules.TrapTalk);
+            StoryCinema.End();
         }
 
         private void PlaceZafir(Vector3 at, Quaternion facing)

@@ -17,7 +17,7 @@ namespace Ashes.Core
         public static readonly (string Todo, string[] Clues)[] Checks =
         {
             ("the servants' passage (King's Chamber)", new[] { "ch6_passage_unlocked" }),
-            ("the City Gate (listen to the guards)", new[] { "ch6_guards_gate_carts" }),
+            ("the City Gate (hide by the palace entrance and listen to the guards)", new[] { "ch6_guards_gate_carts" }),
             ("tonight's guards (ask Nura)", new[] { "ch6_nura_guards_dismissed", "ch6_tariq_idris_called" }),
         };
 

@@ -202,6 +202,10 @@ namespace Ashes.Gameplay
         private void BuildUi(int chapter)
         {
             _view = null;
+            // Merve 07.12: the Chapter 6 stage has no screen set; it borrows the Celestial one from another stage.
+            if (_screenPrefab == null)
+                foreach (DanceMinigame other in FindObjectsByType<DanceMinigame>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    if (other._screenPrefab != null) { _screenPrefab = other._screenPrefab; break; }
             if (_screenPrefab != null)
             {
                 // Celestial (Phase 15 step 8): the UI_Dance prefab draws the board; the timing stays here.

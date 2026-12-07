@@ -1,0 +1,421 @@
+// AI-assisted: Claude Code, 07.12.2026, the palace is alive (Merve 07.12: "all npc's to move in map, behavior states, not stay in one place"): every character has a state (stand, stroll, visit, chat, greet), walks between places that change each chapter and plays acts that fit the job. Reviewed by: pending.
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Ashes.Core;
+using Ashes.Level;
+using Ashes.Player;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace Ashes.Gameplay
+{
+    /// <summary>
+    /// Added in code by DayNightManager. Places come from marker objects "Spot_Nura_Sit_1" or "Spot_Nura_Talk_1_Ch5"
+    /// (who, what, number, chapter; see LifeRules); without markers a character strolls around where the chapter put
+    /// them and visits one of the palace's shared places.
+    /// </summary>
+    public class PalaceLife : MonoBehaviour
+    {
+        private sealed class Person
+        {
+            public Transform T;
+            public string Id;
+            public LifeRules.Job Job;
+            public TalkableNPC Npc;
+            public CharacterActs Acts;
+            public Animator Animator;
+            public Vector3 Home, Seen;
+            public Quaternion HomeRotation;
+            public readonly List<LifeSpot> Spots = new List<LifeSpot>();
+            public readonly List<Vector3> Visits = new List<Vector3>();
+            public bool Walks, Moving, Away;
+            public float HoldUntil, GreetAt;
+            public Person Partner;
+        }
+
+        private sealed class LifeSpot
+        {
+            public Vector3 At;
+            public Quaternion Facing;
+            public LifeRules.Spot Info;
+        }
+
+        // The palace's shared places; Merve's "Room_..." objects join them.
+        private static readonly Dictionary<string, Vector3> Shared = new Dictionary<string, Vector3>
+        {
+            { "Fountain", new Vector3(-1.7f, -62.8f, -322f) }, { "Courtyard", new Vector3(2f, -62.9f, -313f) }, { "Garden", new Vector3(25f, -60f, -293f) },
+            { "Throne", new Vector3(4f, -57.9f, -345f) }, { "Entrance", new Vector3(0f, -58.9f, -280f) },
+        };
+
+        private static readonly string[] ChatActs = { "Explain1", "TalkCalm", "TalkLively", "Laugh1", "Explain2", "Agree" };
+
+        private readonly List<Person> _people = new List<Person>();
+        private readonly List<Vector3> _servantPosts = new List<Vector3>();
+        private Transform _sahra;
+        private Transform[] _markers;
+        private float _freezeUntil;
+
+        private IEnumerator Start()
+        {
+            DayNightManager day = GetComponent<DayNightManager>();
+            if (day != null) day.PhaseShown += OnPhaseShown;
+            while (_sahra == null)
+            {
+                PlayerMovement player = FindFirstObjectByType<PlayerMovement>();
+                if (player != null) _sahra = player.transform;
+                yield return null;
+            }
+            CharacterActs.On(_sahra.gameObject);
+            // The steps up to the Dancers' Quarters are too steep for the NavMesh: a link joins the two floors.
+            var steps = new NavMeshLinkData { startPosition = new Vector3(26.2f, -59.9f, -388.8f), endPosition = new Vector3(26.2f, -55.9f, -394.6f), width = 1.2f, bidirectional = true, costModifier = -1f, agentTypeID = 0 };
+            NavMesh.AddLink(steps);
+            yield return null;
+            if (_people.Count == 0) Rebuild();
+        }
+
+        private void OnDestroy()
+        {
+            DayNightManager day = GetComponent<DayNightManager>();
+            if (day != null) day.PhaseShown -= OnPhaseShown;
+        }
+
+        private void OnPhaseShown(DayPhase phase)
+        {
+            if (isActiveAndEnabled && _sahra != null) Rebuild();
+        }
+
+        /// <summary>Everyone starts the chapter or phase from where they were put.</summary>
+        private void Rebuild()
+        {
+            StopAllCoroutines();
+            foreach (Person p in _people)
+            {
+                if (p.T == null || !p.Moving) continue;
+                NpcWalk.SetSpeed(p.Animator, 0f);
+            }
+            _people.Clear();
+            _freezeUntil = Time.time + 2f;
+            GameManager game = GameManager.Instance;
+            bool running = game != null && game.Flow.IsRunning;
+            int chapter = running ? game.Flow.Chapter : 1;
+            DayPhase phase = running ? game.Flow.Phase : DayPhase.Day;
+
+            foreach (TalkableNPC npc in FindObjectsByType<TalkableNPC>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (npc.GetComponent<KingsServant>() != null) continue; // he shadows Sahra
+                Add(npc.transform, npc.CharacterId, npc, LifeRules.JobOf(npc.CharacterId), LifeRules.Walks(npc.CharacterId, chapter, phase));
+            }
+            foreach (GuardAI guard in FindObjectsByType<GuardAI>(FindObjectsSortMode.None))
+                if (guard.IsStationary) Add(guard.transform, "Guard", null, LifeRules.Job.Guard, false);
+            Servants(chapter);
+            Outside(chapter, phase);
+
+            foreach (Person p in _people)
+            {
+                Places(p, chapter);
+                StartCoroutine(Live(p));
+            }
+            StartCoroutine(Greetings());
+        }
+
+        private void Add(Transform t, string id, TalkableNPC npc, LifeRules.Job job, bool walks)
+        {
+            _people.Add(new Person
+            {
+                T = t, Id = id, Npc = npc, Job = job, Walks = walks, Acts = CharacterActs.On(t.gameObject), Animator = t.GetComponentInChildren<Animator>(true),
+                Home = t.position, Seen = t.position, HomeRotation = t.rotation,
+            });
+        }
+
+        private Transform _servants;
+
+        // The servants' posts change hands every chapter; the ghost palace has none.
+        private void Servants(int chapter)
+        {
+            if (_servants == null)
+            {
+                GameObject group = GameObject.Find("Ambient_Servants");
+                if (group == null) return;
+                _servants = group.transform;
+                _servantPosts.Clear();
+                foreach (Transform s in _servants) _servantPosts.Add(s.position);
+            }
+            for (int i = 0; i < _servants.childCount && i < _servantPosts.Count; i++)
+            {
+                Transform s = _servants.GetChild(i);
+                bool here = chapter != StealthRules.GhostChapter;
+                if (s.gameObject.activeSelf != here) s.gameObject.SetActive(here);
+                if (!here) continue;
+                Vector3 post = _servantPosts[(i + (chapter - 1) * 3) % _servantPosts.Count];
+                if (Vector3.Distance(s.position, post) > 12f && !NpcWalk.VisibleToPlayer(s.position, s) && !NpcWalk.VisibleToPlayer(post))
+                    s.position = NPCSpawnPoint.FloorBelow(post, s);
+                Add(s, "Servant", null, LifeRules.Job.Servant, true);
+            }
+        }
+
+        // ------------------------------------------------------------------ people outside (Merve 07.12: "I don't want the player to be stuck in the palace")
+        private readonly List<GameObject> _villagers = new List<GameObject>();
+        private readonly List<StoryPoint> _talks = new List<StoryPoint>();
+
+        private void Outside(int chapter, DayPhase phase)
+        {
+            bool here = phase == DayPhase.Day && chapter != StealthRules.GhostChapter;
+            if (here && _villagers.Count == 0) MakeVillagers();
+            for (int i = 0; i < _villagers.Count; i++)
+            {
+                GameObject v = _villagers[i];
+                Vector2 spot = VillagerTalk.Spots[(i + (chapter - 1) * 2) % VillagerTalk.Spots.Length];
+                NavMeshHit hit = default;
+                bool found = here && NavMesh.SamplePosition(new Vector3(spot.x, -65f, spot.y), out hit, 25f, NavMesh.AllAreas) && Vector2.Distance(new Vector2(hit.position.x, hit.position.z), spot) < 6f;
+                v.SetActive(found);
+                if (!found) continue;
+                v.transform.SetPositionAndRotation(NPCSpawnPoint.FloorBelow(hit.position, v.transform), Quaternion.Euler(0f, i * 73f, 0f));
+                string[] lines = VillagerTalk.For(chapter, i);
+                _talks[i].Use = _ => { if (StoryQuests.Instance != null) StoryQuests.Instance.Chat(v.transform, lines); };
+                Add(v.transform, "Villager", null, LifeRules.Job.Villager, true);
+            }
+        }
+
+        // Copies of the servants' models in other places.
+        private void MakeVillagers()
+        {
+            if (_servants == null) return;
+            foreach (Transform model in _servants)
+            {
+                GameObject v = Instantiate(model.gameObject);
+                v.name = "P_Villager_" + _villagers.Count;
+                CharacterActs copied = v.GetComponent<CharacterActs>();
+                if (copied != null) DestroyImmediate(copied); // the copy gets its own
+                v.transform.localScale = model.lossyScale;
+                _villagers.Add(v);
+                _talks.Add(StoryPoint.Make("Talk", v.transform.position, v.transform, null));
+            }
+        }
+
+        private void Places(Person p, int chapter)
+        {
+            if (_markers == null) _markers = FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name.StartsWith("Spot_")).ToArray();
+            foreach (Transform marker in _markers)
+            {
+                if (marker == null || !LifeRules.TryParse(marker.name, out LifeRules.Spot spot) || !spot.For(p.Id, chapter)) continue;
+                p.Spots.Add(new LifeSpot { At = NPCSpawnPoint.FloorBelow(marker.position, null), Facing = marker.rotation, Info = spot });
+            }
+            if (!p.Walks) return;
+            // Two rooms to visit this chapter: the next ones that can be walked to.
+            foreach (string room in LifeRules.RoomsFor(p.Id, p.Job, chapter, _people.IndexOf(p)))
+            {
+                if (!Shared.TryGetValue(room, out Vector3 at))
+                {
+                    GameObject marker = GameObject.Find(room);
+                    if (marker == null) continue;
+                    at = NPCSpawnPoint.FloorBelow(marker.transform.position, null);
+                }
+                if (Vector3.Distance(at, p.Home) > 8f && Reachable(p.Home, at, 130f, out Vector3 there)) p.Visits.Add(there);
+                if (p.Visits.Count == 2) break;
+            }
+        }
+
+        private static bool Reachable(Vector3 from, Vector3 to, float longest, out Vector3 there) => Route(from, to, longest, out there) != null;
+
+        // The way there; a step off a dais first when the dais is not joined to the rest of the floor. Null = no way.
+        private static List<Vector3> Route(Vector3 from, Vector3 to, float longest, out Vector3 there)
+        {
+            there = to;
+            if (!NavMesh.SamplePosition(to, out NavMeshHit b, 3f, NavMesh.AllAreas)) return null;
+            there = b.position;
+            var path = new NavMeshPath();
+            for (int i = 0; i < 9; i++)
+            {
+                Vector3 start = i == 0 ? from : from + Quaternion.Euler(0f, 45f * i, 0f) * Vector3.forward * 3f;
+                if (!NavMesh.SamplePosition(start, out NavMeshHit a, i == 0 ? 2f : 1.5f, NavMesh.AllAreas)) continue;
+                if (!NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
+                if (i > 0 && Physics.Linecast(from + Vector3.up * 0.9f, a.position + Vector3.up * 0.9f, out RaycastHit wall, ~0, QueryTriggerInteraction.Ignore) && wall.collider.GetComponentInParent<Animator>() == null
+                    && wall.collider.GetComponentInParent<TalkableNPC>() == null) continue;
+                var route = new List<Vector3> { from };
+                route.AddRange(path.corners);
+                float length = 0f;
+                for (int c = 1; c < route.Count; c++) length += Vector3.Distance(route[c - 1], route[c]);
+                return length <= longest ? route : null;
+            }
+            return null;
+        }
+
+        // ------------------------------------------------------------------ one life
+        private IEnumerator Live(Person p)
+        {
+            yield return new WaitForSeconds(Random.Range(0.5f, 6f));
+            while (p.T != null)
+            {
+                if (!p.T.gameObject.activeInHierarchy) { yield return new WaitForSeconds(1f); continue; }
+                // Somebody else (a story scene) moved this character: that is the new post.
+                if ((p.T.position - p.Seen).sqrMagnitude > 0.04f)
+                {
+                    p.Seen = p.Home = p.T.position;
+                    p.HomeRotation = p.T.rotation;
+                    p.Away = false;
+                    p.HoldUntil = Time.time + 6f;
+                }
+                if (Busy(p)) { yield return new WaitForSeconds(0.5f); continue; }
+                if (p.Partner != null) { yield return null; continue; }
+
+                if (Free(p) && Random.value < (p.Away ? 0.9f : 0.5f)) yield return Go(p);
+                else if (Random.value < 0.75f && p.Acts.Play(LifeRules.ActFor(p.Job, Random.Range(0, 1000)))) yield return new WaitForSeconds(6f);
+                yield return new WaitForSeconds(Random.Range(3f, 8f));
+            }
+        }
+
+        /// <summary>Talking, in a scene, or somebody else's turn to move them.</summary>
+        private bool Busy(Person p)
+        {
+            DayNightManager day = DayNightManager.Instance;
+            return Time.time < _freezeUntil || Time.time < p.HoldUntil || (p.Npc != null && p.Npc.InConversation) || NpcWalk.Walking.Contains(p.T.gameObject)
+                   || (day != null && day.IsBusy) || StoryCinema.Playing || DanceMinigame.Dancing || ConversationController.AnyOpen;
+        }
+
+        // Story people keep to their place until the chapter has been opened with its first talk.
+        private static bool Free(Person p)
+        {
+            GameManager game = GameManager.Instance;
+            if (!p.Walks || game == null) return false;
+            if (p.Job == LifeRules.Job.Servant) return true;
+            if (game.IntroPending) return false;
+            return !(p.Id == "Nura" && game.Flow.Chapter == 4 && !game.HasFlag(QuestRules.HeardLetters));
+        }
+
+        private IEnumerator Go(Person p)
+        {
+            LifeSpot spot = null;
+            Vector3 to = p.Home;
+            Quaternion facing = p.HomeRotation;
+            bool away = false;
+            if (p.Spots.Count > 0)
+            {
+                List<LifeSpot> open = p.Spots.Where(s => Vector3.Distance(s.At, p.T.position) > 1f && !Taken(s.At, p)).ToList();
+                if (open.Count == 0) yield break;
+                spot = open[Random.Range(0, open.Count)];
+                to = spot.At;
+                facing = spot.Facing;
+            }
+            else if (!p.Away)
+            {
+                away = true;
+                to = p.Visits.Count > 0 && Random.value < 0.4f ? Near(p.Visits[Random.Range(0, p.Visits.Count)], 2.5f) : Near(p.Home, 7f);
+                if (Taken(to, p)) yield break;
+                facing = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+            }
+            List<Vector3> path = Route(p.T.position, to, 160f, out to);
+            if (path == null) { p.Away = false; yield break; }
+
+            p.Moving = true;
+            p.Acts.Stop();
+            yield return new WaitForSeconds(0.2f);
+            int corner = 1;
+            float end = Time.time + 180f, stuck = 0f;
+            while (p.T != null && corner < path.Count && Time.time < end)
+            {
+                bool moved = (p.T.position - p.Seen).sqrMagnitude > 0.25f; // a story scene took over: leave it to them
+                if (moved || !p.T.gameObject.activeInHierarchy) break;
+                if (Busy(p) || InTheWay(p))
+                {
+                    NpcWalk.SetSpeed(p.Animator, 0f);
+                    stuck += Time.deltaTime;
+                    if (stuck > 25f) break;
+                }
+                else
+                {
+                    if (NpcWalk.Step(p.T, path[corner], 1.25f)) corner++;
+                    NpcWalk.SetSpeed(p.Animator, 1.1f);
+                    p.Seen = p.T.position;
+                }
+                yield return null;
+            }
+            p.Moving = false;
+            if (p.T == null) yield break;
+            NpcWalk.SetSpeed(p.Animator, 0f);
+            if (corner < path.Count) yield break;
+            p.Away = away;
+            for (float t = 0f; t < 0.6f && !Busy(p); t += Time.deltaTime)
+            {
+                p.T.rotation = Quaternion.Slerp(p.T.rotation, facing, 8f * Time.deltaTime);
+                yield return null;
+            }
+            yield return Chat(p);
+            string act = spot != null ? LifeRules.ActAt(spot.Info.What) : null;
+            float stay = Random.Range(14f, 30f);
+            if (act != null && !Busy(p) && p.Acts.Play(act, stay)) yield return new WaitForSeconds(stay);
+        }
+
+        // Two people next to each other talk for a while.
+        private IEnumerator Chat(Person p)
+        {
+            Person other = _people.FirstOrDefault(o => o != p && o.T != null && o.Partner == null && !o.Moving && o.Job != LifeRules.Job.King && o.T.gameObject.activeInHierarchy
+                                                       && Vector3.Distance(o.T.position, p.T.position) < 3.5f && !Busy(o));
+            if (other == null) yield break;
+            p.Partner = other;
+            other.Partner = p;
+            for (int i = 0; i < 5 && !Busy(p) && !Busy(other); i++)
+            {
+                for (float t = 0f; t < 0.4f; t += Time.deltaTime)
+                {
+                    Turn(p.T, other.T.position);
+                    Turn(other.T, p.T.position);
+                    yield return null;
+                }
+                (i % 2 == 0 ? p : other).Acts.Play(ChatActs[Random.Range(0, ChatActs.Length)], 4f);
+                (i % 2 == 0 ? other : p).Acts.Play(Random.value < 0.5f ? "TalkListen" : "Agree", 4f);
+                for (float t = 0f; t < 4f && !Busy(p) && !Busy(other); t += Time.deltaTime) yield return null;
+            }
+            p.Partner = other.Partner = null;
+        }
+
+        private static void Turn(Transform t, Vector3 at)
+        {
+            Vector3 look = at - t.position;
+            look.y = 0f;
+            if (look.sqrMagnitude > 0.01f) t.rotation = Quaternion.Slerp(t.rotation, Quaternion.LookRotation(look), 8f * Time.deltaTime);
+        }
+
+        // ------------------------------------------------------------------ Sahra walks past
+        private IEnumerator Greetings()
+        {
+            var poll = new WaitForSeconds(0.3f);
+            while (true)
+            {
+                yield return poll;
+                if (_sahra == null || HidingSpot.SahraHidden) continue;
+                foreach (Person p in _people)
+                {
+                    if (p.T == null || p.Moving || p.Partner != null || p.Job == LifeRules.Job.Guard || p.Job == LifeRules.Job.King || Time.time < p.GreetAt) continue;
+                    if (!p.T.gameObject.activeInHierarchy || Vector3.Distance(p.T.position, _sahra.position) > 2.6f || p.Acts.Current.Length > 0 || Busy(p)) continue;
+                    p.GreetAt = Time.time + 60f;
+                    StartCoroutine(Greet(p));
+                }
+            }
+        }
+
+        private IEnumerator Greet(Person p)
+        {
+            for (float t = 0f; t < 0.5f && !Busy(p); t += Time.deltaTime) { Turn(p.T, _sahra.position); yield return null; }
+            if (!Busy(p)) p.Acts.Play(Random.value < 0.6f ? "Greet" : "Agree");
+        }
+
+        // Close by, Sahra can talk to them; in front of them they don't walk into her.
+        private bool InTheWay(Person p)
+        {
+            if (_sahra == null) return false;
+            Vector3 d = _sahra.position - p.T.position;
+            if (Mathf.Abs(d.y) > 1.5f) return false;
+            d.y = 0f;
+            return d.magnitude < (p.Npc != null || p.Job == LifeRules.Job.Villager ? 2f : 1.1f);
+        }
+
+        private bool Taken(Vector3 at, Person me) => _people.Any(o => o != me && o.T != null && Vector3.Distance(o.T.position, at) < 0.9f);
+
+        private static Vector3 Near(Vector3 at, float radius)
+        {
+            Vector2 r = Random.insideUnitCircle.normalized * Random.Range(radius * 0.4f, radius);
+            return NavMesh.SamplePosition(at + new Vector3(r.x, 0f, r.y), out NavMeshHit hit, 2f, NavMesh.AllAreas) ? hit.position : at;
+        }
+    }
+}
