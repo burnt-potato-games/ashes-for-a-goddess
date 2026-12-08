@@ -612,18 +612,6 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: -0.040174685
       objectReference: {fileID: 0}
-    - target: {fileID: -5694092435888646316, guid: 0ddac948da82d494b8ef8bebacff0a33, type: 3}
-      propertyPath: 'm_Materials.Array.data[1]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 650f686ed4f701e4598661d142588bac, type: 2}
-    - target: {fileID: -5694092435888646316, guid: 0ddac948da82d494b8ef8bebacff0a33, type: 3}
-      propertyPath: 'm_Materials.Array.data[2]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 57718729cea2e1043ac904fade1477b4, type: 2}
-    - target: {fileID: -5694092435888646316, guid: 0ddac948da82d494b8ef8bebacff0a33, type: 3}
-      propertyPath: 'm_Materials.Array.data[3]'
-      value: 
-      objectReference: {fileID: 2100000, guid: c5b427023f2487f4aa66f044e367dfa1, type: 2}
     - target: {fileID: -5397367654958053861, guid: 0ddac948da82d494b8ef8bebacff0a33, type: 3}
       propertyPath: m_dragForce
       value: 0.6
