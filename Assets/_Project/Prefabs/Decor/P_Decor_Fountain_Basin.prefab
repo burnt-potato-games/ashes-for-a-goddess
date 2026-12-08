@@ -123,6 +123,9 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2273325696395937545}
+  - {fileID: 7552571887335009097}
+  - {fileID: 7349230528946946466}
+  - {fileID: 6828863520288118625}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5332764844287092334
@@ -204,3 +207,225 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -5770434759630671908, guid: 100c6790a50c45d45b468ee58ed503e6, type: 3}
+--- !u!1001 &2625655631811136880
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2206727879228834549}
+    m_Modifications:
+    - target: {fileID: 4723578749873654994, guid: 57809df37cc36194a934cd7e6f125f18, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4723578749873654994, guid: 57809df37cc36194a934cd7e6f125f18, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4723578749873654994, guid: 57809df37cc36194a934cd7e6f125f18, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4723578749873654994, guid: 57809df37cc36194a934cd7e6f125f18, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.28246635
+      objectReference: {fileID: 0}
+    - target: {fileID: 4723578749873654994, guid: 57809df37cc36194a934cd7e6f125f18, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.36
+      objectReference: {fileID: 0}
+    - target: {fileID: 4723578749873654994, guid: 57809df37cc36194a934cd7e6f125f18, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.3098903
+      objectReference: {fileID: 0}
+    - target: {fileID: 4723578749873654994, guid: 57809df37cc36194a934cd7e6f125f18, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.17364824
+      objectReference: {fileID: 0}
+    - target: {fileID: 4723578749873654994, guid: 57809df37cc36194a934cd7e6f125f18, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4723578749873654994, guid: 57809df37cc36194a934cd7e6f125f18, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.9848078
+      objectReference: {fileID: 0}
+    - target: {fileID: 4723578749873654994, guid: 57809df37cc36194a934cd7e6f125f18, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4723578749873654994, guid: 57809df37cc36194a934cd7e6f125f18, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4723578749873654994, guid: 57809df37cc36194a934cd7e6f125f18, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4723578749873654994, guid: 57809df37cc36194a934cd7e6f125f18, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5388087961780606568, guid: 57809df37cc36194a934cd7e6f125f18, type: 3}
+      propertyPath: m_Name
+      value: TFD_Water_Lily_Flower_02B
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 57809df37cc36194a934cd7e6f125f18, type: 3}
+--- !u!4 &7349230528946946466 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4723578749873654994, guid: 57809df37cc36194a934cd7e6f125f18, type: 3}
+  m_PrefabInstance: {fileID: 2625655631811136880}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &5742180765685193358
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2206727879228834549}
+    m_Modifications:
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.7678511
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.36
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1.6058656
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.9396926
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.3420202
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1891368253719762773, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_Name
+      value: TFD_Water_Lily_Flower_01A
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+--- !u!4 &6828863520288118625 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+  m_PrefabInstance: {fileID: 5742180765685193358}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &8765286728151787174
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2206727879228834549}
+    m_Modifications:
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.68835795
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.36
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.5797959
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1891368253719762773, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+      propertyPath: m_Name
+      value: TFD_Water_Lily_Flower_01A
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+--- !u!4 &7552571887335009097 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1257821285427875311, guid: f9c1662b2cc9a524094358aa6013c9e6, type: 3}
+  m_PrefabInstance: {fileID: 8765286728151787174}
+  m_PrefabAsset: {fileID: 0}
