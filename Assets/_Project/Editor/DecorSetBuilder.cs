@@ -95,7 +95,7 @@ namespace Ashes.EditorTools
 
         private static Bounds Bounds(GameObject go)
         {
-            var rs = go.GetComponentsInChildren<Renderer>();
+            var rs = go.GetComponentsInChildren<Renderer>().Where(r => !(r is ParticleSystemRenderer)).ToArray();
             if (rs.Length == 0) return new Bounds(go.transform.position, Vector3.zero);
             Bounds b = rs[0].bounds;
             foreach (var r in rs) b.Encapsulate(r.bounds);
@@ -340,6 +340,9 @@ namespace Ashes.EditorTools
             camGo.transform.position = look + new Vector3(0f, dist * (tight ? 0.75f : 0.55f), -dist);
             camGo.transform.LookAt(look);
 
+            // Fountain splashes: run them a little so the drops show in the still picture.
+            foreach (var ps in placed.SelectMany(g => g.GetComponentsInChildren<ParticleSystem>())) ps.Simulate(2f, true, true);
+
             var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             cam.targetTexture = rt;
             cam.Render();
@@ -357,7 +360,7 @@ namespace Ashes.EditorTools
         [MenuItem("Ashes/Decor/Render All Decor (contact sheet)")]
         public static void RenderAll()
         {
-            var names = Directory.GetFiles(PrefabFolder, "PF_*.prefab").Select(Path.GetFileNameWithoutExtension).OrderBy(n => n).ToList();
+            var names = Directory.GetFiles(PrefabFolder, "P*_*.prefab").Select(Path.GetFileNameWithoutExtension).OrderBy(n => n).ToList();
             foreach (string dressed in names.Where(n => n.EndsWith("_Dressed")).ToList())
                 names.Remove(dressed.Substring(0, dressed.Length - "_Dressed".Length));
             // Single gate leaves and the bare interior door are shown by the hinged door prefabs.
