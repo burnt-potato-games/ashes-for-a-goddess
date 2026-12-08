@@ -146,6 +146,7 @@ namespace Ashes.Gameplay
             });
         }
 
+        private static readonly bool NewInside = false; // Merve 08.12: the new looks inside the palace come later
         private Transform _servants;
 
         // The servants' posts change hands every chapter; the ghost palace has none.
@@ -156,7 +157,7 @@ namespace Ashes.Gameplay
                 GameObject group = GameObject.Find("Ambient_Servants");
                 if (group == null) return;
                 _servants = group.transform;
-                NewLooks();
+                if (NewInside) NewLooks();
                 _servantPosts.Clear();
                 foreach (Transform s in _servants) _servantPosts.Add(s.position);
             }
