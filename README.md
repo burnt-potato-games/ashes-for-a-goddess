@@ -25,8 +25,8 @@ An assassin disguised as a dancer sneaks into Sama'zar, the palace of a king who
 
 | Full Name | Student Number | GitHub Username | Role |
 | :--- | :--- | :--- | :--- |
-| **Merve Özal** | `[240404057]` | `@[mrvozal9]` | Team Lead, Level Designer, Narrative Lead, Lead Programmer, Audio Implementation (level, story & data, gameplay code, audio integration, packaging) |
-| **Tuana Tuna** | `[230404043]` | `@[tuanatuna]` | Lead Artist, UI Artist, VFX Artist, Narrative Designer, Sound Designer (art, UI, VFX, music & SFX generation, characters, cutscenes, credits) |
+| **Merve Özal** | `[240404057]` | `@[mrvozal9]` | Level Designer, Narrative Lead, Programmer, Animation Implementation, Sound Designer, Audio Implementation (level, story & data, gameplay code,ambiance music, audio integration, packaging) |
+| **Tuana Tuna** | `[230404043]` | `@[tuanatuna]` | Lead Artist, Character Designer, UI Artist, VFX Artist, Narrative Designer, Sound Designer, Sound Implementation, (art, UI, VFX, background music & SFX music, audio integration, Characters, 2D Animated Cutscenes) |
 
 ---
 
