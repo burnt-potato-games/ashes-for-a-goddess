@@ -52,6 +52,7 @@ namespace Ashes.UI
         /// <summary>Shows the board for this night of the Long Count: it rises in, the lanes draw down, the targets pop.</summary>
         public void Open(int night)
         {
+            if (_board != null) ((RectTransform)_board.transform).anchoredPosition += new Vector2(520f, 0f); // beside the dancer, not over her (Merve 08.12)
             if (_nightText != null) _nightText.text = "NIGHT " + CrescentLayout.Roman(night);
             if (_scoreText != null) _scoreText.text = "";
             StartCoroutine(Entrance());

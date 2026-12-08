@@ -17,16 +17,31 @@ namespace Ashes.Gameplay
         private RectTransform _top, _bottom;
         private Vector3 _from, _look;
         private float _shotAt, _bars;
-        private bool _on;
+        private bool _on, _screen;
+        private float _wideUntil, _backAt;
+        private int _cuts;
+        private Transform _next;
 
         public static bool Playing => _instance != null && _instance._on;
 
+        /// <summary>This one is in the film now.</summary>
+        public static bool With(Transform person) => Playing && (_instance._other == person || (_instance._sahra != null && _instance._sahra.transform == person));
+
         /// <summary>Sahra stands still and the film starts; "other" is who she talks to.</summary>
-        public static void Begin(PlayerMovement sahra, Transform other)
+        public static void Begin(PlayerMovement sahra, Transform other, bool talkScreen = false)
         {
             if (sahra == null || other == null) return;
             if (_instance == null) _instance = new GameObject("StoryCinema").AddComponent<StoryCinema>();
+            _instance._screen = talkScreen;
             _instance.Open(sahra, other);
+        }
+
+        /// <summary>The conversation screen: Sahra speaks (a look at her, then back) or the other one does.</summary>
+        public static void Speaks(bool sahra)
+        {
+            if (!Playing) return;
+            _instance.Next(sahra ? _instance._sahra.transform : _instance._other);
+            _instance._backAt = sahra ? Time.time + 2f : 0f;
         }
 
         public static void End()
@@ -42,7 +57,7 @@ namespace Ashes.Gameplay
             Transform speaker = who == "Sahra" ? _instance._sahra.transform
                 : FindObjectsByType<TalkableNPC>(FindObjectsSortMode.None).Where(n => n.DisplayName == who || n.CharacterId == who).Select(n => n.transform).FirstOrDefault();
             if (speaker == null && who.Length > 0) speaker = _instance._other; // a passer-by without a name of their own
-            if (speaker != null && Vector3.Distance(speaker.position, _instance._sahra.transform.position) < 15f) _instance.Cut(speaker);
+            if (speaker != null && Vector3.Distance(speaker.position, _instance._sahra.transform.position) < 15f) _instance.Next(speaker);
         }
 
         private void Open(PlayerMovement sahra, Transform other)
@@ -54,7 +69,12 @@ namespace Ashes.Gameplay
             _on = true;
             sahra.SetGameplayInputEnabled(false);
             NpcWalk.Face(sahra.transform, other.position);
-            Cut(other);
+            CharacterActs acts = other.GetComponent<CharacterActs>();
+            if (acts != null && acts.Current.StartsWith("Dance")) acts.Stop(); // nobody dances while they talk
+            _cuts = 0;
+            _backAt = 0f;
+            _next = other;
+            Wide();
             _camera.gameObject.SetActive(true);
         }
 
@@ -65,10 +85,35 @@ namespace Ashes.Gameplay
             if (_sahra != null) _sahra.SetGameplayInputEnabled(true);
         }
 
+        // Every talk opens with both of them in the picture.
+        private void Wide()
+        {
+            _wideUntil = Time.time + 1.7f;
+            Vector3 a = _sahra.transform.position, b = _other.position;
+            Vector3 toward = b - a;
+            toward.y = 0f;
+            toward = toward.sqrMagnitude > 0.01f ? toward.normalized : _sahra.transform.forward;
+            _look = (a + b) * 0.5f + Vector3.up * 1.15f;
+            Vector3 side = Vector3.Cross(Vector3.up, toward);
+            float far = Mathf.Clamp(Vector3.Distance(a, b) * 0.9f + 2.2f, 3.2f, 6f);
+            Vector3 one = Clear(_look, side * far + Vector3.up * 0.45f - toward * 0.6f), two = Clear(_look, -side * far + Vector3.up * 0.45f - toward * 0.6f);
+            _from = (one - _look).sqrMagnitude >= (two - _look).sqrMagnitude ? one : two;
+            _shotAt = Time.time;
+            Place();
+            _camera.PreviousStateIsValid = false;
+        }
+
+        private void Next(Transform speaker)
+        {
+            if (Time.time < _wideUntil) _next = speaker;
+            else Cut(speaker);
+        }
+
         private void Cut(Transform speaker)
         {
             if (speaker == _shotOf) return;
             _shotOf = speaker;
+            bool close = ++_cuts % 3 == 0; // now and then a close-up
             Transform listener = speaker == _sahra.transform ? _other : _sahra.transform;
             _look = speaker.position + Vector3.up * 1.4f;
             Vector3 toward = listener.position - speaker.position;
@@ -78,20 +123,30 @@ namespace Ashes.Gameplay
             toward.Normalize();
             // Over the listener's shoulder when they stand close, else from the listener's side; always on the same side of the two.
             Vector3 side = Vector3.Cross(Vector3.up, toward) * (speaker == _sahra.transform ? -1f : 1f);
-            float back = apart < 2.6f ? Mathf.Max(apart + 0.8f, 1.9f) : 2.2f;
-            Vector3 ray = toward * back + side * 0.75f + Vector3.up * 0.2f;
-            _from = _look + ray;
-            // Never inside a wall.
-            foreach (RaycastHit hit in Physics.SphereCastAll(_look, 0.15f, ray.normalized, ray.magnitude, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+            float back = close ? 1.45f : apart < 2.6f ? Mathf.Max(apart + 0.8f, 1.9f) : 2.2f;
+            Vector3 ray = toward * back + side * (close ? 0.4f : 0.75f) + Vector3.up * 0.2f;
+            _from = Clear(_look, ray);
+            if (_screen)
             {
-                if (hit.distance <= 0f || hit.collider.GetComponentInParent<CharacterController>() != null || hit.collider.GetComponentInParent<Animator>() != null
-                    || hit.collider.GetComponentInParent<TalkableNPC>() != null || hit.collider.GetComponentInParent<GuardAI>() != null) continue;
-                _from = _look + ray.normalized * Mathf.Max(0.7f, hit.distance - 0.1f);
-                break;
+                // The conversation screen has its text below and the portrait on the right: the face goes up and left.
+                Vector3 ahead = (_look - _from).normalized;
+                _look += Vector3.Cross(Vector3.up, ahead) * 0.32f + Vector3.down * 0.3f;
             }
             _shotAt = Time.time;
             Place();
             _camera.PreviousStateIsValid = false; // a cut, not a swing
+        }
+
+        /// <summary>The end of this ray from "look", or the last free place before a wall.</summary>
+        public static Vector3 Clear(Vector3 look, Vector3 ray)
+        {
+            foreach (RaycastHit hit in Physics.SphereCastAll(look, 0.15f, ray.normalized, ray.magnitude, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+            {
+                if (hit.distance <= 0f || hit.collider.GetComponentInParent<CharacterController>() != null || hit.collider.GetComponentInParent<Animator>() != null
+                    || hit.collider.GetComponentInParent<TalkableNPC>() != null || hit.collider.GetComponentInParent<GuardAI>() != null) continue;
+                return look + ray.normalized * Mathf.Max(0.7f, hit.distance - 0.1f);
+            }
+            return look + ray;
         }
 
         private void Place()
@@ -105,7 +160,9 @@ namespace Ashes.Gameplay
             _bars = Mathf.MoveTowards(_bars, _on ? 1f : 0f, Time.unscaledDeltaTime * 2.5f);
             if (_top != null) _top.sizeDelta = _bottom.sizeDelta = new Vector2(0f, 95f * Mathf.SmoothStep(0f, 1f, _bars));
             if (!_on) return;
-            if (_shotOf == null || _sahra == null) { Close(); return; }
+            if (_other == null || _sahra == null) { Close(); return; }
+            if (_shotOf == null && Time.time >= _wideUntil) Cut(_next != null ? _next : _other);
+            if (_backAt > 0f && Time.time >= _backAt) { _backAt = 0f; Next(_other); }
             Place();
         }
 

@@ -83,6 +83,7 @@ namespace Ashes.Gameplay
             if (interactor != null) interactor.enabled = false;
             if (_router != null) { _router.SetMode(InputMode.Dance); _router.DanceLanePressed += OnLane; }
             BuildUi(chapter);
+            StartDancers(player, chapter);
 
             _useDsp = chart.Song != null && _music != null;
             if (_useDsp)
@@ -102,6 +103,7 @@ namespace Ashes.Gameplay
             }
 
             if (_router != null) _router.DanceLanePressed -= OnLane;
+            StopDancers();
             if (_useDsp) _music.Stop();
             DanceOutcome outcome = DanceGrader.Outcome(chart, _grader.Accuracy);
             NightSurvivedView survived = NightSurvivedView.Instance;
@@ -136,12 +138,15 @@ namespace Ashes.Gameplay
         {
             if (_grader == null) return;
             _grader.Press(lane, Now());
+            if (_sahra != null) _sahra.Step(lane);
+            if (_partner != null) _partner.Step(lane == 1 ? 4 : lane == 4 ? 1 : lane); // her mirror
             if (_view != null) { _view.Press(lane); return; }
             if (lane >= 1 && lane <= 4 && _laneFlash[lane - 1] != null) StartCoroutine(Flash(_laneFlash[lane - 1]));
         }
 
         private void OnJudged(int note, bool hit)
         {
+            if (!hit && _sahra != null) _sahra.Stumble();
             if (_notes.TryGetValue(note, out Image image))
             {
                 if (_view != null) _view.Judge(image, _grader.Lanes[note], hit); // flares or sinks, then goes
@@ -151,6 +156,91 @@ namespace Ashes.Gameplay
             int percent = Mathf.RoundToInt(100f * _grader.Hits / Mathf.Max(1, _grader.Hits + _grader.Misses));
             if (_view != null) _view.SetScore(percent);
             else if (_score != null) _score.text = percent + "%";
+        }
+
+        // ------------------------------------------------------------------ the dancers (Merve 08.12: every key is a step; in the duet Zafir dances with her)
+        private const int DuetChapter = 5;
+        private CourtDance _sahra, _partner;
+        private Unity.Cinemachine.CinemachineCamera _camera;
+        private Vector3 _middle;
+
+        private void StartDancers(PlayerMovement player, int chapter)
+        {
+            if (player == null) return;
+            Transform sahra = player.transform;
+            TalkableNPC[] people = FindObjectsByType<TalkableNPC>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            TalkableNPC king = Array.Find(people, n => n.CharacterId == "Vashir" && n.gameObject.activeInHierarchy);
+            if (king != null && Vector3.Distance(king.transform.position, sahra.position) < 25f) NpcWalk.Face(sahra, king.transform.position);
+            _middle = sahra.position;
+            _sahra = CourtDance.On(sahra.gameObject);
+            _sahra.Begin(false);
+            TalkableNPC zafir = chapter == DuetChapter ? Array.Find(people, n => n.CharacterId == "Zafir") : null;
+            if (zafir != null)
+            {
+                Vector3 beside = sahra.position + sahra.right * 1.5f;
+                zafir.gameObject.SetActive(true);
+                Ashes.Level.Teleport.To(zafir.transform, Ashes.Level.NPCSpawnPoint.FloorBelow(beside, zafir.transform), sahra.rotation);
+                _partner = CourtDance.On(zafir.gameObject);
+                _partner.Begin(false);
+                _middle += sahra.right * 0.75f;
+            }
+            if (_camera == null)
+            {
+                var go = new GameObject("DanceCamera");
+                go.transform.SetParent(transform, false);
+                _camera = go.AddComponent<Unity.Cinemachine.CinemachineCamera>();
+                _camera.Priority = 110;
+                Unity.Cinemachine.LensSettings lens = _camera.Lens;
+                lens.FieldOfView = 40f;
+                _camera.Lens = lens;
+            }
+            if (_light == null)
+            {
+                _light = new GameObject("DanceLight").AddComponent<Light>();
+                _light.transform.SetParent(transform, false);
+                _light.type = LightType.Spot;
+                _light.color = new Color(1f, 0.82f, 0.58f);
+                _light.intensity = 60f;
+                _light.range = 12f;
+                _light.spotAngle = 55f;
+                _light.innerSpotAngle = 25f;
+            }
+            _light.transform.position = _middle + sahra.forward * 3f + Vector3.up * 4.5f;
+            _light.transform.LookAt(_middle + Vector3.up * 0.9f);
+            _light.gameObject.SetActive(true);
+            _cameraYaw = sahra.eulerAngles.y;
+            _camera.gameObject.SetActive(true);
+            Film();
+            _camera.PreviousStateIsValid = false;
+        }
+
+        private float _cameraYaw;
+        private Light _light; // the hall's eyes are on her
+
+        // In front of the dancers, swinging slowly; they stand left of the middle, the board is on the right.
+        private void Film()
+        {
+            float yaw = _cameraYaw + 22f * Mathf.Sin(Time.time * 0.25f);
+            Vector3 look = _middle + Vector3.up * 1.05f;
+            Vector3 ray = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * (_partner != null ? 5.4f : 4.6f) + Vector3.up * 0.6f;
+            Vector3 at = StoryCinema.Clear(look, ray);
+            Vector3 ahead = (look - at).normalized;
+            look += Vector3.Cross(Vector3.up, ahead) * 0.95f;
+            _camera.transform.SetPositionAndRotation(at, Quaternion.LookRotation(look - at));
+        }
+
+        private void LateUpdate()
+        {
+            if (_camera != null && _camera.gameObject.activeSelf) Film();
+        }
+
+        private void StopDancers()
+        {
+            if (_sahra != null) _sahra.End();
+            if (_partner != null) _partner.End();
+            _sahra = _partner = null;
+            if (_camera != null) _camera.gameObject.SetActive(false);
+            if (_light != null) _light.gameObject.SetActive(false);
         }
 
         /// <summary>What the hall does after the dance.</summary>
@@ -320,6 +410,7 @@ namespace Ashes.Gameplay
         {
             if (Dancing && _router != null) _router.DanceLanePressed -= OnLane;
             Dancing = false;
+            StopDancers();
         }
     }
 }

@@ -45,6 +45,7 @@ namespace Ashes.Gameplay
         public void ReportSeen(float rate)
         {
             if (_game != null && _game.Flow.IsRunning && !StealthRules.SuspicionOn(_game.Flow.Chapter)) return;
+            if (_game != null && _game.IntroPending) return;
             _seen = true;
             _rate = Mathf.Max(_rate, rate);
         }

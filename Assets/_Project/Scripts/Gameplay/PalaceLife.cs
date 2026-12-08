@@ -105,11 +105,20 @@ namespace Ashes.Gameplay
             foreach (TalkableNPC npc in FindObjectsByType<TalkableNPC>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (npc.GetComponent<KingsServant>() != null) continue; // he shadows Sahra
+                Named(npc);
+                if (npc.CharacterId == "Vashir") KingSeat.On(npc.gameObject);
                 bool visiting = chapter == 4 && npc.CharacterId == "Omar" && running && game.IntroPending; // at Sahra's door
                 if (phase == DayPhase.Day && !visiting && npc.gameObject.activeInHierarchy) Settle(npc.transform, LifeRules.HomeOf(npc.CharacterId, chapter));
                 Add(npc.transform, npc.CharacterId, npc, LifeRules.JobOf(npc.CharacterId), LifeRules.Walks(npc.CharacterId, chapter, phase));
             }
-            foreach (GuardAI guard in FindObjectsByType<GuardAI>(FindObjectsSortMode.None))
+            GuardAI[] guards = FindObjectsByType<GuardAI>(FindObjectsSortMode.None);
+            for (int i = 0; i < guards.Length; i++)
+            {
+                GuardAI g = guards[i];
+                int who = i;
+                Chatty(g.transform, () => Is(DayPhase.Day) && g.IsWatching && !g.SeesSahra, () => SmallTalk.Guard(Chapter, who));
+            }
+            foreach (GuardAI guard in guards)
                 if (guard.IsStationary) { Straighten(guard); Add(guard.transform, "Guard", null, LifeRules.Job.Guard, false); }
             Servants(chapter);
             Outside(chapter, phase);
@@ -152,6 +161,8 @@ namespace Ashes.Gameplay
                 if (!here) continue;
                 string[] rooms = LifeRules.RoomsFor("Servant", LifeRules.Job.Servant, chapter, i * 3);
                 if (!NpcWalk.VisibleToPlayer(s.position, s)) Settle(s, rooms[0], rooms[1], rooms[2]);
+                int who = i;
+                Chatty(s, () => !DanceMinigame.Dancing && !ZafirTail.Active, () => SmallTalk.Servant(Chapter, GameManager.Instance != null ? GameManager.Instance.Flow.Phase : DayPhase.Day, who));
                 Add(s, "Servant", null, LifeRules.Job.Servant, true);
             }
         }
@@ -198,6 +209,7 @@ namespace Ashes.Gameplay
             foreach (Transform model in _servants)
             {
                 GameObject v = Instantiate(model.gameObject);
+                foreach (StoryPoint point in v.GetComponentsInChildren<StoryPoint>(true)) DestroyImmediate(point.gameObject);
                 v.name = "P_Villager_" + _villagers.Count;
                 CharacterActs copied = v.GetComponent<CharacterActs>();
                 if (copied != null) DestroyImmediate(copied); // the copy gets its own
@@ -322,9 +334,41 @@ namespace Ashes.Gameplay
                 if (p.Partner != null) { yield return null; continue; }
 
                 if (Free(p) && Random.value < (p.Away ? 0.9f : 0.5f)) yield return Go(p);
-                else if (Random.value < 0.75f && p.Acts.Play(LifeRules.ActFor(p.Job, Random.Range(0, 1000)))) yield return new WaitForSeconds(6f);
+                else if (Random.value < 0.75f && p.Acts.Play(ActHere(p))) yield return new WaitForSeconds(6f);
                 yield return new WaitForSeconds(Random.Range(3f, 8f));
             }
+        }
+
+        // Dancing only in the Hall of Dancers (Merve 08.12); anywhere else the dancers look about.
+        private static string ActHere(Person p)
+        {
+            string act = LifeRules.ActFor(p.Job, Random.Range(0, 1000));
+            bool hall = RoomAt("Room_HallOfDancers", out Vector3 at) && Vector3.Distance(at, p.T.position) < 14f;
+            return act.StartsWith("Dance") && !hall ? (Random.value < 0.6f ? "LookAround" : "TouchCheek") : act;
+        }
+
+        // ------------------------------------------------------------------ a sentence from everybody (Merve 08.12)
+        private static void Chatty(Transform t, System.Func<bool> when, System.Func<string[]> lines)
+        {
+            if (t.Find("StoryPoint_Talk") != null) return;
+            StoryPoint point = StoryPoint.Make("Talk", t.position, t, null);
+            point.When = when;
+            point.Use = _ =>
+            {
+                if (StoryQuests.Instance == null) return;
+                GuardAI guard = t.GetComponent<GuardAI>();
+                if (StoryQuests.Instance.Chat(t, lines()) && guard != null) guard.Attend(StoryQuests.Instance.Sahra, 8f);
+            };
+        }
+
+        private static bool Is(DayPhase phase) => GameManager.Instance != null && GameManager.Instance.Flow.IsRunning && GameManager.Instance.Flow.Phase == phase;
+        private static int Chapter => GameManager.Instance != null && GameManager.Instance.Flow.IsRunning ? GameManager.Instance.Flow.Chapter : 1;
+
+        private static void Named(TalkableNPC npc)
+        {
+            if (npc.SilentWithoutScene || !npc.UsesLLM) return;
+            Chatty(npc.transform, () => Is(DayPhase.Day) && TalkableNPC.TalkAllowed != null && !npc.InConversation && !TalkableNPC.TalkAllowed(npc) && !(npc.CharacterId == "Zafir" && Chapter >= 5) && !NpcWalk.Walking.Contains(npc.gameObject),
+                () => SmallTalk.Named(npc.CharacterId, npc.DisplayName, Chapter));
         }
 
         /// <summary>Talking, in a scene, or somebody else's turn to move them.</summary>
