@@ -18,6 +18,24 @@ namespace Ashes.Tests
         }
 
         [Test]
+        public void ChooseScreen_StepsOnlyThroughHerOwnDresses()
+        {
+            Assert.AreEqual(1, Ashes.UI.WardrobeView.Step(0, -1, 3, 2), "the gift dress is not hers yet");
+            Assert.AreEqual(0, Ashes.UI.WardrobeView.Step(1, 1, 3, 2));
+            Assert.AreEqual(2, Ashes.UI.WardrobeView.Step(1, 1, 3, 3));
+        }
+
+        [Test]
+        public void GiftDress_IsTheThirdOutfit()
+        {
+            var sahra = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/_Project/Prefabs/Player/P_Sahra_VRoid.prefab");
+            if (sahra == null) Assert.Ignore("P_Sahra_VRoid not built yet.");
+            Assert.AreEqual(3, sahra.GetComponent<SahraOutfits>().Count);
+            Assert.IsNotNull(sahra.transform.Find("Model_GiftDress"));
+            Assert.IsNull(sahra.transform.Find("Model_Silks"));
+        }
+
+        [Test]
         public void NoChanging_WhileChased_Tailing_Dancing_OrTalking()
         {
             Assert.IsTrue(OutfitRules.CanChange(0f, false, false, false));

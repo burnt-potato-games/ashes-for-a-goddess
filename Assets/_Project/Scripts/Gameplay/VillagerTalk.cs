@@ -9,7 +9,7 @@ namespace Ashes.Gameplay
         public static readonly Vector2[] Spots =
         {
             new Vector2(-4f, -203f), new Vector2(-2.5f, -202f), new Vector2(3f, -188f), new Vector2(-4f, -187f),
-            new Vector2(22f, -186f), new Vector2(-18f, -184f), new Vector2(56f, -153f), new Vector2(0f, -118f),
+            new Vector2(22f, -186f), new Vector2(9f, -194f), new Vector2(56f, -153f), new Vector2(0f, -118f),
         };
 
         public static string[] For(int chapter, int person)

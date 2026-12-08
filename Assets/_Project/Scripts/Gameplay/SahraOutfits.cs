@@ -12,7 +12,7 @@ namespace Ashes.Gameplay
         /// <summary>The next outfit in the list (wraps around).</summary>
         public static int Next(int current, int count) => count <= 0 ? 0 : (Mathf.Clamp(current, 0, count - 1) + 1) % count;
 
-        /// <summary>The king's silks (the third outfit) are hers from Omar's visit in Chapter 4 on.</summary>
+        /// <summary>The king's gift dress (the third outfit) is hers from Omar's visit in Chapter 4 on.</summary>
         public const int DressesAtStart = 2;
         public const string SilksFlag = "anklet_on"; // the visit's story flag (its old name, kept for saves)
 

@@ -156,6 +156,7 @@ namespace Ashes.Gameplay
                 GameObject group = GameObject.Find("Ambient_Servants");
                 if (group == null) return;
                 _servants = group.transform;
+                NewLooks();
                 _servantPosts.Clear();
                 foreach (Transform s in _servants) _servantPosts.Add(s.position);
             }
@@ -208,13 +209,31 @@ namespace Ashes.Gameplay
             }
         }
 
-        // Copies of the servants' models in other places.
+        private static GameObject[] Looks(string place) => Resources.LoadAll<GameObject>(place).Where(g => g.GetComponentInChildren<Animator>(true) != null).OrderBy(g => g.name).ToArray();
+
+        // Merve 08.12: the palace's servants in more colours (Resources/Inside), each on the spot of the one in the level.
+        private void NewLooks()
+        {
+            GameObject[] looks = Looks("Inside");
+            for (int i = 0; i < looks.Length && i < _servants.childCount; i++)
+            {
+                Transform old = _servants.GetChild(i);
+                GameObject now = Instantiate(looks[i], old.position, old.rotation, _servants);
+                now.name = old.name;
+                now.transform.SetSiblingIndex(i);
+                DestroyImmediate(old.gameObject);
+            }
+        }
+
+        // Merve 08.12: the people outside have their own looks (Resources/Outside); the rest are copies of the servants' models.
         private void MakeVillagers()
         {
             if (_servants == null) return;
-            foreach (Transform model in _servants)
+            GameObject[] looks = Looks("Outside");
+            for (int i = 0; i < _servants.childCount; i++)
             {
-                GameObject v = Instantiate(model.gameObject);
+                Transform model = _servants.GetChild(i);
+                GameObject v = Instantiate(i < looks.Length ? looks[i] : model.gameObject);
                 foreach (StoryPoint point in v.GetComponentsInChildren<StoryPoint>(true)) DestroyImmediate(point.gameObject);
                 v.name = "P_Villager_" + _villagers.Count;
                 CharacterActs copied = v.GetComponent<CharacterActs>();
