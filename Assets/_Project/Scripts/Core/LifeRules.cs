@@ -47,6 +47,21 @@ namespace Ashes.Core
             return !string.Equals(id, "Zafir", StringComparison.OrdinalIgnoreCase) && JobOf(id) != Job.King;
         }
 
+        /// <summary>Where a person goes when the night's dance is over; null = stays (the story, or still on duty). In Chapter 6 nobody goes home.</summary>
+        public static string AfterDance(string id, int chapter)
+        {
+            if (chapter >= 6) return null;
+            switch ((id ?? "").ToLowerInvariant())
+            {
+                case "nura": return "Room_DancersQuarters";
+                case "aisha": return chapter % 2 == 1 ? "Room_DancersQuarters_Corridor" : "Garden";
+                case "omar": return "Room_DancersQuarters_Corridor";
+                case "ilyas": return "Garden";
+                case "idris": return "Courtyard";
+                default: return null;
+            }
+        }
+
         private static readonly string[] Dancer = { "Dance1", "Dance2", "LookAround", "TouchCheek", "Dance3", "Laugh1" };
         private static readonly string[] Courtier = { "LookLeft", "LookRight", "ScratchHead", "Shift", "LookAround" };
         private static readonly string[] Guard = { "LookAround", "LookLeft", "LookRight", "Yawn" };

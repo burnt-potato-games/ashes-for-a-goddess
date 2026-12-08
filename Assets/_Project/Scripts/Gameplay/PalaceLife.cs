@@ -29,7 +29,7 @@ namespace Ashes.Gameplay
             public Quaternion HomeRotation;
             public readonly List<LifeSpot> Spots = new List<LifeSpot>();
             public readonly List<Vector3> Visits = new List<Vector3>();
-            public bool Walks, Moving, Away;
+            public bool Walks, Moving, Away, Arrived;
             public int Stuck;
             public float HoldUntil, GreetAt;
             public Person Partner;
@@ -46,7 +46,7 @@ namespace Ashes.Gameplay
         private static readonly Dictionary<string, Vector3> Shared = new Dictionary<string, Vector3>
         {
             { "Fountain", new Vector3(-1.7f, -62.8f, -322f) }, { "Courtyard", new Vector3(2f, -62.9f, -313f) }, { "Garden", new Vector3(25f, -60f, -293f) },
-            { "Throne", new Vector3(4f, -57.9f, -345f) }, { "Entrance", new Vector3(0f, -58.9f, -280f) },
+            { "Throne", new Vector3(4f, -57.9f, -345f) }, { "Entrance", new Vector3(0f, -58.9f, -280f) }, { "Room_Vashir", new Vector3(2.4f, -48.9f, -394f) },
         };
 
         private static readonly string[] ChatActs = { "Explain1", "TalkCalm", "TalkLively", "Laugh1", "Explain2", "Agree" };
@@ -68,6 +68,8 @@ namespace Ashes.Gameplay
                 yield return null;
             }
             CharacterActs.On(_sahra.gameObject);
+            GameObject door = GameObject.Find("Vashir_Room_Door");
+            if (door != null && door.GetComponent<SwingDoor>() == null) door.AddComponent<SwingDoor>();
             // A NavMesh baked before 07.12 stops at the steep steps to the Dancers' Quarters: a link joins the two floors.
             if (!Reachable(Shared["Courtyard"], new Vector3(26.2f, -55.9f, -403f), 400f, out _))
                 NavMesh.AddLink(new NavMeshLinkData { startPosition = new Vector3(26.2f, -59.9f, -388.8f), endPosition = new Vector3(26.2f, -55.9f, -394.6f), width = 1.2f, bidirectional = true, costModifier = -1f, agentTypeID = 0 });
@@ -95,6 +97,7 @@ namespace Ashes.Gameplay
                 if (p.T == null || !p.Moving) continue;
                 NpcWalk.SetSpeed(p.Animator, 0f);
             }
+            foreach (KingSeat seat in FindObjectsByType<KingSeat>(FindObjectsInactive.Include, FindObjectsSortMode.None)) seat.Away = false;
             _people.Clear();
             _freezeUntil = Time.time + 2f;
             GameManager game = GameManager.Instance;
@@ -126,7 +129,10 @@ namespace Ashes.Gameplay
             foreach (Person p in _people)
             {
                 Places(p, chapter);
-                StartCoroutine(Live(p));
+                string after = phase == DayPhase.KeyScene && p.Npc != null ? LifeRules.AfterDance(p.Id, chapter) : null;
+                if (p.Job == LifeRules.Job.King && phase == DayPhase.Day && p.T.gameObject.activeInHierarchy) StartCoroutine(KingsDay(p));
+                else StartCoroutine(Live(p));
+                if (after != null && p.T.gameObject.activeInHierarchy) StartCoroutine(Leave(p, after));
             }
             StartCoroutine(Greetings());
         }
@@ -236,7 +242,7 @@ namespace Ashes.Gameplay
             foreach (string room in rooms)
                 if (RoomAt(room, out Vector3 centre) && OpenFloor(centre, 4f, out Vector3 at))
                 {
-                    Teleport.To(t, NPCSpawnPoint.FloorBelow(at, t), Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+                    Teleport.To(t, NPCSpawnPoint.FloorBelow(at, t), OpenFacing(at));
                     return;
                 }
         }
@@ -408,7 +414,7 @@ namespace Ashes.Gameplay
                 away = true;
                 to = p.Visits.Count > 0 && Random.value < 0.4f ? Near(p.Visits[Random.Range(0, p.Visits.Count)], 2.5f) : Near(p.Home, 7f);
                 if (Taken(to, p)) yield break;
-                facing = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+                facing = OpenFacing(to);
             }
             List<Vector3> path = Route(p.T.position, to, 240f, out to);
             if (path == null)
@@ -426,9 +432,28 @@ namespace Ashes.Gameplay
             }
             p.Stuck = 0;
 
+            yield return Follow(p, path);
+            if (!p.Arrived) yield break;
+            p.Away = away;
+            for (float t = 0f; t < 0.6f && !Busy(p); t += Time.deltaTime)
+            {
+                p.T.rotation = Quaternion.Slerp(p.T.rotation, facing, 8f * Time.deltaTime);
+                yield return null;
+            }
+            yield return Chat(p);
+            string act = spot != null ? LifeRules.ActAt(spot.Info.What) : null;
+            float stay = Random.Range(14f, 30f);
+            if (act != null && !Busy(p) && p.Acts.Play(act, stay)) yield return new WaitForSeconds(stay);
+        }
+
+        // Walks this way, waiting for talks, scenes and Sahra; p.Arrived says whether it got there.
+        private IEnumerator Follow(Person p, List<Vector3> path)
+        {
+            p.Arrived = false;
             p.Moving = true;
             p.Acts.Stop();
             yield return new WaitForSeconds(0.2f);
+            p.Seen = p.T.position;
             int corner = 1;
             float end = Time.time + 240f, stuck = 0f;
             while (p.T != null && corner < path.Count && Time.time < end)
@@ -452,17 +477,105 @@ namespace Ashes.Gameplay
             p.Moving = false;
             if (p.T == null) yield break;
             NpcWalk.SetSpeed(p.Animator, 0f);
-            if (corner < path.Count) yield break;
-            p.Away = away;
-            for (float t = 0f; t < 0.6f && !Busy(p); t += Time.deltaTime)
+            p.Arrived = corner >= path.Count;
+        }
+
+        // Looking at the widest open side, not at a wall.
+        private static Quaternion OpenFacing(Vector3 at)
+        {
+            float start = Random.Range(0f, 360f), best = -1f, yaw = start;
+            for (int i = 0; i < 12; i++)
             {
-                p.T.rotation = Quaternion.Slerp(p.T.rotation, facing, 8f * Time.deltaTime);
-                yield return null;
+                Vector3 way = Quaternion.Euler(0f, start + 30f * i, 0f) * Vector3.forward;
+                float free = Physics.Raycast(at + Vector3.up * 1.3f, way, out RaycastHit wall, 12f, ~0, QueryTriggerInteraction.Ignore) ? wall.distance : 12f;
+                if (free <= best + 0.5f) continue;
+                best = free;
+                yaw = start + 30f * i;
             }
-            yield return Chat(p);
-            string act = spot != null ? LifeRules.ActAt(spot.Info.What) : null;
-            float stay = Random.Range(14f, 30f);
-            if (act != null && !Busy(p) && p.Acts.Play(act, stay)) yield return new WaitForSeconds(stay);
+            return Quaternion.Euler(0f, yaw, 0f);
+        }
+
+        // ------------------------------------------------------------------ the king's day (Merve 08.12: on his throne, but by day he may walk to his balcony and his room)
+        private IEnumerator KingsDay(Person p)
+        {
+            KingSeat seat = p.T.GetComponent<KingSeat>();
+            int turn = 0;
+            while (p.T != null && seat != null)
+            {
+                for (float left = Random.Range(60f, 110f); left > 0f; left -= 1f) yield return new WaitForSeconds(1f);
+                while (Busy(p) || seat.Throne == null || GameManager.Instance == null || GameManager.Instance.IntroPending) yield return new WaitForSeconds(2f);
+                string[] rooms = turn++ % 2 == 0 ? new[] { "Kings_Balcony", "Room_Vashir" } : new[] { "Kings_Balcony" };
+                yield return KingsWalk(p, seat, rooms);
+            }
+        }
+
+        private IEnumerator KingsWalk(Person p, KingSeat seat, string[] rooms)
+        {
+            if (!NavMesh.SamplePosition(seat.Throne.position + seat.Throne.forward * 4.5f, out NavMeshHit foot, 3f, NavMesh.AllAreas)) yield break;
+            Vector3 chair = seat.Throne.position + seat.Throne.forward * 1.2f;
+            seat.Away = true;
+            yield return new WaitForSeconds(0.7f);
+            p.T.position = NPCSpawnPoint.FloorBelow(new Vector3(chair.x, seat.Throne.position.y + 1f, chair.z), p.T);
+            yield return Follow(p, new List<Vector3> { p.T.position, foot.position });
+            foreach (string room in rooms)
+            {
+                if (!p.Arrived || !RoomAt(room, out Vector3 at)) continue;
+                List<Vector3> way = Route(p.T.position, at, 400f, out Vector3 there);
+                if (way == null) continue;
+                yield return Follow(p, way);
+                if (!p.Arrived) break;
+                Quaternion facing = room == "Kings_Balcony" ? Quaternion.Euler(0f, seat.Throne.eulerAngles.y, 0f) : OpenFacing(there); // over his hall
+                for (float t = 0f; t < 0.8f; t += Time.deltaTime) { p.T.rotation = Quaternion.Slerp(p.T.rotation, facing, 6f * Time.deltaTime); yield return null; }
+                for (float left = Random.Range(25f, 45f); left > 0f; left -= 8f)
+                {
+                    if (!Busy(p)) p.Acts.Play(LifeRules.ActFor(p.Job, Random.Range(0, 1000)));
+                    yield return new WaitForSeconds(8f);
+                }
+            }
+            List<Vector3> back = Route(p.T.position, foot.position, 400f, out _);
+            for (int tries = 0; back != null && tries < 5; tries++)
+            {
+                yield return Follow(p, back);
+                if (p.Arrived) break;
+                back = Route(p.T.position, foot.position, 400f, out _);
+            }
+            if (p.Arrived) yield return Follow(p, new List<Vector3> { p.T.position, chair });
+            while (!p.Arrived && (NpcWalk.VisibleToPlayer(p.T.position, p.T) || NpcWalk.VisibleToPlayer(chair))) yield return new WaitForSeconds(1f);
+            p.T.position = new Vector3(chair.x, seat.Throne.position.y, chair.z);
+            p.Seen = p.T.position;
+            seat.Away = false;
+        }
+
+        // ------------------------------------------------------------------ the night's dance (Merve 08.12): everyone in the hall watches, and afterwards some of them go home
+        private void LateUpdate()
+        {
+            if (_sahra == null || !(DanceMinigame.Dancing || Is(DayPhase.Night))) return;
+            DanceStage stage = DanceStage.For(Chapter);
+            if (stage == null) return;
+            foreach (Person p in _people)
+            {
+                if (p.T == null || p.Moving || p.Job == LifeRules.Job.King || !p.T.gameObject.activeInHierarchy || NpcWalk.Walking.Contains(p.T.gameObject)) continue;
+                if (p.Job == LifeRules.Job.Guard && p.Npc == null && !DanceMinigame.Dancing) continue; // on watch until it starts
+                Vector3 d = p.T.position - stage.transform.position;
+                if (Mathf.Abs(d.y) > 5f || d.magnitude > 20f || (p.Npc != null && p.Npc.InConversation) || StoryCinema.With(p.T)) continue;
+                CourtDance dance = p.T.GetComponent<CourtDance>();
+                if (dance != null && dance.Dancing) continue;
+                Turn(p.T, DanceMinigame.Dancing ? _sahra.position : stage.transform.position);
+            }
+        }
+
+        private IEnumerator Leave(Person p, string room)
+        {
+            yield return new WaitForSeconds(Random.Range(3f, 16f));
+            for (int tries = 0; tries < 6 && p.T != null; tries++)
+            {
+                while (Busy(p)) yield return new WaitForSeconds(0.5f);
+                List<Vector3> way = RoomAt(room, out Vector3 at) && OpenFloor(at, 3f + tries, out Vector3 open) ? Route(p.T.position, open, 400f, out _) : null;
+                if (way == null) { yield return new WaitForSeconds(2f); continue; }
+                yield return Follow(p, way);
+                if (p.Arrived) { p.Home = p.T.position; p.T.rotation = p.HomeRotation = OpenFacing(p.T.position); yield break; }
+                yield return new WaitForSeconds(2f);
+            }
         }
 
         // Two people next to each other talk for a while.

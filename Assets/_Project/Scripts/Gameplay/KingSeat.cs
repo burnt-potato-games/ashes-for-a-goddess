@@ -11,6 +11,11 @@ namespace Ashes.Gameplay
         private const float SeatHeight = 0.8f, SeatForward = 0.1f;
         private const float Near = 3f;
 
+        /// <summary>He is on his feet (his walk through the balcony and his room).</summary>
+        public bool Away;
+
+        public Transform Throne => _throne;
+
         private Transform _throne;
         private CharacterActs _acts;
         private Transform _hips;
@@ -40,7 +45,7 @@ namespace Ashes.Gameplay
         private void LateUpdate()
         {
             if (_throne == null) _throne = Find();
-            Sit(_throne != null && !NpcWalk.Walking.Contains(gameObject) && Vector3.Distance(Flat(transform.position), Flat(_throne.position)) < Near && Mathf.Abs(transform.position.y - _throne.position.y) < 3f);
+            Sit(_throne != null && !Away && !NpcWalk.Walking.Contains(gameObject) && Vector3.Distance(Flat(transform.position), Flat(_throne.position)) < Near && Mathf.Abs(transform.position.y - _throne.position.y) < 3f);
             if (!_sitting) return;
             Vector3 seat = _throne.position + Vector3.up * (SeatHeight * _throne.lossyScale.y) + _throne.forward * (SeatForward * _throne.lossyScale.z);
             transform.rotation = Quaternion.Euler(0f, _throne.eulerAngles.y, 0f);

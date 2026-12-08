@@ -21,7 +21,7 @@ namespace Ashes.Gameplay
             {
                 "Driver: This is as far as the wheels go. After this it's sand, and my mule has opinions about sand.",
                 "Sahra: I'm the new dancer. Which way is the palace?",
-                "Driver: Follow the old stones to the temple. The palace stands behind it, up the long stairs. You can't miss it. Nothing else out here is still standing.",
+                "Driver: Follow the old stones to the water temple, on your right. The palace stands behind it, up the long stairs. You can't miss it. Nothing else out here is still standing.",
             },
             new[]
             {
@@ -33,7 +33,7 @@ namespace Ashes.Gameplay
             {
                 "Water carrier: The new dancer! Nura has asked after you since dawn.",
                 "Sahra: Where do I find her?",
-                "Water carrier: Up the stairs and through the gate, past the fountain. Ask for the Hall of Dancers, or just follow the music.",
+                "Water carrier: Up the stairs and through the gate, then take the left corridor. Ask for the Hall of Dancers, or just follow the music.",
             },
         };
 

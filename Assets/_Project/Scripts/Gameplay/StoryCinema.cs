@@ -115,6 +115,7 @@ namespace Ashes.Gameplay
             _shotOf = speaker;
             bool close = ++_cuts % 3 == 0; // now and then a close-up
             Transform listener = speaker == _sahra.transform ? _other : _sahra.transform;
+            if (_screen) { ScreenShot(speaker, listener); return; }
             _look = speaker.position + Vector3.up * 1.4f;
             Vector3 toward = listener.position - speaker.position;
             toward.y = 0f;
@@ -126,15 +127,42 @@ namespace Ashes.Gameplay
             float back = close ? 1.45f : apart < 2.6f ? Mathf.Max(apart + 0.8f, 1.9f) : 2.2f;
             Vector3 ray = toward * back + side * (close ? 0.4f : 0.75f) + Vector3.up * 0.2f;
             _from = Clear(_look, ray);
-            if (_screen)
-            {
-                // The conversation screen has its text below and the portrait on the right: the face goes up and left.
-                Vector3 ahead = (_look - _from).normalized;
-                _look += Vector3.Cross(Vector3.up, ahead) * 0.32f + Vector3.down * 0.3f;
-            }
             _shotAt = Time.time;
             Place();
             _camera.PreviousStateIsValid = false; // a cut, not a swing
+        }
+
+        // With the conversation screen on (text below, portrait on the right): head to thigh, left of the middle, from far enough
+        // (Merve 08.12 "it's too close when I talk to Nura or Aisha"). The listener ends up behind the portrait.
+        private void ScreenShot(Transform speaker, Transform listener)
+        {
+            const float far = 3.6f;
+            float top = speaker.position.y + 1.65f;
+            Animator body = speaker.GetComponentInChildren<Animator>();
+            Transform head = body != null && body.isHuman ? body.GetBoneTransform(HumanBodyBones.Head) : null;
+            if (head != null) top = head.position.y + 0.25f;
+            Vector3 toward = listener.position - speaker.position;
+            toward.y = 0f;
+            toward = toward.sqrMagnitude > 0.01f ? toward.normalized : speaker.forward;
+            Vector3 chest = new Vector3(speaker.position.x, top - 0.45f, speaker.position.z);
+            float best = -1f;
+            foreach (float angle in new[] { 34f, -34f, 52f, -52f, 70f, -70f, 16f })
+            {
+                Vector3 at = Clear(chest, Quaternion.AngleAxis(angle, Vector3.up) * toward * far);
+                float clear = Vector3.Distance(at, chest);
+                if (clear < best + 0.3f) continue;
+                best = clear;
+                _from = at;
+            }
+            float height = 2f * Mathf.Max(best, 1f) * Mathf.Tan(17f * Mathf.Deg2Rad);
+            Vector3 ahead = chest - _from;
+            ahead.y = 0f;
+            _look = chest + Vector3.Cross(Vector3.up, ahead.normalized) * (height * 0.27f);
+            _look.y = top - height * 0.33f;
+            _from.y = _look.y + 0.08f;
+            _shotAt = Time.time;
+            Place();
+            _camera.PreviousStateIsValid = false;
         }
 
         /// <summary>The end of this ray from "look", or the last free place before a wall.</summary>
@@ -151,7 +179,7 @@ namespace Ashes.Gameplay
 
         private void Place()
         {
-            Vector3 at = Vector3.Lerp(_from, _look, Mathf.Min(0.12f, 0.02f * (Time.time - _shotAt)));
+            Vector3 at = Vector3.Lerp(_from, _look, Mathf.Min(_screen && _shotOf != null ? 0.03f : 0.12f, 0.02f * (Time.time - _shotAt)));
             _camera.transform.SetPositionAndRotation(at, Quaternion.LookRotation(_look - at));
         }
 

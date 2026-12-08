@@ -100,7 +100,7 @@ namespace Ashes.Core
                 new ChapterInfo
                 {
                     Number = 1, Title = "The Garden of Dusk", Question = "Why does the other dancer carry a blade?", KeySceneId = "Ch1_ZafirKeyScene", Moon = "full",
-                    IntroGoal = "Find Nura in the Hall of Dancers, past the fountain. She shows the new dancers around.",
+                    IntroGoal = "Find Nura in the Hall of Dancers, down the left corridor. She shows the new dancers around.",
                     IntroSceneId = "Ch1_NuraDay",
                     IntroMoment = "Zafir brushes past you on his way out. Was that... a blade under his silks?",
                     KeySceneGoal = "Follow Zafir unseen and take his knife. Then face him.",

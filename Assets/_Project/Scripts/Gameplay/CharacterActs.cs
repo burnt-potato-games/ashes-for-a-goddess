@@ -74,6 +74,7 @@ namespace Ashes.Gameplay
         /// <summary>Plays an act once or for some seconds (a short clip repeats); false when it can't.</summary>
         public bool Play(string act, float seconds = 0f)
         {
+            if (Seated && act != "SitSeat") return false;
             AnimationClip clip = ActSet.Find(act);
             Animator body = Body();
             if (act != null && act.StartsWith("Dance"))
