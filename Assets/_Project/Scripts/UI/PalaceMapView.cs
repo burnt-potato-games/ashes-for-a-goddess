@@ -165,7 +165,7 @@ namespace Ashes.UI
 
         public void Open()
         {
-            if (_panel == null || IsOpen) return;
+            if (_panel == null || IsOpen || WardrobeView.IsOpen) return;
             if (_input == null) _input = FindAnyObjectByType<PlayerInputRouter>();
             if (_input != null && _input.Mode != InputMode.Exploration) return; // not in talks, the dance or the pause menu
             RumorJournalView journal = FindAnyObjectByType<RumorJournalView>();

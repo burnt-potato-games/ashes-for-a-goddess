@@ -82,7 +82,7 @@ namespace Ashes.UI
         // The HUD is also away in the small films and while Sahra dances (Merve 08.12).
         private void LateUpdate()
         {
-            if (_canvas != null) _canvas.enabled = !ConversationController.AnyOpen && !ConversationView.AnyShown && !StoryCinema.Playing && !DanceMinigame.Dancing;
+            if (_canvas != null) _canvas.enabled = !ConversationController.AnyOpen && !ConversationView.AnyShown && !StoryCinema.Playing && !DanceMinigame.Dancing && !WardrobeView.IsOpen;
         }
 
         private System.Collections.IEnumerator TurnHalo()

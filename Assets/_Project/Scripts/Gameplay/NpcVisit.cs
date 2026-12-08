@@ -69,7 +69,7 @@ namespace Ashes.Gameplay
         {
             if (_visitor == null || info.Number != _chapter) return;
             if (!string.IsNullOrEmpty(_flagAfter)) _game.SetFlag(_flagAfter);
-            if (_flagAfter == OutfitRules.SilksFlag) Ashes.UI.ToastView.Show("The king's silks are in your wardrobe. Change into them whenever you like.");
+            if (_flagAfter == OutfitRules.SilksFlag) Ashes.UI.ToastView.Show("The king's gift dress is in your wardrobe. Change into it whenever you like.");
             if (_walk != null) StopCoroutine(_walk);
             _walk = StartCoroutine(Walk(_home, _homeRotation, _leaveSpeed));
         }
