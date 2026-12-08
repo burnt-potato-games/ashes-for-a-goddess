@@ -142,7 +142,7 @@ namespace Ashes.UI
         {
             while (_queue.Count > 0)
             {
-                if (_notice != null) while (FullScreenMomentShowing()) yield return null;
+                if (_notice != null) while (FullScreenMomentShowing() || Ashes.Gameplay.DanceMinigame.Dancing) yield return null;
                 KeyValuePair<string, NoticeKind> next = _queue.Dequeue();
                 Current = next.Key;
                 CurrentKind = next.Value;

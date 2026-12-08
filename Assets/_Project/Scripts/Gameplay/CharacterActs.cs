@@ -51,6 +51,7 @@ namespace Ashes.Gameplay
         {
             if (!Mine(npc)) return;
             _talking = true;
+            if (Current.StartsWith("Dance")) Stop();
             _until = Time.time + Random.Range(0.4f, 1.2f);
         }
 
@@ -67,11 +68,25 @@ namespace Ashes.Gameplay
             return _animator != null && _animator.isActiveAndEnabled && _animator.runtimeAnimatorController != null ? _animator : null;
         }
 
+        /// <summary>Sits and stays seated, also in a talk (Vashir on the throne).</summary>
+        public bool Seated;
+
         /// <summary>Plays an act once or for some seconds (a short clip repeats); false when it can't.</summary>
         public bool Play(string act, float seconds = 0f)
         {
             AnimationClip clip = ActSet.Find(act);
             Animator body = Body();
+            if (act != null && act.StartsWith("Dance"))
+            {
+                // The packs' dances are modern ones: the court dance instead (Merve 08.12).
+                if (body == null || Walking(body) || _talking || StoryCinema.With(transform)) return false;
+                Stop();
+                CourtDance.On(gameObject).Begin(true, seconds > 0f ? seconds : 12f);
+                Current = act;
+                _until = Time.time + (seconds > 0f ? seconds : 12f);
+                _repeatAt = float.MaxValue;
+                return true;
+            }
             if (clip == null || body == null || Walking(body)) return false;
             int state = Animator.StringToHash(ActSet.StatePrefix + act);
             if (!body.HasState(0, state)) return false;
@@ -86,6 +101,7 @@ namespace Ashes.Gameplay
         public void Stop()
         {
             if (Current.Length == 0) return;
+            if (Current.StartsWith("Dance")) CourtDance.On(gameObject).End();
             Current = "";
             _idleSince = Time.time;
             Animator body = Body();
@@ -98,6 +114,13 @@ namespace Ashes.Gameplay
         {
             Animator body = Body();
             if (body == null) return;
+            if (Seated)
+            {
+                if (Current != "SitSeat") Play("SitSeat", 36000f);
+                else if (Time.time >= _repeatAt) Again(body);
+                return;
+            }
+            if (Current == "SitSeat") Stop();
             if (Walking(body))
             {
                 Stop();
@@ -110,8 +133,7 @@ namespace Ashes.Gameplay
                 else if (Current.Length > 0 && Time.time >= _repeatAt) Again(body);
                 return;
             }
-            if (_sahra && DanceMinigame.Dancing && Current.Length == 0) Play("Dance" + Random.Range(1, 4), 600f);
-            if (_sahra && Current.StartsWith("Dance") && !DanceMinigame.Dancing) { Stop(); return; }
+            if (_sahra && DanceMinigame.Dancing) { Stop(); return; } // the minigame leads her
             if (Current.Length > 0)
             {
                 if (Time.time >= _until) Stop();

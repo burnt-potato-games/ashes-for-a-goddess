@@ -45,10 +45,11 @@ namespace Ashes.Gameplay
         public string Prompt = "Talk";
         public float Height = 2.1f;
         public Action<GameObject> Use;
+        public Func<bool> When; // null = always
 
         public Vector3 PromptPosition => transform.position + Vector3.up * Height;
         public string GetInteractPrompt() => Prompt;
-        public bool CanInteract(GameObject interactor) => isActiveAndEnabled && Use != null && !ConversationController.AnyOpen;
+        public bool CanInteract(GameObject interactor) => isActiveAndEnabled && Use != null && !ConversationController.AnyOpen && !StoryCinema.Playing && (When == null || When());
         public void Interact(GameObject interactor) => Use?.Invoke(interactor);
         public void SetInteractionFocus(bool focused) { }
 
@@ -73,6 +74,7 @@ namespace Ashes.Gameplay
 
         private GameManager _game;
         private PlayerMovement _sahra;
+        public Transform Sahra => _sahra != null ? _sahra.transform : null;
         private TalkableNPC _zafir;
         private StoryPoint _point;
         private Coroutine _step;
@@ -199,8 +201,20 @@ namespace Ashes.Gameplay
             {
                 StoryCinema.Line(line);
                 SpeechView.Say(line);
-                yield return new WaitForSeconds(SpeechRules.Seconds(line) + 0.4f);
+                // Space, Enter or a click goes on to the next line.
+                float end = Time.time + SpeechRules.Seconds(line) + 0.4f;
+                do yield return null;
+                while (Time.time < end && !(StoryCinema.Playing && Next()));
+                if (Time.time < end) SpeechView.Clear();
             }
+        }
+
+        private static bool Next()
+        {
+            if (PauseMenu.GamePaused) return false;
+            UnityEngine.InputSystem.Keyboard keys = UnityEngine.InputSystem.Keyboard.current;
+            UnityEngine.InputSystem.Mouse mouse = UnityEngine.InputSystem.Mouse.current;
+            return (keys != null && (keys.spaceKey.wasPressedThisFrame || keys.enterKey.wasPressedThisFrame)) || (mouse != null && mouse.leftButton.wasPressedThisFrame);
         }
 
         private void Done(string flag)

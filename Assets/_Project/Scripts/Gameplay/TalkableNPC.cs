@@ -71,7 +71,7 @@ namespace Ashes.Gameplay
 
         public bool CanInteract(GameObject interactor)
         {
-            if (!isActiveAndEnabled) return false;
+            if (!isActiveAndEnabled || (StoryCinema.Playing && !InConversation)) return false;
             // A short pause after a talk ends, so E pressed again doesn't open it straight away.
             if (!InConversation && Time.time - _endedAt < ReopenSeconds) return false;
             if (!InConversation && NpcWalk.Walking.Contains(gameObject)) return false; // on the way somewhere

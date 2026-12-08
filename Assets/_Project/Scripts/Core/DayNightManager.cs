@@ -433,7 +433,6 @@ namespace Ashes.Core
                 DynamicGI.UpdateEnvironment();
             }
             if (_nightVolume != null) _nightVolume.weight = preset.NightVolumeWeight;
-            IndoorDaylight.Remember(this, preset);
             LanternLights.Set(this, preset.NightVolumeWeight > 0.05f || preset.SunIntensity < 0.5f * _day.SunIntensity);
         }
 

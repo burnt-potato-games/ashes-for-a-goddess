@@ -95,8 +95,7 @@ namespace Ashes.Gameplay
                 // No scene with this character in this chapter: one short line, no conversation.
                 string busy = string.IsNullOrWhiteSpace(npc.UnavailableLine) ? "Not now. I have work to do." : npc.UnavailableLine;
                 Debug.Log("[Ashes Talk] " + npc.DisplayName + " (no scene this chapter): " + busy);
-                SpeechView.Say(npc.DisplayName + ": " + busy);
-                npc.EndScene();
+                Brief(npc, npc.DisplayName + ": " + busy);
                 return;
             }
             if (card == null || scene == null || _view == null)
@@ -121,8 +120,7 @@ namespace Ashes.Gameplay
             if (nightLine != null)
             {
                 Debug.Log("[Ashes Talk] " + npc.DisplayName + " (night): " + nightLine);
-                SpeechView.Say(npc.DisplayName + ": " + nightLine);
-                npc.EndScene();
+                Brief(npc, npc.DisplayName + ": " + nightLine);
                 return;
             }
             if (game != null) game.UseClues(_clues);
@@ -132,16 +130,14 @@ namespace Ashes.Gameplay
             {
                 string line = RepeatLine(scene);
                 Debug.Log("[Ashes Talk] " + npc.DisplayName + " (already talked today): " + line);
-                SpeechView.Say(npc.DisplayName + ": " + line);
-                npc.EndScene();
+                Brief(npc, npc.DisplayName + ": " + line);
                 return;
             }
             string refusal = KeySceneRefusal(game, npc, scene);
             if (refusal != null)
             {
                 Debug.Log("[Ashes Talk] " + npc.DisplayName + " refuses: " + refusal);
-                SpeechView.Say(refusal);
-                npc.EndScene();
+                Brief(npc, refusal);
                 return;
             }
 
@@ -193,12 +189,26 @@ namespace Ashes.Gameplay
             AnyOpen = true;
             ChapterFlow flow = GameManager.Instance != null ? GameManager.Instance.Flow : null;
             bool running = flow != null && flow.IsRunning;
-            _view.Show(_director, running ? flow.Info.Heading : _chapterTitle, running ? flow.Info.Question : _chapterGoal);
+            StoryCinema.Begin(FindFirstObjectByType<PlayerMovement>(), npc.transform, true);
+            director.LinePosted += (who, line) => StoryCinema.Speaks(who == "Sahra");
+            StartCoroutine(OpenScreen(director, running ? flow.Info.Heading : _chapterTitle, running ? flow.Info.Question : _chapterGoal));
+        }
+
+        // Merve 08.12 "small cutscenes for every talking action even llm ones": first the two of them in the picture, then the talk.
+        private System.Collections.IEnumerator OpenScreen(SceneDirector director, string title, string goal)
+        {
+            if (StoryCinema.Playing) yield return new WaitForSeconds(1.4f);
+            if (_director != director) yield break;
+            _view.Show(director, title, goal);
             _service = LocalModelService.Instance;
-            if (_service != null)
-            {
-                _service.StateChanged += OnModelStateChanged;
-            }
+            if (_service != null) _service.StateChanged += OnModelStateChanged;
+        }
+
+        // One or two sentences as a small scene; where no scene can play, just the line.
+        private static void Brief(TalkableNPC npc, string line)
+        {
+            npc.EndScene();
+            if (ZafirTail.Active || StoryQuests.Instance == null || !StoryQuests.Instance.Chat(npc.transform, new[] { line })) SpeechView.Say(line);
         }
 
         /// <summary>Said when Sahra comes back to a day conversation already held, if the scene card has no line.</summary>
@@ -343,6 +353,7 @@ namespace Ashes.Gameplay
             }
             _director?.End();
             _view.Hide();
+            StoryCinema.End();
             SceneCard closedScene = _director?.Scene;
             TalkableNPC npc = _npc;
             _npc = null;

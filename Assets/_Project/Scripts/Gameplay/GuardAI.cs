@@ -175,11 +175,12 @@ namespace Ashes.Gameplay
         private bool CanSeeSahra()
         {
             if (_sahra == null) _sahra = FindFirstObjectByType<PlayerMovement>();
-            if (_sahra == null || HidingSpot.SahraHidden || ConversationController.AnyOpen) return false;
+            if (_sahra == null || HidingSpot.SahraHidden || ConversationController.AnyOpen || StoryCinema.Playing) return false;
             DayNightManager dayNight = DayNightManager.Instance;
             if (dayNight != null && dayNight.IsBusy) return false;
             GameManager game = GameManager.Instance;
             if (game != null && game.Flow.IsRunning && !StealthRules.GuardsActive(game.Flow.Phase)) return false;
+            if (game != null && game.IntroPending) return false; // Merve 08.12: nobody suspects the new dancer before she has found Nura
             if (!OnDuty(game)) return false;
             if (Time.time < _ignoreSahraUntil) return false; // a scripted save (Chapter 3: Zafir distracts the door guard)
             if (game != null && game.Flow.IsRunning && game.Flow.Phase == DayPhase.KeyScene && DanceStage.PerformerExcused(_sahra.transform.position, transform.position)) return false;
