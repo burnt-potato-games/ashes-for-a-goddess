@@ -12,8 +12,28 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Decor_Rug_Rect
+    second: {fileID: 2100000, guid: 85b2d1c862326a94b98378975da033ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Decor_Rug_Round
+    second: {fileID: 2100000, guid: fa39720d4e54b63488800580cd4b64a8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Decor_Rug_Runner
+    second: {fileID: 2100000, guid: 67611e164680eb54db9aa425a836744f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Decor_Water
     second: {fileID: 2100000, guid: 9cd2c9ce9e45e064589c7b004fcb3f9b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Decor_WaterFall
+    second: {fileID: 2100000, guid: 488d57ca6a1bb974eb2c68464389b5f2, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
