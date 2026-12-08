@@ -45036,27 +45036,27 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 559066507161869024, guid: dcd4353dd329b8a41b4e0e4aa2ae98b7, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.7540119
+      value: 1.3974388
       objectReference: {fileID: 0}
     - target: {fileID: 559066507161869024, guid: dcd4353dd329b8a41b4e0e4aa2ae98b7, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.9281
+      value: 1.5361366
       objectReference: {fileID: 0}
     - target: {fileID: 559066507161869024, guid: dcd4353dd329b8a41b4e0e4aa2ae98b7, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.9281
+      value: 1.5361366
       objectReference: {fileID: 0}
     - target: {fileID: 559066507161869024, guid: dcd4353dd329b8a41b4e0e4aa2ae98b7, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -21.999123
+      value: -21.999
       objectReference: {fileID: 0}
     - target: {fileID: 559066507161869024, guid: dcd4353dd329b8a41b4e0e4aa2ae98b7, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -0.17
       objectReference: {fileID: 0}
     - target: {fileID: 559066507161869024, guid: dcd4353dd329b8a41b4e0e4aa2ae98b7, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 52.380005
+      value: 52.86
       objectReference: {fileID: 0}
     - target: {fileID: 559066507161869024, guid: dcd4353dd329b8a41b4e0e4aa2ae98b7, type: 3}
       propertyPath: m_LocalRotation.w
@@ -866578,7 +866578,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3445781854107098259, guid: 134a7dab062278d4cbe5a575ee745d5d, type: 3}
       propertyPath: m_Name
-      value: PF_Door_Interior_Hinged
+      value: Vashir_Room_Door
       objectReference: {fileID: 0}
     - target: {fileID: 6375536376692166133, guid: 134a7dab062278d4cbe5a575ee745d5d, type: 3}
       propertyPath: m_LocalScale.x
@@ -866598,7 +866598,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6375536376692166133, guid: 134a7dab062278d4cbe5a575ee745d5d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 10.1
+      value: 7.8
       objectReference: {fileID: 0}
     - target: {fileID: 6375536376692166133, guid: 134a7dab062278d4cbe5a575ee745d5d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -875526,7 +875526,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1204916886}
   m_Layer: 0
-  m_Name: Garden_Corridor_Right
+  m_Name: Garden_Corridor_Left
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1232590,7 +1232590,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1710947960}
   m_Layer: 0
-  m_Name: Garden_Corridor_Left
+  m_Name: Garden_Corridor_Right
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

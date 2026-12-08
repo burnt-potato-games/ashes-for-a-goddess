@@ -17,8 +17,8 @@ namespace Ashes.Core
         private static readonly string[] WayGoals =
         {
             "Find the palace. Ask the driver the way.",
-            "Follow the old stones to the temple. Someone on the road may know more.",
-            "Go past the temple and up to the palace. Ask where the dancers are.",
+            "Follow the old stones to the water temple on your right. Someone on the road may know more.",
+            "Go past the water temple and up to the palace. Ask where the dancers are.",
         };
 
         public const string HeardLetters = "ch4_heard_letters";

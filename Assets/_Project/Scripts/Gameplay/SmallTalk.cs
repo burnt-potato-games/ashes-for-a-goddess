@@ -48,7 +48,7 @@ namespace Ashes.Gameplay
                 case "nura": line = "One thing at a time, little star. Finish your morning, then come to me."; break;
                 case "aisha": line = chapter == 1 ? "You must be the new one! Nura first. Then come and tell me everything." : "Nura wants you. Go, go. I'll still be here, and so will the gossip."; break;
                 case "omar": line = "I'm carrying three messages and none of them is for you. Nura might have one."; break;
-                case "tariq": line = chapter == 1 ? "Dancers report to Nura. Hall of Dancers, past the fountain." : "On duty. Ask Nura, she knows everything anyway."; break;
+                case "tariq": line = chapter == 1 ? "Dancers report to Nura. Hall of Dancers, down the left corridor." : "On duty. Ask Nura, she knows everything anyway."; break;
                 case "idris": line = "Nura first, dancer. Even the captain doesn't keep her waiting."; break;
                 case "ilyas": line = "A moment, a moment, I'm counting. Nura was asking for you, I believe."; break;
                 case "zafir": line = chapter == 1 ? "You're standing in my light. Nura's waiting for you." : "Not now. Nura's waiting for you."; break;

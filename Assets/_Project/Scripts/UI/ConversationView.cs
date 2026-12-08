@@ -99,6 +99,13 @@ namespace Ashes.UI
         /// <summary>Close was pressed after the scene ended (or Leave before any turn).</summary>
         public event Action Closed;
 
+        /// <summary>A talk screen is on the screen now.</summary>
+        public static bool AnyShown { get; private set; }
+
+        private void LateUpdate() => AnyShown = IsOpen;
+
+        private void OnDestroy() => AnyShown = false;
+
         public bool IsOpen => _root != null && _root.activeSelf;
 
         private void Awake()
