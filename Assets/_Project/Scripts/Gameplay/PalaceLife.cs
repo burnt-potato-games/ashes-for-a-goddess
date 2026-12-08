@@ -186,9 +186,11 @@ namespace Ashes.Gameplay
             GameManager game = GameManager.Instance;
             // Chapter 1: three of them stand along the road from the carriage.
             Vector3[] road = here && game != null && QuestRules.OnTheRoad(chapter, phase, game.HasFlag, game.IntroPending) ? Arrival.Road() : null;
+            GameObject driver = Driver(road);
             for (int i = 0; i < _villagers.Count; i++)
             {
                 GameObject v = _villagers[i];
+                if (driver != null && i == 0) { v.SetActive(false); continue; }
                 if (road != null && i < Arrival.Talks.Length && Arrival.Spot(road, i, out Vector3 at, out Quaternion facing))
                 {
                     int person = i;
@@ -208,6 +210,30 @@ namespace Ashes.Gameplay
                 _talks[i].Use = _ => { if (StoryQuests.Instance != null) StoryQuests.Instance.Chat(v.transform, lines); };
                 Add(v.transform, "Villager", null, LifeRules.Job.Villager, true);
             }
+        }
+
+        private GameObject _driver;
+
+        // The carriage's driver has his own model (Merve 08.12) and is there while Sahra is on the road; null = one of the villagers plays him.
+        private GameObject Driver(Vector3[] road)
+        {
+            if (road == null || !Arrival.Spot(road, 0, out Vector3 at, out Quaternion facing))
+            {
+                if (_driver != null) _driver.SetActive(false);
+                return null;
+            }
+            if (_driver == null)
+            {
+                GameObject look = Looks("Driver").FirstOrDefault();
+                if (look == null) return null;
+                _driver = Instantiate(look);
+                _driver.name = "P_Driver";
+                StoryPoint.Make("Talk", _driver.transform.position, _driver.transform, null).Use = _ => { if (StoryQuests.Instance != null) StoryQuests.Instance.Chat(_driver.transform, Arrival.Talks[0], QuestRules.Way[0]); };
+            }
+            _driver.SetActive(true);
+            _driver.transform.SetPositionAndRotation(NPCSpawnPoint.FloorBelow(at, _driver.transform), facing);
+            Add(_driver.transform, "Villager", null, LifeRules.Job.Villager, false);
+            return _driver;
         }
 
         private static GameObject[] Looks(string place) => Resources.LoadAll<GameObject>(place).Where(g => g.GetComponentInChildren<Animator>(true) != null).OrderBy(g => g.name).ToArray();

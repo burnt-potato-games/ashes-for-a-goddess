@@ -41,13 +41,23 @@ namespace Ashes.EditorTools
             Debug.Log(log.ToString());
         }
 
+        /// <summary>The carriage's driver (Merve 08.12, Tuana's model).</summary>
+        [MenuItem("Ashes/Characters/Add The Driver")]
+        public static void AddDriver()
+        {
+            var log = new StringBuilder("[Ashes Driver] ");
+            MakeCast("Driver", new[] { ("Driver", OwnColours) }, AssetDatabase.LoadAssetAtPath<AnimatorController>(AnimFolder + "/AC_NPC.controller"), log);
+            AssetDatabase.SaveAssets();
+            Debug.Log(log.ToString());
+        }
+
         private static void MakeCast(string place, (string Model, float Hue)[] cast, AnimatorController ac, StringBuilder log)
         {
             string folder = "Assets/_Project/Resources/" + place;
             if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder("Assets/_Project/Resources", place);
             for (int i = 0; i < cast.Length; i++)
             {
-                string from = (cast[i].Model.StartsWith("Outside") ? OutsideFolder : ServantFolder) + "/" + cast[i].Model + ".vrm";
+                string from = (cast[i].Model == "Driver" ? "Assets/_Project/Art/Characters/Driver_VRoid" : cast[i].Model.StartsWith("Outside") ? OutsideFolder : ServantFolder) + "/" + cast[i].Model + ".vrm";
                 var vrm = AssetDatabase.LoadMainAssetAtPath(from) as GameObject;
                 if (vrm == null) { log.AppendLine("missing " + from); continue; }
                 var root = new GameObject("P_" + place + "_" + (i + 1));
