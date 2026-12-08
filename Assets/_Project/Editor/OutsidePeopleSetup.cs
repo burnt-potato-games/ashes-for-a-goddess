@@ -14,7 +14,9 @@ namespace Ashes.EditorTools
         private const string OutsideFolder = "Assets/_Project/Art/Characters/OutsideServants_VRoid";
         private const string DyedFolder = OutsideFolder + "/Dyed";
 
-        // Who stands where: the model and the hue of the clothes.
+        private const float OwnColours = -1f;
+
+        // Who stands where: the model and the hue of the clothes. Outside only the OutsideServant models as Tuana made them (Merve 08.12: "don't change their colors").
         private static readonly (string Model, float Hue)[] InsideCast =
         {
             ("Servant_F1", 0.11f), ("OutsideServant_1", 0.985f), ("Servant_M1", 0.64f), ("OutsideServant_4", 0.40f),
@@ -22,8 +24,8 @@ namespace Ashes.EditorTools
         };
         private static readonly (string Model, float Hue)[] OutsideCast =
         {
-            ("OutsideServant_2", 0.045f), ("OutsideServant_5", 0.50f), ("OutsideServant_3", 0.62f), ("OutsideServant_4", 0.97f),
-            ("Servant_M2", 0.985f), ("Servant_F2", 0.08f), ("OutsideServant_1", 0.78f), ("Servant_F4", 0.42f),
+            ("OutsideServant_2", OwnColours), ("OutsideServant_5", OwnColours), ("OutsideServant_3", OwnColours), ("OutsideServant_4", OwnColours),
+            ("OutsideServant_1", OwnColours), ("OutsideServant_5", OwnColours), ("OutsideServant_1", OwnColours), ("OutsideServant_4", OwnColours),
         };
 
         [MenuItem("Ashes/Characters/Add Servant Looks")]
@@ -56,7 +58,7 @@ namespace Ashes.EditorTools
                 GameObject model = InstallVrm(root, vrm, "Model", ac, log);
                 var perf = model.GetComponent(System.Type.GetType("Ashes.Characters.VRoidPerformance, Ashes.VRoid"));
                 if (perf != null) { var so = new SerializedObject(perf); so.FindProperty("StandingOnly").boolValue = true; so.ApplyModifiedPropertiesWithoutUndo(); }
-                DyeClothes(model, root.name, cast[i].Hue);
+                if (cast[i].Hue >= 0f) DyeClothes(model, root.name, cast[i].Hue);
                 PrefabUtility.SaveAsPrefabAsset(root, folder + "/" + root.name + ".prefab");
                 log.AppendLine(root.name + " " + cast[i].Model);
                 Object.DestroyImmediate(root);
