@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026; clues into the Rumor Journal, key scene gate: Phase 9, 23.11.2026; one talk per day with a repeat line: Phase 9 fix, 23.11.2026; AnyOpenChanged for the HUD, side characters' clues only from written lines, chapter intro (Nura first) and clue questions locked until then: Phase 9 playtest fix, 23.11.2026; a short line for characters without a scene yet: 23.11.2026; only the intro character can be talked to before the intro: 24.11.2026; AI mode from Settings: Phase 15, 04.12.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026; clues into the Rumor Journal, key scene gate: Phase 9, 23.11.2026; one talk per day with a repeat line: Phase 9 fix, 23.11.2026; AnyOpenChanged for the HUD, side characters' clues only from written lines, chapter intro (Nura first) and clue questions locked until then: Phase 9 playtest fix, 23.11.2026; a short line for characters without a scene yet: 23.11.2026; only the intro character can be talked to before the intro: 24.11.2026; AI mode from Settings: Phase 15, 04.12.2026). Zafir's Affection kept in the save for the Epilogue route: 09.12.2026. Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -146,6 +146,7 @@ namespace Ashes.Gameplay
             {
                 brain = new NPCBrain(card);
                 _brains[card.Id] = brain;
+                if (game != null) LoadRouteValue(game.State, brain);
             }
             _director = new SceneDirector(Client(), card, scene, _loreBible != null ? _loreBible.Text : "", _clues != null ? _clues.Rows : null,
                 brain, _offlineTrees != null ? _offlineTrees.ForScene(scene.Id) : null, game != null ? game.Journal.FoundIds : null);
@@ -180,6 +181,7 @@ namespace Ashes.Gameplay
                     _availableWhenSpent[scene.Id] = new HashSet<string>(PromptBuilder.AvailableTalkClues(card.Id, scene.Chapter, _clues != null ? _clues.Rows : null, gm.Journal.FoundIds.ToList()).Select(c => c.Id));
                 }
                 if (gm != null && IsNightScene(gm, scene) && director.TurnsUsed > 0) FinishNightScene(gm, brain);
+                if (gm != null) SaveRouteValue(gm.State, brain);
                 SceneFinished?.Invoke(scene.Id, outcome);
             };
             director.StateChanged += state => Debug.Log("[Ashes Talk] Director: " + state);
@@ -296,6 +298,35 @@ namespace Ashes.Gameplay
             if (DayNightManager.Instance != null) DayNightManager.Instance.SetGoalOverride("Dance for the king in his chamber.");
             Debug.Log("[Ashes Talk] Audience over: Vashir favor " + favor + (favor >= InvitationFavor ? " (invited)" : " (late invitation through Nura)"));
         }
+
+        /// <summary>Zafir's Affection decides the route and the Epilogue video; it lives in the save, not only in memory.</summary>
+        public const string RouteCharacter = "Zafir";
+
+        /// <summary>A new brain for Zafir starts from the saved Affection (Continue, a new session).</summary>
+        public static void LoadRouteValue(AshesSaveData state, NPCBrain brain)
+        {
+            if (state?.Values == null || brain == null || !IsRouteCharacter(brain) || !brain.Has(NPCBrain.Affection)) return;
+            if (state.Values.TryGetValue(RouteCharacter, out Dictionary<string, int> values) && values != null
+                && values.TryGetValue(NPCBrain.Affection, out int saved))
+            {
+                brain.Set(NPCBrain.Affection, saved);
+            }
+        }
+
+        /// <summary>After each talk with Zafir his Affection goes into the save (StoryVideo.EpilogueFor reads it).</summary>
+        public static void SaveRouteValue(AshesSaveData state, NPCBrain brain)
+        {
+            if (state?.Values == null || brain == null || !IsRouteCharacter(brain) || !brain.Has(NPCBrain.Affection)) return;
+            if (!state.Values.TryGetValue(RouteCharacter, out Dictionary<string, int> values) || values == null)
+            {
+                values = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                state.Values[RouteCharacter] = values;
+            }
+            values[NPCBrain.Affection] = brain.Get(NPCBrain.Affection);
+        }
+
+        private static bool IsRouteCharacter(NPCBrain brain) =>
+            brain.Card != null && string.Equals(brain.Card.Id, RouteCharacter, StringComparison.OrdinalIgnoreCase);
 
         private static bool IsKeyScene(GameManager game, SceneCard scene)
         {
