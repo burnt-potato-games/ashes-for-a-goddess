@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 22.11.2026, title screen buttons: New Game, Continue (only with a save), Quit (Phase 8; Settings opens the Celestial Settings page, the Celestial Opening and loading ritual: Phase 15, 04.12.2026; the Celestial title menu row: Phase 15 step 7). Reviewed by: pending.
+// AI-assisted: Claude Code, 22.11.2026, title screen buttons: New Game, Continue (only with a save), Quit (Phase 8; Settings opens the Celestial Settings page, the Celestial Opening and loading ritual: Phase 15, 04.12.2026; the Celestial title menu row: Phase 15 step 7; the Prologue video before New Game: Phase 14, 09.12.2026). Reviewed by: pending.
 using Ashes.Core;
 using UnityEngine;
 using UnityEngine.UI;
@@ -93,7 +93,8 @@ namespace Ashes.UI
         {
             if (_loading || GameManager.Instance == null) return;
             _loading = true;
-            Load(false);
+            // The Prologue "Ash" plays first (StoryVideo, Phase 14); without the clip the game starts at once.
+            if (!StoryVideo.Play(StoryVideo.Prologue, () => Load(false))) Load(false);
         }
 
         public void Continue()
