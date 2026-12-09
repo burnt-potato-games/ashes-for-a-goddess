@@ -90,8 +90,6 @@ namespace Ashes.Core
         /// <summary>Chapter number after the last chapter: the Epilogue.</summary>
         public const int Epilogue = 8;
 
-        /// <summary>Level-design §11, until the 2D Epilogue exists (lines to check against the Master Lore).</summary>
-        public const string EpilogueLines = "Epilogue · The Long Flame|Sahra rises from the sacred fire, unburned: the phoenix.|She turns its fire on Vashir, and the sun returns.|Somewhere, a stolen knife. \"Careful, Little Ember.\"|The End";
 
         public static List<ChapterInfo> All()
         {
