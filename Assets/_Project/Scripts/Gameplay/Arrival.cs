@@ -19,7 +19,7 @@ namespace Ashes.Gameplay
         {
             new[]
             {
-                "Driver: This is as far as the wheels go. After this it's sand, and my mule has opinions about sand.",
+                "Driver: This is as far as the wheels go. After this it's sand, and my camels have opinions about sand.",
                 "Sahra: I'm the new dancer. Which way is the palace?",
                 "Driver: Follow the old stones to the water temple, on your right. The palace stands behind it, up the long stairs. You can't miss it. Nothing else out here is still standing.",
             },
