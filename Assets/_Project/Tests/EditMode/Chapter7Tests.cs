@@ -14,12 +14,11 @@ namespace Ashes.Tests
         [Test] public void GhostPalace_HasNoGuards() { Assert.IsFalse(StealthRules.OnDuty(0, 7, false)); Assert.IsTrue(StealthRules.OnDuty(0, 6, false)); }
 
         [Test]
-        public void Chapter7_StartsAtNight_NoKeyScene_HasEpilogue()
+        public void Chapter7_StartsAtNight_NoKeyScene()
         {
             ChapterInfo ch7 = ChapterDefaults.All().First(c => c.Number == 7);
             Assert.AreEqual(DayPhase.Night, ch7.FirstPhase);
             Assert.IsFalse(ch7.HasKeyScene);
-            StringAssert.Contains("The End", ChapterDefaults.EpilogueLines);
         }
     }
 }

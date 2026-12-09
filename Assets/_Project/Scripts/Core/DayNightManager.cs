@@ -96,7 +96,6 @@ namespace Ashes.Core
             ConversationController.SceneFinished += OnSceneFinished;
             _game.Journal.ClueAdded += OnClueAdded;
             _game.IntroCompleted += OnIntroCompleted;
-            _game.Flow.Finished += OnFlowFinished;
             if (Application.isPlaying) SceneThrift.Apply();
             if (GetComponent<StoryQuests>() == null) gameObject.AddComponent<StoryQuests>(); // the story steps between the big scenes
             if (GetComponent<PalaceLife>() == null) gameObject.AddComponent<PalaceLife>(); // everyone walks about and does things
@@ -110,7 +109,6 @@ namespace Ashes.Core
             if (_game == null || _game.Flow == null) return;
             _game.Journal.ClueAdded -= OnClueAdded;
             _game.IntroCompleted -= OnIntroCompleted;
-            _game.Flow.Finished -= OnFlowFinished;
             _game.Flow.ChapterStarted -= OnChapterStarted;
             _game.Flow.PhaseChanged -= OnPhaseChanged;
         }
@@ -311,17 +309,7 @@ namespace Ashes.Core
             Flow?.CompleteEnding();
         }
 
-        // After Chapter 7: the Epilogue lines until the 2D Epilogue scene exists.
-        private void OnFlowFinished() => StartCoroutine(PlayEpilogue());
-
-        private IEnumerator PlayEpilogue()
-        {
-            foreach (string line in ChapterDefaults.EpilogueLines.Split('|'))
-            {
-                Ashes.UI.ToastView.Show(line);
-                yield return new WaitForSeconds(4f);
-            }
-        }
+        // After Chapter 7 the Epilogue video plays (StoryVideo listens to Flow.Finished).
 
         private void StopRunning()
         {
