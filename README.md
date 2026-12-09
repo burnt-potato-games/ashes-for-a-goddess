@@ -2,134 +2,168 @@
 
 > *"Some gods brighten the sky when they are born; others, when they die."*
 
-A third-person narrative RPG / visual novel hybrid by **Burnt Potato Games (BPG)**, built in **Unity 6.3 LTS** (C#, URP) for the course *Game Design Studio-III*.
+A third-person narrative RPG / visual novel hybrid by **Burnt Potato Games (BPG)**, built in **Unity 6.3 LTS (C#, URP)** for the course **Game Design Studio-III**.
 
 An assassin disguised as a dancer sneaks into Sama'zar, the palace of a king who burns a village every year to save a dying sun. You explore the palace, slip past guards, dance every night to keep your cover, and talk to the characters in your own words. They remember what you said: a rival assassin who slowly falls for you, and a king who has been hunting you all along.
 
-| | |
-|---|---|
+---
+
+## Project Overview
+
+| Attribute | Details |
+| :--- | :--- |
 | **Genre** | Third-person narrative RPG + visual novel; dark fantasy romance |
-| **Platform** | Windows PC, keyboard and mouse |
-| **Engine** | Unity 6.3 LTS (6000.3.27f2), C#, URP (HDRP until 18.11.2026) |
-| **Play time** | About 45–60 minutes (*proposed*): 6 palace chapters, each a day and a night, the Chapter 7 spirit walk and a 2D Prologue and Epilogue |
-| **Players** | Single player |
-| **Rating target** | Teen |
+| **Platform** | Windows PC (Keyboard & Mouse) |
+| **Engine** | Unity 6.3 LTS (`6000.3.27f2`), C#, URP *(HDRP until 18.11.2026)* |
+| **Play Time** | ~45–60 minutes (proposed): 6 palace chapters (day & night), Chapter 7 spirit walk, 2D Prologue & Epilogue |
+| **Players** | Single-player |
+| **Rating Target** | Teen |
 
-## The game
-
-- **Court of Whispers.** Each chapter is a day and a night in an open palace. By day, follow the chapter's question and two "do" objectives, find dancers, guards, servants and priests where the chapter puts them, and collect clues in the **Rumor Journal** (6 per chapter); any 3 open the chapter's key conversation with Zafir or Vashir.
-- **A living palace.** About 10 courtiers, servants and guards give one line each that changes every chapter; the 8 real characters hold full conversations. The palace changes with the month: moon, banners, plum blossoms, more guards.
-- **Free conversation.** Instead of picking from a list, type anything (up to 200 characters), or pick one of 3 suggested replies. Characters answer in character via an LLM with structured JSON output, remember what was said, and treat Sahra differently because of it.
-- **Guards.** Patrols watch the halls. Running in view or entering restricted rooms raises Suspicion; hide behind curtains and lattice screens and eavesdrop on guard gossip for extra clues. Tail Zafir through the dark palace (Chapter 4) and shake off the king's servant who follows you (Chapter 5). At 100 Suspicion the chapter restarts from its checkpoint.
-- **Nightly dance.** Every night Sahra performs to keep her cover: a short rhythm minigame (30 s on the first night, 45 s on the last). A good dance wins Favor and a secret; a clumsy one draws Suspicion.
-- **The spirit chapter.** After the trap in Chapter 6, Sahra walks the empty, ghostly palace as a spirit and gathers six embers of her soul, each replaying a line the player really said, while Zafir's confession reaches her from the fire.
-- **Fixed story, personal romance.** Main events and the ending are always the same; how the romance develops and what characters reveal depends on the player.
-- **Characters stay in the world.** They only know a hand-written ~600-word lore bible, brush off off-topic questions in character, and can't reveal the twist early.
-- **Built-in AI, always playable.** The AI model ships inside the game and runs on the player's PC: no account, no API key, no internet. If it fails or is too slow, pre-written offline dialogue trees and 142 fallback lines answer instead, so the whole game is still playable.
-
-### Characters
-
-| Character | Role |
-|---|---|
-| **Sahra** (player) | Sole survivor of the village Tamra; the desert's best assassin, disguised as a dancer |
-| **Zafir** (LLM, 11 turns) | A dancer in the royal troupe, secretly a blade for hire; rival, ally and romance; calls her "Little Ember" |
-| **Vashir** (LLM, 7 turns) | Priest-King of the Dunes, who feeds villages to the Sun Goddess |
-| **Nura** (LLM, 5 turns) | Head of the royal dancers |
-| **Captain Idris** (LLM, 5 turns) | Captain of the palace guard |
-| **Omar, Ilyas, Tariq, Aisha** (LLM, 5 turns) | A palace servant, a temple priest, an off-duty guard and a second dancer, each holding clues |
-| **The king's servant** (fixed lines) | Takes Sahra's cord and follows her |
-| **Ambient NPCs** (one line) | About 10 courtiers, servants, guards, dancers and priests |
-
-### Story structure
-
-Prologue: Ash (2D) → 1. The Garden of Dusk → 2. The Practice Room → 3. The Private Dance → 4. The King's Favor → 5. Rooftop of Smoke → 6. The Trap → 7. The Pyre (spirit walk) → Epilogue: The Long Flame (2D)
-
-The story spans one month, full moon to full moon, before the Festival of the Long Flame. Chapters 1–7 are played in 3D in the same palace; the main story and the ending are fixed, and the romance or comrade route changes the lines.
-
-### Controls
-
-| Input | Action |
-|---|---|
-| W A S D | Move |
-| Shift | Run (raises Suspicion near guards) |
-| Mouse | Orbit camera |
-| E | Talk / interact / hide / pick up an ember |
-| Type + Enter | Say anything |
-| 1 / 2 / 3 | Pick a suggested reply |
-| Tab | Rumor Journal (clues, conversation log, memories) |
-| ← ↑ ↓ → | Dance keys (proposed) |
-| Space | Advance cutscene text |
-| Esc | Pause |
-
-## Getting started
-
-### Requirements
-- **Unity 6.3 LTS, editor version 6000.3.27f2** (Unity Hub), the same version for both of us, with the **Windows Build Support** module.
-- **Visual Studio 2022** (Community) with the "Game development with Unity" workload, or JetBrains Rider, for C#.
-- **Git LFS**: install it once with `git lfs install` *before* cloning.
-- An MCP bridge for the Unity editor for AI-agent editor access (chosen in Phase 0 of the remake; see `CLAUDE.md`).
-
-### First open
-1. `git lfs install`, then `git clone` this repo.
-2. In Unity Hub: **Add project from disk**, pick the repository folder, and open it with 6000.3.27f2. The first import takes a few minutes.
-3. Run `Tools/GetLocalLLM.ps1` once to download the built-in AI (llama-server + Qwen3.5-4B, about 2.7 GB, into the git-ignored `Assets/StreamingAssets/LLM`). On a PC with 4 GB of VRAM, set the user environment variable `ASHES_LLM_DEVICE=none` to run the AI on the CPU.
-4. **Asset packs (not in git, each of us downloads them):**
-   - *Toon Deserted Temples* (Unity Asset Store, in your own account): import it from the Package Manager (My Assets) into `Assets/Toon Deserted Temples/`.
-   - *Quaternius characters* (free, CC0, https://quaternius.com): download **Universal Base Characters**, **Modular Character Outfits - Fantasy**, **Universal Animation Library** and **Universal Animation Library 2** (the "Standard" zips) into your **Downloads** folder, then in Unity click **Ashes > Characters > Import Quaternius Packs**. It extracts only the Unity parts into `Assets/ThirdParty/Quaternius/`; their `.meta` files are in git, so Sahra's and Zafir's prefabs find them.
-5. Open `Assets/_Project/Scenes/Test.unity` and press **Play**.
-6. Before you edit a binary asset (model, texture, audio), lock it: `git lfs lock Assets/_Project/...`. Unlock after your pull request is merged.
-
-> **Status (17.11.2026):** The teacher asked us to build the game in Unity, so it is remade in Unity 6.3 LTS with HDRP. The Unity project is created in Phase 0 of the remake on 17.11.2026; until then this repository still holds the Unreal Engine version (10.11–16.11.2026), which stays in Git history. The design, story, data and AI decisions carry over unchanged. See `Docs/PROGRESS.md`.
-
-### AI model and keys
-The game needs **no API key**: the AI model is built in (decided 10.11.2026) and starts hidden on `127.0.0.1` with the game. An optional external OpenAI-compatible endpoint can be set in the game's AI settings; if it needs a key, the key is **never** committed, never put in `ProjectSettings/` or a ScriptableObject and never built into the game (environment variable `ASHES_LLM_API_KEY` or `Secrets/llm_key.txt`, git-ignored). Without the model, the game runs in offline mode.
-
-## Project structure
-
-```
-Assets/_Project/
-  Scripts/         C#: Core, Player, Dialogue, Gameplay, AI, UI, Data
-  Tests/           EditMode (and PlayMode) tests
-  Data/            Characters, Scenes, Lore, Clues, Dance (ScriptableObjects + CSV)
-  Scenes/          Test, Title, Palace
-  Cinematics/      Timelines
-  Prefabs/  Art/  Audio/  Input/  UI/
-Assets/StreamingAssets/LLM/   llama-server and the model (git-ignored)
-Packages/  ProjectSettings/   Unity package list and settings (never the API key)
-Docs/              gdd.md, design.md, technical_design.md, level-design.md,
-                   production_pipeline.md, PROGRESS.md, debug.md, Licenses.md,
-                   PromptLog.md, workplan/
-Tools/             GetLocalLLM.ps1 (downloads the built-in AI)
-```
-
-### Conventions
-- C#: PascalCase classes and files, one class per file, interfaces start with `I`; namespaces `Ashes.<Folder>`.
-- Assets: `P_` prefabs, `M_` materials, `T_` textures, `SO_` ScriptableObjects, `UI_` UI documents and prefabs, `VFX_` effects, `TL_` Timelines, `AN_` animation clips, `AC_` Animator Controllers (full list in `Docs/design.md` section 9).
-- Every AI-assisted C# file starts with: `// AI-assisted: <tool>, <date>, <what>. Reviewed by <name>.`
-- No `Update()` unless something must run every frame; use events and coroutines.
-
-### Branching
-- `main` always opens and runs.
-- Work on `feature/<name>-<task>` branches, open a pull request, the other team member reviews, and merge only when the `Palace` scene plays.
-- Scenes and prefabs are text (Force Text serialization) and merge with Unity Smart Merge; models, textures, audio, video and fonts are stored with **Git LFS** (see `.gitattributes`) and are lockable.
-- Only one person edits the `Palace` scene at a time; build rooms as prefabs so we can work on different rooms at once.
-
-## Planning
-- Work plan (day by day, 09.11 – 20.12.2026, final build Sat 19.12): `Docs/workplan/index.html`
-- Phases and tracker: `Docs/production_pipeline.md` (Phase N = GitHub issue #N+2)
-- Task board: GitHub Projects (kept by Merve)
-- Story, cards, clues, barks and lines: the team's Master Lore document (single source for all game text)
+---
 
 ## Team
 
-| Member | Role |
-|---|---|
-| Merve Özal | Team Lead, Level Designer, Narrative Lead, Lead Programmer, Audio Designer (level, story and data, all gameplay code, music and sound, packaging) |
-| Tuana Tuna | Lead Artist, UI Artist, VFX Artist, Narrative Designer (art, UI, VFX, dance charts and animations, cutscenes, credits, playtests; reviews the writing) |
+| Full Name | Student Number | GitHub Username | Role |
+| :--- | :--- | :--- | :--- |
+| **Merve Özal** | `[240404057]` | `@[mrvozal9]` | Level Designer, Narrative Lead, Programmer, Animation Implementation, Sound Designer, Audio Implementation (level, story & data, gameplay code,ambiance music, audio integration, packaging) |
+| **Tuana Tuna** | `[230404043]` | `@[tuanatuna]` | Lead Artist, Character Designer, UI Artist, VFX Artist, Narrative Designer, Sound Designer, Sound Implementation, (art, UI, VFX, background music & SFX music, audio integration, Characters, 2D Animated Cutscenes) |
 
-## AI disclosure
-This project uses AI tools during development (see the GDD's AI Tool Plan and `Docs/PromptLog.md`). The in-game characters are powered by a built-in LLM (Qwen3.5-4B via llama.cpp). The story, twist, lore bible and key lines are the team's own; game-data lines (cards, clues, barks, fallback lines, offline trees) were drafted with Claude from the team's story and are reviewed and rewritten by the team. This repository's setup, planning documents and parts of the code were drafted with Claude and reviewed by the team (see the AI-assisted headers).
+---
 
-## Working with Codex
+## Core Gameplay & Features
 
-Claude and Codex use the same gameplay rules and branch/LFS workflow. Codex reads `AGENTS.md`, which points to `CLAUDE.md`, `SKILL.md` and the project design documents. Keep shared decisions in those documents rather than in private chat history.
+- **Court of Whispers:** Each chapter spans a day and a night in an open palace. By day, follow the chapter's guiding question and two "do" objectives, locate dancers, guards, servants, and priests, and collect clues in the **Rumor Journal** (6 per chapter; any 3 unlock the chapter's key conversation with Zafir or Vashir).
+- **A Living Palace:** ~10 ambient courtiers, servants, and guards deliver single-line barks that update every chapter, while 8 core characters hold full conversations. The palace transforms across the month—changing moon phases, festival banners, plum blossoms, and heightened guard patrols.
+- **Free Conversation (Local LLM):** Type anything (up to 200 characters) or pick one of 3 suggested replies. Characters answer in character via a built-in LLM with structured JSON output, remember what was said, and treat Sahra differently because of it.
+- **Stealth & Patrols:** Running in line of sight or entering restricted rooms raises **Suspicion**; hide behind curtains and lattice screens or eavesdrop on guard gossip for extra clues. Tail Zafir (Ch 4) and shake off the king's servant following you (Ch 5). At 100 Suspicion, the chapter restarts from its checkpoint.
+- **Nightly Dance Minigame:** Every night Sahra performs a 4-lane rhythm minigame (30 s on Night 1 up to 45 s on Night 6) to keep her cover. A good dance wins the King's Favor and a secret; a clumsy one draws Suspicion.
+- **The Spirit Chapter:** After the trap in Chapter 6, Sahra walks the ghostly palace as a spirit and gathers six embers of her soul—each replaying a line the player really said—while Zafir's confession reaches her from the fire.
+- **Fixed Story, Personal Romance:** Main events and the ending stay the same; how the romance develops and what characters reveal depends on the player.
+- **Grounded Lore & Offline Fallback:** Characters only know a ~600-word lore bible and cannot spoil twists early. The AI model ships inside the game and runs locally on the player's PC (no account, API key, or internet). If it fails or is too slow, pre-written offline dialogue trees and 142 fallback lines take over seamlessly.
+
+---
+
+## Characters
+
+| Character | Role |
+| :--- | :--- |
+| **Sahra (Player)** | Sole survivor of the burned village Tamra; the desert's best assassin, disguised as a dancer. |
+| **Zafir** *(LLM, 11 turns)* | A dancer in the royal troupe and secretly a blade for hire; rival, ally, and romance; calls her *"Little Ember."* |
+| **Vashir** *(LLM, 7 turns)* | Priest-King of the Dunes, who feeds villages to the dying Sun Goddess. |
+| **Nura** *(LLM, 5 turns)* | Head of the royal dancers. |
+| **Captain Idris** *(LLM, 5 turns)* | Captain of the palace guard. |
+| **Omar, Ilyas, Tariq, Aisha** *(LLM, 5 turns)* | A palace servant, a temple priest, an off-duty guard, and a second dancer, each holding clues. |
+| **The King's Servant** *(Fixed lines)* | Takes Sahra's cord and follows her. |
+| **Ambient NPCs** *(One-line barks)* | ~10 courtiers, servants, guards, dancers, and priests reacting per chapter. |
+
+---
+
+## Story Structure
+
+`Prologue: Ash (2D)` → `1. The Garden of Dusk` → `2. The Practice Room` → `3. The Private Dance` → `4. The King's Favor` → `5. Rooftop of Smoke` → `6. The Trap` → `7. The Pyre (Spirit Walk)` → `Epilogue: The Long Flame (2D)`
+
+The story spans one lunar month (full moon to full moon) before the **Festival of the Long Flame**. Chapters 1–7 play in 3D inside the palace; the main story and ending are fixed, while dialogue shifts between the romance and comrade routes.
+
+---
+
+## Controls
+
+| Input | Action |
+| :--- | :--- |
+| `W` `A` `S` `D` | Move |
+| `Shift` | Run *(raises Suspicion near guards)* |
+| `Mouse` | Orbit camera |
+| `E` | Talk / interact / hide / pick up an ember |
+| `Type` + `Enter` | Say anything in conversation |
+| `1` / `2` / `3` | Pick a suggested reply |
+| `Tab` | Rumor Journal *(clues, conversation log, memories)* |
+| `M` | Palace Map |
+| `←` `↑` `↓` `→` | Dance keys *(proposed)* |
+| `Space` | Advance cutscene text |
+| `Esc` | Pause |
+
+---
+
+## Getting Started
+
+### Requirements
+- **Unity 6.3 LTS** (`6000.3.27f2`) via Unity Hub with the **Windows Build Support** module.
+- **Visual Studio 2022 (Community)** with *"Game development with Unity"* (or JetBrains Rider).
+- **Git LFS:** Run `git lfs install` once before cloning.
+- An MCP bridge for Unity Editor AI-agent access (configured in Phase 0; see `CLAUDE.md`).
+
+### First Open
+1. Run `git lfs install`, then `git clone` this repository.
+2. In **Unity Hub**, select **Add project from disk**, choose the repo folder, and open it with `6000.3.27f2`.
+3. Run `Tools/GetLocalLLM.ps1` once to download the built-in AI (`llama-server` + `Qwen3.5-4B`, ~2.7 GB, into git-ignored `Assets/StreamingAssets/LLM/`). On PCs with 4 GB VRAM, set the user environment variable `ASHES_LLM_DEVICE=none` to run on CPU.
+4. Import external asset packs (not in Git):
+   - **Toon Deserted Temples** (Unity Asset Store): Import via Package Manager (*My Assets*) into `Assets/Toon Deserted Temples/`.
+   - **Quaternius Characters** (CC0, [quaternius.com](https://quaternius.com)): Download *Universal Base Characters*, *Modular Character Outfits - Fantasy*, *Universal Animation Library*, and *Universal Animation Library 2* ("Standard" zips) into Downloads, then in Unity click `Ashes > Characters > Import Quaternius Packs`.
+5. Open `Assets/_Project/Scenes/Test.unity` and press **Play**.
+6. Lock binary assets before editing (`git lfs lock Assets/_Project/...`) and unlock after merging your pull request.
+
+> **Status (17.11.2026):** Remade in **Unity 6.3 LTS** per instructor feedback (earlier Unreal Engine prototype from 10.11–16.11.2026 remains in Git history). All design, story, data, and AI architecture carry over. See `Docs/PROGRESS.md`.
+
+### AI Model & Keys
+No API key is required; the AI model is built in and launches locally on `127.0.0.1`. An optional external OpenAI-compatible endpoint can be set in AI Settings via the git-ignored `ASHES_LLM_API_KEY` environment variable or `Secrets/llm_key.txt`. Without a model, the game runs in offline mode.
+
+---
+
+## Project Structure & Workflow
+
+- **Folders:** `Assets/_Project/` (`Scripts/`, `Tests/`, `Data/`, `Scenes/`, `Cinematics/`, `Prefabs/`, `Art/`, `Audio/`, `Input/`, `UI/`), `Docs/` (`gdd.md`, `design.md`, `technical_design.md`, `level-design.md`, `production_pipeline.md`, `PROGRESS.md`, `Licenses.md`, `PromptLog.md`, `sound-list.md`), `Tools/GetLocalLLM.ps1`.
+- **Conventions:** `PascalCase` C# classes (namespace `Ashes.<Folder>`), event/coroutine-driven logic over `Update()`, asset prefixes (`P_`, `M_`, `T_`, `SO_`, `UI_`, `VFX_`, `TL_`, `AN_`, `AC_`, `S_`), and `// AI-assisted:` headers on AI-drafted code.
+- **Branching:** `main` always opens and runs. Work on `feature/<name>-<task>` branches, review via Pull Requests, lock LFS binary files when editing, and only edit `Palace.unity` one person at a time.
+
+---
+
+## AI Disclosure
+
+This project uses AI tools during development and runtime (logged in `Docs/Licenses.md` and `Docs/PromptLog.md`):
+- **In-Game AI:** Character dialogue runs locally via `Qwen3.5-4B` (`llama.cpp`).
+- **Development Assistance:** The story, twist, lore bible, and key scenes are the team's own; secondary game lines, docs, and code scaffolding were drafted with **Claude** and reviewed/edited by the team.
+- **Audio Generation:** Music loops, dance songs, and SFX are generated via **ElevenLabs** and **Stable Audio** under permitted terms, edited in Audacity, and documented in `Docs/Licenses.md`.
+
+---
+
+## Sound Design & Sound List
+
+### Audio Direction ("Sand · Shimmer · Gold")
+All music, stingers, and bells are written in **D Hijaz (Phrygian dominant)** so cues layer without clashing. The score blends desert-epic drones, wind-blown sand, oud, qanun, ney flute, and frame drums with recurring character leitmotifs—a breathy wordless female vocal for Sahra (*Ember theme*), soft male humming for Zafir (*Harvest song*), low male choir hums for Vashir (*Wrong blessing*), and low brass swells for the dying sun (*Long Flame*). Gameplay features spatial 3D palace ambience, barefoot vs. armored guard footsteps, heartbeat stealth drones, 6 scaling dance tracks (100–126 BPM), Celestial UI chimes, and wordless character murmurs.
+
+### Core Sound List (Must-Have `M` & Key `S` Clips)
+*(Full 225-clip breakdown, variations, and prompts are maintained in `Docs/sound-list.md`.)*
+
+| Clip Name | Group | Trigger / Usage | Length | Prio | Tool | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `S_Music_Menu` | Music (2D) | Title screen loop (60 BPM) | 80 s (Loop) | **M** | Stable Audio | Planned |
+| `S_Music_PalaceDay` | Music (2D) | Daytime palace exploration, Ch 1–5 (72 BPM) | 80 s (Loop) | **M** | Stable Audio | Planned |
+| `S_Music_PalaceNight` | Music (2D) | Nighttime exploration before dance (60 BPM) | 80 s (Loop) | S | Stable Audio | Planned |
+| `S_Music_Stealth` | Music (2D) | Tailing Zafir / evading servant (90 BPM) | 64 s (Loop) | S | Stable Audio | Planned |
+| `S_Music_Romance` | Music (2D) | Zafir key scenes, rehearsal, rooftop (60 BPM) | 96 s (Loop) | S | ElevenLabs Music | Planned |
+| `S_Music_Vashir` | Music (2D) | Vashir audiences & Ch 6 trap (60 BPM) | 80 s (Loop) | S | Stable Audio | Planned |
+| `S_Music_GhostPalace` | Music (2D) | Chapter 7 spirit walk ambient score | 120 s (Loop) | S | Stable Audio | Planned |
+| `S_Music_Finale` | Music (2D) | Final ember transformation & Epilogue | 120 s | S | ElevenLabs Music | Planned |
+| `S_Dance_Night1` | Music (2D) | Night 1 rhythm minigame (100 BPM) | 30 s | **M** | Stable Audio | Planned |
+| `S_Dance_Night2`–`6` | Music (2D) | Nights 2–6 rhythm tracks (90–126 BPM) | 33–45 s | S | Stable Audio | Planned |
+| `S_Motion_Eclipse` | UI / Stinger | Day-to-night eclipse transition | 6 s | **M** | ElevenLabs SFX | Planned |
+| `S_Motion_EmberBurn` | UI / Stinger | Chapter transition & restart burn | 4 s | **M** | ElevenLabs SFX | Planned |
+| `S_Stinger_ChapterReveal` | UI / Stinger | Chapter title card reveal | 7 s | **M** | ElevenLabs SFX | Planned |
+| `S_Stinger_Caught` | UI / Stinger | Suspicion reaches 100 (caught) | 3 s | **M** | ElevenLabs SFX | Planned |
+| `S_Amb_DesertWind_Far` | SFX (2D) | Continuous outdoor desert wind bed | 90 s (Loop) | **M** | Stable Audio | Planned |
+| `S_Amb_Garden_Night` | SFX (2D) | Garden of Dusk hub ambience | 90 s (Loop) | **M** | Stable Audio | Planned |
+| `S_Amb_ThroneHall_Court` | SFX (2D) | Daytime Throne Hall royal court bed | 90 s (Loop) | **M** | Stable Audio | Planned |
+| `S_Crowd_Murmur_Court` | SFX (3D) | Royal court walla near nobles | 60 s (Loop) | **M** | Stable Audio | Planned |
+| `S_Fountain_Loop` | SFX (3D) | Central courtyard fountain landmark | 20 s (Loop) | **M** | ElevenLabs SFX | Planned |
+| `S_Fire_Brazier` | SFX (3D) | Palace braziers and fire bowls | 15 s (Loop) | **M** | ElevenLabs SFX | Planned |
+| `S_Step_Sahra_Stone_Walk` | SFX (3D) | Sahra barefoot walk (6 variations) | 0.5 s | **M** | ElevenLabs SFX | Planned |
+| `S_Step_Sahra_Stone_Run` | SFX (3D) | Sahra barefoot run (6 variations) | 0.5 s | **M** | ElevenLabs SFX | Planned |
+| `S_Step_Guard_Stone` | SFX (3D) | Armored guard patrol boots (6 variations) | 0.5 s | **M** | ElevenLabs SFX | Planned |
+| `S_Suspicion_Rise` | SFX (2D) | Rising tension drone when spotted by guard | 4 s (Loop) | **M** | ElevenLabs SFX | Planned |
+| `S_Bell_Nightfall` | SFX (3D) | Bronze temple bell summoning to dance | 8 s | **M** | ElevenLabs SFX | Planned |
+| `S_Clue_New` | SFX (2D) | New clue added to Rumor Journal | 1.5 s | **M** | ElevenLabs SFX | Planned |
+| `S_Dance_Hit_Perfect` | SFX (2D) | Brass finger cymbal (`zill`) on Perfect hit | 0.4 s | **M** | ElevenLabs SFX | Planned |
+| `S_Dance_Miss` | SFX (2D) | Muffled thump on missed dance note | 0.3 s | **M** | ElevenLabs SFX | Planned |
+| `S_Dance_Result_Good` | SFX (2D) | Royal court applause (>80% dance score) | 5 s | **M** | ElevenLabs SFX | Planned |
+| `S_UI_Crescent_Hover` | UI (2D) | Pause menu crescent gem hover glint | 0.4 s | **M** | ElevenLabs SFX | Planned |
+| `S_UI_Hover` / `Confirm` / `Back` | UI (2D) | Core menu navigation ticks & shimmers | 0.2–0.5 s | **M** | ElevenLabs SFX | Planned |
