@@ -132,6 +132,7 @@ namespace Ashes.Player
             if (_animator != null)
             {
                 _animator.SetFloat(SpeedHash, speed);
+                _animator.speed = MovementRules.AnimatorSpeed(speed);
             }
         }
 

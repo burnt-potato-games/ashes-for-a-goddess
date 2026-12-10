@@ -16,17 +16,17 @@ namespace Ashes.Tests
         }
 
         [Test]
-        public void Walk_Is2Point2_AndRun_Is4Point5()
+        public void Walk_Is2Point75_AndRun_Is5Point6()
         {
-            Assert.AreEqual(2.2f, MovementRules.TargetSpeed(Vector2.up, false), Tolerance);
-            Assert.AreEqual(4.5f, MovementRules.TargetSpeed(Vector2.up, true), Tolerance);
+            Assert.AreEqual(2.75f, MovementRules.TargetSpeed(Vector2.up, false), Tolerance);
+            Assert.AreEqual(5.6f, MovementRules.TargetSpeed(Vector2.up, true), Tolerance);
         }
 
         [Test]
         public void Diagonal_IsNotFaster()
         {
             Vector2 diagonal = new Vector2(1f, 1f); // raw W + D before normalisation
-            Assert.AreEqual(2.2f, MovementRules.TargetSpeed(diagonal, false), Tolerance);
+            Assert.AreEqual(2.75f, MovementRules.TargetSpeed(diagonal, false), Tolerance);
             Assert.AreEqual(1f, MovementRules.CameraRelativeDirection(diagonal, 0f).magnitude, Tolerance);
         }
 
