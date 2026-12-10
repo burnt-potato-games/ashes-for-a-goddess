@@ -72,6 +72,8 @@ namespace Ashes.EditorTools
 
             // Portrait on the right before the kit's slowly turning orbits; its lower edge tucks behind the text box.
             RectTransform portraitArea = Box("PortraitArea", screen, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-640, 170), new Vector2(-70, 930));
+            portraitArea.localScale = new Vector3(0.72f, 0.72f, 1f); // Merve 10.12: about 28% smaller, still pinned bottom-right with the shoulders behind the text box
+            portraitArea.anchoredPosition = new Vector2(-270f, 424f);
             Image orbits = CelestialUiParts.Image(At("Orbits", portraitArea, new Vector2(0.5f, 0.55f), Vector2.zero, new Vector2(860, 860)).gameObject, HeroOrbits);
             orbits.color = new Color(1f, 1f, 1f, 0.42f);
             orbits.preserveAspect = true;
