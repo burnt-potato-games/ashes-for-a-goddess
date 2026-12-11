@@ -22,6 +22,9 @@
 *.unity      text merge=unityyamlmerge eol=lf
 *.prefab     text merge=unityyamlmerge eol=lf
 *.asset      text merge=unityyamlmerge eol=lf
+# Unity saves NavMesh data as binary even in Force Text mode; never convert line endings
+NavMesh-*.asset binary
+*_NavMesh.asset binary
 *.mat        text merge=unityyamlmerge eol=lf
 *.anim       text merge=unityyamlmerge eol=lf
 *.controller text merge=unityyamlmerge eol=lf
