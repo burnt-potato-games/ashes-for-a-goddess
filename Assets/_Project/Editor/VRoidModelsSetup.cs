@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 25.11.2026, Tuana's VRoid models in the game (Merve 25.11): Sahra with her two dresses (P_Sahra_VRoid, outfits switched by SahraOutfits), Nura (P_Nura_VRoid), both made the same way as the first VRoid Sahra trial; the Palace player and Nura swapped to them (the Quaternius prefabs stay as fallback); a wardrobe in Sahra's room. Reviewed by: pending.
+using System.Linq;
 using System.Text;
 using Ashes.Gameplay;
 using Ashes.Level;
@@ -28,6 +29,10 @@ namespace Ashes.EditorTools
             new NpcModel { Id = "Aisha", Vrm = "Assets/_Project/Art/Characters/Aisha_VRoid/Aisha_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Aisha.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Aisha_VRoid.prefab",
                             LegsHiddenMesh = "Assets/_Project/Art/Characters/Aisha_VRoid/Aisha_LegsHidden.asset" }, // long dress, same fix as Sahra's
             new NpcModel { Id = "Idris", Vrm = "Assets/_Project/Art/Characters/Idris_VRoid/Idris_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Idris.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Idris_VRoid.prefab" },
+            new NpcModel { Id = "Tariq", Vrm = "Assets/_Project/Art/Characters/Tariq_VRoid/Tariq_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Tariq.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Tariq_VRoid.prefab" },
+            new NpcModel { Id = "Vashir", Vrm = "Assets/_Project/Art/Characters/Vashir_VRoid/Vashir_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Vashir.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Vashir_VRoid.prefab" },
+            new NpcModel { Id = "Ilyas", Vrm = "Assets/_Project/Art/Characters/Ilyas_VRoid/Ilyas_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Ilyas.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Ilyas_VRoid.prefab" },
+            new NpcModel { Id = "Omar", Vrm = "Assets/_Project/Art/Characters/Omar_VRoid/Omar_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Omar.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Omar_VRoid.prefab" },
             new NpcModel { Id = "Zafir", Vrm = "Assets/_Project/Art/Characters/Zafir_VRoid/Zafir_VRoid.vrm", BasePrefab = "Assets/_Project/Prefabs/Characters/P_Zafir.prefab", VRoidPrefab = "Assets/_Project/Prefabs/Characters/P_Zafir_VRoid.prefab" },
         };
 
@@ -132,6 +137,8 @@ namespace Ashes.EditorTools
                     new PrefabReplacingSettings { objectMatchMode = ObjectMatchMode.ByHierarchy, prefabOverridesOptions = PrefabOverridesOptions.KeepAllPossibleOverrides }, InteractionMode.AutomatedAction);
                 log.AppendLine("Palace " + npc.CharacterId + " → " + target.name);
             }
+            DressGuards(npcAc, log);
+            PlaceServants(npcAc, log);
             GameObject oldWardrobe = GameObject.Find("P_Wardrobe");
             if (oldWardrobe != null) Object.DestroyImmediate(oldWardrobe);
             PlayerSpawnPoint room = PlayerSpawnPoint.For(1);
@@ -149,6 +156,71 @@ namespace Ashes.EditorTools
             Debug.Log(log.ToString() + "Done. Quaternius fallback: Ashes > Debug > Use Base Sahra.");
         }
 
+        // ------------------------------------------------------------------ guards and servants (Merve 01.12)
+        private const string SoldierFolder = "Assets/_Project/Art/Characters/Soldiers_VRoid";
+        private const string ServantFolder = "Assets/_Project/Art/Characters/Servants_VRoid";
+
+        private static GameObject[] LoadVrms(string folder, string prefix) => AssetDatabase.FindAssets("t:GameObject " + prefix, new[] { folder })
+            .Select(AssetDatabase.GUIDToAssetPath).Where(p => p.EndsWith(".vrm") && System.IO.Path.GetFileName(p).StartsWith(prefix)).OrderBy(p => p)
+            .Select(p => AssetDatabase.LoadMainAssetAtPath(p) as GameObject).Where(g => g != null).ToArray();
+
+        /// <summary>Every guard gets one of the soldier models, in turn by name, so guards near each other differ.</summary>
+        private static void DressGuards(AnimatorController ac, StringBuilder log)
+        {
+            GameObject[] soldiers = LoadVrms(SoldierFolder, "Soldier_");
+            if (soldiers.Length == 0) { log.AppendLine("Guards: no soldier models in " + SoldierFolder); return; }
+            var guards = Object.FindObjectsByType<GuardAI>(FindObjectsInactive.Include, FindObjectsSortMode.None).OrderBy(g => g.name).ToList();
+            for (int i = 0; i < guards.Count; i++)
+            {
+                GuardAI guard = guards[i];
+                foreach (Animator old in guard.GetComponentsInChildren<Animator>(true).Where(a => a.transform.parent == guard.transform).ToList())
+                    Object.DestroyImmediate(old.gameObject);
+                GameObject vrm = soldiers[i % soldiers.Length];
+                GameObject model = InstallVrm(guard.gameObject, vrm, "Model", ac, log);
+                var so = new SerializedObject(guard); so.FindProperty("_animator").objectReferenceValue = model.GetComponent<Animator>(); so.ApplyModifiedPropertiesWithoutUndo();
+                log.AppendLine("Guard " + guard.name + " → " + vrm.name);
+            }
+        }
+
+        /// <summary>Servants stand by the walls near the busy places (men and women in turn); Merve can move them.</summary>
+        private static void PlaceServants(AnimatorController ac, StringBuilder log)
+        {
+            GameObject[] men = LoadVrms(ServantFolder, "Servant_M"), women = LoadVrms(ServantFolder, "Servant_F");
+            var all = new System.Collections.Generic.List<GameObject>();
+            for (int i = 0; i < Mathf.Max(men.Length, women.Length); i++) { if (i < men.Length) all.Add(men[i]); if (i < women.Length) all.Add(women[i]); }
+            if (all.Count == 0) { log.AppendLine("Servants: no models in " + ServantFolder); return; }
+            GameObject old = GameObject.Find("Ambient_Servants");
+            if (old != null) Object.DestroyImmediate(old);
+            var group = new GameObject("Ambient_Servants");
+            // Next to the people Sahra visits: the Dancers' Quarters, the garden, the courtyard, the throne hall.
+            var anchors = Object.FindObjectsByType<TalkableNPC>(FindObjectsInactive.Include, FindObjectsSortMode.None).OrderBy(n => n.CharacterId).Select(n => n.transform.position).ToList();
+            if (anchors.Count == 0) anchors.Add(Vector3.zero);
+            for (int i = 0; i < all.Count; i++)
+            {
+                Vector3 near = anchors[i % anchors.Count] + Quaternion.Euler(0f, 137f * i, 0f) * Vector3.forward * 4f;
+                Vector3 at = near; Quaternion face = Quaternion.identity;
+                if (NavMesh.SamplePosition(near, out NavMeshHit onMesh, 4f, NavMesh.AllAreas))
+                {
+                    at = onMesh.position;
+                    if (NavMesh.FindClosestEdge(onMesh.position, out NavMeshHit edge, NavMesh.AllAreas) && edge.distance < 3f)
+                    {
+                        at = edge.position + edge.normal * 0.4f;
+                        face = Quaternion.LookRotation(new Vector3(edge.normal.x, 0f, edge.normal.z).normalized + Vector3.forward * 0.0001f);
+                    }
+                }
+                // Feet on the floor (the NavMesh sits a little above the stone in places).
+                if (Physics.Raycast(at + Vector3.up * 1f, Vector3.down, out RaycastHit floor, 3f, ~0, QueryTriggerInteraction.Ignore)) at.y = floor.point.y;
+                var servant = new GameObject("P_Servant_" + all[i].name);
+                servant.transform.SetParent(group.transform, false);
+                servant.transform.SetPositionAndRotation(at, face);
+                var body = servant.AddComponent<CapsuleCollider>(); body.center = new Vector3(0f, 0.9f, 0f); body.height = 1.8f; body.radius = 0.25f;
+                GameObject sm = InstallVrm(servant, all[i], "Model", ac, log);
+                var sp = sm.GetComponent(System.Type.GetType("Ashes.Characters.VRoidPerformance, Ashes.VRoid"));
+                if (sp != null) { var spo = new SerializedObject(sp); spo.FindProperty("StandingOnly").boolValue = true; spo.ApplyModifiedPropertiesWithoutUndo(); }
+                log.AppendLine("Servant " + all[i].name + " at " + at.ToString("F1"));
+            }
+        }
+
         private static GameObject InstallVrm(GameObject root, GameObject vrm, string name, AnimatorController ac, StringBuilder log, bool longDress = false)
         {
             var model = (GameObject)PrefabUtility.InstantiatePrefab(vrm, root.transform);
@@ -162,6 +234,12 @@ namespace Ashes.EditorTools
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             System.Type blink = System.Type.GetType("Ashes.Characters.VRoidBlink, Ashes.VRoid");
             if (blink != null && model.GetComponent(blink) == null) model.AddComponent(blink);
+            // Merve 01.12 "they look too bright all the time": the level's light and shadows darken them.
+            System.Type lighting = System.Type.GetType("Ashes.Characters.VRoidLighting, Ashes.VRoid");
+            if (lighting != null && model.GetComponent(lighting) == null) model.AddComponent(lighting);
+            // Merve 01.12 "the game feels slightly less optimized": far or unseen NPCs pause, near ones cast shadows (Sahra skips this).
+            System.Type perf = System.Type.GetType("Ashes.Characters.VRoidPerformance, Ashes.VRoid");
+            if (perf != null && model.GetComponent(perf) == null) model.AddComponent(perf);
             System.Type skirtFix = System.Type.GetType("Ashes.Characters.VRoidSkirtFix, Ashes.VRoid");
             // Merve 25.11 'add back skirt animation, we cut the legs anyway': both dresses keep their skirt springs.
             if (skirtFix != null) log.AppendLine(name + " skirt: " + (longDress ? skirtFix.GetMethod("ApplyLong").Invoke(null, new object[] { model }) : skirtFix.GetMethod("Apply").Invoke(null, new object[] { model, null })));

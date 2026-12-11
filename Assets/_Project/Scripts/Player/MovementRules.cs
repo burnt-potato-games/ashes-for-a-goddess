@@ -10,10 +10,16 @@ namespace Ashes.Player
     public static class MovementRules
     {
         /// <summary>Walking speed in m/s.</summary>
-        public const float WalkSpeed = 2.2f;
+        public const float WalkSpeed = 2.75f; // Merve 10.12 "make Sahra a bit faster, the map is too big": +25% (was 2.2)
 
         /// <summary>Running speed in m/s (hold Left Shift).</summary>
-        public const float RunSpeed = 4.5f;
+        public const float RunSpeed = 5.6f; // +25% (was 4.5)
+
+        /// <summary>The run clip's own speed in AC_Sahra's Locomotion blend; faster than this the clip plays faster so her feet don't slide.</summary>
+        public const float RunClipSpeed = 4.84f;
+
+        /// <summary>How fast the animator plays at this speed: 1 up to the run clip's speed, faster above it.</summary>
+        public static float AnimatorSpeed(float speed) => speed > RunClipSpeed ? speed / RunClipSpeed : 1f;
 
         /// <summary>How fast Sahra turns toward her movement direction, in degrees per second.</summary>
         public const float TurnRateDegrees = 540f;

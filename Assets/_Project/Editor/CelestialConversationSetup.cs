@@ -72,6 +72,8 @@ namespace Ashes.EditorTools
 
             // Portrait on the right before the kit's slowly turning orbits; its lower edge tucks behind the text box.
             RectTransform portraitArea = Box("PortraitArea", screen, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-640, 170), new Vector2(-70, 930));
+            portraitArea.localScale = new Vector3(0.72f, 0.72f, 1f); // Merve 10.12: about 28% smaller, still pinned bottom-right with the shoulders behind the text box
+            portraitArea.anchoredPosition = new Vector2(-270f, 424f);
             Image orbits = CelestialUiParts.Image(At("Orbits", portraitArea, new Vector2(0.5f, 0.55f), Vector2.zero, new Vector2(860, 860)).gameObject, HeroOrbits);
             orbits.color = new Color(1f, 1f, 1f, 0.42f);
             orbits.preserveAspect = true;
@@ -148,13 +150,13 @@ namespace Ashes.EditorTools
             historyDim.color = new Color(0.03f, 0.02f, 0.04f, 0.72f);
             RectTransform sheet = Box("Parchment", historyPanel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-560, -400), new Vector2(560, 330));
             CelestialUiParts.Image(sheet.gameObject, Parchment);
-            TMP_Text historyTitle = Label("Title", sheet, Deco, 30, InkTitle, TextAlignmentOptions.Center, new Vector2(0, 1), new Vector2(1, 1), new Vector2(80, -110), new Vector2(-80, -50), 10f);
-            historyTitle.text = "History";
+            TMP_Text historyTitle = Label("Title", sheet, Deco, 30, InkTitle, TextAlignmentOptions.Center, new Vector2(0, 1), new Vector2(1, 1), new Vector2(80, -170), new Vector2(-80, -112), 10f);
+            historyTitle.text = "History"; // Merve 05.12: on the paper, not on its torn edge over the dark
             var scrollGo = new GameObject("Scroll", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
             scrollGo.transform.SetParent(sheet, false);
             var scrollRect = (RectTransform)scrollGo.transform;
             scrollRect.anchorMin = Vector2.zero; scrollRect.anchorMax = Vector2.one;
-            scrollRect.offsetMin = new Vector2(110, 120); scrollRect.offsetMax = new Vector2(-110, -120);
+            scrollRect.offsetMin = new Vector2(110, 120); scrollRect.offsetMax = new Vector2(-110, -180);
             scrollGo.GetComponent<Image>().color = new Color(0, 0, 0, 0.01f);
             scrollGo.AddComponent<RectMask2D>();
             RectTransform content = Box("Content", scrollGo.transform, new Vector2(0, 1), new Vector2(1, 1), Vector2.zero, Vector2.zero);

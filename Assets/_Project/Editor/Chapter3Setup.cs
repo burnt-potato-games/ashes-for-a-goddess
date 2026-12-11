@@ -68,6 +68,8 @@ namespace Ashes.EditorTools
             RestrictedZone chamber = Object.FindFirstObjectByType<RestrictedZone>();
             Vector3 spot = chamber != null && chamber.TryGetComponent(out Collider box) ? box.bounds.center : hall.transform.position + Vector3.up * 9f;
             if (NavMesh.SamplePosition(spot, out NavMeshHit hit, 6f, NavMesh.AllAreas)) spot = hit.position;
+            // The chamber has no NavMesh: stand the floor trigger on the chamber floor (it hung 3 m up at the zone's centre).
+            else if (Physics.Raycast(spot + Vector3.up * 0.5f, Vector3.down, out RaycastHit floorHit, 10f, ~0, QueryTriggerInteraction.Ignore)) spot = floorHit.point;
             GameObject privateStage = Object.Instantiate(hall.gameObject);
             privateStage.name = "DanceStage_KingsChamber";
             privateStage.transform.position = spot;

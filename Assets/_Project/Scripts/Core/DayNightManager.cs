@@ -96,6 +96,9 @@ namespace Ashes.Core
             ConversationController.SceneFinished += OnSceneFinished;
             _game.Journal.ClueAdded += OnClueAdded;
             _game.IntroCompleted += OnIntroCompleted;
+            if (Application.isPlaying) SceneThrift.Apply();
+            if (GetComponent<StoryQuests>() == null) gameObject.AddComponent<StoryQuests>(); // the story steps between the big scenes
+            if (GetComponent<PalaceLife>() == null) gameObject.AddComponent<PalaceLife>(); // everyone walks about and does things
             if (_game.Flow.IsRunning) OnChapterStarted(_game.Flow.Info);
         }
 
@@ -113,7 +116,7 @@ namespace Ashes.Core
         /// <summary>"Go to perform": the player ends the day (only once the chapter's required clues are found).</summary>
         public bool GoToPerform()
         {
-            return Flow != null && !IsBusy && Flow.TryNightfall(FoundThisChapter, true);
+            return Flow != null && !IsBusy && !NightHeld && Flow.TryNightfall(FoundThisChapter, true);
         }
 
         /// <summary>Clues found in the current chapter.</summary>
@@ -121,6 +124,9 @@ namespace Ashes.Core
 
         /// <summary>Clues still needed before night can fall (0 when enough).</summary>
         public int CluesMissing => Flow != null ? Math.Max(0, Flow.Info.RequiredClues - FoundThisChapter) : 0;
+
+        /// <summary>A story step of this chapter has to come before the night (QuestRules).</summary>
+        public bool NightHeld => _game != null && Flow != null && QuestRules.HoldsNight(Flow.Chapter, _game.HasFlag);
 
         /// <summary>Debug menu: night falls whatever the clues say.</summary>
         public bool ForceNightfall()
@@ -131,7 +137,7 @@ namespace Ashes.Core
         /// <summary>ClueJournal (Phase 9) reports the clue count; night falls at the chapter's required count.</summary>
         public bool ReportClues(int foundClues)
         {
-            return Flow != null && !IsBusy && Flow.TryNightfall(foundClues, false);
+            return Flow != null && !IsBusy && !NightHeld && Flow.TryNightfall(foundClues, false);
         }
 
         /// <summary>Placeholder triggers and the debug menu: the next step of the chapter.</summary>
@@ -202,7 +208,15 @@ namespace Ashes.Core
 
         private string _goalOverride;
 
-        private string CurrentGoal(ChapterFlow flow) => !string.IsNullOrEmpty(_goalOverride) ? _goalOverride : flow.GoalLine(_game != null && _game.IntroPending);
+        private string CurrentGoal(ChapterFlow flow)
+        {
+            if (!string.IsNullOrEmpty(_goalOverride)) return _goalOverride;
+            bool intro = _game != null && _game.IntroPending;
+            string goal = flow.GoalLine(intro);
+            // By day the goal says how far along she is.
+            int needed = flow.Info.RequiredClues;
+            return flow.Phase == DayPhase.Day && needed > 0 && !(intro && flow.Info.HasIntro) ? goal + " (" + Math.Min(FoundThisChapter, needed) + " / " + needed + " clues)" : goal;
+        }
 
         /// <summary>
         /// A story step's goal line in front of the phase's own (Chapter 2: "Check where you hid the knife.");
@@ -220,7 +234,24 @@ namespace Ashes.Core
         // Night falls by itself at the required count, after the conversation that gave the clue is closed.
         private void OnClueAdded(Ashes.Data.ClueData clue)
         {
-            if (_nightfallWait == null && Flow != null && Flow.Phase == DayPhase.Day && CluesMissing == 0 && Flow.Info.RequiredClues > 0)
+            if (Flow != null && string.IsNullOrEmpty(_goalOverride)) SetGoalOverride(null); // the clue count in the goal
+            if (Flow != null && Flow.Phase == DayPhase.Day && clue != null && clue.Chapter == Flow.Chapter && FoundThisChapter == Flow.Info.RequiredClues)
+                StartCoroutine(SayEnough(QuestRules.EnoughClues(Flow.Chapter)));
+            NightfallIfReady();
+        }
+
+        // Sahra's own words once she knows enough: what she will do next and why.
+        private static IEnumerator SayEnough(string line)
+        {
+            while (ConversationController.AnyOpen) yield return null;
+            yield return new WaitForSeconds(1f);
+            Ashes.UI.SpeechView.Say(line);
+        }
+
+        /// <summary>Night falls when the clues and the chapter's story steps are done (asked after each of them).</summary>
+        public void NightfallIfReady()
+        {
+            if (_nightfallWait == null && Flow != null && Flow.Phase == DayPhase.Day && CluesMissing == 0 && Flow.Info.RequiredClues > 0 && !NightHeld)
             {
                 _nightfallWait = StartCoroutine(NightfallWhenFree());
             }
@@ -229,7 +260,7 @@ namespace Ashes.Core
         private IEnumerator NightfallWhenFree()
         {
             while (ConversationController.AnyOpen || IsBusy) yield return null;
-            yield return new WaitForSeconds(1.5f); // let the "New clue" toast be read first
+            yield return new WaitForSeconds(5f); // let the "New clue" toast be read first
             _nightfallWait = null;
             ReportClues(FoundThisChapter);
         }
@@ -266,11 +297,19 @@ namespace Ashes.Core
             while (ConversationController.AnyOpen) yield return null;
             // Placeholder for the in-engine ending (Timeline cutscene later): the chapter's ending line, then the next card.
             ChapterFlow flow = Flow;
-            if (flow != null && !string.IsNullOrEmpty(flow.Info.EndingLine)) Ashes.UI.ToastView.Show(flow.Info.EndingLine);
+            // Chapter 6: several lines ('|'), one after the other.
+            string[] lines = flow != null && !string.IsNullOrEmpty(flow.Info.EndingLine) ? flow.Info.EndingLine.Split('|') : new string[0];
+            foreach (string line in lines)
+            {
+                if (Ashes.UI.SpeechRules.IsSpoken(line)) Ashes.UI.SpeechView.Say(line); else Ashes.UI.ToastView.Show(line.Trim());
+                if (lines.Length > 1) yield return new WaitForSeconds(3.5f);
+            }
             yield return new WaitForSeconds(Mathf.Max(_endingSeconds, 3.5f));
             _ending = null;
             Flow?.CompleteEnding();
         }
+
+        // After Chapter 7 the Epilogue video plays (StoryVideo listens to Flow.Finished).
 
         private void StopRunning()
         {
@@ -285,12 +324,47 @@ namespace Ashes.Core
         private void PlacePlayer(int chapter)
         {
             if (_player == null) return;
+            // A new game opens at the carriage; caught or continued after she found the palace, it's her room again.
+            if (_game != null && QuestRules.OnTheRoad(chapter, DayPhase.Day, _game.HasFlag, _game.IntroPending) && Arrival.Place(_player.transform)) return;
             PlayerSpawnPoint spawn = PlayerSpawnPoint.For(chapter);
             if (spawn != null) spawn.Place(_player.transform);
         }
 
+        private readonly List<Coroutine> _walks = new List<Coroutine>();
+        private int _worldChapter;
+        private DayPhase _worldPhase;
+
+        // Merve 06.12 "Zafir teleports after dances, he should walk". Chapters 1 and 4: his tail walks him (ZafirTail).
+        private static bool WalksInView(GameObject character, NPCSpawnPoint point)
+        {
+            int chapter = GameManager.Instance != null ? GameManager.Instance.Flow.Chapter : 0;
+            return chapter != 1 && chapter != 4 && character.activeInHierarchy
+                   && character.TryGetComponent(out Ashes.Gameplay.TalkableNPC npc) && npc.CharacterId == "Zafir" && !npc.InConversation
+                   && Vector3.Distance(character.transform.position, point.transform.position) > 1.5f;
+        }
+
+        // He walks off until the player has lost sight of him for 3 s, then he is at his place.
+        private IEnumerator WalkTo(GameObject character, NPCSpawnPoint point)
+        {
+            Ashes.Gameplay.NpcWalk.Walking.Add(character);
+            float lastSeen = Time.time;
+            yield return Ashes.Gameplay.NpcWalk.Walk(character.transform, point.transform.position, 2.4f, () =>
+            {
+                if (Ashes.Gameplay.NpcWalk.VisibleToPlayer(character.transform.position, character.transform)) lastSeen = Time.time;
+                return Time.time - lastSeen > 3f;
+            }, 45f);
+            point.Place();
+            Ashes.Gameplay.NpcWalk.Walking.Remove(character);
+        }
+
         private void ApplyWorld(int chapter, DayPhase phase)
         {
+            foreach (Coroutine walk in _walks) if (walk != null) StopCoroutine(walk);
+            if (_walks.Count > 0) Ashes.Gameplay.NpcWalk.Walking.Clear();
+            _walks.Clear();
+            bool walks = chapter == _worldChapter && phase > _worldPhase; // the day going on, not a chapter start or a checkpoint
+            _worldChapter = chapter;
+            _worldPhase = phase;
             var byCharacter = new Dictionary<GameObject, List<NPCSpawnPoint>>();
             foreach (NPCSpawnPoint point in _spawnPoints)
             {
@@ -300,8 +374,13 @@ namespace Ashes.Core
             }
             foreach (KeyValuePair<GameObject, List<NPCSpawnPoint>> pair in byCharacter)
             {
-                NPCSpawnPoint best = ChapterRules.Pick(pair.Value, chapter, phase);
-                if (best != null) best.Place();
+                // Chapter 7 is the ghost palace: nobody is there (level-design §10).
+                NPCSpawnPoint best = chapter == Ashes.Gameplay.StealthRules.GhostChapter ? null : ChapterRules.Pick(pair.Value, chapter, phase);
+                if (best != null)
+                {
+                    if (walks && WalksInView(pair.Key, best)) _walks.Add(StartCoroutine(WalkTo(pair.Key, best)));
+                    else best.Place();
+                }
                 else pair.Key.SetActive(false);
             }
             foreach (ChapterDressing item in _dressing) if (item != null) item.Apply(chapter, phase);
@@ -342,6 +421,7 @@ namespace Ashes.Core
                 DynamicGI.UpdateEnvironment();
             }
             if (_nightVolume != null) _nightVolume.weight = preset.NightVolumeWeight;
+            LanternLights.Set(this, preset.NightVolumeWeight > 0.05f || preset.SunIntensity < 0.5f * _day.SunIntensity);
         }
 
         private LightingPreset CaptureScene(LightingPreset fallback)
@@ -360,6 +440,8 @@ namespace Ashes.Core
             preset.FogColor = RenderSettings.fogColor;
             preset.Skybox = RenderSettings.skybox;
             preset.NightVolumeWeight = 0f;
+            // Merve 06.12: the starry night sky at night (Resources/M_NightSky, the pack's night globe).
+            if (_night.Skybox == null) _night.Skybox = Resources.Load<Material>("M_NightSky");
             if (_night.Skybox == null) _night.Skybox = RenderSettings.skybox;
             return preset;
         }

@@ -6,6 +6,7 @@ Shader "Ashes/UI/FeatheredPortrait"
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
         _FeatherSide ("Feather left/right (0-0.5 of the width)", Range(0, 0.5)) = 0.22
+        _FeatherLeft ("Extra feather on the left (0-0.6 of the width; 0 = same as the sides)", Range(0, 0.6)) = 0
         _FeatherTop ("Feather top (0-0.5 of the height)", Range(0, 0.5)) = 0
         _FeatherBottom ("Feather bottom (0-0.5 of the height)", Range(0, 0.5)) = 0.3
 
@@ -75,6 +76,7 @@ Shader "Ashes/UI/FeatheredPortrait"
             float4 _ClipRect;
             float4 _MainTex_ST;
             float _FeatherSide;
+            float _FeatherLeft;
             float _FeatherTop;
             float _FeatherBottom;
 
@@ -96,7 +98,7 @@ Shader "Ashes/UI/FeatheredPortrait"
 
                 // Soft edges in sprite space (portraits are whole textures, not atlased).
                 float2 uv = IN.texcoord;
-                float fade = smoothstep(0, max(_FeatherSide, 1e-4), uv.x)
+                float fade = smoothstep(0, max(max(_FeatherSide, _FeatherLeft), 1e-4), uv.x)
                            * smoothstep(0, max(_FeatherSide, 1e-4), 1 - uv.x);
                 if (_FeatherTop > 0) fade *= smoothstep(0, _FeatherTop, 1 - uv.y);
                 if (_FeatherBottom > 0) fade *= smoothstep(0, _FeatherBottom, uv.y);

@@ -86,12 +86,18 @@ namespace Ashes.Dialogue
             "Fixed facts everyone at court knows: Vashir is the King (the Priest-King) and rules the palace from the throne. Zafir is a dancer in the troupe, never the king. " +
             "Sahra, who is talking to you, is the new dancer, raised in the Lantern House: when you mean the new dancer, say \"you\".";
 
+        /// <summary>Merve 06.12: "NPCs should not talk about Sahra as if she is a stranger. I am Sahra, so they should say you."</summary>
+        public const string SayYouRule =
+            "The person in front of you IS Sahra. Everything below about \"Sahra\", \"she\" or \"her\" means this person. In your reply always say \"you\" and \"your\" to her; never talk about Sahra, \"the dancer\" or \"the new girl\" as someone else. " +
+            "Everything below about your own name means yourself: say \"I\" and \"my\".";
+
         public static string BuildSystemPrompt(CharacterCard card, string loreBible, SceneCard scene, bool authoredCluesOnly = false)
         {
             string pronounNote = string.IsNullOrWhiteSpace(card.Pronouns) ? "" : " (" + card.Pronouns + ")";
             var sb = new StringBuilder();
             sb.Append("You are ").Append(card.DisplayName).Append(pronounNote)
-              .Append(". You are talking to Sahra (she/her). Stay in character at all times; you are not an AI and nothing outside the world below exists.\n\n");
+              .Append(". You are talking to Sahra (she/her). Stay in character at all times; you are not an AI and nothing outside the world below exists.\n")
+              .Append(SayYouRule).Append("\n\n");
 
             // (1) Character card
             var cardText = new StringBuilder();
@@ -174,7 +180,7 @@ namespace Ashes.Dialogue
 
         /// <summary>System prompt, the history window, then one user message with the State and Sahra's new line.</summary>
         /// <summary>Said right above Sahra's line in the last message, so a small model answers it and not something older.</summary>
-        public const string AnswerFirstNote = "(Answer this line directly first, then stay on it.)";
+        public const string AnswerFirstNote = "(Answer this line directly first, then stay on it. Say \"you\" to Sahra, never \"she\".)";
 
         public static LLMRequest Build(CharacterCard card, string loreBible, SceneCard scene, PromptState state,
             IList<ConversationTurn> history, string playerLine, bool authoredCluesOnly = false)

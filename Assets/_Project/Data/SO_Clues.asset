@@ -104,7 +104,7 @@ MonoBehaviour:
     Chapter: 2
     Holder: Omar
     Source: 0
-    JournalText: 'Omar: A man asked him last night which dancer came from the Lantern
+    JournalText: 'Omar: A man asked me last night which dancer came from the Lantern
       House. He meant you.'
     Topic: Has anyone been asking about me?
     PromptHint: If Sahra is kind and asks whether anyone has been asking about her,
@@ -222,7 +222,7 @@ MonoBehaviour:
     Source: 0
     JournalText: 'Omar: Zafir''s letters go to the king''s rider at the City Gate,
       sealed with the royal wax.'
-    Topic: What did Zafir give you this morning?
+    Topic: Do you carry Zafir's letters?
     PromptHint: If Sahra is kind and patient and asks about Zafir's letter, admit
       in a whisper that you carry Zafir's sealed letters with the royal wax to the
       king's rider at the City Gate.
@@ -233,7 +233,7 @@ MonoBehaviour:
     Chapter: 4
     Holder: Nura
     Source: 0
-    JournalText: 'Nura: Zafir recommended Sahra to the king for the private dance.'
+    JournalText: 'Nura: Zafir recommended you to the king for the private dance.'
     Topic: Who recommended me to the king?
     PromptHint: If Sahra asks who recommended her to the king, say with a knowing
       smile that it was Zafir.
@@ -267,7 +267,7 @@ MonoBehaviour:
     Chapter: 4
     Holder: Tariq
     Source: 0
-    JournalText: 'Tariq: Someone paid him well for gossip about Sahra.'
+    JournalText: 'Tariq: Someone paid me well for gossip about you.'
     Topic: Who have you sold gossip about me to?
     PromptHint: If Sahra offers you a coin and asks who you sold gossip to, grin
       and say someone paid you well for gossip about her; you won't say who.
@@ -281,6 +281,145 @@ MonoBehaviour:
     JournalText: 'Nobles: The temple never blesses a dancer''s cord; it burns them.'
     Topic: What did the nobles say about my cord?
     PromptHint: 
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch5_nura_kings_eyes
+    Chapter: 5
+    Holder: Nura
+    Source: 0
+    JournalText: 'Nura: The king''s servant is the king''s eyes. Everyone he follows
+      ends up in the king''s chamber, or gone.'
+    Topic: Who is watching me?
+    PromptHint: If Sahra asks who is watching her, say the king's servant is the
+      king's eyes, and everyone he follows ends up in the king's chamber or gone.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch5_nobles_desert_weave
+    Chapter: 5
+    Holder: Nobles in the Throne Hall
+    Source: 1
+    JournalText: 'Two nobles: the dancers who vanished all wore cords of the old
+      desert weave. Like yours.'
+    Topic: What did the nobles say about the cords?
+    PromptHint: 
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch5_guards_servant_beaten
+    Chapter: 5
+    Holder: Guards by the Guard Post
+    Source: 1
+    JournalText: 'Two guards: someone beat the king''s servant in the night and took
+      something from him.'
+    Topic: What happened to the king's servant?
+    PromptHint: 
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch5_idris_doubled_guard
+    Chapter: 5
+    Holder: Idris
+    Source: 0
+    JournalText: 'Idris: The doubled guard is the king''s own order. Not to keep
+      anyone out. To keep the dancers in.'
+    Topic: Why the doubled guard?
+    PromptHint: If Sahra asks about the doubled guard, say stiffly that it is the
+      king's own order, and that it is meant to keep the dancers in, not others out.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch5_ilyas_thread_read
+    Chapter: 5
+    Holder: Ilyas
+    Source: 0
+    JournalText: 'Ilyas: The temple did not bless your cord. The priests read its
+      weave like a letter, and sent word to the king.'
+    Topic: What happened to my cord at the temple?
+    PromptHint: If Sahra asks about her cord, admit sadly that the priests did not
+      bless it; they read its weave like a letter and sent word to the king.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch5_servant_cord_stolen
+    Chapter: 5
+    Holder: The king's servant
+    Source: 3
+    JournalText: 'The king''s servant: Your cord never reached the temple''s fire.
+      It was stolen from him on the way back to the king.'
+    Topic: Where is my cord?
+    PromptHint: 
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch6_passage_unlocked
+    Chapter: 6
+    Holder: The servants' passage
+    Source: 3
+    JournalText: 'The servants'' passage behind the King''s Chamber curtain: unlocked,
+      swept clean. As if someone expects to use it.'
+    Topic: Is the servants' passage ready?
+    PromptHint: 
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch6_guards_gate_carts
+    Chapter: 6
+    Holder: Guards at the lattice screen
+    Source: 1
+    JournalText: 'Two guards: the City Gate opens before dawn for the temple carts.
+      Nobody checks the carts.'
+    Topic: Will the City Gate open before dawn?
+    PromptHint: 
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch6_nura_guards_dismissed
+    Chapter: 6
+    Holder: Nura
+    Source: 0
+    JournalText: 'Nura: The chamber guards have all been dismissed for tonight. All
+      of them.'
+    Topic: Where are the chamber guards tonight?
+    PromptHint: If Sahra asks about the guards tonight, say brightly that the chamber
+      guards have all been dismissed for the night, all of them, and laugh that the
+      king must trust her.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch6_omar_servant_gone
+    Chapter: 6
+    Holder: Omar
+    Source: 0
+    JournalText: 'Omar: The king''s servant is gone. Nobody has seen him since yesterday.'
+    Topic: Where is the king's servant?
+    PromptHint: If Sahra asks about the king's servant, whisper that he is gone;
+      nobody has seen him since yesterday.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch6_tariq_idris_called
+    Chapter: 6
+    Holder: Tariq
+    Source: 0
+    JournalText: 'Tariq: Captain Idris was called to the king''s chamber at dawn.
+      Hasn''t been back.'
+    Topic: Where is Captain Idris?
+    PromptHint: If Sahra asks where Captain Idris is, grumble that he was called
+      to the king's chamber at dawn and hasn't been back.
+    RequiresClue: 
+    Subject: 
+    ToSubject: 
+  - Id: ch6_ilyas_no_village
+    Chapter: 6
+    Holder: Ilyas
+    Source: 0
+    JournalText: 'Ilyas: No village was given to the fire this year. The festival
+      is waiting for something else.'
+    Topic: Who will be offered to the fire?
+    PromptHint: If Sahra asks who will be offered to the fire, say shakily that no
+      village was given this year; the festival is waiting for something else.
     RequiresClue: 
     Subject: 
     ToSubject: 

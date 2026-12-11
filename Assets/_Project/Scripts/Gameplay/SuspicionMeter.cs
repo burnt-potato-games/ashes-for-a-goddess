@@ -44,6 +44,8 @@ namespace Ashes.Gameplay
 
         public void ReportSeen(float rate)
         {
+            if (_game != null && _game.Flow.IsRunning && !StealthRules.SuspicionOn(_game.Flow.Chapter)) return;
+            if (_game != null && _game.IntroPending) return;
             _seen = true;
             _rate = Mathf.Max(_rate, rate);
         }
@@ -90,6 +92,13 @@ namespace Ashes.Gameplay
         {
             if (!StealthRules.GuardsActive(phase)) ResetMeter();
             if (phase != DayPhase.KeyScene || _game == null) return;
+            TakeNightSpot();
+        }
+
+        /// <summary>Caught from now on this night: Sahra is back where she stands now.</summary>
+        public void TakeNightSpot()
+        {
+            if (_game == null) return;
             _game.TakeNightCheckpoint();
             PlayerMovement player = FindFirstObjectByType<PlayerMovement>();
             if (player != null) { _nightSpot = player.transform.position; _nightRotation = player.transform.rotation; }
@@ -161,7 +170,8 @@ namespace Ashes.Gameplay
             else if (_game != null) _game.RestartChapter();
             GuardAI.ResetAll();
             yield return new WaitForSeconds(0.5f);
-            ToastView.Show(line ?? (night ? CaughtAtNightLine : CaughtLine), NoticeKind.Caught); // Celestial "Caught" notice (Phase 15)
+            if (line != null) SpeechView.Say(line); // Zafir's own words
+            else ToastView.Show(night ? CaughtAtNightLine : CaughtLine, NoticeKind.Caught); // Celestial "Caught" notice (Phase 15)
             yield return Fade(black, 1f, 0f, 0.8f);
             if (player != null) player.SetGameplayInputEnabled(true);
             _seen = false;

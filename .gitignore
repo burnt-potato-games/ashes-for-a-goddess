@@ -89,3 +89,11 @@ apikey.txt
 !/Assets/ThirdParty/**/
 !/Assets/ThirdParty/**/*.meta
 /_Incoming/
+
+# ---- Animation packs (Merve 07.12.2026): local, never pushed. Import them, then run Ashes > Characters > Set Up Acts ----
+/Assets/PROTOFACTOR/
+/Assets/PROTOFACTOR.meta
+/Assets/Dance_MoCap_Collection/
+/Assets/Dance_MoCap_Collection.meta
+/Assets/LIFE_Conversations/
+/Assets/LIFE_Conversations.meta

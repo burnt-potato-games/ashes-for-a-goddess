@@ -46,3 +46,28 @@ MonoBehaviour:
     - 'Second guard: And nobody asks where. Not even the captain.'
     - 'Guard: Keep your voice down. The walls listen.'
     ClueId: ch4_guards_dance_houses
+  - Id: ch5_guards_servant
+    Speaker: Guards by the Guard Post
+    Chapter: 5
+    Lines:
+    - 'Guard: Did you see the king''s servant this morning? Face like a ripe plum.'
+    - 'Second guard: Somebody caught him in the dark and took something off him.'
+    - 'Guard: And he won''t say what. Just follows that dancer around all day now.'
+    ClueId: ch5_guards_servant_beaten
+  - Id: ch5_nobles_weave
+    Speaker: Nobles in the Throne Hall
+    Chapter: 5
+    Lines:
+    - 'Noble: Three houses, three girls, gone before three festivals.'
+    - 'Second noble: And every one of them wore one of those old desert cords. The
+      weave from the burned villages.'
+    - 'Noble: Hush. The new favourite wears one too.'
+    ClueId: ch5_nobles_desert_weave
+  - Id: ch6_guards_carts
+    Speaker: Guards at the lattice screen
+    Chapter: 6
+    Lines:
+    - 'Guard: Gate opens before dawn tomorrow. Temple carts.'
+    - 'Second guard: Nobody checks the temple carts. Never have.'
+    - 'Guard: Easy night, then. The chamber''s empty anyway.'
+    ClueId: ch6_guards_gate_carts

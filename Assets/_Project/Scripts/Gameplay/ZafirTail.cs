@@ -34,10 +34,6 @@ namespace Ashes.Gameplay
         [SerializeField] private bool _seenFails;
         [SerializeField] private string _startLine = "Zafir slips out of the Throne Hall. Follow him, and don't let him see you.";
         [SerializeField] private string _arriveLine = "";
-        [Tooltip("After the tail (no knife): where Zafir and Sahra meet for the key scene, behind a short fade.")]
-        [SerializeField] private Transform _meetZafir;
-        [SerializeField] private Transform _meetSahra;
-
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
         private NavMeshAgent _agent;
         private Animator _animator;
@@ -98,6 +94,7 @@ namespace Ashes.Gameplay
         private void OnChapterStarted(ChapterInfo info)
         {
             _chapterStartFrame = Time.frameCount;
+            _tailFrom = null;
             if (!InChapter) { StopAll(); return; }
             StartCoroutine(Later(() => Schedule(walk: false)));
         }
@@ -136,14 +133,10 @@ namespace Ashes.Gameplay
             {
                 if (_game.Flow.Phase == DayPhase.KeyScene && !_game.HasFlag(_takeKnife ? TailRules.KnifeFlag : TailDoneFlag))
                 {
-                    // Chapter 1 starts where he stood at the dance; other tails from their own start (Chapter 4: the Dancers' Quarters).
-                    _running = StartCoroutine(Tail(_takeKnife ? from ?? DanceFloorPosition : DanceFloorPosition));
-                    return;
-                }
-                if (!_takeKnife && _meetZafir != null)
-                {
-                    _zafir.transform.SetPositionAndRotation(_meetZafir.position, _meetZafir.rotation);
-                    _lastPosition = _meetZafir.position;
+                    // Every tail starts where he really stood at the dance (Merve 06.12: Chapter 4 jumped to the Dancers' Quarters).
+                    if (from.HasValue) _tailFrom = from;
+                    else if (!_tailFrom.HasValue && !_takeKnife) _tailFrom = HallSpot();
+                    _running = StartCoroutine(Tail(_tailFrom ?? DanceFloorPosition));
                     return;
                 }
                 Vector3 spotOnFloor = KnifeSpot;
@@ -166,7 +159,7 @@ namespace Ashes.Gameplay
             get
             {
                 var nav = new NavMeshPath();
-                if (NavMesh.CalculatePath(Snap(DanceFloorPosition), Snap(transform.position), NavMesh.AllAreas, nav) && nav.status != NavMeshPathStatus.PathInvalid && nav.corners.Length > 0)
+                if (NavMesh.CalculatePath(Snap(_tailFrom ?? DanceFloorPosition), Snap(transform.position), NavMesh.AllAreas, nav) && nav.status != NavMeshPathStatus.PathInvalid && nav.corners.Length > 0)
                 {
                     // The last step of a partial path can climb onto a railing by the pool: stop on the floor before it.
                     int last = nav.corners.Length - 1;
@@ -199,6 +192,16 @@ namespace Ashes.Gameplay
                 result = h.point;
             }
             return result;
+        }
+
+        private Vector3? _tailFrom;
+
+        // A save loaded after the dance: beside the Throne Hall dance floor (Chapter 1's schedule has the spot).
+        private Vector3? HallSpot()
+        {
+            foreach (ZafirTail other in FindObjectsByType<ZafirTail>(FindObjectsSortMode.None))
+                if (other._takeKnife && other._danceFloor != null) return other._danceFloor.position;
+            return null;
         }
 
         private Vector3 DanceFloorPosition => _danceFloor != null ? _danceFloor.position : _start != null ? _start.position : _zafir.transform.position;
@@ -315,17 +318,20 @@ namespace Ashes.Gameplay
             if (InChapter && _game.Flow.Phase == DayPhase.KeyScene) Schedule(walk: false);
         }
 
+        private const string MidnightLine = "The midnight bell. Zafir slips out of the Throne Hall. Follow him, unseen.";
+
         private IEnumerator Tail(Vector3 from)
         {
             Active = true;
             AtFountain = false;
             SeenByZafir = false;
+            _zafir.gameObject.SetActive(true);
             _sahra = FindFirstObjectByType<PlayerMovement>();
             Vector3 end = KnifeSpot;
             BuildPath(from, end, "tail to the knife spot");
-            ToastView.Show(_startLine);
+            ToastView.Show(_takeKnife ? _startLine : MidnightLine);
             Transform z = _zafir.transform;
-            float lastGlance = Time.time, nextCheck = 0f;
+            float lastGlance = Time.time, nextCheck = 0f, started = Time.time;
             while (!Step(Time.deltaTime))
             {
                 yield return null;
@@ -333,8 +339,9 @@ namespace Ashes.Gameplay
                 nextCheck = Time.time + 0.1f;
                 float distance = Vector3.Distance(z.position, _sahra.transform.position);
                 _paused = TailRules.ShouldWait(distance);
-                if (TailRules.IsTooClose(distance) && !HidingSpot.SahraHidden) Notice();
-                if (TailRules.GlanceDue(Time.time - lastGlance))
+                // Merve 06.12: Sahra stands next to him when the tail starts; he only starts watching after a head start.
+                if (!TailRules.InHeadStart(Time.time - started) && TailRules.IsTooClose(distance) && !HidingSpot.SahraHidden) Notice();
+                if (!TailRules.InHeadStart(Time.time - started) && TailRules.GlanceDue(Time.time - lastGlance))
                 {
                     lastGlance = Time.time;
                     yield return Glance(z);
@@ -345,21 +352,13 @@ namespace Ashes.Gameplay
             _lastPosition = end;
             if (!_takeKnife)
             {
-                // Chapter 4: he hands his letter to the king's rider; later they meet in the practice room (cut until the cutscene system).
+                // Chapter 4: he hands his letter to the king's rider; Sahra goes back before him and hides in his room (StoryQuests).
                 if (!string.IsNullOrEmpty(_arriveLine)) ToastView.Show(_arriveLine);
                 yield return new WaitForSeconds(4f);
-                if (_meetZafir != null) z.SetPositionAndRotation(_meetZafir.position, _meetZafir.rotation);
-                if (_meetSahra != null && _sahra != null)
-                {
-                    var body = _sahra.GetComponent<CharacterController>();
-                    if (body != null) body.enabled = false;
-                    _sahra.transform.SetPositionAndRotation(_meetSahra.position, _meetSahra.rotation);
-                    if (body != null) body.enabled = true;
-                }
-                _lastPosition = z.position;
                 _game.SetFlag(TailDoneFlag);
                 Active = false;
-                ToastView.Show("Later, in the practice room, you are waiting for him. Talk to Zafir.");
+                if (SuspicionMeter.Instance != null) SuspicionMeter.Instance.TakeNightSpot();
+                if (StoryQuests.Instance != null) StoryQuests.Instance.LetterSeen();
                 _running = null;
                 yield break;
             }
@@ -410,7 +409,7 @@ namespace Ashes.Gameplay
             // Merve 25.11 "when he turns back he does not get angry... we must not be seen by him": every tail fails when he
             // sees her; the same fade as a guard catch puts Sahra back where the dance ended, and he starts again.
             if (!TailRules.FailsTail(true, HidingSpot.SahraHidden)) return;
-            if (_takeKnife && SuspicionMeter.Instance != null)
+            if (SuspicionMeter.Instance != null)
             {
                 Debug.Log("[Ashes Zafir] saw Sahra: the tail starts again.");
                 StopAll();
@@ -427,7 +426,7 @@ namespace Ashes.Gameplay
             if (_seenFails || _takeKnife)
             {
                 // Chapter 4: being seen fails the tail; he doubles back and starts again (level-design §7).
-                ToastView.Show("Zafir turns. He saw you. He doubles back toward the Dancers' Quarters; try again.");
+                ToastView.Show("Zafir turns. He saw you. He starts again; stay out of his sight.");
                 StopAll();
                 StartCoroutine(RestartLater());
                 return;
@@ -450,7 +449,7 @@ namespace Ashes.Gameplay
             if (!AtFountain || _game == null) return;
             _game.SetFlag(TailRules.KnifeFlag);
             if (SeenByZafir) _game.AddValue("Zafir", "trust", -5);
-            ToastView.Show(TailRules.KnifeLine(SeenByZafir));
+            SpeechView.Say(TailRules.KnifeLine(SeenByZafir));
             ToastView.Show("The knife is yours. Talk to Zafir.");
             Active = false;
             AtFountain = false;

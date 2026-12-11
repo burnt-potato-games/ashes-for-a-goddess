@@ -62,6 +62,17 @@ namespace Ashes.UI
         [SerializeField] private Sprite _glyphEye;
         [SerializeField] private Sprite _glyphEmber;
 
+        /// <summary>A kit picture of the notice by name part (the plate, the gold rule), for the speech box.</summary>
+        public Image Art(string part)
+        {
+            foreach (Image image in GetComponentsInChildren<Image>(true))
+                if (image.sprite != null && image.sprite.name.Contains(part)) return image;
+            return null;
+        }
+
+        public TMP_FontAsset LineFont => _line != null ? _line.font : null;
+        public TMP_FontAsset TagFont => _tagText != null ? _tagText.font : LineFont;
+
         private Vector2 _plateRest;
         private Vector2 _tagRest;
         private bool _restRead;

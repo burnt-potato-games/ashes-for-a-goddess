@@ -63,6 +63,8 @@ def _finish_part(bm, pb, pz, z, matrix=None):
         for v in pb.verts:
             v.co = matrix @ v.co
     bmesh.ops.recalc_face_normals(pb, faces=pb.faces)
+    if all(e.is_manifold for e in pb.edges) and pb.calc_volume(signed=True) < 0:  # recalc sometimes picks the inside
+        bmesh.ops.reverse_faces(pb, faces=pb.faces)
     merge(bm, pb)
 
 def box(bm, z, centre, size, bevel=0.0, rot=None, matrix=None):
@@ -452,3 +454,102 @@ def preview(objects, out_jpg, blend_path, spacing=0.35, row_width=7.0, cam_heigh
     bpy.ops.render.render(write_still=True)
     bpy.ops.wm.save_as_mainfile(filepath=blend_path)
     print("DONE")
+
+# ---------------------------------------------------------------- softer, more pack-like parts (08.12.2026)
+def shade(ob, angle=42):
+    """Smooth shading with sharp edges above 'angle' degrees, like the pack's urns and stone."""
+    for p in ob.data.polygons: p.use_smooth = True
+    ob.data.set_sharp_from_angle(angle=math.radians(angle))
+
+def block(bm, z, centre, size, bevel=0.02, chips=0, seed=0, matrix=None):
+    """Hewn stone block: rounded edges and 'chips' broken corners."""
+    r = random.Random(seed)
+    pb, pz = new_part()
+    bmesh.ops.create_cube(pb, size=1.0)
+    for v in pb.verts: v.co = Vector((v.co.x * size[0], v.co.y * size[1], v.co.z * size[2]))
+    bmesh.ops.bevel(pb, geom=list(pb.verts) + list(pb.edges), offset=min(bevel, min(size) * 0.45), segments=2, affect="EDGES", profile=0.5)
+    chip(pb, [Vector((sx * size[0] / 2, sy * size[1] / 2, size[2] / 2 * (1 if r.random() < 0.75 else -1))) for sx in (-1, 1) for sy in (-1, 1)], min(size), chips, r)
+    for v in pb.verts: v.co += Vector(centre)
+    _finish_part(bm, pb, pz, z, matrix)
+
+def chip(pb, corners, s, chips, r):
+    r.shuffle(corners)
+    for c in corners[:chips]:
+        n = (c.normalized() * 0.6 + Vector((math.copysign(r.uniform(0.2, 1), c.x), math.copysign(r.uniform(0.2, 1), c.y), math.copysign(r.uniform(0.2, 1), c.z)))).normalized()
+        far = max(v.co.dot(n) for v in pb.verts)
+        cut = bmesh.ops.bisect_plane(pb, geom=list(pb.verts) + list(pb.edges) + list(pb.faces), plane_co=n * (far - s * r.uniform(0.08, 0.2)), plane_no=n, clear_outer=True)
+        edges = [g for g in cut["geom_cut"] if isinstance(g, bmesh.types.BMEdge)]
+        if edges: bmesh.ops.contextual_create(pb, geom=edges)
+
+def arc_block(bm, z, r0, r1, z0, z1, a0, a1, bevel=0.02, chips=0, seed=0, n=4):
+    """Curved stone of a ring, between two radii, heights and angles."""
+    r = random.Random(seed)
+    pb, pz = new_part()
+    rows = []
+    for i in range(n + 1):
+        a = a0 + (a1 - a0) * i / n
+        rows.append([pb.verts.new((math.cos(a) * rr, math.sin(a) * rr, h)) for rr, h in ((r0, z0), (r1, z0), (r1, z1), (r0, z1))])
+    for a, b in zip(rows[:-1], rows[1:]):
+        for k in range(4): pb.faces.new((a[k], a[(k + 1) % 4], b[(k + 1) % 4], b[k]))
+    pb.faces.new(rows[0]); pb.faces.new(rows[-1])
+    bmesh.ops.recalc_face_normals(pb, faces=pb.faces)
+    hard = [e for e in pb.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > 0.6]
+    bmesh.ops.bevel(pb, geom=hard, offset=bevel, segments=2, affect="EDGES", profile=0.5)
+    mid = sum((v.co for v in pb.verts), Vector()) / len(pb.verts)
+    for v in pb.verts: v.co -= mid
+    chip(pb, [(Vector((math.cos(a) * r1, math.sin(a) * r1, z1)) - mid) for a in (a0, a1)], z1 - z0, chips, r)
+    for v in pb.verts: v.co += mid
+    _finish_part(bm, pb, pz, z)
+
+def flute(bm, z, profile, lobes, sides=None, centre=(0, 0, 0), flat_y=None, phase=0.0):
+    """Turned part with lobes: profile = [(height, radius, lobe depth)]. flat_y cuts the back flat (for wall pieces)."""
+    sides = sides or lobes * 5
+    pb, pz = new_part()
+    rings = []
+    for h, r, amp in profile:
+        ring = []
+        for i in range(sides):
+            a = 2 * math.pi * i / sides
+            rr = r * (1 + amp * (2 * abs(math.cos(lobes * a / 2 + phase)) - 1.3))
+            p = Vector((math.cos(a) * rr, math.sin(a) * rr, h)) + Vector(centre)
+            if flat_y is not None: p.y = min(p.y, flat_y)
+            ring.append(pb.verts.new(p))
+        rings.append(ring)
+    for a, b in zip(rings[:-1], rings[1:]):
+        for i in range(sides):
+            j = (i + 1) % sides
+            pb.faces.new((a[i], a[j], b[j], b[i]))
+    for ring in (rings[0], rings[-1]):
+        c = pb.verts.new(sum((v.co for v in ring), Vector()) / sides)
+        for i in range(sides): pb.faces.new((ring[i], ring[(i + 1) % sides], c))
+    _finish_part(bm, pb, pz, z)
+
+def zigzag(bm, z, x0, x1, zc, h, y, depth, n, matrix=None):
+    """Row of small carved triangles (the border on the pack's chests), front at y - depth."""
+    w = (x1 - x0) / n
+    for i in range(n):
+        x = x0 + (i + 0.5) * w
+        pb, pz = new_part()
+        base = [pb.verts.new((x - w * 0.5, y, zc + h / 2)), pb.verts.new((x + w * 0.5, y, zc + h / 2)), pb.verts.new((x, y, zc - h / 2))]
+        tip = pb.verts.new((x, y - depth, zc + h * 0.2))
+        for k in range(3): pb.faces.new((base[k], base[(k + 1) % 3], tip))
+        pb.faces.new(base)
+        _finish_part(bm, pb, pz, z, matrix)
+
+def crack(bm, z, pts, width, normal, seed=0):
+    """Thin dark crack lying on a surface: a jagged strip through the points."""
+    r = random.Random(seed)
+    n = Vector(normal).normalized()
+    pts = [Vector(p) for p in pts]
+    pb, pz = new_part()
+    L, R = [], []
+    for i, p in enumerate(pts):
+        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(0, i - 1)]).normalized()
+        s = d.cross(n).normalized() * width * (0.15 if i in (0, len(pts) - 1) else r.uniform(0.6, 1.1)) / 2
+        L.append(pb.verts.new(p + s + n * 0.003)); R.append(pb.verts.new(p - s + n * 0.003))
+    for i in range(len(pts) - 1):
+        f = pb.faces.new((L[i], L[i + 1], R[i + 1], R[i]))
+        f.normal_update()
+        if f.normal.dot(n) < 0: f.normal_flip()
+    for f in pb.faces: f[pz] = z
+    merge(bm, pb)

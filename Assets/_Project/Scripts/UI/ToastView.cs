@@ -1,6 +1,7 @@
 // AI-assisted: Claude Code, 23.11.2026, short messages at the top of the screen: "New clue", refusals, "not yet" (Phase 9; hidden while the journal is open: Phase 9 fix; Celestial notices with a kind (tag and badge), the "Night falls" notice, waiting for full-screen Celestial moments: Phase 15, 04.12.2026). Reviewed by: pending.
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Ashes.Core;
 using Ashes.Data;
 using TMPro;
@@ -28,6 +29,8 @@ namespace Ashes.UI
         private Coroutine _running;
         private ClueJournal _journal;
         private ChapterFlow _flow;
+        private string _lastShown = "";
+        private float _lastShownAt = -100f;
 
         public static ToastView Instance { get; private set; }
 
@@ -36,6 +39,13 @@ namespace Ashes.UI
 
         /// <summary>The kind of the line on screen now.</summary>
         public NoticeKind CurrentKind { get; private set; }
+
+        /// <summary>The kit fonts of the notice, for the speech box.</summary>
+        public TMP_FontAsset LineFont => _notice != null ? _notice.LineFont : _text != null ? _text.font : null;
+        public TMP_FontAsset TagFont => _notice != null ? _notice.TagFont : LineFont;
+
+        /// <summary>A kit picture of the notice (plate, rule), for the speech box; null without the kit notice.</summary>
+        public UnityEngine.UI.Image Art(string part) => _notice != null ? _notice.Art(part) : null;
 
         /// <summary>Lines waiting behind the current one.</summary>
         public int Waiting => _queue.Count;
@@ -105,12 +115,18 @@ namespace Ashes.UI
         {
             var canvas = GetComponent<Canvas>();
             if (canvas != null) canvas.enabled = !suspended;
+            SpeechView.Suspend(suspended);
         }
 
         public void Enqueue(string message) => Enqueue(message, NoticeKind.Plain);
 
         public void Enqueue(string message, NoticeKind kind)
         {
+            // Merve 05.12 "when I spam E at night I see the prompt a million times": the same line again while it is
+            // showing, waiting, or shown in the last few seconds is dropped.
+            if (ToastRules.IsRepeat(message, Current, _queue.Select(q => q.Key), _lastShown, _lastShownAt, Time.unscaledTime)) return;
+            _lastShown = message;
+            _lastShownAt = Time.unscaledTime;
             _queue.Enqueue(new KeyValuePair<string, NoticeKind>(message, kind));
             if (_running == null && isActiveAndEnabled) _running = StartCoroutine(Run());
         }
@@ -126,7 +142,7 @@ namespace Ashes.UI
         {
             while (_queue.Count > 0)
             {
-                if (_notice != null) while (FullScreenMomentShowing()) yield return null;
+                if (_notice != null) while (FullScreenMomentShowing() || Ashes.Gameplay.DanceMinigame.Dancing) yield return null;
                 KeyValuePair<string, NoticeKind> next = _queue.Dequeue();
                 Current = next.Key;
                 CurrentKind = next.Value;
@@ -154,5 +170,14 @@ namespace Ashes.UI
             }
             _group.alpha = to;
         }
+    }
+
+    /// <summary>Plain rule for repeated lines (Edit Mode testable).</summary>
+    public static class ToastRules
+    {
+        public const float RepeatSeconds = 4f;
+
+        public static bool IsRepeat(string message, string current, IEnumerable<string> waiting, string last, float lastAt, float now) =>
+            message == current || waiting.Contains(message) || (message == last && now - lastAt < RepeatSeconds);
     }
 }

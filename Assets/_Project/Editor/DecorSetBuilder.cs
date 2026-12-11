@@ -24,7 +24,7 @@ namespace Ashes.EditorTools
 
         // ---------------------------------------------------------------- generic set import
         /// <summary>Imports the FBX with the pack material (and optional extra materials by name) and makes the prefabs.</summary>
-        public static List<string> BuildSet(string fbxName, Dictionary<string, Material> extra = null)
+        public static List<string> BuildSet(string fbxName, Dictionary<string, Material> extra = null, string prefix = "PF_")
         {
             var made = new List<string>();
             var atlas = AssetDatabase.LoadAssetAtPath<Material>(AtlasMaterial);
@@ -51,7 +51,7 @@ namespace Ashes.EditorTools
             {
                 Mesh mesh = mf.sharedMesh;
                 if (mesh == null) continue;
-                var go = new GameObject("PF_" + mesh.name);
+                var go = new GameObject(prefix + mesh.name);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 go.AddComponent<MeshRenderer>().sharedMaterials = mf.GetComponent<MeshRenderer>().sharedMaterials;
                 go.isStatic = true;
@@ -95,7 +95,7 @@ namespace Ashes.EditorTools
 
         private static Bounds Bounds(GameObject go)
         {
-            var rs = go.GetComponentsInChildren<Renderer>();
+            var rs = go.GetComponentsInChildren<Renderer>().Where(r => !(r is ParticleSystemRenderer)).ToArray();
             if (rs.Length == 0) return new Bounds(go.transform.position, Vector3.zero);
             Bounds b = rs[0].bounds;
             foreach (var r in rs) b.Encapsulate(r.bounds);
@@ -261,6 +261,31 @@ namespace Ashes.EditorTools
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
 
+        // ---------------------------------------------------------------- batch 11
+        [MenuItem("Ashes/Decor/Build Batch 11 (statues)")]
+        public static void BuildBatch11()
+        {
+            // Block only the plinth's footprint, so nobody bumps into open wings or veils in the air.
+            foreach (string path in BuildSet("Decor_Batch11.fbx", prefix: "P_Decor_"))
+            {
+                float w = path.Contains("Phoenix_Small") ? 0.8f : path.Contains("Flame") || path.Contains("Dancer") ? 1.15f : path.Contains("Rising") ? 1.2f : 1.3f;
+                GameObject root = PrefabUtility.LoadPrefabContents(path);
+                var box = root.GetComponent<BoxCollider>();
+                box.center = new Vector3(0f, box.center.y, 0f);
+                box.size = new Vector3(w, box.size.y, w);
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        public static void BuildAndRenderBatch11()
+        {
+            BuildBatch11();
+            RenderSet(RenderFolder + "/Decor_11_Statues_Women_unity.jpg", new[] { "P_Decor_Statue_SunGoddess", "P_Decor_Statue_SunGoddess_Flame", "P_Decor_Statue_Dancer" }, rowWidth: 20f);
+            RenderSet(RenderFolder + "/Decor_11_Statues_Animals_unity.jpg", new[] { "P_Decor_Statue_Lion", "P_Decor_Statue_Phoenix_Rising", "P_Decor_Statue_Phoenix_Small" }, rowWidth: 20f);
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
         // ---------------------------------------------------------------- rendering
         /// <summary>Lays prefabs out in rows (fronts toward the camera), adds the 1.7 m capsule and a Toon chest, renders.</summary>
         private static float Height(string prefabName)
@@ -280,7 +305,7 @@ namespace Ashes.EditorTools
             float x = 0f, z = 0f, rowDepth = 0f;
             foreach (string n in prefabNames)
             {
-                var p = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabFolder + "/" + n + ".prefab");
+                var p = AssetDatabase.LoadAssetAtPath<GameObject>(n.StartsWith("Assets/") ? n : PrefabFolder + "/" + n + ".prefab");
                 if (p == null) { Debug.LogWarning("[Ashes Decor] Missing prefab " + n); continue; }
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(p);
                 go.transform.rotation = Quaternion.Euler(0f, 180f, 0f);   // fronts (+Z) toward the camera at -Z
@@ -340,6 +365,9 @@ namespace Ashes.EditorTools
             camGo.transform.position = look + new Vector3(0f, dist * (tight ? 0.75f : 0.55f), -dist);
             camGo.transform.LookAt(look);
 
+            // Fountain splashes: run them a little so the drops show in the still picture.
+            foreach (var ps in placed.SelectMany(g => g.GetComponentsInChildren<ParticleSystem>())) ps.Simulate(2f, true, true);
+
             var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             cam.targetTexture = rt;
             cam.Render();
@@ -357,7 +385,7 @@ namespace Ashes.EditorTools
         [MenuItem("Ashes/Decor/Render All Decor (contact sheet)")]
         public static void RenderAll()
         {
-            var names = Directory.GetFiles(PrefabFolder, "PF_*.prefab").Select(Path.GetFileNameWithoutExtension).OrderBy(n => n).ToList();
+            var names = Directory.GetFiles(PrefabFolder, "P*_*.prefab").Select(Path.GetFileNameWithoutExtension).OrderBy(n => n).ToList();
             foreach (string dressed in names.Where(n => n.EndsWith("_Dressed")).ToList())
                 names.Remove(dressed.Substring(0, dressed.Length - "_Dressed".Length));
             // Single gate leaves and the bare interior door are shown by the hinged door prefabs.

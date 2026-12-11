@@ -83,6 +83,7 @@ namespace Ashes.Gameplay
             if (interactor != null) interactor.enabled = false;
             if (_router != null) { _router.SetMode(InputMode.Dance); _router.DanceLanePressed += OnLane; }
             BuildUi(chapter);
+            StartDancers(player, chapter);
 
             _useDsp = chart.Song != null && _music != null;
             if (_useDsp)
@@ -102,6 +103,7 @@ namespace Ashes.Gameplay
             }
 
             if (_router != null) _router.DanceLanePressed -= OnLane;
+            StopDancers();
             if (_useDsp) _music.Stop();
             DanceOutcome outcome = DanceGrader.Outcome(chart, _grader.Accuracy);
             NightSurvivedView survived = NightSurvivedView.Instance;
@@ -111,7 +113,7 @@ namespace Ashes.Gameplay
                 if (_view != null) yield return _view.Close(); // the Celestial board fades and settles first
                 Destroy(_ui);
                 // The plate starts first (it is showing from its first line), so the reward clue's notice waits until it closes.
-                Coroutine plate = survived.StartCoroutine(survived.Play(LongCount.NightOf(chapter), OutcomeLine(outcome), _grader.Accuracy)); // the night of the Long Count (Ch2 = night IX)
+                Coroutine plate = survived.StartCoroutine(survived.Play(LongCount.NightOf(chapter), OutcomeLine(outcome, chapter), _grader.Accuracy)); // the night of the Long Count (Ch2 = night IX)
                 Apply(game, outcome, chart, showLine: false);
                 yield return plate;
             }
@@ -136,12 +138,15 @@ namespace Ashes.Gameplay
         {
             if (_grader == null) return;
             _grader.Press(lane, Now());
+            if (_sahra != null) _sahra.Step(lane);
+            if (_partner != null) _partner.Step(lane == 1 ? 4 : lane == 4 ? 1 : lane); // her mirror
             if (_view != null) { _view.Press(lane); return; }
             if (lane >= 1 && lane <= 4 && _laneFlash[lane - 1] != null) StartCoroutine(Flash(_laneFlash[lane - 1]));
         }
 
         private void OnJudged(int note, bool hit)
         {
+            if (!hit && _sahra != null) _sahra.Stumble();
             if (_notes.TryGetValue(note, out Image image))
             {
                 if (_view != null) _view.Judge(image, _grader.Lanes[note], hit); // flares or sinks, then goes
@@ -151,6 +156,91 @@ namespace Ashes.Gameplay
             int percent = Mathf.RoundToInt(100f * _grader.Hits / Mathf.Max(1, _grader.Hits + _grader.Misses));
             if (_view != null) _view.SetScore(percent);
             else if (_score != null) _score.text = percent + "%";
+        }
+
+        // ------------------------------------------------------------------ the dancers (Merve 08.12: every key is a step; in the duet Zafir dances with her)
+        private const int DuetChapter = 5;
+        private CourtDance _sahra, _partner;
+        private Unity.Cinemachine.CinemachineCamera _camera;
+        private Vector3 _middle;
+
+        private void StartDancers(PlayerMovement player, int chapter)
+        {
+            if (player == null) return;
+            Transform sahra = player.transform;
+            TalkableNPC[] people = FindObjectsByType<TalkableNPC>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            TalkableNPC king = Array.Find(people, n => n.CharacterId == "Vashir" && n.gameObject.activeInHierarchy);
+            if (king != null && Vector3.Distance(king.transform.position, sahra.position) < 25f) NpcWalk.Face(sahra, king.transform.position);
+            _middle = sahra.position;
+            _sahra = CourtDance.On(sahra.gameObject);
+            _sahra.Begin(false);
+            TalkableNPC zafir = chapter == DuetChapter ? Array.Find(people, n => n.CharacterId == "Zafir") : null;
+            if (zafir != null)
+            {
+                Vector3 beside = sahra.position + sahra.right * 1.5f;
+                zafir.gameObject.SetActive(true);
+                Ashes.Level.Teleport.To(zafir.transform, Ashes.Level.NPCSpawnPoint.FloorBelow(beside, zafir.transform), sahra.rotation);
+                _partner = CourtDance.On(zafir.gameObject);
+                _partner.Begin(false);
+                _middle += sahra.right * 0.75f;
+            }
+            if (_camera == null)
+            {
+                var go = new GameObject("DanceCamera");
+                go.transform.SetParent(transform, false);
+                _camera = go.AddComponent<Unity.Cinemachine.CinemachineCamera>();
+                _camera.Priority = 110;
+                Unity.Cinemachine.LensSettings lens = _camera.Lens;
+                lens.FieldOfView = 40f;
+                _camera.Lens = lens;
+            }
+            if (_light == null)
+            {
+                _light = new GameObject("DanceLight").AddComponent<Light>();
+                _light.transform.SetParent(transform, false);
+                _light.type = LightType.Spot;
+                _light.color = new Color(1f, 0.82f, 0.58f);
+                _light.intensity = 60f;
+                _light.range = 12f;
+                _light.spotAngle = 55f;
+                _light.innerSpotAngle = 25f;
+            }
+            _light.transform.position = _middle + sahra.forward * 3f + Vector3.up * 4.5f;
+            _light.transform.LookAt(_middle + Vector3.up * 0.9f);
+            _light.gameObject.SetActive(true);
+            _cameraYaw = sahra.eulerAngles.y;
+            _camera.gameObject.SetActive(true);
+            Film();
+            _camera.PreviousStateIsValid = false;
+        }
+
+        private float _cameraYaw;
+        private Light _light; // the hall's eyes are on her
+
+        // In front of the dancers, swinging slowly; they stand left of the middle, the board is on the right.
+        private void Film()
+        {
+            float yaw = _cameraYaw + 22f * Mathf.Sin(Time.time * 0.25f);
+            Vector3 look = _middle + Vector3.up * 1.05f;
+            Vector3 ray = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * (_partner != null ? 5.4f : 4.6f) + Vector3.up * 0.6f;
+            Vector3 at = StoryCinema.Clear(look, ray);
+            Vector3 ahead = (look - at).normalized;
+            look += Vector3.Cross(Vector3.up, ahead) * 0.95f;
+            _camera.transform.SetPositionAndRotation(at, Quaternion.LookRotation(look - at));
+        }
+
+        private void LateUpdate()
+        {
+            if (_camera != null && _camera.gameObject.activeSelf) Film();
+        }
+
+        private void StopDancers()
+        {
+            if (_sahra != null) _sahra.End();
+            if (_partner != null) _partner.End();
+            _sahra = _partner = null;
+            if (_camera != null) _camera.gameObject.SetActive(false);
+            if (_light != null) _light.gameObject.SetActive(false);
         }
 
         /// <summary>What the hall does after the dance.</summary>
@@ -164,10 +254,22 @@ namespace Ashes.Gameplay
             }
         }
 
+        /// <summary>What is said after the dance; alone with the king (Chapters 3 and 6) there is no hall (Merve 06.12).</summary>
+        public static string OutcomeLine(DanceOutcome outcome, int chapter)
+        {
+            if (chapter != 3 && chapter != 6) return OutcomeLine(outcome);
+            switch (outcome)
+            {
+                case DanceOutcome.Great: return "Silence. Then Vashir sets down his cup and claps, slowly, only for you.";
+                case DanceOutcome.Fine: return "Vashir nods once. You kept time; his eyes were elsewhere.";
+                default: return "A stumble. There is no one else to look at, and Vashir saw.";
+            }
+        }
+
         // showLine = false when the Night Survived screen shows the line itself.
         private void Apply(GameManager game, DanceOutcome outcome, DanceChart chart, bool showLine)
         {
-            if (showLine) ToastView.Show(OutcomeLine(outcome), outcome == DanceOutcome.Great ? NoticeKind.Favor : NoticeKind.Plain); // "Favor of the king" (Phase 15)
+            if (showLine) ToastView.Show(OutcomeLine(outcome, game != null && game.Flow.IsRunning ? game.Flow.Chapter : 1), outcome == DanceOutcome.Great ? NoticeKind.Favor : NoticeKind.Plain); // "Favor of the king" (Phase 15)
             switch (outcome)
             {
                 case DanceOutcome.Great:
@@ -190,6 +292,10 @@ namespace Ashes.Gameplay
         private void BuildUi(int chapter)
         {
             _view = null;
+            // Merve 07.12: the Chapter 6 stage has no screen set; it borrows the Celestial one from another stage.
+            if (_screenPrefab == null)
+                foreach (DanceMinigame other in FindObjectsByType<DanceMinigame>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    if (other._screenPrefab != null) { _screenPrefab = other._screenPrefab; break; }
             if (_screenPrefab != null)
             {
                 // Celestial (Phase 15 step 8): the UI_Dance prefab draws the board; the timing stays here.
@@ -304,6 +410,7 @@ namespace Ashes.Gameplay
         {
             if (Dancing && _router != null) _router.DanceLanePressed -= OnLane;
             Dancing = false;
+            StopDancers();
         }
     }
 }

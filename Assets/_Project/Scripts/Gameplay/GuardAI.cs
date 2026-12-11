@@ -168,18 +168,19 @@ namespace Ashes.Gameplay
             if (Time.time >= _nextBarkTime && !string.IsNullOrWhiteSpace(_noticeLine))
             {
                 _nextBarkTime = Time.time + 8f;
-                ToastView.Show(_noticeLine);
+                SpeechView.Say(_noticeLine);
             }
         }
 
         private bool CanSeeSahra()
         {
             if (_sahra == null) _sahra = FindFirstObjectByType<PlayerMovement>();
-            if (_sahra == null || HidingSpot.SahraHidden || ConversationController.AnyOpen) return false;
+            if (_sahra == null || HidingSpot.SahraHidden || ConversationController.AnyOpen || StoryCinema.Playing) return false;
             DayNightManager dayNight = DayNightManager.Instance;
             if (dayNight != null && dayNight.IsBusy) return false;
             GameManager game = GameManager.Instance;
             if (game != null && game.Flow.IsRunning && !StealthRules.GuardsActive(game.Flow.Phase)) return false;
+            if (game != null && game.IntroPending) return false; // Merve 08.12: nobody suspects the new dancer before she has found Nura
             if (!OnDuty(game)) return false;
             if (Time.time < _ignoreSahraUntil) return false; // a scripted save (Chapter 3: Zafir distracts the door guard)
             if (game != null && game.Flow.IsRunning && game.Flow.Phase == DayPhase.KeyScene && DanceStage.PerformerExcused(_sahra.transform.position, transform.position)) return false;
@@ -213,6 +214,17 @@ namespace Ashes.Gameplay
                 foreach (Renderer r in _renderers) if (r != null) r.enabled = duty;
             }
             return duty;
+        }
+
+        /// <summary>On duty and shown this chapter.</summary>
+        public bool IsWatching => isActiveAndEnabled && OnDuty(GameManager.Instance);
+
+        /// <summary>He stops and turns to somebody for a moment (Chapter 3: Zafir talks to him).</summary>
+        public void Attend(Transform who, float seconds)
+        {
+            _noticeUntil = Time.time + seconds;
+            if (_agent.isOnNavMesh) _agent.isStopped = true;
+            Face(who.position - transform.position);
         }
 
         private void Face(Vector3 direction)

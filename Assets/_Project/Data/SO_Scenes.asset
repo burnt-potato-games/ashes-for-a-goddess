@@ -23,9 +23,10 @@ MonoBehaviour:
       and turn her questions back on her. Do not admit what you are or who sent you.
       You suspect who she is; test her, but never say it. If she presses hard enough,
       end on a truce: each of you keeps the other''s secret, and she keeps the knife.'
-    Facts: Sahra is holding Zafir's small knife right now; she took it from his sash
-      a moment ago. Dancers may not carry blades. Sahra has no other weapon. Any
-      suggestion about the knife is about HIS knife, which she now holds.
+    Facts: Sahra is holding your own small knife right now; she took it from your
+      sash a moment ago. You call it "my knife". Dancers may not carry blades. Sahra
+      has no other weapon. Any suggestion about the knife is about HIS knife, which
+      she now holds.
     Beats:
     - Id: sahra_confronts_blade
       Rule: Sahra asks why a dancer carries this knife, or names the rumor about
@@ -356,15 +357,15 @@ MonoBehaviour:
     Time: Night, after the court sleeps; waning half moon; 22 nights to the festival
     GoalText: It is late; the court sleeps. Sahra comes to rehearse the festival
       duet with you in the practice room. Today the guards searched the dancers'
-      rooms for a blade and found nothing; you lifted her knife before they could,
-      and they searched you first. The knife is in your sash. Tease her about it
-      and give it back at the end. She will ask why you protected her. Do not say
-      who you are or who sent you. If she earns your trust, tell her one true thing
-      about yourself.
-    Facts: 'Zafir has the small knife in his sash: his own knife, which Sahra took
-      on the first night and hid today. The guards searched the dancers'' rooms at
-      the afternoon bell and found nothing; they searched Zafir first. Nura paired
-      Sahra and Zafir for the festival duet.'
+      rooms for a blade and found nothing; you took your own knife back from her
+      hiding place before they could, and they searched you first. The knife is in
+      your sash. Tease her about it and give it back at the end. She will ask why
+      you protected her. Do not say who you are or who sent you. If she earns your
+      trust, tell her one true thing about yourself.
+    Facts: The small knife in your sash is YOUR OWN knife, and you call it "my knife";
+      Sahra took it from you on the first night and hid it today. The guards searched
+      the dancers' rooms at the afternoon bell and found nothing; they searched Zafir
+      first. Nura paired Sahra and Zafir for the festival duet.
     Beats:
     - Id: sahra_asks_why
       Rule: Sahra asks why Zafir took the knife or protected her from the search.
@@ -382,13 +383,14 @@ MonoBehaviour:
     Characters:
     - Zafir
     Opener: You're late, Little Ember. Lose something today?
-    ClosingFull: Here. Your knife. Hide it better next time; I won't always be watching.
-    ClosingWeaker: Rehearsal's over. Take your knife and go to bed, Little Ember.
+    ClosingFull: Here. Keep my knife. Hide it better next time; I won't always be
+      watching.
+    ClosingWeaker: Rehearsal's over. Take my knife and go to bed, Little Ember.
     ClosingRomance: 
     NudgeNote: Stop circling. Give Sahra a clear opening in your own teasing way,
       so the talk can reach the next story moment.
     StockSuggestions:
-    - Did you take my knife?
+    - Did you take the knife back?
     - Why did you protect me from the search?
     - Who are you really, Zafir?
     - Let's just dance.
@@ -598,16 +600,16 @@ MonoBehaviour:
     Place: Dancers' Quarters, the practice room
     Time: Day, Chapter 4; waxing half moon; 8 nights to the festival; the first festival
       banners
-    GoalText: Sahra is now the king's favourite and wears his jeweled anklet; the
-      troupe is envious. You are proud of her and a little worried. Give your clue
-      only as the hint says.
-    Facts: Nura leads the dancers. Sahra danced privately for the king and now wears
-      his anklet.
+    GoalText: Sahra is now the king's favourite and wears the silks he sent her;
+      the troupe is envious. You are proud of her and a little worried. Give your
+      clue only as the hint says.
+    Facts: Nura leads the dancers. Sahra danced privately for the king and now has
+      the silks he sent her.
     Beats: []
     TurnLimit: 5
     Characters:
     - Nura
-    Opener: Well, look at you. The king's own anklet. Half the troupe hasn't spoken
+    Opener: Well, look at you. The king's own silks. Half the troupe hasn't spoken
       to me since.
     ClosingFull: Go on, favourite. And keep your head down.
     ClosingWeaker: Off you go. Practice is at noon.
@@ -616,7 +618,7 @@ MonoBehaviour:
     StockSuggestions:
     - Who recommended me to the king?
     - Why is the troupe so cold to me?
-    - What do you think of the anklet?
+    - What do you think of the silks?
     RepeatLine: I've told you what I know. Go and practise.
     NightLine: The court is waiting, little star. Throne Hall, now.
   - Id: Ch4_IdrisDay
@@ -687,7 +689,7 @@ MonoBehaviour:
     ClosingRomance: 
     NudgeNote: 
     StockSuggestions:
-    - What did Zafir give you this morning?
+    - Do you carry Zafir's letters?
     - Who are the letters for?
     - Are you in trouble, Omar?
     RepeatLine: Forgive me, I have errands. Another day, perhaps.
@@ -741,16 +743,16 @@ MonoBehaviour:
     NightLine: The flame is lit for the king's dance, child. Go, and may she rise.
   - Id: Ch4_ZafirKnife
     Chapter: 4
-    Place: Dancers' Quarters, the practice room after midnight
+    Place: Zafir's room, across the hall from Sahra's, after midnight
     Time: Night, after the midnight tail; waxing half moon; 8 nights to the festival
     GoalText: Sahra followed you tonight and watched you hand a sealed letter to
-      the king's rider at the City Gate. Now she waits in the practice room with
-      her knife at your throat. Stay calm and dangerous, tease even now. If she earns
-      enough trust, tell her who your target is; then agree to an alliance. Do not
-      reveal who sent you.
-    Facts: Sahra holds her knife at Zafir's throat. She saw him give a sealed letter
-      to the king's rider at the City Gate tonight. Sahra wears the king's jeweled
-      anklet.
+      the king's rider at the City Gate. She hid in your room, waited for you in
+      the dark, and now holds your own knife to your throat. Stay calm and dangerous,
+      tease even now. If she earns enough trust, tell her who your target is; then
+      agree to an alliance. Do not reveal who sent you.
+    Facts: Sahra holds your own knife at your throat; you call it my knife. She saw
+      you give a sealed letter to the king's rider at the City Gate tonight. The
+      king has sent Sahra silks in fire colours.
     Beats:
     - Id: zafir_reveals_target
       Rule: Zafir tells Sahra who his real target is. Any turn.
@@ -784,24 +786,345 @@ MonoBehaviour:
     Place: Dancers' Quarters, at Sahra's door
     Time: Early morning, Chapter 4; waxing half moon; 8 nights to the festival
     GoalText: 'Early morning. The king has sent you to Sahra''s room with a gift:
-      a jeweled anklet, to replace the old cord she wears. Give it to her with care,
-      and take the old cord away to be blessed at the temple, as you were told. Be
-      kind, shy and a little awed that the new favourite is so young.'
-    Facts: Omar serves the king. The king sends Sahra a jeweled anklet; the old cord
-      she wears goes to the temple to be blessed.
+      dancer''s silks cut like Nura''s and Aisha''s, but in flame orange and red.
+      Give them to her with care, and take the old cord she wears on her ankle away
+      to be blessed at the temple, as you were told. Be kind, shy and a little awed
+      that the new favourite is so young.'
+    Facts: Omar serves the king. The king sends Sahra dancing silks in flame orange
+      and red; the old cord she wears goes to the temple to be blessed.
     Beats: []
     TurnLimit: 3
     Characters:
     - Omar
-    Opener: 'Forgive me for waking you. The king sends this: a jeweled anklet, to
-      replace that old cord. I''m to take the cord to the temple, to be blessed.'
-    ClosingFull: There. It suits you. I must go; the king's errands don't wait.
+    Opener: 'Forgive me for waking you. The king sends you these: silks like Nura''s
+      and Aisha''s, but in fire colours. And I''m to take that old cord to the temple,
+      to be blessed.'
+    ClosingFull: There. They will suit you. I must go; the king's errands don't wait.
     ClosingWeaker: I must go now. Forgive me.
     ClosingRomance: 
     NudgeNote: 
     StockSuggestions:
-    - It's beautiful. Thank you, Omar.
+    - They're beautiful. Thank you, Omar.
     - Why must the cord go to the temple?
     - Why does the king send me gifts?
     RepeatLine: The king's errands don't wait. Forgive me.
     NightLine: Please, the court is waiting. The king does not like an empty floor.
+  - Id: Ch5_NuraDay
+    Chapter: 5
+    Place: Dancers' Quarters, the practice room
+    Time: Day, Chapter 5; almost full moon; 3 nights to the festival; plum blossoms
+      in the garden
+    GoalText: Sahra comes to you; the king's servant has been following her all morning
+      and two extra guards stand at the Dancers' Quarters. You are scared for her
+      and cross about it. Give your clue only as the hint says.
+    Facts: Nura leads the dancers. The king's servant follows Sahra everywhere today.
+      Two extra guards stand at the Dancers' Quarters. Sahra's cord was taken to
+      the temple and never came back.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Nura
+    Opener: Don't look now. Your shadow's back. The king's servant has been at the
+      door all morning.
+    ClosingFull: Go on. And lose that shadow before the duet.
+    ClosingWeaker: Off you go. Mind who's watching.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Who is watching me?
+    - Why are there more guards today?
+    - Where is my cord?
+    RepeatLine: I've told you what I know. Lose your shadow.
+    NightLine: The court is waiting, little star. The duet, now.
+  - Id: Ch5_IdrisDay
+    Chapter: 5
+    Place: Dancers' Quarters, by the doubled guard
+    Time: Day, Chapter 5; almost full moon; 3 nights to the festival; plum blossoms
+      in the garden
+    GoalText: Sahra speaks to you while you walk the new guard around the Dancers'
+      Quarters. Be short and formal. Give your clue only as the hint says.
+    Facts: Captain Idris has doubled the guard around the Dancers' Quarters three
+      nights before the festival.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Idris
+    Opener: Keep walking, dancer. The festival is three nights off and I have no
+      time.
+    ClosingFull: That's all. Back to your practice.
+    ClosingWeaker: Dismissed.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Why the doubled guard?
+    - Who ordered it?
+    - Are we in danger?
+    RepeatLine: That's all you get. Move along.
+    NightLine: Throne Hall. Now. The king is waiting for his duet.
+  - Id: Ch5_IlyasDay
+    Chapter: 5
+    Place: Garden of Dusk, under the plum blossoms
+    Time: Day, Chapter 5; almost full moon; 3 nights to the festival; plum blossoms
+      in the garden
+    GoalText: Ilyas is back from the temple and finds Sahra in the garden. He is
+      gentle and troubled. Give your clue only as the hint says.
+    Facts: Ilyas has come back from the temple. Sahra's cord was taken there to be
+      blessed. The festival is three nights away.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Ilyas
+    Opener: May she rise, child. The plum trees bloom early this year. Like a warning.
+    ClosingFull: Go with her light.
+    ClosingWeaker: The temple calls me back. Go.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - What happened to my cord at the temple?
+    - Why do the plum blossoms worry you?
+    - What will the festival be like?
+    RepeatLine: The temple needs me. Go with her light.
+    NightLine: The duet is tonight, child. May she rise.
+  - Id: Ch5_OmarDay
+    Chapter: 5
+    Place: Throne Hall, among the festival banners
+    Time: Day, Chapter 5; almost full moon; 3 nights to the festival; plum blossoms
+      in the garden
+    GoalText: Sahra finds you hanging banners. Be kind and nervous; the king's servant
+      is watching both of you. No clue today; small talk only.
+    Facts: Omar serves in the Throne Hall. The king's servant watches the dancers.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Omar
+    Opener: Not here... he's watching. Hand me that banner, would you?
+    ClosingFull: Mind yourself today.
+    ClosingWeaker: I have work. Forgive me.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Who is that servant?
+    - Is the king pleased with me?
+    - Does the king like the silks on me?
+    RepeatLine: Forgive me. I have banners to hang.
+    NightLine: The duet. They're waiting for you.
+  - Id: Ch5_AishaDay
+    Chapter: 5
+    Place: Dancers' Quarters, by the mirror wall
+    Time: Day, Chapter 5; almost full moon; 3 nights to the festival; plum blossoms
+      in the garden
+    GoalText: 'Sahra tries to talk to you. You avoid her: one or two cold lines,
+      then you leave. No clue.'
+    Facts: Aisha avoids Sahra now that she is the king's favourite.
+    Beats: []
+    TurnLimit: 3
+    Characters:
+    - Aisha
+    Opener: Not today.
+    ClosingFull: Leave me alone.
+    ClosingWeaker: Leave me alone.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Are you avoiding me?
+    - What did I do to you?
+    RepeatLine: Not today.
+    NightLine: Go dance your duet.
+  - Id: Ch5_ZafirRooftop
+    Chapter: 5
+    Place: Rooftop Terrace, smoke and moonlight
+    Time: Night, after the duet; almost full moon; 3 nights to the festival
+    GoalText: After your public duet, Sahra finds you on the Rooftop Terrace. You
+      stole her cord back from the king's servant and mended it yourself; give it
+      back to her. Be warm under the teasing. If she asks, tell her to come back
+      out here with you after the festival. If her affection is high enough, let
+      a true feeling slip. Do not reveal who sent you.
+    Facts: Zafir took the cord back from the king's servant and mended it. The king
+      has invited Sahra to dance for him alone the night before the festival; she
+      and Zafir mean to end him that night with Zafir's knife and leave by the servants'
+      passage and the City Gate. From the rooftop the glow of the Crimson Zenith
+      is visible.
+    Beats:
+    - Id: cord_returned
+      Rule: Zafir gives Sahra her mended cord back. Any turn.
+      Required: 1
+      FromTurn: 0
+      ForceAtTurn: 0
+    - Id: come_back_out
+      Rule: Zafir asks Sahra to come back out to the rooftop with him after the festival.
+        Only after cord_returned, from turn 5.
+      Required: 1
+      FromTurn: 5
+      ForceAtTurn: 0
+    TurnLimit: 11
+    Characters:
+    - Zafir
+    Opener: You dance like you mean it, Little Ember. That was almost frightening.
+      Here. I believe this is yours.
+    ClosingFull: Wear it to the festival. And after... come back out here with me.
+    ClosingWeaker: Keep the cord. Keep your secrets. Just... be careful, Little Ember.
+    ClosingRomance: Wear it to the festival. And after, come back out here. With
+      me. I mean it.
+    NudgeNote: Stop circling. Give Sahra a clear moment in your teasing way, so the
+      talk can reach the next story moment.
+    StockSuggestions:
+    - How did you get my cord back?
+    - Why did you mend it?
+    - Will you come back out here after the festival?
+    - What are you really afraid of?
+    RepeatLine: 
+    NightLine: 
+  - Id: Ch6_NuraDay
+    Chapter: 6
+    Place: Dancers' Quarters, packing festival silks
+    Time: Day, the night before the festival; the moon almost full; banners everywhere
+    GoalText: Sahra visits you on the eve of the festival. You are busy, excited
+      and a little uneasy. Give your clue only as the hint says.
+    Facts: Nura leads the dancers. Tonight Sahra dances for the king alone. Tomorrow
+      is the Festival of the Long Flame.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Nura
+    Opener: Tonight, little star. The king alone. Half the troupe would kill for
+      it, and the other half already tried.
+    ClosingFull: Go and get ready. You'll be the talk of the festival.
+    ClosingWeaker: Off you go. I've silks to fold.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Is everything ready for tonight?
+    - Where are the chamber guards tonight?
+    - Are you coming to the festival?
+    RepeatLine: I've told you what I know. Go and get ready.
+    NightLine: Go, little star. The king is waiting.
+  - Id: Ch6_OmarDay
+    Chapter: 6
+    Place: Throne Hall, among the festival tables
+    Time: Day, the night before the festival; the moon almost full; banners everywhere
+    GoalText: Sahra finds you setting the festival tables. Be kind and uneasy. Give
+      your clue only as the hint says.
+    Facts: Omar serves in the Throne Hall. The king's servant who followed Sahra
+      is gone.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Omar
+    Opener: So much to set out... and so few hands. Forgive me, I can barely think.
+    ClosingFull: Be careful tonight.
+    ClosingWeaker: Forgive me. The tables.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Where is the king's servant?
+    - Is the king in a good mood?
+    - Will you be at the festival?
+    RepeatLine: Forgive me. I have the tables to set.
+    NightLine: Go. The king won't wait.
+  - Id: Ch6_TariqDay
+    Chapter: 6
+    Place: Guard Post, by the empty duty board
+    Time: Day, the night before the festival; the moon almost full; banners everywhere
+    GoalText: Sahra finds you alone at the Guard Post. Grumble; you are covering
+      for the captain. Give your clue only as the hint says.
+    Facts: Tariq guards the Guard Post. Captain Idris is not at his post today.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Tariq
+    Opener: Captain's gone, so guess who's doing his job. Me. On festival eve.
+    ClosingFull: Now let me suffer in peace.
+    ClosingWeaker: Go on. I'm busy being two men.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - Where is Captain Idris?
+    - Who called him away?
+    - Is the guard changing tonight?
+    RepeatLine: That's all. Go on.
+    NightLine: Shouldn't you be dancing for somebody?
+  - Id: Ch6_IlyasDay
+    Chapter: 6
+    Place: Garden of Dusk, on his way to the temple
+    Time: Day, the night before the festival; the moon almost full; banners everywhere
+    GoalText: Ilyas stops on his way to the temple for the festival. He is shaken.
+      Give your clue only as the hint says.
+    Facts: Ilyas is going to the temple for the Festival of the Long Flame tomorrow.
+    Beats: []
+    TurnLimit: 5
+    Characters:
+    - Ilyas
+    Opener: Child. I can't stay. The temple needs every hand for tomorrow's fire.
+    ClosingFull: May she rise. May she rise for you, child.
+    ClosingWeaker: The temple calls. Go with her light.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - What will happen at the festival?
+    - Who will be offered to the fire?
+    - Why are you afraid?
+    RepeatLine: The temple calls me. May she rise.
+    NightLine: Go with her light, child.
+  - Id: Ch6_AishaDay
+    Chapter: 6
+    Place: Rooftop Terrace, alone with the smoke
+    Time: Day, the night before the festival; the moon almost full; banners everywhere
+    GoalText: Sahra finds you on the rooftop. You are quiet and strange, almost kind;
+      you will not explain. No clue.
+    Facts: Aisha used to be the king's favourite.
+    Beats: []
+    TurnLimit: 3
+    Characters:
+    - Aisha
+    Opener: Enjoy tonight. Really. Enjoy it.
+    ClosingFull: Goodbye, Sahra.
+    ClosingWeaker: Goodbye.
+    ClosingRomance: 
+    NudgeNote: 
+    StockSuggestions:
+    - What do you mean?
+    - Did you dance for him alone too?
+    RepeatLine: Goodbye.
+    NightLine: Go to him.
+  - Id: Ch6_VashirTrap
+    Chapter: 6
+    Place: The King's Chamber, rose-red lamps
+    Time: Night, after the solo dance; the night before the festival
+    GoalText: Sahra has just finished dancing for you alone. You noticed the old
+      desert cord on her ankle and you know what she is. Stay soft and certain like
+      a priest; name her as the last daughter of the burned villages and tell her
+      what the dance contracts were for. Whatever she says, you have already won.
+      Do not raise your voice.
+    Facts: Vashir knows Sahra's cord is the desert weave of the burned villages.
+      The dance contracts bought dancers for the festival fire. Two guards dragged
+      Zafir out of the passage; he stands held between them and Sahra can see him.
+      Captain Idris stands at the door.
+    Beats:
+    - Id: vashir_names_her
+      Rule: Vashir names Sahra as a daughter of the burned villages. Forced by turn
+        2.
+      Required: 1
+      FromTurn: 0
+      ForceAtTurn: 2
+    - Id: contract_revealed
+      Rule: 'Vashir tells Sahra what the dance contracts were for: dancers bought
+        for the festival fire. Only after vashir_names_her, forced by turn 5.'
+      Required: 1
+      FromTurn: 3
+      ForceAtTurn: 5
+    TurnLimit: 7
+    Characters:
+    - Vashir
+    Opener: Beautiful. Truly. And that cord, child... I have not seen that weave
+      since the villages burned.
+    ClosingFull: Take her. Alive. The goddess wants her whole.
+    ClosingWeaker: Take her. Alive. The goddess wants her whole.
+    ClosingRomance: 
+    NudgeNote: Lead the talk toward naming who Sahra really is, then toward the contracts.
+    StockSuggestions:
+    - Who do you think I am?
+    - What contracts?
+    - Let Zafir go.
+    - You burned my village.
+    RepeatLine: 
+    NightLine: 

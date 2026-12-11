@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026; clues into the Rumor Journal, key scene gate: Phase 9, 23.11.2026; one talk per day with a repeat line: Phase 9 fix, 23.11.2026; AnyOpenChanged for the HUD, side characters' clues only from written lines, chapter intro (Nura first) and clue questions locked until then: Phase 9 playtest fix, 23.11.2026; a short line for characters without a scene yet: 23.11.2026; only the intro character can be talked to before the intro: 24.11.2026; AI mode from Settings: Phase 15, 04.12.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026; clues into the Rumor Journal, key scene gate: Phase 9, 23.11.2026; one talk per day with a repeat line: Phase 9 fix, 23.11.2026; AnyOpenChanged for the HUD, side characters' clues only from written lines, chapter intro (Nura first) and clue questions locked until then: Phase 9 playtest fix, 23.11.2026; a short line for characters without a scene yet: 23.11.2026; only the intro character can be talked to before the intro: 24.11.2026; AI mode from Settings: Phase 15, 04.12.2026). Zafir's Affection kept in the save for the Epilogue route: 09.12.2026. Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -95,8 +95,7 @@ namespace Ashes.Gameplay
                 // No scene with this character in this chapter: one short line, no conversation.
                 string busy = string.IsNullOrWhiteSpace(npc.UnavailableLine) ? "Not now. I have work to do." : npc.UnavailableLine;
                 Debug.Log("[Ashes Talk] " + npc.DisplayName + " (no scene this chapter): " + busy);
-                ToastView.Show(npc.DisplayName + ": " + busy);
-                npc.EndScene();
+                Brief(npc, npc.DisplayName + ": " + busy);
                 return;
             }
             if (card == null || scene == null || _view == null)
@@ -121,26 +120,24 @@ namespace Ashes.Gameplay
             if (nightLine != null)
             {
                 Debug.Log("[Ashes Talk] " + npc.DisplayName + " (night): " + nightLine);
-                ToastView.Show(npc.DisplayName + ": " + nightLine);
-                npc.EndScene();
+                Brief(npc, npc.DisplayName + ": " + nightLine);
                 return;
             }
             if (game != null) game.UseClues(_clues);
+            // Merve 06.12 "why can I spam talks with Nura": a used-up talk opens again only for a clue that became available since.
             if (game != null && game.IsSceneSpent(scene.Id)
-                && !HasNewClueFor(card.Id, scene.Chapter, _clues != null ? _clues.Rows : null, game.Journal.FoundIds.ToList()))
+                && !HasCluesBeyond(card.Id, scene.Chapter, _clues != null ? _clues.Rows : null, game.Journal.FoundIds.ToList(), SpentWith(scene.Id)))
             {
                 string line = RepeatLine(scene);
                 Debug.Log("[Ashes Talk] " + npc.DisplayName + " (already talked today): " + line);
-                ToastView.Show(npc.DisplayName + ": " + line);
-                npc.EndScene();
+                Brief(npc, npc.DisplayName + ": " + line);
                 return;
             }
             string refusal = KeySceneRefusal(game, npc, scene);
             if (refusal != null)
             {
                 Debug.Log("[Ashes Talk] " + npc.DisplayName + " refuses: " + refusal);
-                ToastView.Show(refusal);
-                npc.EndScene();
+                Brief(npc, refusal);
                 return;
             }
 
@@ -149,6 +146,7 @@ namespace Ashes.Gameplay
             {
                 brain = new NPCBrain(card);
                 _brains[card.Id] = brain;
+                if (game != null) LoadRouteValue(game.State, brain);
             }
             _director = new SceneDirector(Client(), card, scene, _loreBible != null ? _loreBible.Text : "", _clues != null ? _clues.Rows : null,
                 brain, _offlineTrees != null ? _offlineTrees.ForScene(scene.Id) : null, game != null ? game.Journal.FoundIds : null);
@@ -163,13 +161,27 @@ namespace Ashes.Gameplay
                 ClueAddResult result = GameManager.Instance != null ? GameManager.Instance.AddClue(id, holder) : ClueAddResult.Unknown;
                 if (result != ClueAddResult.Added) Debug.Log("[Ashes Clue] " + id + " from " + holder + " not added: " + result);
             };
+            // Chapter 7 (level-design §10): each soul ember replays a line Sahra really said; her key-scene lines come first.
+            bool keyScene = IsKeyScene(game, scene);
+            director.LinePosted += (who, line) =>
+            {
+                GameManager gm = GameManager.Instance;
+                if (gm == null || who != "Sahra" || !gm.Flow.IsRunning) return;
+                int chapter = gm.Flow.Chapter;
+                if (keyScene || !gm.State.PlayerLines.ContainsKey(chapter)) gm.State.PlayerLines[chapter] = line;
+            };
             director.SceneEnded += outcome =>
             {
                 Debug.Log("[Ashes Talk] Scene " + scene.Id + " ended: " + outcome + ", turns " + director.TurnsUsed +
                           ", beats " + string.Join(", ", director.BeatsMet) + ", values " + ValuesText(brain));
                 GameManager gm = GameManager.Instance;
-                if (gm != null && ShouldLockScene(outcome, director.TurnsUsed, IsKeyScene(gm, scene))) gm.MarkSceneSpent(scene.Id);
+                if (gm != null && ShouldLockScene(outcome, director.TurnsUsed, IsKeyScene(gm, scene)))
+                {
+                    gm.MarkSceneSpent(scene.Id);
+                    _availableWhenSpent[scene.Id] = new HashSet<string>(PromptBuilder.AvailableTalkClues(card.Id, scene.Chapter, _clues != null ? _clues.Rows : null, gm.Journal.FoundIds.ToList()).Select(c => c.Id));
+                }
                 if (gm != null && IsNightScene(gm, scene) && director.TurnsUsed > 0) FinishNightScene(gm, brain);
+                if (gm != null) SaveRouteValue(gm.State, brain);
                 SceneFinished?.Invoke(scene.Id, outcome);
             };
             director.StateChanged += state => Debug.Log("[Ashes Talk] Director: " + state);
@@ -179,12 +191,26 @@ namespace Ashes.Gameplay
             AnyOpen = true;
             ChapterFlow flow = GameManager.Instance != null ? GameManager.Instance.Flow : null;
             bool running = flow != null && flow.IsRunning;
-            _view.Show(_director, running ? flow.Info.Heading : _chapterTitle, running ? flow.Info.Question : _chapterGoal);
+            StoryCinema.Begin(FindFirstObjectByType<PlayerMovement>(), npc.transform, true);
+            director.LinePosted += (who, line) => StoryCinema.Speaks(who == "Sahra");
+            StartCoroutine(OpenScreen(director, running ? flow.Info.Heading : _chapterTitle, running ? flow.Info.Question : _chapterGoal));
+        }
+
+        // Merve 08.12 "small cutscenes for every talking action even llm ones": first the two of them in the picture, then the talk.
+        private System.Collections.IEnumerator OpenScreen(SceneDirector director, string title, string goal)
+        {
+            if (StoryCinema.Playing) yield return new WaitForSeconds(1.4f);
+            if (_director != director) yield break;
+            _view.Show(director, title, goal);
             _service = LocalModelService.Instance;
-            if (_service != null)
-            {
-                _service.StateChanged += OnModelStateChanged;
-            }
+            if (_service != null) _service.StateChanged += OnModelStateChanged;
+        }
+
+        // One or two sentences as a small scene; where no scene can play, just the line.
+        private static void Brief(TalkableNPC npc, string line)
+        {
+            npc.EndScene();
+            if (ZafirTail.Active || StoryQuests.Instance == null || !StoryQuests.Instance.Chat(npc.transform, new[] { line })) SpeechView.Say(line);
         }
 
         /// <summary>Said when Sahra comes back to a day conversation already held, if the scene card has no line.</summary>
@@ -222,13 +248,23 @@ namespace Ashes.Gameplay
         /// </summary>
         public static bool ShouldLockScene(SceneOutcome outcome, int turnsUsed, bool isKeyScene)
         {
-            return !isKeyScene && turnsUsed > 0 && outcome != SceneOutcome.None && outcome != SceneOutcome.Left;
+            // Merve 06.12 "why can I spam talks with Nura": leaving after talking also uses the conversation up (it opens again only for a new clue).
+            return !isKeyScene && turnsUsed > 0 && outcome != SceneOutcome.None;
         }
 
         /// <summary>
         /// A held conversation opens again when the character now has a clue to give that unlocked since
         /// (level-design: a second talk with Nura after any other clue gives ch1_nura_lantern_house).
         /// </summary>
+        // The clues this character could still give when the talk was used up (this session; a loaded save knows none).
+        private static readonly Dictionary<string, HashSet<string>> _availableWhenSpent = new Dictionary<string, HashSet<string>>();
+
+        private static ICollection<string> SpentWith(string sceneId) => _availableWhenSpent.TryGetValue(sceneId, out HashSet<string> ids) ? ids : null;
+
+        /// <summary>A clue with a topic that is available now and was not when the talk was used up (null = none known: any available clue).</summary>
+        public static bool HasCluesBeyond(string characterId, int chapter, IEnumerable<ClueData> clues, ICollection<string> foundClueIds, ICollection<string> availableWhenSpent) =>
+            PromptBuilder.AvailableTalkClues(characterId, chapter, clues, foundClueIds).Any(c => !string.IsNullOrWhiteSpace(c.Topic) && (availableWhenSpent == null || !availableWhenSpent.Contains(c.Id)));
+
         public static bool HasNewClueFor(string characterId, int chapter, IEnumerable<ClueData> clues, ICollection<string> foundClueIds)
         {
             return PromptBuilder.AvailableTalkClues(characterId, chapter, clues, foundClueIds).Any(c => !string.IsNullOrWhiteSpace(c.Topic));
@@ -258,10 +294,39 @@ namespace Ashes.Gameplay
             int saved = game.State.Values.TryGetValue("Vashir", out Dictionary<string, int> v) && v.TryGetValue("favor", out int f) ? f : 0;
             game.AddValue("Vashir", "favor", favor - saved);
             game.SetFlag(NightSceneFlag(game.Flow.Chapter));
-            if (favor < InvitationFavor) ToastView.Show(LateInvitationLine);
+            if (favor < InvitationFavor) SpeechView.Say(LateInvitationLine);
             if (DayNightManager.Instance != null) DayNightManager.Instance.SetGoalOverride("Dance for the king in his chamber.");
             Debug.Log("[Ashes Talk] Audience over: Vashir favor " + favor + (favor >= InvitationFavor ? " (invited)" : " (late invitation through Nura)"));
         }
+
+        /// <summary>Zafir's Affection decides the route and the Epilogue video; it lives in the save, not only in memory.</summary>
+        public const string RouteCharacter = "Zafir";
+
+        /// <summary>A new brain for Zafir starts from the saved Affection (Continue, a new session).</summary>
+        public static void LoadRouteValue(AshesSaveData state, NPCBrain brain)
+        {
+            if (state?.Values == null || brain == null || !IsRouteCharacter(brain) || !brain.Has(NPCBrain.Affection)) return;
+            if (state.Values.TryGetValue(RouteCharacter, out Dictionary<string, int> values) && values != null
+                && values.TryGetValue(NPCBrain.Affection, out int saved))
+            {
+                brain.Set(NPCBrain.Affection, saved);
+            }
+        }
+
+        /// <summary>After each talk with Zafir his Affection goes into the save (StoryVideo.EpilogueFor reads it).</summary>
+        public static void SaveRouteValue(AshesSaveData state, NPCBrain brain)
+        {
+            if (state?.Values == null || brain == null || !IsRouteCharacter(brain) || !brain.Has(NPCBrain.Affection)) return;
+            if (!state.Values.TryGetValue(RouteCharacter, out Dictionary<string, int> values) || values == null)
+            {
+                values = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                state.Values[RouteCharacter] = values;
+            }
+            values[NPCBrain.Affection] = brain.Get(NPCBrain.Affection);
+        }
+
+        private static bool IsRouteCharacter(NPCBrain brain) =>
+            brain.Card != null && string.Equals(brain.Card.Id, RouteCharacter, StringComparison.OrdinalIgnoreCase);
 
         private static bool IsKeyScene(GameManager game, SceneCard scene)
         {
@@ -319,6 +384,7 @@ namespace Ashes.Gameplay
             }
             _director?.End();
             _view.Hide();
+            StoryCinema.End();
             SceneCard closedScene = _director?.Scene;
             TalkableNPC npc = _npc;
             _npc = null;
@@ -341,7 +407,8 @@ namespace Ashes.Gameplay
             ChapterInfo info = game.Flow.Info;
             game.CompleteIntro();
             if (!string.IsNullOrWhiteSpace(info.IntroMoment)) ToastView.Show(info.IntroMoment);
-            ToastView.Show(info.Question, NoticeKind.Question); // the "New question" tag says what it is (Phase 15)
+            if (info.Number != 4) ToastView.Show(info.Question, NoticeKind.Question); // Chapter 4: only once she has heard of the letters (StoryQuests);
+            // the "New question" tag says what it is (Phase 15)
         }
 
         // Merve 24.11: until Sahra has found Nura, nobody else can be talked to (no "E: Talk" prompt at all).
@@ -353,6 +420,7 @@ namespace Ashes.Gameplay
             if (npc != null && npc.SilentWithoutScene && string.IsNullOrEmpty(sceneId)) return false;
             if (ZafirTail.Active && npc != null && game != null && game.Flow.IsRunning
                 && string.Equals(sceneId, game.Flow.Info.KeySceneId, StringComparison.OrdinalIgnoreCase)) return false;
+            if (StoryQuests.BlocksTalk(npc)) return false; // their moment in the story comes first
             bool introPending = game != null && game.IntroPending;
             return TalkAllowedDuringIntro(introPending, introPending ? game.Flow.Info.IntroSceneId : "", sceneId);
         }

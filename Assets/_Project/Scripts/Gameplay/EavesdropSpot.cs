@@ -22,6 +22,8 @@ namespace Ashes.Gameplay
         [SerializeField] private GuardAI[] _speakers = new GuardAI[0];
         [SerializeField, Min(1f)] private float _range = 5f;
         [SerializeField, Min(0.5f)] private float _lineSeconds = 3.5f;
+        [Tooltip("Hidden this long and no guard came by: the talk is heard through the screen anyway.")]
+        [SerializeField, Min(0f)] private float _patience = 4f;
         [SerializeField] private string _holder = "Guards at the lattice screen";
 
         private Coroutine _listening;
@@ -42,6 +44,7 @@ namespace Ashes.Gameplay
             {
                 StopCoroutine(_listening);
                 _listening = null;
+                SpeechView.Clear();
                 ToastView.Show("You slip out before they finish.");
             }
         }
@@ -57,11 +60,17 @@ namespace Ashes.Gameplay
                 yield break;
             }
             var poll = new WaitForSeconds(0.25f);
-            while (!GuardHere()) yield return poll;
+            // Chapter 5: nobody talks while the king's servant is watching Sahra.
+            if (KingsServant.Watching) { ToastView.Show("The king's servant is watching you. Nobody will talk near him."); _listening = null; yield break; }
+            // Merve 07.12 "day 6 listen the guards part does not work": the guards' route can keep them away, so after a short
+            // wait the voices come through the screen anyway.
+            float until = Time.time + _patience;
+            if (!GuardHere()) ToastView.Show("Stay still. Somebody is coming.", NoticeKind.Plain);
+            while (!GuardHere() && Time.time < until) yield return poll;
             foreach (string line in bark.Lines)
             {
-                ToastView.Show(line, NoticeKind.Secret); // Celestial "Secret overheard" notice (Phase 15)
-                yield return new WaitForSeconds(_lineSeconds);
+                SpeechView.Say(line); // Merve 06.12: talk goes in the middle text box, the clue notice stays top right
+                yield return new WaitForSeconds(Mathf.Max(_lineSeconds, SpeechRules.Seconds(line)));
             }
             if (game != null && !string.IsNullOrWhiteSpace(bark.ClueId)) game.AddClue(bark.ClueId, _holder);
             _listening = null;
@@ -84,6 +93,8 @@ namespace Ashes.Gameplay
 
         private bool GuardHere()
         {
+            // Chapter 5: two nobles in the Throne Hall, no guards (an empty speaker list means the talkers are always there).
+            if (_speakers == null || _speakers.Length == 0) return true;
             foreach (GuardAI guard in _speakers)
             {
                 if (guard == null || !guard.isActiveAndEnabled) continue;

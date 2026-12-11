@@ -26,6 +26,8 @@ namespace Ashes.Gameplay
         private PlayerMovement _talkingWith;
         private Quaternion _postRotation;
         private float _turnBack; // seconds left turning back to the post after a talk
+        private float _endedAt = -100f;
+        private const float ReopenSeconds = 1.5f;
         private const float TurnSpeed = 540f; // degrees a second: about a third of a second for a half turn
 
         public bool SilentWithoutScene => _silentWithoutScene;
@@ -69,7 +71,10 @@ namespace Ashes.Gameplay
 
         public bool CanInteract(GameObject interactor)
         {
-            if (!isActiveAndEnabled) return false;
+            if (!isActiveAndEnabled || (StoryCinema.Playing && !InConversation)) return false;
+            // A short pause after a talk ends, so E pressed again doesn't open it straight away.
+            if (!InConversation && Time.time - _endedAt < ReopenSeconds) return false;
+            if (!InConversation && NpcWalk.Walking.Contains(gameObject)) return false; // on the way somewhere
             return InConversation || TalkAllowed == null || TalkAllowed(this);
         }
 
@@ -101,6 +106,7 @@ namespace Ashes.Gameplay
             }
             _talkingWith = null;
             _turnBack = 1f;
+            _endedAt = Time.time;
             Debug.Log("End scene: " + _displayName);
             SceneEnded?.Invoke(this);
         }

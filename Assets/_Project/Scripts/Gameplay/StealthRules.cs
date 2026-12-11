@@ -65,7 +65,10 @@ namespace Ashes.Gameplay
         public static bool IsCaught(float value) => value >= Max;
 
         /// <summary>A chapter guard is on duty in his chapter (0 = every chapter) until his off-duty flag is set.</summary>
-        public static bool OnDuty(int onlyChapter, int chapter, bool offDutyFlagSet) => (onlyChapter == 0 || onlyChapter == chapter) && !offDutyFlagSet;
+        public static bool OnDuty(int onlyChapter, int chapter, bool offDutyFlagSet) => (onlyChapter == 0 || onlyChapter == chapter) && !offDutyFlagSet && chapter != GhostChapter;
+
+        /// <summary>Chapter 7 is the ghost palace: no guards at all (level-design §10).</summary>
+        public const int GhostChapter = 7;
 
         /// <summary>True when b is within radius of a on the ground plane (height ignored).</summary>
         public static bool WithinRadius(Vector3 a, Vector3 b, float radius)
@@ -82,6 +85,9 @@ namespace Ashes.Gameplay
         public static bool GuardsActive(Ashes.Core.DayPhase phase) => phase == Ashes.Core.DayPhase.Day || phase == Ashes.Core.DayPhase.KeyScene;
 
         /// <summary>Caught by day: back to the Dancers' Quarters. Caught after the dance: back to just after the dance.</summary>
+        /// <summary>Level-design §9–10: Chapter 6 has no fail state and Chapter 7 no guards, so Suspicion only counts before them.</summary>
+        public static bool SuspicionOn(int chapter) => chapter < 6;
+
         public static bool CaughtRestartsTheDay(Ashes.Core.DayPhase phase) => phase == Ashes.Core.DayPhase.Day;
 
         /// <summary>

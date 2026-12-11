@@ -56,8 +56,6 @@ namespace Ashes.EditorTools
             so.FindProperty("_seenFails").boolValue = true;
             so.FindProperty("_startLine").stringValue = "The midnight bell. Zafir slips out of the Dancers' Quarters. Follow him, unseen.";
             so.FindProperty("_arriveLine").stringValue = "At the City Gate, Zafir hands a sealed letter to the king's rider. Royal wax.";
-            so.FindProperty("_meetZafir").objectReferenceValue = meetZafir;
-            so.FindProperty("_meetSahra").objectReferenceValue = meetSahra;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             // Level-design §7: an extra guard at the City Gate at night.

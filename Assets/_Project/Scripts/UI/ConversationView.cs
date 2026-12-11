@@ -17,6 +17,9 @@ namespace Ashes.UI
     /// </summary>
     public class ConversationView : MonoBehaviour
     {
+        /// <summary>The box the character's line stands in (SpeechView wears the same frame).</summary>
+        public Image DialogueBox => _lineText != null ? _lineText.GetComponentInParent<Image>(true) : null;
+
         private const float MinThinkingSeconds = 0.4f;
 
         [Header("Screen")]
@@ -60,13 +63,14 @@ namespace Ashes.UI
         // Tokens from Docs/design.md 1.1.
         private static readonly Color CoreText = new Color32(0xF1, 0xE3, 0xC8, 0xFF);   // Token: Core_Text (Moon cream)
         private static readonly Color SemDanger = new Color32(0x9E, 0x1B, 0x32, 0xFF);  // Token: Sem_Danger (Rose red)
-        private const string SahraHex = "#E8642C"; // Token: Char_Sahra (Ember orange)
+        private const string SahraHex = "#CF9478"; // Char_Sahra softened for small text (Merve 06.12: "less orange, its too bright")
         private const string ZafirHex = "#C9A25B"; // Token: Char_Zafir (Old gold)
         private const string HintHex = "#F1E3C8"; // Token: Sem_Hint (Moon cream, italic)
         private const string HintSpeaker = "\u0001hint"; // not a real speaker name
 
         // History is shown on parchment (UI kit 23.11), so it uses dark ink colours instead of the light screen ones.
         private const string HistoryNpcHex = "#6B1E2E"; // Token: Core_Secondary (Burgundy)
+        private const string HistorySahraHex = "#7A3B12"; // dark copper: Sahra's name on parchment (Merve 07.12: "too bright, not visible")
         private const string HistoryHintHex = "#5A4636"; // dark ink, italic
 
         private static readonly Dictionary<string, Color> PlaceholderColours = new Dictionary<string, Color>(StringComparer.OrdinalIgnoreCase)
@@ -94,6 +98,13 @@ namespace Ashes.UI
 
         /// <summary>Close was pressed after the scene ended (or Leave before any turn).</summary>
         public event Action Closed;
+
+        /// <summary>A talk screen is on the screen now.</summary>
+        public static bool AnyShown { get; private set; }
+
+        private void LateUpdate() => AnyShown = IsOpen;
+
+        private void OnDestroy() => AnyShown = false;
 
         public bool IsOpen => _root != null && _root.activeSelf;
 
@@ -252,7 +263,7 @@ namespace Ashes.UI
                 return;
             }
             _live = "";
-            string colour = speaker == "Sahra" ? SahraHex : HistoryNpcHex;
+            string colour = speaker == "Sahra" ? HistorySahraHex : HistoryNpcHex;
             _log.Append("<color=").Append(colour).Append("><b>").Append(speaker).Append(":</b></color> ").Append(line).Append("\n\n");
             if (speaker != "Sahra")
             {

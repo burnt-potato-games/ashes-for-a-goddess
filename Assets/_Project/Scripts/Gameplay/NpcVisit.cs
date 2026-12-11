@@ -62,13 +62,14 @@ namespace Ashes.Gameplay
             if (_walk != null) StopCoroutine(_walk);
             _walk = null;
             // Merve 25.11: he is already at the door when the chapter starts (no long walk in).
-            _visitor.transform.SetPositionAndRotation(spot.position, spot.rotation);
+            _visitor.transform.SetPositionAndRotation(Ashes.Level.NPCSpawnPoint.FloorBelow(spot.position, _visitor.transform), spot.rotation);
         }
 
         private void OnIntroCompleted(ChapterInfo info)
         {
             if (_visitor == null || info.Number != _chapter) return;
             if (!string.IsNullOrEmpty(_flagAfter)) _game.SetFlag(_flagAfter);
+            if (_flagAfter == OutfitRules.SilksFlag) Ashes.UI.ToastView.Show("The king's gift dress is in your wardrobe. Change into it whenever you like.");
             if (_walk != null) StopCoroutine(_walk);
             _walk = StartCoroutine(Walk(_home, _homeRotation, _leaveSpeed));
         }
