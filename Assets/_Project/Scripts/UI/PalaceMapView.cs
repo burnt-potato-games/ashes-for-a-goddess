@@ -1,7 +1,9 @@
 // AI-assisted: Claude Code, 04.12.2026, the Celestial palace map (M): the kit's chart of Sama'zar with our rooms on its pins, "you are here", sealed places with their reason on a parchment (Phase 15 Celestial step 6c). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Ashes.Audio;
 using Ashes.Core;
 using Ashes.Level;
 using Ashes.Player;
@@ -560,6 +562,8 @@ namespace Ashes.UI
             if (_player == null) _player = FindAnyObjectByType<PlayerMovement>();
             Refresh();
             _panel.SetActive(true);
+            Sfx.Ui(SoundIds.MapOpen);
+            if (Here != null) Sfx.Ui(SoundIds.MapYouAreHere, 0.6f);
             _close.Enable();
             if (_player != null) _player.SetGameplayInputEnabled(false);
             if (ToastView.Instance != null) ToastView.Instance.Suspend(true);
@@ -574,6 +578,7 @@ namespace Ashes.UI
         public void Close()
         {
             if (_panel == null || !IsOpen) return;
+            Sfx.Ui(SoundIds.MapClose);
             _panel.SetActive(false);
             _close.Disable();
             if (_notice != null) _notice.gameObject.SetActive(false);
@@ -699,6 +704,7 @@ namespace Ashes.UI
             bool gateLocked = false;
             foreach (LockedDoor door in FindObjectsByType<LockedDoor>(FindObjectsSortMode.None)) gateLocked |= door.IsLocked;
             string reason = SealedReason(pin.Place, chapter, kingsOpen, gateLocked);
+            Sfx.Ui(reason != null ? SoundIds.MapPinSealed : SoundIds.MapPinHover, 0.6f);
             _notice.gameObject.SetActive(reason != null);
             if (reason == null) return;
             if (_noticeText != null) _noticeText.text = "<color=#7A2A2A><b>SEALED</b></color>\n" + reason;

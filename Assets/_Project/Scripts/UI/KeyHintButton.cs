@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 24.11.2026, small HUD key hint (book icon with "Tab" under it) that also opens the Rumor Journal when clicked (otome-style hints, Merve 24.11; Celestial key hints for the journal and the palace map, Phase 15 step 8, 04.12.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -23,6 +24,7 @@ namespace Ashes.UI
         private void Awake()
         {
             GetComponent<Button>().onClick.AddListener(Use);
+            Ashes.Audio.UISoundHook.Set(GetComponent<Button>(), Ashes.Audio.SoundIds.UiHover, Ashes.Audio.SoundIds.KeyHintClick);
         }
 
         private void Use()

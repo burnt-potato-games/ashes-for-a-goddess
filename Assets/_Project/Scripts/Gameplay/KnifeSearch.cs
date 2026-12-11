@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 25.11.2026, Chapter 2 twist: the afternoon-bell search of the Dancers' Quarters (the knife is gone wherever it was; Zafir is searched and clean) and his closing line by hiding place at the chapter's end (level-design §5, Phase 13). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System.Collections;
 using Ashes.Core;
 using Ashes.Data;
@@ -41,7 +42,7 @@ namespace Ashes.Gameplay
         {
             _game.SetFlag(KnifeRules.SearchFlag);
             _game.SetFlag(KnifeRules.KnifeWithZafirFlag);
-            if (_bell != null) _bell.Play();
+            Ashes.Audio.Sfx.PlayOn(_bell, Ashes.Audio.SoundIds.BellAfternoon);
             yield return new WaitForSeconds(2f);
             // Merve 25.11: show the search happening, then send Sahra to check her hiding place herself.
             ToastView.Show(KnifeRules.SearchSweepLine);

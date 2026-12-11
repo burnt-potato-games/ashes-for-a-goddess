@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 22.11.2026, shows the chapter flow in the Palace: spawns, dressing, restricted rooms, locked doors, nightfall bell and light fade, ending → next chapter (Phase 8; night falls when the journal reaches the required clues: Phase 9, 23.11.2026; intro goal before the chapter question: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -184,7 +185,7 @@ namespace Ashes.Core
             ApplyWorld(flow.Chapter, phase);
             if (old == DayPhase.Day && phase != DayPhase.Day)
             {
-                if (_bell != null) _bell.Play();
+                Ashes.Audio.Sfx.PlayOn(_bell, Ashes.Audio.SoundIds.BellNightfall); // Tuana's nightfall bell (the bell's own clip wins when it has one)
                 if (_fade != null) StopCoroutine(_fade);
                 _fade = StartCoroutine(FadeToNight());
             }

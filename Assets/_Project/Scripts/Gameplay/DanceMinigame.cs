@@ -1,7 +1,9 @@
 // AI-assisted: Claude Code, 24.11.2026, the nightly dance in the Throne Hall: a 4-lane rhythm game timed on the audio clock (dspTime + PlayScheduled, or real time without a song), its own small screen in the UI kit look, the result feeds Vashir's favor or suspicion and the reward clue, then the night moves on (Phase 11) (Celestial notice kind, the Celestial Night Survived results: Phase 15, 04.12.2026; the Celestial dance screen UI_Dance and the reward after the results plate starts: Phase 15 step 8). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Ashes.Audio;
 using Ashes.Core;
 using Ashes.Data;
 using Ashes.Player;
@@ -60,6 +62,18 @@ namespace Ashes.Gameplay
             StartCoroutine(Run(player));
         }
 
+        private static IEnumerator FadeSong(AudioSource song, float seconds)
+        {
+            float from = song.volume;
+            for (float t = 0f; t < seconds && song.isPlaying; t += Time.unscaledDeltaTime)
+            {
+                song.volume = from * (1f - t / seconds);
+                yield return null;
+            }
+            song.Stop();
+            song.volume = from;
+        }
+
         private float Now() => (float)((_useDsp ? AudioSettings.dspTime : Time.realtimeSinceStartupAsDouble) - _start);
 
         private IEnumerator Run(PlayerMovement player)
@@ -68,6 +82,18 @@ namespace Ashes.Gameplay
             GameManager game = GameManager.Instance;
             int chapter = game != null && game.Flow.IsRunning ? game.Flow.Chapter : 1;
             DanceChart chart = _charts != null ? _charts.Find("Night" + chapter) : null;
+            // Phase 19: a chart without its own song dances to the night's song from the mastered pack, notes on its beat.
+            float songOffset = 0f;
+            if (chart == null || chart.Song == null)
+            {
+                ClueData songReward = game != null ? System.Linq.Enumerable.FirstOrDefault(game.Journal.Catalog, c => c.Chapter == chapter && c.Source == ClueSource.DanceReward) : null;
+                DanceChart onSong = DanceSongs.Chart(chapter, chart, songReward != null ? songReward.Id : "");
+                if (onSong != null)
+                {
+                    chart = onSong;
+                    songOffset = DanceSongs.ForChapter(chapter).FirstBeat;
+                }
+            }
             if (chart == null || chart.Notes.Count == 0)
             {
                 // Placeholder until Tuana's chart: 30 s + 3 s per night (level-design), the chapter's dance-reward clue.
@@ -85,14 +111,24 @@ namespace Ashes.Gameplay
             BuildUi(chapter);
             StartDancers(player, chapter);
 
+            if (chart.Song != null && _music == null)
+            {
+                _music = gameObject.AddComponent<AudioSource>();
+                _music.playOnAwake = false;
+                _music.spatialBlend = 0f;
+            }
             _useDsp = chart.Song != null && _music != null;
             if (_useDsp)
             {
                 _start = AudioSettings.dspTime + 0.1;
                 _music.clip = chart.Song;
-                _music.PlayScheduled(_start + DanceGrader.LeadIn); // beat 0 = the first note's time
+                _music.loop = false;
+                _music.volume = GameAudio.MusicVolume;
+                // beat 0 = the first note's time; the song starts earlier by the time before its first beat
+                _music.PlayScheduled(_start + DanceGrader.LeadIn - songOffset);
             }
             else _start = Time.realtimeSinceStartupAsDouble;
+            Sfx.Ui(SoundIds.DanceCountdown); // the lead-in before the first note
 
             while (!_grader.Finished || Now() < _grader.EndTime + 0.3f)
             {
@@ -104,7 +140,7 @@ namespace Ashes.Gameplay
 
             if (_router != null) _router.DanceLanePressed -= OnLane;
             StopDancers();
-            if (_useDsp) _music.Stop();
+            if (_useDsp) StartCoroutine(FadeSong(_music, 1.5f)); // the song fades out instead of cutting off
             DanceOutcome outcome = DanceGrader.Outcome(chart, _grader.Accuracy);
             NightSurvivedView survived = NightSurvivedView.Instance;
             if (survived != null)
@@ -147,6 +183,14 @@ namespace Ashes.Gameplay
         private void OnJudged(int note, bool hit)
         {
             if (!hit && _sahra != null) _sahra.Stumble();
+            if (!hit) Sfx.Ui(SoundIds.DanceMiss, 0.7f);
+            else
+            {
+                // Within 80 ms of the beat sounds "perfect"; each hit is also one of Sahra's dance steps.
+                bool perfect = note >= 0 && note < _grader.Count && Mathf.Abs(Now() - _grader.Times[note]) < 0.08f;
+                Sfx.Ui(perfect ? SoundIds.DanceHitPerfect : SoundIds.DanceHitGood, 0.7f);
+                Sfx.Play(SoundIds.StepSahraDance, 0.5f);
+            }
             if (_notes.TryGetValue(note, out Image image))
             {
                 if (_view != null) _view.Judge(image, _grader.Lanes[note], hit); // flares or sinks, then goes

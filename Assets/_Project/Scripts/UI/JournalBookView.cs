@@ -1,7 +1,9 @@
 // AI-assisted: Claude Code, 04.12.2026, the kit's journal book "What I have learned": clues sealed in wax with their glyph, id line and NEW tag, filter tabs, the chapter page with its moons and verse; the book opens, the ribbon drops, seals stamp, moons light one by one (Phase 15 Celestial step 9). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Ashes.Audio;
 using Ashes.Core;
 using Ashes.Data;
 using TMPro;
@@ -239,6 +241,7 @@ namespace Ashes.UI
         public void SelectFilter(int index)
         {
             if (index < 0 || index >= _filters.Count || index == _filter) return;
+            Sfx.Ui(SoundIds.JournalTab);
             _filter = index;
             _first = 0;
             BuildTabs();
@@ -250,6 +253,7 @@ namespace Ashes.UI
             int count = _found.Count(c => Matches(c, _filters[_filter]));
             int first = Mathf.Clamp(_first + direction, 0, Mathf.Max(0, count - RowsShown));
             if (first == _first) return;
+            Sfx.Ui(SoundIds.JournalScroll, 0.7f);
             _first = first;
             BuildRows(true);
         }
@@ -274,6 +278,7 @@ namespace Ashes.UI
                 int index = i;
                 var button = tab.GetComponent<Button>();
                 if (button != null) button.onClick.AddListener(() => SelectFilter(index));
+                if (button != null) UISoundHook.Set(button, SoundIds.UiHover, null); // SelectFilter plays the tab sound
                 _shownTabs.Add(tab);
             }
         }
@@ -390,6 +395,7 @@ namespace Ashes.UI
             bool isNew = row.transform.Find("Meta/New").gameObject.activeSelf;
             if (group != null) group.alpha = 0f;
             for (float t = 0f; t < delay; t += Time.unscaledDeltaTime) yield return null;
+            if (stamp && isNew && row != null) Sfx.Ui(SoundIds.JournalNewSeal, 0.7f);
             const float seconds = 0.6f;
             for (float t = 0f; t < seconds && row != null; t += Time.unscaledDeltaTime)
             {

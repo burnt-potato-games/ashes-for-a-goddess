@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 04.12.2026, the Celestial kit's Night Survived results (11_Motion/07_NightSurvived) rebuilt from its layers and timeline with the night's numeral, the dance's line and accuracy, shown after the nightly dance (Phase 15 Celestial step 5). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System;
 using System.Collections;
 using Ashes.Core;
@@ -102,6 +103,7 @@ namespace Ashes.UI
             _continue = false;
             IDisposable listener = InputSystem.onAnyButtonPress.Call(_ => { if (Time01 >= WaitFrom) _continue = true; });
             if (_particles != null) _particles.Clear(true);
+            Ashes.Audio.Sfx.Ui(Ashes.Audio.SoundIds.NightDim);
 
             float t = 0f, nextSpark = 1.7f;
             bool stamped = false, rising = false;
@@ -118,6 +120,8 @@ namespace Ashes.UI
                 if (!stamped && t >= 3.95f)
                 {
                     stamped = true;
+                    Ashes.Audio.Sfx.Ui(Ashes.Audio.SoundIds.NightSeal);
+                    Ashes.Audio.Sfx.Ui(Ashes.Audio.SoundIds.NightGlow, 0.8f);
                     if (_particles != null)
                     {
                         _particles.Burst(CelestialParticleKind.Burst, 120, CelestialHue.Gold, 960f, 763.2f, 0f, 0f, 60f, 360f);

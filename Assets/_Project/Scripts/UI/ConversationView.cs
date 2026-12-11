@@ -1,8 +1,10 @@
 // AI-assisted: Claude Code, 17.11.2026, conversation screen logic: log, word-by-word reply, thinking line, portrait by emotion, 3 replies, 200-character input, Send, Leave (Phase 5; choices only offline, replies kept at 3: Phase 6 fixes 4 and 7; mood hint line and scene outcome: Phase 7, 18.11.2026; portrait and choices while the reply streams: Phase 7 playtest fix; only the character's latest line on screen, the whole talk in a History panel, UI kit: 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, Tuana's conversation sounds: open and close, Send, typing, the thinking loop, a tick per streamed word, the character's voice murmur and laugh or sigh by emotion (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
+using Ashes.Audio;
 using Ashes.Dialogue;
 using TMPro;
 using UnityEngine;
@@ -119,6 +121,10 @@ namespace Ashes.UI
                 }
             }
             if (_sendButton != null) _sendButton.onClick.AddListener(SendTyped);
+            // Send and the replies play S_UI_Send themselves (also for Enter and the 1-3 keys); Leave plays the close.
+            if (_sendButton != null) UISoundHook.Set(_sendButton, SoundIds.UiHover, null);
+            foreach (Button b in _replyButtons) if (b != null) UISoundHook.Set(b, SoundIds.UiHover, null);
+            if (_leaveButton != null) UISoundHook.Set(_leaveButton, SoundIds.UiHover, null);
             if (_historyButton != null) _historyButton.onClick.AddListener(ToggleHistory);
             if (_historyCloseButton != null) _historyCloseButton.onClick.AddListener(() => SetHistoryOpen(false));
             if (_historyPanel != null) _historyPanel.SetActive(false);
@@ -143,7 +149,12 @@ namespace Ashes.UI
             _live = "";
             _lastLine = "";
             _ended = false;
+            _voicedTurn = false;
+            _streamedWords = 0;
+            _lastEmotion = null;
             _root.SetActive(true);
+            Sfx.Ui(SoundIds.ConversationOpen);
+            MusicDirector.TalkingTo = _director != null ? _director.Card.Id : "";
             SetHistoryOpen(false);
             if (_hintText != null) _hintText.text = "";
             if (_titleText != null) _titleText.text = title;
@@ -181,10 +192,58 @@ namespace Ashes.UI
         public void Hide()
         {
             Unbind();
+            Sfx.StopLoop(ThinkingLoopKey);
+            Sfx.StopMurmur();
+            MusicDirector.TalkingTo = null;
             if (_root != null)
             {
+                if (_root.activeSelf) Sfx.Ui(SoundIds.ConversationClose);
                 _root.SetActive(false);
             }
+        }
+
+        // ------------------------------------------------------------------ sounds (Phase 19)
+
+        private const string ThinkingLoopKey = "conversation-thinking";
+        private const float WordTickGap = 0.14f, TypingGap = 0.05f;
+        private bool _voicedTurn;
+        private string _lastEmotion;
+        private int _streamedWords;
+        private float _wordTickAt, _typingAt;
+
+        private bool CharacterIsFemale => _director != null &&
+            ((_director.Card.Pronouns ?? "").Trim().ToLowerInvariant().StartsWith("she") || AudioRules.IsFemale(_director.Card.Id));
+
+        // The first words of each reply: the character's murmur; then a soft tick per new word (not more often than 60 ms).
+        private void ReplySounds(string partial)
+        {
+            // The character murmurs as long as the words keep coming (Merve 11.12: "I cannot hear murmurs").
+            if (_director != null)
+            {
+                _voicedTurn = true;
+                Sfx.Murmur(AudioRules.VoiceFor(_director.Card.Id, CharacterIsFemale), _director.Card.Id, 0.9f);
+            }
+            int words = CountWords(partial);
+            if (words > _streamedWords && Time.unscaledTime >= _wordTickAt)
+            {
+                _wordTickAt = Time.unscaledTime + WordTickGap;
+                Sfx.Ui(SoundIds.ReplyWord, 0.2f);
+            }
+            _streamedWords = words;
+        }
+
+        private static int CountWords(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return 0;
+            int n = 0;
+            bool inWord = false;
+            foreach (char c in s)
+            {
+                bool space = char.IsWhiteSpace(c);
+                if (!space && !inWord) n++;
+                inWord = !space;
+            }
+            return n;
         }
 
         private void Unbind()
@@ -254,6 +313,14 @@ namespace Ashes.UI
 
         private void Append(string speaker, string line)
         {
+            if (speaker != "Sahra" && speaker != HintSpeaker && _director != null && !_voicedTurn)
+            {
+                // A line that did not stream (offline, the opener): the murmur and the page-turn tick.
+                _voicedTurn = true;
+                Sfx.Murmur(AudioRules.VoiceFor(_director.Card.Id, CharacterIsFemale), _director.Card.Id,
+                    Mathf.Clamp(CountWords(line) * 0.28f, 1.5f, 7f));
+                Sfx.Ui(SoundIds.TextAdvance, 0.5f);
+            }
             if (speaker == HintSpeaker)
             {
                 _live = "";
@@ -287,6 +354,7 @@ namespace Ashes.UI
 
         private void OnReplyStreaming(string partial)
         {
+            ReplySounds(partial);
             _live = partial;
             SetThinkingLine("");
             RedrawLog();
@@ -313,8 +381,12 @@ namespace Ashes.UI
 
         private void OnThinkingChanged(bool thinking)
         {
+            if (thinking) Sfx.StartLoop(ThinkingLoopKey, SoundIds.ThinkingLoop, true, 0.35f);
+            else Sfx.StopLoop(ThinkingLoopKey);
             if (thinking)
             {
+                _voicedTurn = false;
+                _streamedWords = 0;
                 _thinkingSince = Time.unscaledTime;
                 SetThinkingLine(_director.Card.DisplayName + " is thinking...");
                 SetRepliesVisible(false);
@@ -405,6 +477,12 @@ namespace Ashes.UI
         // Playtest 18.11: the portrait came seconds after Zafir's words. It now changes as soon as the emotion is written.
         private void OnEmotionStreaming(string emotion)
         {
+            if (emotion != _lastEmotion)
+            {
+                _lastEmotion = emotion;
+                string voice = AudioRules.EmotionVoice(emotion, CharacterIsFemale);
+                if (voice != null) Sfx.Ui(voice, 0.7f);
+            }
             ShowPortrait(emotion);
         }
 
@@ -430,6 +508,11 @@ namespace Ashes.UI
                 Pick(text[0] - '1');
                 return;
             }
+            if (text.Length > _previousInput.Length && Time.unscaledTime >= _typingAt)
+            {
+                _typingAt = Time.unscaledTime + TypingGap;
+                Sfx.Ui(SoundIds.Typing, 0.4f);
+            }
             _previousInput = text;
             if (_inputCounter != null)
             {
@@ -443,6 +526,7 @@ namespace Ashes.UI
         {
             if (CanSend())
             {
+                Sfx.Ui(SoundIds.Send);
                 _ = _director.PickSuggestionAsync(index);
             }
         }
@@ -457,6 +541,7 @@ namespace Ashes.UI
             _input.SetTextWithoutNotify("");
             _previousInput = "";
             OnInputChanged("");
+            Sfx.Ui(SoundIds.Send);
             _ = _director.SubmitAsync(text);
         }
 

@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 25.11.2026, the wardrobe in Sahra's room (Merve 25.11): E: Change clothes opens the choose screen (08.12) and swaps the dress behind a short fade, saved in the save file, any time she is not being chased (Phase 13). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System.Collections;
 using Ashes.Core;
 using Ashes.Player;
@@ -46,12 +47,14 @@ namespace Ashes.Gameplay
             if (router != null) router.SetMode(InputMode.None); // the mouse is free, Esc is the screen's
             var names = new string[outfits.Count];
             for (int i = 0; i < names.Length; i++) names[i] = outfits.NameOf(i);
+            Ashes.Audio.Sfx.At(Ashes.Audio.SoundIds.WardrobeOpen, transform.position);
             WardrobeView.Open(names, outfits.OwnedNow, wearing, choice => next = choice);
             while (next == -2)
             {
                 if (!WardrobeView.IsOpen) next = -1;
                 yield return null;
             }
+            Ashes.Audio.Sfx.At(Ashes.Audio.SoundIds.WardrobeClose, transform.position);
             if (next < 0 || next == wearing)
             {
                 yield return new WaitForSecondsRealtime(0.15f); // the same key doesn't also open the pause menu or the wardrobe again
@@ -65,6 +68,7 @@ namespace Ashes.Gameplay
             if (player != null) player.SetGameplayInputEnabled(false);
             if (game != null) game.State.Outfit = next;
             outfits.Show(next);
+            Ashes.Audio.Sfx.Play(Ashes.Audio.SoundIds.OutfitChange);
             yield return new WaitForSeconds(0.3f);
             yield return Fade(1f, 0f, 0.35f);
             ToastView.Show("You put on " + outfits.NameOf(next) + ".");

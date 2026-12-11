@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 25.11.2026, Chapter 2 Do 1: a place in the Dancers' Quarters where Sahra can hide Zafir's knife before the afternoon-bell search (P_KnifeHidingPlace, Phase 13). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using Ashes.Core;
 using Ashes.Player;
 using Ashes.UI;
@@ -47,6 +48,7 @@ namespace Ashes.Gameplay
                 return;
             }
             game.State.Ch2HidingPlace = _rank + ":" + _placeName;
+            Ashes.Audio.Sfx.At(Ashes.Audio.SoundIds.KnifeHide, transform.position);
             ToastView.Show("You hide Zafir's knife in the " + _placeName + ". Now act natural.");
             Debug.Log("[Ashes Knife] Hidden: " + _rank + " (" + _placeName + ")");
         }

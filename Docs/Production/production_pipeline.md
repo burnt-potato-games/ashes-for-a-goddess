@@ -91,7 +91,7 @@ Phases 0 to 6                      Phases 7 to 17                    Phases 18 t
 | 16 | Memories + Chapter 7 confession (should) | 2 | Merve | Fri 11.12 | ⬜ NOT STARTED | | |
 | 17 | 🏁 Content gate + playtest 1 | 2 | Both (Tuana runs the playtest) | Sun 13.12 | ⬜ NOT STARTED | | user sign-off |
 | 18 | Art pass (palace kit, portraits, VFX) | 3 | Tuana (art, VFX), Merve (lighting) | Tue 15.12 | ⬜ NOT STARTED | | |
-| 19 | Audio pass | 3 | Merve | Tue 15.12 | ⬜ NOT STARTED | | |
+| 19 | Audio pass | 3 | Merve | Tue 15.12 | 🔄 IN PROGRESS | 11.12.2026 | Branch `feature/merve-audio`: Tuana's 453 SFX hooked up in code (UI, conversation, notices, map, journal, pause, reveal, dance, doors, stealth, footsteps, ambience, fire and water); BGM, dance songs and `AM_Main` next |
 | 20 | Tuning, playtest 2, red-team pass | 3 | Both (Tuana runs playtest 2) | Wed 16.12 | ⬜ NOT STARTED | | |
 | 21 | Credits, disclosure, licenses, prompt log | 3 | Tuana (credits, licenses) + Merve (prompt log, headers) | Thu 17.12 | ⬜ NOT STARTED | | |
 | 22 | 🏁 Windows build | 3 | Merve | Sat 19.12 | ⬜ NOT STARTED | | final |

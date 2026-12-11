@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 01.12.2026, a place that gives a clue when Sahra walks in (Chapter 6 plan checks, level-design §9: the servants' passage behind the King's Chamber curtain, unlocked and swept clean). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System.Linq;
 using Ashes.Core;
 using Ashes.Player;
@@ -29,6 +30,7 @@ namespace Ashes.Gameplay
             if (other.GetComponentInParent<PlayerMovement>() == null) return;
             GameManager game = GameManager.Instance;
             if (game == null || !ClueTriggerRules.Due(game.Flow.IsRunning ? game.Flow.Chapter : 0, game.Flow.Phase, _chapter, _dayOnly, game.Journal.FoundIds.Contains(_clueId))) return;
+            Ashes.Audio.Sfx.At(Ashes.Audio.SoundIds.Shine, transform.position, 0.6f);
             if (!string.IsNullOrEmpty(_line)) ToastView.Show(_line);
             game.AddClue(_clueId, _holder);
         }

@@ -1,5 +1,7 @@
 // AI-assisted: Claude Code, 04.12.2026, Celestial crescent pause menu (Resume, Settings, Restart Chapter, Quit) and the Settings page (volume, AI mode and status) (Phase 15 Pause and Settings; Ember Burn on Restart and Astrolabe Iris on Quit: Phase 15 Celestial motion; the Long Count astrolabe: Phase 15 step 6a). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System.Collections;
+using Ashes.Audio;
 using Ashes.Core;
 using Ashes.Dialogue;
 using Ashes.Gameplay;
@@ -144,6 +146,8 @@ namespace Ashes.UI
                 GamePaused = true;
             }
             _root.SetActive(true);
+            Sfx.Ui(SoundIds.PauseOpen);
+            if (DanceMinigame.Dancing) Sfx.Ui(SoundIds.DancePause); // the dance stops with its own sound
             ShowAstrolabe();
             GameSettings.Changed += RefreshSettings;
             _model = LocalModelService.Instance;
@@ -157,6 +161,7 @@ namespace Ashes.UI
         public void Close()
         {
             if (!IsOpen || _leaving) return;
+            Sfx.Ui(SoundIds.PauseClose);
             GameSettings.Save();
             if (_motion != null) StopCoroutine(_motion);
             _motion = StartCoroutine(CloseAnimated());
@@ -201,6 +206,7 @@ namespace Ashes.UI
 
         private void ShowPage(Page page)
         {
+            if (_root != null && _root.activeSelf && page != _page) Sfx.Ui(SoundIds.PausePage);
             _page = page;
             if (_settingsPage != null) _settingsPage.SetActive(page == Page.Settings);
             if (_confirmPage != null) _confirmPage.SetActive(page == Page.ConfirmRestart || page == Page.ConfirmQuit);
@@ -321,6 +327,7 @@ namespace Ashes.UI
         private void RestartChapter()
         {
             if (!CanRestart() || _leaving) return;
+            Sfx.Ui(SoundIds.UiConfirm);
             if (_motion != null) StopCoroutine(_motion);
             _motion = StartCoroutine(RestartRoutine());
         }
@@ -358,6 +365,7 @@ namespace Ashes.UI
         private void QuitToTitle()
         {
             if (_leaving) return;
+            Sfx.Ui(SoundIds.QuitConfirm);
             if (_motion != null) StopCoroutine(_motion);
             _motion = StartCoroutine(QuitRoutine());
         }

@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 08.12.2026, the door of Vashir's room (Merve's Vashir_Room_Door): swings open on its edge for whoever comes to it and shuts behind them. Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, Phase 19 Audio pass: sound cues here (murmur under NPC lines, click to go on, door creak and shut, lock turning). Reviewed by: pending.
 using Ashes.Player;
 using UnityEngine;
 
@@ -50,6 +51,9 @@ namespace Ashes.Gameplay
             }
             float next = Mathf.MoveTowards(_open, _wanted ? 1f : 0f, Time.deltaTime / 1.1f);
             if (Mathf.Approximately(next, _open)) return;
+            // Phase 19: the door creaks as it starts to open and thuds when it is shut again.
+            if (_open <= 0f && next > 0f) Ashes.Audio.Sfx.At(Ashes.Audio.SoundIds.DoorOpen, transform.position + Vector3.up, 0.8f);
+            else if (next <= 0f && _open > 0f) Ashes.Audio.Sfx.At(Ashes.Audio.SoundIds.DoorClose, transform.position + Vector3.up, 0.7f);
             _open = next;
             Quaternion swing = Quaternion.AngleAxis(Mathf.SmoothStep(0f, OpenAngle, _open), Vector3.up);
             transform.SetPositionAndRotation(_edge + swing * (_shutAt - _edge), swing * _shut);

@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 04.12.2026, the Celestial dance screen (UI_Dance): an abyss veil board, star-gold lane threads, notes as crescent gems that light near the line, ring targets that flare with a sparkle and a gold burst on a hit, misses that turn Rose Dawn and sink; the board rises in and fades out (Phase 15 Celestial step 8). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -55,6 +56,7 @@ namespace Ashes.UI
             if (_board != null) ((RectTransform)_board.transform).anchoredPosition += new Vector2(520f, 0f); // beside the dancer, not over her (Merve 08.12)
             if (_nightText != null) _nightText.text = "NIGHT " + CrescentLayout.Roman(night);
             if (_scoreText != null) _scoreText.text = "";
+            Ashes.Audio.Sfx.Ui(Ashes.Audio.SoundIds.DanceBoardIn);
             StartCoroutine(Entrance());
         }
 

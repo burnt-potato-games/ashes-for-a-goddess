@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 01.12.2026, Chapter 7 The Pyre (level-design §10): six soul embers in the ghost palace; each replays a line Sahra really said in its chapter and one piece of Zafir's confession from the fire; with the last one the night ends (no guards, no fail state, any order). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System.Collections;
 using System.Linq;
 using Ashes.Core;
@@ -68,6 +69,7 @@ namespace Ashes.Gameplay
             _playing = true;
             game.SetFlag(EmberRules.Flag(_ember));
             game.State.PlayerLines.TryGetValue(_chapter, out string said);
+            Ashes.Audio.Sfx.At(Ashes.Audio.SoundIds.EmberPickup, transform.position);
             ToastView.Show("Ember: " + _title);
             yield return new WaitForSeconds(2.5f);
             SpeechView.Say(EmberRules.Memory(said, _fallbackMemory));
