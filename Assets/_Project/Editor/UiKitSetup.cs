@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 23.11.2026, applies Merve's UI kit and character portraits: sprite import settings (9-slice borders), the new conversation screen (latest line only, History on parchment, arch portrait that changes with the emotion, kit buttons) and the kit look for the HUD, chapter card, toast and Rumor Journal; rewires Palace and Test. Reviewed by: pending.
+// 11.12.2026: repo cleanup, the Test scene was removed from the scene list.
 using System.Collections.Generic;
 using System.Linq;
 using Ashes.Gameplay;
@@ -22,9 +23,9 @@ namespace Ashes.EditorTools
         public const string KitFolder = "Assets/_Project/UI/Kit";
         private const string PortraitFolder = "Assets/_Project/Art/Portraits";
         private const string ConversationPrefab = "Assets/_Project/UI/UI_Conversation.prefab";
-        private static readonly string[] Scenes = { "Assets/_Project/Scenes/Palace.unity", "Assets/_Project/Scenes/Test.unity" };
+        private static readonly string[] Scenes = { "Assets/_Project/Scenes/Palace.unity" };
 
-        // Tokens from Docs/design.md 1.1.
+        // Tokens from Docs/Design/design.md 1.1.
         private static readonly Color CorePrimary = new Color32(0xC9, 0xA2, 0x5B, 0xFF);   // Old gold
         private static readonly Color CoreText = new Color32(0xF1, 0xE3, 0xC8, 0xFF);      // Moon cream
         private static readonly Color CoreSecondary = new Color32(0x6B, 0x1E, 0x2E, 0xFF); // Burgundy

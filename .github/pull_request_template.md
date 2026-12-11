@@ -7,7 +7,7 @@
 
 ## AI disclosure
 - [ ] Any AI-assisted C# file starts with `// AI-assisted: <tool>, <date>, <what>. Reviewed by <name>.`
-- [ ] New third-party or AI-assisted assets are listed in `Docs/Licenses.md`
-- [ ] Any key AI prompt (big decision, new document or asset) is in the prompt log (sheet linked in `Docs/PromptLog.md`)
+- [ ] New third-party or AI-assisted assets are listed in `Docs/Production/Licenses.md`
+- [ ] Any key AI prompt (big decision, new document or asset) is in the prompt log (sheet linked in `Docs/Production/PromptLog.md`)
 
 ## Reviewer

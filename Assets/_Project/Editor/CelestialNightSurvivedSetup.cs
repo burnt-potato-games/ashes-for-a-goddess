@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 04.12.2026, builds UI_NightSurvived from the Celestial kit's Night Survived layers (positions and pivots from layers.json) with live text and the objective track; adds it to Palace and Test (Phase 15 Celestial step 5). Reviewed by: pending.
+// 11.12.2026: repo cleanup, the Test scene was removed from the scene list.
 using Ashes.UI;
 using TMPro;
 using UnityEditor;
@@ -19,7 +20,7 @@ namespace Ashes.EditorTools
         public const string ArtFolder = CelestialPauseSetup.CelestialFolder + "/NightSurvived";
         public const string PrefabPath = "Assets/_Project/UI/UI_NightSurvived.prefab";
         private const string ObjectName = "UI_NightSurvived";
-        private static readonly string[] Scenes = { "Assets/_Project/Scenes/Palace.unity", "Assets/_Project/Scenes/Test.unity" };
+        private static readonly string[] Scenes = { "Assets/_Project/Scenes/Palace.unity" };
 
         private static readonly Color GoldHi = new Color32(0xFB, 0xE6, 0xA8, 0xFF);
         private static readonly Color Pale = new Color32(0xF6, 0xED, 0xD2, 0xE6);

@@ -1,13 +1,13 @@
 # Ashes for a Goddess Codex instructions
 
 ## Shared team rules
-Read `CLAUDE.md` and `SKILL.md` explicitly at the start of each session. They contain the shared team workflow; do not assume Claude's `@file` imports are expanded by Codex. Also read:
-- `Docs/gdd.md`
-- `Docs/design.md`
-- `Docs/technical_design.md`
-- `Docs/level-design.md`
-- `Docs/production_pipeline.md`
-- `Docs/PROGRESS.md`
+Read `CLAUDE.md` and `.claude/SKILL.md` explicitly at the start of each session. They contain the shared team workflow; do not assume Claude's `@file` imports are expanded by Codex. Also read:
+- `Docs/Design/gdd.md`
+- `Docs/Design/design.md`
+- `Docs/Tech/technical_design.md`
+- `Docs/Design/level-design.md`
+- `Docs/Production/production_pipeline.md`
+- `Docs/Production/PROGRESS.md`
 
 User instructions take precedence over repository guidance.
 
@@ -35,4 +35,4 @@ User instructions take precedence over repository guidance.
 ## Verification and handoff
 - After C# edits, let Unity compile with no errors in the Console and run the Edit Mode tests (and Play Mode tests where they exist); distinguish compile, test, live-model latency and manual Play Mode verification.
 - Do not mark a gameplay phase done until its verification gate is met; request the planned manual test before moving to the next phase.
-- Record completed work, evidence, next steps and unresolved problems in `Docs/PROGRESS.md` and the pipeline tracker. Preserve existing session notes. Record significant AI workflow changes in the waiting table of `Docs/PromptLog.md` when the shared sheet cannot be edited.
+- Record completed work, evidence, next steps and unresolved problems in `Docs/Production/PROGRESS.md` and the pipeline tracker. Preserve existing session notes. Record significant AI workflow changes in the waiting table of `Docs/Production/PromptLog.md` when the shared sheet cannot be edited.

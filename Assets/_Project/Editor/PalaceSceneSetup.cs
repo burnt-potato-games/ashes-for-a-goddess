@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 18.11.2026, makes the Palace scene from a Toon pack demo scene (Oasis Night first, then Temple Gardens: Merve's choices 18.11) and moves our gameplay into it. Reviewed by: pending.
+// 11.12.2026: repo cleanup, the Test scene was removed; the Test scene step now logs a warning and skips.
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -83,6 +84,13 @@ namespace Ashes.EditorTools
 
         public static void Run(Layout layout)
         {
+            // 11.12.2026: the Test scene was removed. Without it there are no gameplay objects to move, so stop here
+            // before Palace.unity is overwritten.
+            if (!File.Exists(TestPath))
+            {
+                Debug.LogWarning("[Ashes Palace] Skipped: " + TestPath + " no longer exists (removed 11.12.2026). Palace was not changed.");
+                return;
+            }
             // 1. Fresh copy of the demo as our Palace scene. Copying the file contents over the existing Palace.unity keeps
             //    its GUID, so the build list and anything else pointing at Palace stay valid.
             if (File.Exists(PalacePath))

@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 17.11.2026, Ashes > Debug menu for the built-in AI (start, stop, status, test reply) and the Phase 3 setup (Phase 3). Reviewed by: pending.
+// 11.12.2026: repo cleanup, the Test scene was removed; the Test scene step now logs a warning and skips.
 using System.Threading;
 using Ashes.Dialogue;
 using UnityEditor;
@@ -41,6 +42,11 @@ namespace Ashes.EditorTools
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 Debug.LogWarning("[Ashes Setup] Test scene not changed: the open scene was not saved.");
+                return;
+            }
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(TestScenePath) == null)
+            {
+                Debug.LogWarning("[Ashes Setup] Test scene step skipped: " + TestScenePath + " was removed (11.12.2026). The AISettings asset is ready.");
                 return;
             }
             Scene scene = EditorSceneManager.OpenScene(TestScenePath, OpenSceneMode.Single);

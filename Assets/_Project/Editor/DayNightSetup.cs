@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 22.11.2026, one-click Phase 8 setup: flow prefabs, night Volume profile, HUD goal line, chapter card, title menu, Test scene wiring (Phase 8; readable night HUD, card without the verse gap: Phase 8 fix; Settings button on the title: Phase 15, 04.12.2026). Reviewed by: pending.
+// 11.12.2026: repo cleanup, the Test scene was removed; the Test scene step now logs a warning and skips.
 using Ashes.Core;
 using Ashes.Gameplay;
 using Ashes.Level;
@@ -45,7 +46,7 @@ namespace Ashes.EditorTools
         public static string CardPath => UiFolder + "/UI_ChapterCard.prefab";
         public static string TitleMenuPath => UiFolder + "/UI_TitleMenu.prefab";
 
-        // Tokens from Docs/design.md 1.1.
+        // Tokens from Docs/Design/design.md 1.1.
         private static readonly Color CorePrimary = new Color32(0xC9, 0xA2, 0x5B, 0xFF);    // Old gold
         private static readonly Color CoreSecondary = new Color32(0x6B, 0x1E, 0x2E, 0xFF);  // Burgundy
         private static readonly Color CoreBackground = new Color32(0x2A, 0x14, 0x26, 0xE6); // Night plum
@@ -60,13 +61,21 @@ namespace Ashes.EditorTools
                 Debug.LogWarning("[Ashes Setup] Scenes not changed: the open scene was not saved.");
                 return;
             }
-            Scene test = EditorSceneManager.OpenScene(TestScenePath, OpenSceneMode.Single);
-            AddFlowToScene(test, true);
-            EditorSceneManager.SaveScene(test);
+            bool hasTest = AssetDatabase.LoadAssetAtPath<SceneAsset>(TestScenePath) != null;
+            if (hasTest)
+            {
+                Scene test = EditorSceneManager.OpenScene(TestScenePath, OpenSceneMode.Single);
+                AddFlowToScene(test, true);
+                EditorSceneManager.SaveScene(test);
+            }
+            else
+            {
+                Debug.LogWarning("[Ashes Setup] Test scene step skipped: " + TestScenePath + " was removed (11.12.2026).");
+            }
             Scene title = EditorSceneManager.OpenScene(TitleScenePath, OpenSceneMode.Single);
             AddTitleMenu(title);
             EditorSceneManager.SaveScene(title);
-            EditorSceneManager.OpenScene(TestScenePath, OpenSceneMode.Single);
+            if (hasTest) EditorSceneManager.OpenScene(TestScenePath, OpenSceneMode.Single);
             Debug.Log("[Ashes Setup] Phase 8 ready: prefabs in " + GameplayFolder + " and " + UiFolder + ", Test and Title scenes wired.");
         }
 

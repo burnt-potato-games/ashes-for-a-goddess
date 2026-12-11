@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 17.11.2026, one-click Phase 2 setup: Interactor on P_Sahra, placeholder P_Zafir, UI_InteractPrompt, Test scene placement. Reviewed by: pending.
+// 11.12.2026: repo cleanup, the Test scene was removed; the Test scene step now logs a warning and skips.
 using Ashes.Gameplay;
 using Ashes.Player;
 using Ashes.UI;
@@ -20,7 +21,7 @@ namespace Ashes.EditorTools
         private const string ZafirMaterialPath = "Assets/_Project/Art/Materials/M_Placeholder_Zafir.mat";
         private const string TestScenePath = "Assets/_Project/Scenes/Test.unity";
 
-        // Tokens from Docs/design.md 1.1.
+        // Tokens from Docs/Design/design.md 1.1.
         private static readonly Color CorePrimary = new Color32(0xC9, 0xA2, 0x5B, 0xFF);    // Token: Core_Primary (Old gold)
         private static readonly Color CoreBackground = new Color32(0x2A, 0x14, 0x26, 0xE6); // Token: Core_Background (Night plum)
         private static readonly Color CoreText = new Color32(0xF1, 0xE3, 0xC8, 0xFF);       // Token: Core_Text (Moon cream)
@@ -127,6 +128,11 @@ namespace Ashes.EditorTools
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 Debug.LogWarning("[Ashes Setup] Test scene not changed: the open scene was not saved.");
+                return;
+            }
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(TestScenePath) == null)
+            {
+                Debug.LogWarning("[Ashes Setup] Test scene step skipped: " + TestScenePath + " was removed (11.12.2026).");
                 return;
             }
             Scene scene = EditorSceneManager.OpenScene(TestScenePath, OpenSceneMode.Single);

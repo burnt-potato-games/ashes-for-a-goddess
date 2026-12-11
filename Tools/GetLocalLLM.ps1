@@ -13,7 +13,7 @@ param(
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
-# Pinned versions: change these together with technical_design.md section 12 and Docs/Licenses.md
+# Pinned versions: change these together with technical_design.md section 12 and Docs/Production/Licenses.md
 $Downloads = @(
     @{
         Name   = "llama.cpp b12138 (Windows x64, Vulkan) - MIT license"

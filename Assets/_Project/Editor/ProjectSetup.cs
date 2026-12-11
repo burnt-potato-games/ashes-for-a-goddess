@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 17.11.2026, one-click Phase 0 setup for the Unity remake: folders, packages, scenes, build list, editor settings (batch mode exits after packages). Reviewed by: pending.
+// 11.12.2026: repo cleanup, the Test scene is no longer created (it was removed).
 using System.Collections.Generic;
 using System.IO;
 using Ashes.Core;
@@ -19,7 +20,7 @@ namespace Ashes.EditorTools
     {
         private const string Root = "Assets/_Project";
 
-        // Folders from Docs/design.md section 10.
+        // Folders from Docs/Design/design.md section 10.
         private static readonly string[] Folders =
         {
             "Scripts/Core", "Scripts/Player", "Scripts/Dialogue", "Scripts/Gameplay", "Scripts/AI", "Scripts/UI", "Scripts/Data",
@@ -30,7 +31,7 @@ namespace Ashes.EditorTools
             "Audio/Music", "Audio/SFX",
         };
 
-        // Packages from SKILL.md section 3 (the HDRP template already has HDRP, Timeline, uGUI and the Test Framework;
+        // Packages from .claude/SKILL.md section 3 (the HDRP template already has HDRP, Timeline, uGUI and the Test Framework;
         // adding a package that is already there does nothing). No version = the version this editor recommends.
         private static readonly string[] Packages =
         {
@@ -99,10 +100,10 @@ namespace Ashes.EditorTools
 
             CreateSceneIfMissing("Title", scene => { });
             CreateSceneIfMissing("Palace", scene => { });
-            CreateSceneIfMissing("Test", BuildTestScene);
 
-            EditorSceneManager.OpenScene(ScenePath("Test"), OpenSceneMode.Single);
-            Debug.Log("[Ashes Setup] Scenes Title, Palace and Test are ready; Test is open.");
+            // 11.12.2026: the Test scene is no longer made (removed in the repo cleanup); Palace opens instead.
+            EditorSceneManager.OpenScene(ScenePath("Palace"), OpenSceneMode.Single);
+            Debug.Log("[Ashes Setup] Scenes Title and Palace are ready; Palace is open.");
         }
 
         private static void CreateSceneIfMissing(string name, System.Action<Scene> build)
@@ -116,49 +117,6 @@ namespace Ashes.EditorTools
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
             build(scene);
             EditorSceneManager.SaveScene(scene, path);
-        }
-
-        /// <summary>Test scene from production_pipeline.md Phase 0: floor, walls, a ramp. Sizes in metres.</summary>
-        private static void BuildTestScene(Scene scene)
-        {
-            GameObject root = new GameObject("TestLevel");
-
-            GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            floor.name = "Floor";
-            floor.transform.SetParent(root.transform);
-            floor.transform.localScale = new Vector3(30f, 0.2f, 30f);
-            floor.transform.position = new Vector3(0f, -0.1f, 0f);
-
-            AddWall(root, "Wall_North", new Vector3(0f, 1.5f, 15f), new Vector3(30f, 3f, 0.3f));
-            AddWall(root, "Wall_South", new Vector3(0f, 1.5f, -15f), new Vector3(30f, 3f, 0.3f));
-            AddWall(root, "Wall_East", new Vector3(15f, 1.5f, 0f), new Vector3(0.3f, 3f, 30f));
-            AddWall(root, "Wall_West", new Vector3(-15f, 1.5f, 0f), new Vector3(0.3f, 3f, 30f));
-
-            GameObject ramp = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            ramp.name = "Ramp";
-            ramp.transform.SetParent(root.transform);
-            ramp.transform.localScale = new Vector3(3f, 0.2f, 6f);
-            ramp.transform.position = new Vector3(8f, 1f, 5f);
-            ramp.transform.rotation = Quaternion.Euler(-20f, 0f, 0f);
-
-            GameObject spawn = new GameObject("PlayerSpawn");
-            spawn.transform.position = new Vector3(0f, 0f, -8f);
-
-            Camera cam = Object.FindFirstObjectByType<Camera>();
-            if (cam != null)
-            {
-                cam.transform.position = new Vector3(0f, 6f, -18f);
-                cam.transform.rotation = Quaternion.Euler(15f, 0f, 0f);
-            }
-        }
-
-        private static void AddWall(GameObject parent, string name, Vector3 position, Vector3 size)
-        {
-            GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            wall.name = name;
-            wall.transform.SetParent(parent.transform);
-            wall.transform.position = position;
-            wall.transform.localScale = size;
         }
 
         private static void SetBuildScenes()

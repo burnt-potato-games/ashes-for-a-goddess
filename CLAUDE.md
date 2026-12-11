@@ -5,19 +5,19 @@
 > Course: Game Design Studio-III. Team of two (17.11.2026): Merve Özal (level design, story and data, all gameplay code, audio) and Tuana Tuna (art, UI, VFX, dance charts and animations, cutscenes, credits, playtests). The story has 7 chapters; turn limits Zafir 11, Vashir 7, others 5. Final build Sat 19.12.2026.
 
 ## Read first (every session)
-- `SKILL.md` (how to work)
-- `Docs/gdd.md` (what the game is)
-- `Docs/design.md` (look, UI tokens, names)
-- `Docs/technical_design.md` (how the code is built)
-- `Docs/level-design.md` (where things are)
-- `Docs/production_pipeline.md` (what to build next)
-- `Docs/PROGRESS.md` (where we left off)
+- `.claude/SKILL.md` (how to work)
+- `Docs/Design/gdd.md` (what the game is)
+- `Docs/Design/design.md` (look, UI tokens, names)
+- `Docs/Tech/technical_design.md` (how the code is built)
+- `Docs/Design/level-design.md` (where things are)
+- `Docs/Production/production_pipeline.md` (what to build next)
+- `Docs/Production/PROGRESS.md` (where we left off)
 
 ## Rules
 - One pipeline step at a time.
-- Follow the names in `Docs/design.md`.
-- After a step works: update the tracker and `Docs/PROGRESS.md`, and tell me to commit.
-- Prompt log (Google Sheet linked in `Docs/PromptLog.md`, for the course Game Design Studio-III, shared with its instructor): about once a day, add one short row for that day's big change (a big design decision, a new document or asset, a new way of using AI), not for every phase or message. Skip days with no big change. If you cannot edit the sheet, add the row to the waiting table in `Docs/PromptLog.md` and tell me to copy it.
+- Follow the names in `Docs/Design/design.md`.
+- After a step works: update the tracker and `Docs/Production/PROGRESS.md`, and tell me to commit.
+- Prompt log (Google Sheet linked in `Docs/Production/PromptLog.md`, for the course Game Design Studio-III, shared with its instructor): about once a day, add one short row for that day's big change (a big design decision, a new document or asset, a new way of using AI), not for every phase or message. Skip days with no big change. If you cannot edit the sheet, add the row to the waiting table in `Docs/Production/PromptLog.md` and tell me to copy it.
 - Never change things outside the current step.
 - When you fill or update a document: fill it COMPLETELY. Never skip or shorten sections to save tokens.
 - Never put an API key in the repo, `ProjectSettings/`, a ScriptableObject or the build; the game must run in offline mode without one.
@@ -29,7 +29,7 @@
 - Work on `feature/<name>-<task>` branches; `main` must always open and run.
 
 ## Agent delegation
-- The main agent plans the step, hands each part to the matching subagent in `.claude/agents/`, checks the result itself (compile output, test result, diff) and updates `Docs/PROGRESS.md` and the tracker. One pipeline step at a time.
+- The main agent plans the step, hands each part to the matching subagent in `.claude/agents/`, checks the result itself (compile output, test result, diff) and updates `Docs/Production/PROGRESS.md` and the tracker. One pipeline step at a time.
 - `csharp-implementer` (sonnet): C# in `Assets/_Project/Scripts` plus Edit Mode and Play Mode tests. `editor-operator` (sonnet): Unity editor work through the editor MCP bridge only. `data-tools` (haiku): CSV files, data validation reports, documents. `reviewer` (opus): read-only review before a commit.
 - No subagent commits, pushes or switches branches; only the user decides when to commit.
 

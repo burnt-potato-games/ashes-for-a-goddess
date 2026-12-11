@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 04.12.2026, builds UI_ChapterReveal from the Celestial kit's Chapter Reveal layers (positions and pivots from layers.json), the kit fonts for its live text, the chapter skies and the glow particles; adds it to Palace and Test (Phase 15 Celestial step 3). Reviewed by: pending.
+// 11.12.2026: repo cleanup, the Test scene was removed from the scene list.
 using Ashes.UI;
 using TMPro;
 using UnityEditor;
@@ -22,7 +23,7 @@ namespace Ashes.EditorTools
         public const string PrefabPath = "Assets/_Project/UI/UI_ChapterReveal.prefab";
         private const string ObjectName = "UI_ChapterReveal";
         private const string AdditivePath = "Assets/_Project/UI/M_UI_Additive.mat";
-        private static readonly string[] Scenes = { "Assets/_Project/Scenes/Palace.unity", "Assets/_Project/Scenes/Test.unity" };
+        private static readonly string[] Scenes = { "Assets/_Project/Scenes/Palace.unity" };
 
         public const string DecoFontPath = UiKitSetup.FontFolder + "/F_CinzelDecorative SDF.asset";
         public const string CormorantPath = UiKitSetup.FontFolder + "/F_CormorantGaramond SDF.asset";

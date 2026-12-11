@@ -30,7 +30,7 @@ namespace Ashes.Tests
             float middle = CrescentLayout.GemPosition(2, 5, 1080f, Centre, Radii).x;
             Assert.AreEqual(upper, lower, 1e-3f, "symmetric above and below the middle");
             Assert.Less(upper, middle);
-            // Measured on the rim texture (Docs/PROGRESS.md 04.12): the top item's gem is about 40 px left of the middle one.
+            // Measured on the rim texture (Docs/Production/PROGRESS.md 04.12): the top item's gem is about 40 px left of the middle one.
             Assert.AreEqual(40f, middle - upper, 5f);
             Assert.AreEqual(Centre.x, CrescentLayout.RimX(5000f, Centre, Radii), 1e-3f, "outside the ellipse: no NaN");
         }

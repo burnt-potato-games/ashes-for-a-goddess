@@ -6,7 +6,7 @@ namespace Ashes.Core
 {
     /// <summary>
     /// One chapter's facts (technical_design.md: ChapterData, derived). Kept on DayNightManager in the
-    /// inspector until SO_Chapters is imported from CSV; the defaults come from Docs/level-design.md.
+    /// inspector until SO_Chapters is imported from CSV; the defaults come from Docs/Design/level-design.md.
     /// </summary>
     [Serializable]
     public class ChapterInfo
@@ -81,7 +81,7 @@ namespace Ashes.Core
         }
     }
 
-    /// <summary>The 7 chapters as written in Docs/level-design.md sections 4–10.</summary>
+    /// <summary>The 7 chapters as written in Docs/Design/level-design.md sections 4–10.</summary>
     public static class ChapterDefaults
     {
         public const int FirstChapter = 1;

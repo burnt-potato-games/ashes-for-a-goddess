@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 23.11.2026, one-click Phase 9 setup: toast and Rumor Journal UI, SO_Clues on P_GameManager, Test and Palace wiring (Phase 9). Reviewed by: pending.
+// 11.12.2026: repo cleanup, the Test scene was removed from the scene list.
 using Ashes.Core;
 using Ashes.Data;
 using Ashes.UI;
@@ -21,7 +22,7 @@ namespace Ashes.EditorTools
         private const string UiFolder = "Assets/_Project/UI";
         public const string ToastPath = UiFolder + "/UI_Toast.prefab";
         public const string JournalPath = UiFolder + "/UI_RumorJournal.prefab";
-        private static readonly string[] Scenes = { "Assets/_Project/Scenes/Test.unity", "Assets/_Project/Scenes/Palace.unity" };
+        private static readonly string[] Scenes = { "Assets/_Project/Scenes/Palace.unity" };
 
         private static readonly Color CorePrimary = new Color32(0xC9, 0xA2, 0x5B, 0xFF);    // Old gold
         private static readonly Color CoreBackground = new Color32(0x2A, 0x14, 0x26, 0xF0); // Night plum

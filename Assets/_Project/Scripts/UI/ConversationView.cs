@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace Ashes.UI
 {
     /// <summary>
-    /// UI_Conversation (uGUI + TextMeshPro, tokens from Docs/design.md). Shows one SceneDirector.
+    /// UI_Conversation (uGUI + TextMeshPro, tokens from Docs/Design/design.md). Shows one SceneDirector.
     /// Typing 1, 2 or 3 into the empty box picks that reply; Enter or Send sends; Leave ends the scene,
     /// then Close hides the screen.
     /// </summary>
@@ -60,7 +60,7 @@ namespace Ashes.UI
         [SerializeField] private Button _leaveButton;
         [SerializeField] private TMP_Text _leaveLabel;
 
-        // Tokens from Docs/design.md 1.1.
+        // Tokens from Docs/Design/design.md 1.1.
         private static readonly Color CoreText = new Color32(0xF1, 0xE3, 0xC8, 0xFF);   // Token: Core_Text (Moon cream)
         private static readonly Color SemDanger = new Color32(0x9E, 0x1B, 0x32, 0xFF);  // Token: Sem_Danger (Rose red)
         private const string SahraHex = "#CF9478"; // Char_Sahra softened for small text (Merve 06.12: "less orange, its too bright")

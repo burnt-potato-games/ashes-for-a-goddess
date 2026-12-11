@@ -11,7 +11,7 @@ namespace Ashes.Tests
         [Test]
         public void EditorVersion_MatchesTheTeamVersion()
         {
-            // Both PCs must open the project with the same editor (SKILL.md 4.1).
+            // Both PCs must open the project with the same editor (.claude/SKILL.md 4.1).
             Assert.AreEqual(ProjectInfo.EditorVersion, Application.unityVersion);
         }
 

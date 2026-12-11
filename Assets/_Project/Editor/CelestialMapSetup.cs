@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 04.12.2026, builds UI_PalaceMap from the Celestial kit's palace map (chart, constellation routes, pins, sealed parchment) with our rooms on the kit's pin positions; adds it to Palace and Test (Phase 15 Celestial step 6c). Reviewed by: pending.
+// 11.12.2026: repo cleanup, the Test scene was removed from the scene list.
 using System.Collections.Generic;
 using Ashes.UI;
 using TMPro;
@@ -22,7 +23,7 @@ namespace Ashes.EditorTools
         public const string ArtFolder = CelestialPauseSetup.CelestialFolder + "/Map";
         public const string PrefabPath = "Assets/_Project/UI/UI_PalaceMap.prefab";
         private const string ObjectName = "UI_PalaceMap";
-        private static readonly string[] Scenes = { "Assets/_Project/Scenes/Palace.unity", "Assets/_Project/Scenes/Test.unity" };
+        private static readonly string[] Scenes = { "Assets/_Project/Scenes/Palace.unity" };
 
         /// <summary>Pin bases as fractions of the chart (x right, y down), measured on the kit's map panel and routes.</summary>
         public static readonly Dictionary<MapPlace, Vector2> PinAt = new Dictionary<MapPlace, Vector2>

@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 17.11.2026, one-click Phase 1 setup: builds the P_Sahra placeholder prefab and the Cinemachine camera in the Test scene. Reviewed by: pending.
+// 11.12.2026: repo cleanup, the Test scene was removed; the Test scene step now logs a warning and skips.
 using Ashes.Player;
 using Unity.Cinemachine;
 using UnityEditor;
@@ -86,6 +87,11 @@ namespace Ashes.EditorTools
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 Debug.LogWarning("[Ashes Setup] Test scene not changed: the open scene was not saved.");
+                return;
+            }
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(TestScenePath) == null)
+            {
+                Debug.LogWarning("[Ashes Setup] Test scene step skipped: " + TestScenePath + " was removed (11.12.2026).");
                 return;
             }
             Scene scene = EditorSceneManager.OpenScene(TestScenePath, OpenSceneMode.Single);

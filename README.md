@@ -2,7 +2,7 @@
 
 > *"Some gods brighten the sky when they are born; others, when they die."*
 
-A third-person narrative RPG / visual novel hybrid by **Burnt Potato Games (BPG)**, built in **Unity 6.3 LTS (C#, URP)** for the course **Game Design Studio-III**.
+A third-person narrative RPG / visual novel hybrid by **Burnt Potato Games (BPG)**, built in **Unity 6.3 LTS (C#, URP)** for the course **Game Design Studio-III** and **Game Audio Design**.
 
 An assassin disguised as a dancer sneaks into Sama'zar, the palace of a king who burns a village every year to save a dying sun. You explore the palace, slip past guards, dance every night to keep your cover, and talk to the characters in your own words. They remember what you said: a rival assassin who slowly falls for you, and a king who has been hunting you all along.
 
@@ -99,10 +99,10 @@ The story spans one lunar month (full moon to full moon) before the **Festival o
 4. Import external asset packs (not in Git):
    - **Toon Deserted Temples** (Unity Asset Store): Import via Package Manager (*My Assets*) into `Assets/Toon Deserted Temples/`.
    - **Quaternius Characters** (CC0, [quaternius.com](https://quaternius.com)): Download *Universal Base Characters*, *Modular Character Outfits - Fantasy*, *Universal Animation Library*, and *Universal Animation Library 2* ("Standard" zips) into Downloads, then in Unity click `Ashes > Characters > Import Quaternius Packs`.
-5. Open `Assets/_Project/Scenes/Test.unity` and press **Play**.
+5. Open `Assets/_Project/Scenes/Title.unity` and press **Play**.
 6. Lock binary assets before editing (`git lfs lock Assets/_Project/...`) and unlock after merging your pull request.
 
-> **Status (17.11.2026):** Remade in **Unity 6.3 LTS** per instructor feedback (earlier Unreal Engine prototype from 10.11–16.11.2026 remains in Git history). All design, story, data, and AI architecture carry over. See `Docs/PROGRESS.md`.
+> **Status (17.11.2026):** Remade in **Unity 6.3 LTS** per instructor feedback (earlier Unreal Engine prototype from 10.11–16.11.2026 remains in Git history). All design, story, data, and AI architecture carry over. See `Docs/Production/PROGRESS.md`.
 
 ### AI Model & Keys
 No API key is required; the AI model is built in and launches locally on `127.0.0.1`. An optional external OpenAI-compatible endpoint can be set in AI Settings via the git-ignored `ASHES_LLM_API_KEY` environment variable or `Secrets/llm_key.txt`. Without a model, the game runs in offline mode.
@@ -111,7 +111,7 @@ No API key is required; the AI model is built in and launches locally on `127.0.
 
 ## Project Structure & Workflow
 
-- **Folders:** `Assets/_Project/` (`Scripts/`, `Tests/`, `Data/`, `Scenes/`, `Cinematics/`, `Prefabs/`, `Art/`, `Audio/`, `Input/`, `UI/`), `Docs/` (`gdd.md`, `design.md`, `technical_design.md`, `level-design.md`, `production_pipeline.md`, `PROGRESS.md`, `Licenses.md`, `PromptLog.md`, `sound-list.md`), `Tools/GetLocalLLM.ps1`.
+- **Folders:** `Assets/_Project/` (`Scripts/`, `Tests/`, `Data/`, `Scenes/`, `Cinematics/`, `Prefabs/`, `Art/`, `Audio/`, `Input/`, `UI/`), `Docs/` (`Design/gdd.md`, `Design/design.md`, `Tech/technical_design.md`, `Design/level-design.md`, `Production/production_pipeline.md`, `Production/PROGRESS.md`, `Production/Licenses.md`, `Production/PromptLog.md`, `Design/sound-list.md`), `Tools/GetLocalLLM.ps1`.
 - **Conventions:** `PascalCase` C# classes (namespace `Ashes.<Folder>`), event/coroutine-driven logic over `Update()`, asset prefixes (`P_`, `M_`, `T_`, `SO_`, `UI_`, `VFX_`, `TL_`, `AN_`, `AC_`, `S_`), and `// AI-assisted:` headers on AI-drafted code.
 - **Branching:** `main` always opens and runs. Work on `feature/<name>-<task>` branches, review via Pull Requests, lock LFS binary files when editing, and only edit `Palace.unity` one person at a time.
 
@@ -119,10 +119,10 @@ No API key is required; the AI model is built in and launches locally on `127.0.
 
 ## AI Disclosure
 
-This project uses AI tools during development and runtime (logged in `Docs/Licenses.md` and `Docs/PromptLog.md`):
+This project uses AI tools during development and runtime (logged in `Docs/Production/Licenses.md` and `Docs/Production/PromptLog.md`):
 - **In-Game AI:** Character dialogue runs locally via `Qwen3.5-4B` (`llama.cpp`).
 - **Development Assistance:** The story, twist, lore bible, and key scenes are the team's own; secondary game lines, docs, and code scaffolding were drafted with **Claude** and reviewed/edited by the team.
-- **Audio Generation:** Music loops, dance songs, and SFX are generated via **ElevenLabs** and **Stable Audio** under permitted terms, edited in Audacity, and documented in `Docs/Licenses.md`.
+- **Audio Generation:** Music loops, dance songs, and SFX are generated via **ElevenLabs** and **Stable Audio** under permitted terms, edited in Audacity, and documented in `Docs/Production/Licenses.md`.
 
 ---
 
@@ -132,7 +132,7 @@ This project uses AI tools during development and runtime (logged in `Docs/Licen
 All music, stingers, and bells are written in **D Hijaz (Phrygian dominant)** so cues layer without clashing. The score blends desert-epic drones, wind-blown sand, oud, qanun, ney flute, and frame drums with recurring character leitmotifs—a breathy wordless female vocal for Sahra (*Ember theme*), soft male humming for Zafir (*Harvest song*), low male choir hums for Vashir (*Wrong blessing*), and low brass swells for the dying sun (*Long Flame*). Gameplay features spatial 3D palace ambience, barefoot vs. armored guard footsteps, heartbeat stealth drones, 6 scaling dance tracks (100–126 BPM), Celestial UI chimes, and wordless character murmurs.
 
 ### Core Sound List (Must-Have `M` & Key `S` Clips)
-*(Full 225-clip breakdown, variations, and prompts are maintained in `Docs/sound-list.md`.)*
+*(Full 225-clip breakdown, variations, and prompts are maintained in `Docs/Design/sound-list.md`.)*
 
 | Clip Name | Group | Trigger / Usage | Length | Prio | Tool | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |

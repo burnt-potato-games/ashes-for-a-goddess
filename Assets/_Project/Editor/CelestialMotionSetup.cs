@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 04.12.2026, builds UI_CelestialMotion: video import settings for the Celestial frame videos (alpha kept, no transcoding), the stage background, the matte and overlay materials, the loading ritual's live text, and adds it to Title, Palace and Test (Phase 15 Celestial motion). Reviewed by: pending.
+// 11.12.2026: repo cleanup, the Test scene was removed from the scene list.
 using Ashes.UI;
 using TMPro;
 using UnityEditor;
@@ -24,7 +25,7 @@ namespace Ashes.EditorTools
         private const string StagePath = CelestialPauseSetup.CelestialFolder + "/T_Cel_StageVoid.png";
         private const string OverlayMaterialPath = "Assets/_Project/UI/M_UI_CelestialOverlay.mat";
         private const string BlendMaterialPath = "Assets/_Project/UI/M_UI_CelestialBlend.mat";
-        private static readonly string[] Scenes = { "Assets/_Project/Scenes/Title.unity", "Assets/_Project/Scenes/Palace.unity", "Assets/_Project/Scenes/Test.unity" };
+        private static readonly string[] Scenes = { "Assets/_Project/Scenes/Title.unity", "Assets/_Project/Scenes/Palace.unity" };
 
         private static readonly Color StageCentre = new Color32(0x12, 0x0D, 0x13, 0xFF); // StageVoidCentre
         private static readonly Color StageEdge = new Color32(0x05, 0x04, 0x06, 0xFF);   // StageVoidEdge

@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 04.12.2026, the Long Count: which of the 30 nights before the Festival of the Long Flame each chapter is, and its moon (from Docs/level-design.md), for the Celestial astrolabe and Night Survived (Phase 15 Celestial step 6a). Reviewed by: pending.
+// AI-assisted: Claude Code, 04.12.2026, the Long Count: which of the 30 nights before the Festival of the Long Flame each chapter is, and its moon (from Docs/Design/level-design.md), for the Celestial astrolabe and Night Survived (Phase 15 Celestial step 6a). Reviewed by: pending.
 namespace Ashes.Core
 {
     /// <summary>

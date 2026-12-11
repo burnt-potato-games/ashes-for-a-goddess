@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 17.11.2026, one-click Phase 5 setup: builds UI_Conversation (uGUI + TextMeshPro) and wires the conversation into the Test scene (offline trees table Phase 7, 18.11.2026). Reviewed by: pending.
+// 11.12.2026: repo cleanup, the Test scene was removed; the Test scene step now logs a warning and skips.
 using System.Linq;
 using Ashes.Data;
 using Ashes.Gameplay;
@@ -24,7 +25,7 @@ namespace Ashes.EditorTools
         private const string TestScenePath = "Assets/_Project/Scenes/Test.unity";
         private const string PortraitFolder = "Assets/_Project/Art/Portraits";
 
-        // Tokens from Docs/design.md 1.1.
+        // Tokens from Docs/Design/design.md 1.1.
         private static readonly Color CorePrimary = new Color32(0xC9, 0xA2, 0x5B, 0xFF);     // Core_Primary (Old gold)
         private static readonly Color CoreSecondary = new Color32(0x6B, 0x1E, 0x2E, 0xFF);   // Core_Secondary (Burgundy)
         private static readonly Color CoreBackground = new Color32(0x2A, 0x14, 0x26, 0xE6);  // Core_Background (Night plum)
@@ -187,6 +188,11 @@ namespace Ashes.EditorTools
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 Debug.LogWarning("[Ashes Setup] Test scene not changed: the open scene was not saved.");
+                return;
+            }
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(TestScenePath) == null)
+            {
+                Debug.LogWarning("[Ashes Setup] Test scene step skipped: " + TestScenePath + " was removed (11.12.2026).");
                 return;
             }
             Scene scene = EditorSceneManager.OpenScene(TestScenePath, OpenSceneMode.Single);

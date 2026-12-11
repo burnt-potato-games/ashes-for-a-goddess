@@ -1,4 +1,4 @@
-// AI-assisted: Claude Code, 18.11.2026, builds the palace rooms of Docs/level-design.md from Toon Deserted Temples pieces as room prefabs, and renders previews (Merve's decision 18.11: level design with the Toon pack). Reviewed by: pending.
+// AI-assisted: Claude Code, 18.11.2026, builds the palace rooms of Docs/Design/level-design.md from Toon Deserted Temples pieces as room prefabs, and renders previews (Merve's decision 18.11: level design with the Toon pack). Reviewed by: pending.
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
@@ -21,7 +21,7 @@ namespace Ashes.EditorTools
         private const string RoomsFolder = "Assets/_Project/Prefabs/Rooms";
         private const string PreviewFolder = "Logs/RoomPreviews";
 
-        // Palette from Docs/design.md 1.1.
+        // Palette from Docs/Design/design.md 1.1.
         private static readonly Color Ember = new Color32(0xE8, 0x64, 0x2C, 0xFF);
         private static readonly Color OldGold = new Color32(0xC9, 0xA2, 0x5B, 0xFF);
         private static readonly Color MoonCream = new Color32(0xF1, 0xE3, 0xC8, 0xFF);

@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 04.12.2026, builds UI_PauseMenu from the Celestial kit (crescent panel, gold rim, gems, sparkle, radio and track pieces) and adds it to Palace, Test and Title (Phase 15 Pause and Settings; the Long Count astrolabe: step 6a). Reviewed by: pending.
+// 11.12.2026: repo cleanup, the Test scene was removed from the scene list.
 using Ashes.UI;
 using TMPro;
 using UnityEditor;
@@ -15,7 +16,7 @@ namespace Ashes.EditorTools
     /// Ashes &gt; UI &gt; Build Celestial Pause Menu. The textures were copied from Tuana's Celestial kit v0.3
     /// (10_Components/05_CrescentPauseMenu and a few shared pieces) into Assets/_Project/UI/Celestial.
     /// The crescent is laid out on the kit's 1920×1080 design canvas, anchored to the right edge; the positions below
-    /// were measured from the textures so the gold rim sits exactly on the panel's curved edge (Docs/PROGRESS.md 04.12).
+    /// were measured from the textures so the gold rim sits exactly on the panel's curved edge (Docs/Production/PROGRESS.md 04.12).
     /// Safe to run again: the prefab and the scene objects are replaced.
     /// </summary>
     public static class CelestialPauseSetup
@@ -23,7 +24,7 @@ namespace Ashes.EditorTools
         public const string CelestialFolder = "Assets/_Project/UI/Celestial";
         public const string PrefabPath = "Assets/_Project/UI/UI_PauseMenu.prefab";
         private const string ObjectName = "UI_PauseMenu";
-        private static readonly string[] GameScenes = { "Assets/_Project/Scenes/Palace.unity", "Assets/_Project/Scenes/Test.unity" };
+        private static readonly string[] GameScenes = { "Assets/_Project/Scenes/Palace.unity" };
         private const string TitleScene = "Assets/_Project/Scenes/Title.unity";
 
         // Celestial tokens (00_Foundations/tokens/celestial_tokens.json and the kit page).
