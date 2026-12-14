@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 07.12.2026, plays the story steps of QuestRules in the palace (Merve 06.12 and 07.12): Ch4 the overheard letters, hiding in Zafir's room and the ambush; Ch5 the talk before the duet; Ch6 the plan with Zafir, the report and Zafir in the trap; Ch7 the walk into the fire at the temple. Added by DayNightManager. Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, a passer-by speaks with the voice of their body. Reviewed by: pending.
 // AI-assisted: Claude Code, 11.12.2026, Phase 19 Audio pass: sound cues here (murmur under NPC lines, click to go on, door creak and shut, lock turning). Reviewed by: pending.
 using System;
 using System.Collections;
@@ -278,11 +279,13 @@ namespace Ashes.Gameplay
             NpcWalk.Face(who, _sahra.transform.position);
             StoryCinema.Begin(_sahra, who);
             CharacterActs acts = CharacterActs.On(who.gameObject);
+            SpeechView.Body = who.name; // whose voice (Merve 14.12)
             foreach (string line in lines)
             {
                 if (!line.StartsWith("Sahra:")) acts.Play(CharacterActs.TalkActs[UnityEngine.Random.Range(0, 3)], SpeechRules.Seconds(line));
                 yield return Say(line);
             }
+            SpeechView.Body = null;
             StoryCinema.End();
             if (flag != null && !Flag(flag)) _game.SetFlag(flag);
         }

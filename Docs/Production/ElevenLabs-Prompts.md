@@ -1,7 +1,7 @@
 # ElevenLabs prompts: remade footsteps, murmurs, music and dance songs (11.12.2026)
 
 Merve remakes these four groups in ElevenLabs. The game already looks for them: **any file under
-`Assets/_Project/Audio/Resources/Merve/` (any subfolder) replaces the old sound of the same name.**
+`Assets/_Project/Audio/Resources/Sound/` (any subfolder) replaces the old sound of the same name.**
 Nothing else has to change in code. Suggested subfolders: `Merve/Steps/`, `Merve/Voices/`, `Merve/Music/`, `Merve/Dance/`.
 
 ## How to export and name

@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 07.12.2026, who walks when, which acts fit which job, and what a marker's name means ("Spot_Nura_Sit_1_Ch5"). Plain C#, Edit Mode testable. Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, the nobles outside do not visit the palace rooms. Reviewed by: pending.
 using System;
 
 namespace Ashes.Core
@@ -97,6 +98,7 @@ namespace Ashes.Core
         /// <summary>The rooms this person visits in this chapter, best first (Merve's "Room_..." markers and the palace's shared places).</summary>
         public static string[] RoomsFor(string id, Job job, int chapter, int number)
         {
+            if (string.Equals(id, "Noble", StringComparison.OrdinalIgnoreCase)) return new string[0]; // the nobles outside stay outside
             string[] all = string.Equals(id, "Omar", StringComparison.OrdinalIgnoreCase) ? ServantRooms
                 : job == Job.Dancer ? DancerRooms : job == Job.Guard ? GuardRooms : job == Job.Servant ? ServantRooms : job == Job.Villager ? new string[0] : CourtRooms;
             var rooms = new string[all.Length];

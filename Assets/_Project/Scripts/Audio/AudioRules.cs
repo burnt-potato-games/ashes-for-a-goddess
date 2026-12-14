@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 11.12.2026, which of Tuana's sounds fits where: room ambience by day and night, the floor under a step, a character's voice (Phase 19 Audio pass, part 1). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, Merve's voice lines: whose voice, pitch, pace and take; her steps are already even. Reviewed by: pending.
 // AI-assisted: Claude Code, 11.12.2026, carpets, the Terrain's paint layers, step loudness evened out between Tuana's step sets (Merve: steps off and wrong floors). Reviewed by: pending.
 using System.Collections.Generic;
 using Ashes.Core;
@@ -80,7 +81,7 @@ namespace Ashes.Audio
         /// <summary>A guard's step (no sand set for guards: sand uses the stone steps).</summary>
         public static string GuardStep(Surface surface) =>
             surface == Surface.Wood ? SoundIds.StepGuardWood :
-            (surface == Surface.Sand || surface == Surface.Carpet) && SoundBank.IsRemade(GuardSand) ? GuardSand : SoundIds.StepGuardStone;
+            surface == Surface.Sand && SoundBank.IsRemade(GuardSand) ? GuardSand : SoundIds.StepGuardStone;
 
         /// <summary>Guards on sand: only once Merve has made them (Tuana made no sand steps for guards).</summary>
         public const string GuardSand = "S_Step_Guard_Sand";
@@ -112,6 +113,8 @@ namespace Ashes.Audio
         /// <summary>The volume that brings a step set to the same loudness as the others (walks a little softer than runs).</summary>
         public static float StepVolume(string stepId)
         {
+            // Merve's steps were evened out to one loudness in the files (14.12.2026).
+            if (stepId != null && SoundBank.IsRemade(stepId)) return stepId.Contains("Walk") ? 0.6f : 0.7f;
             if (stepId == null || !StepLoudness.TryGetValue(stepId, out float rms)) return 0.7f;
             float volume = UnityEngine.Mathf.Pow(10f, (-30f - rms) / 20f);
             if (stepId.Contains("Walk")) volume *= 0.85f;
@@ -129,7 +132,7 @@ namespace Ashes.Audio
                     return true;
                 default:
                     if (characterId == null) return false;
-                    if (characterId.Contains("_F")) return true;
+                    if (FemaleMark.IsMatch(characterId)) return true; // "Servant_F2", "P_Villager_0_F"; not "P_Guard_Fountain"
                     // One-line speakers by what they are called ("Servant girl: ...", "A dancer: ...").
                     string s = characterId.ToLowerInvariant();
                     foreach (string w in FemaleWords) if (s.Contains(w)) return true;
@@ -151,6 +154,7 @@ namespace Ashes.Audio
             }
         }
 
+        private static readonly System.Text.RegularExpressions.Regex FemaleMark = new System.Text.RegularExpressions.Regex(@"_F(\d|_|$)");
         private static readonly string[] FemaleWords = { "woman", "girl", "maid", "dancer", "lady", "queen", "mother", "sister", "wife", "priestess", "she " };
 
         /// <summary>
@@ -162,6 +166,10 @@ namespace Ashes.Audio
         {
             // Merve's remakes: the person's own voice (S_Voice_Zafir ...), else one of two generic voices of their gender.
             if (!string.IsNullOrEmpty(person) && SoundBank.IsRemade("S_Voice_" + person)) return "S_Voice_" + person;
+            // Everybody else borrows the lines of one of the cast, always the same one, at their own pitch (VoicePitch).
+            string[] lenders = female ? FemaleLenders : MaleLenders;
+            string lender = "S_Voice_" + lenders[StableHash(person) % lenders.Length];
+            if (SoundBank.IsRemade(lender)) return lender;
             string generic = "S_Voice_" + (female ? "Female" : "Male") + "Generic_" + (StableHash(person) % 2 == 1 ? "B" : "A");
             if (SoundBank.IsRemade(generic)) return generic;
             switch (person)
@@ -175,6 +183,42 @@ namespace Ashes.Audio
             bool other = StableHash(person) % 2 == 1;
             if (female) return other ? SoundIds.TalkFemaleBright : SoundIds.TalkFemaleWarm;
             return other ? SoundIds.TalkMaleDeep : SoundIds.TalkMaleLight;
+        }
+
+        // Not Sahra, Zafir or Vashir: theirs are known too well.
+        private static readonly string[] FemaleLenders = { "Nura", "Aisha" };
+        private static readonly string[] MaleLenders = { "Idris", "Ilyas", "Omar", "Tariq" };
+
+        /// <summary>True when this person has voice lines of their own (Merve's recordings).</summary>
+        public static bool HasOwnLines(string person) => !string.IsNullOrEmpty(person) && SoundBank.IsRemade("S_Voice_" + person);
+
+        /// <summary>
+        /// The pitch (and with it the pace) of a voice line: a person's own pitch, then up to 8 % slower or faster so the
+        /// take fits the time the line is on screen. More would make them sound like somebody else.
+        /// </summary>
+        public static float LinePitch(string person, float clipSeconds, float lineSeconds)
+        {
+            float own = 1f;
+            if (!HasOwnLines(person))
+            {
+                // Clearly not the lender: 6 to 12 % higher or lower, the same every time.
+                int h = StableHash(person) / 11;
+                own = 1f + (h % 2 == 0 ? 1f : -1f) * (0.06f + (h / 2 % 4) * 0.02f);
+            }
+            float pace = lineSeconds > 0.1f ? UnityEngine.Mathf.Clamp(clipSeconds / own / lineSeconds, 0.92f, 1.08f) : 1f;
+            return own * pace;
+        }
+
+        /// <summary>One of the takes that fit the line about as well as the best one (within 1.2 s), never the last one again.</summary>
+        public static int BestTake(float[] lengths, float lineSeconds, int last, float random = 0f)
+        {
+            float best = float.MaxValue;
+            for (int i = 0; i < lengths.Length; i++)
+                if (i != last || lengths.Length == 1) best = UnityEngine.Mathf.Min(best, UnityEngine.Mathf.Abs(lengths[i] - lineSeconds));
+            var fit = new List<int>();
+            for (int i = 0; i < lengths.Length; i++)
+                if ((i != last || lengths.Length == 1) && UnityEngine.Mathf.Abs(lengths[i] - lineSeconds) <= best + 1.2f) fit.Add(i);
+            return fit.Count == 0 ? -1 : fit[UnityEngine.Mathf.Min(fit.Count - 1, (int)(random * fit.Count))];
         }
 
         /// <summary>A number from a name that is the same in every run (string.GetHashCode is not).</summary>

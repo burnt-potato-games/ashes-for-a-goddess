@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 11.12.2026, the dance songs of Merve's mastered pack (09.12) for each night, their tempo and first beat (measured from the files), and a chart whose notes fall on the song's beats (Phase 19 Audio pass, part 2). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, Merve's six songs evened out in loudness. Reviewed by: pending.
 using System.Collections.Generic;
 using Ashes.Data;
 using UnityEngine;
@@ -10,7 +11,7 @@ namespace Ashes.Audio
     {
         public string Id;
         public float Bpm, FirstBeat, SoundEnd;
-        public AudioClip Clip; // set for a remade song (found by name anywhere under Resources/Merve/)
+        public AudioClip Clip; // set for a remade song (found by name anywhere under Resources/Sound/)
 
         public DanceSong(string id, float bpm, float firstBeat, float soundEnd)
         {
@@ -39,7 +40,7 @@ namespace Ashes.Audio
         /// <summary>Nights 1, 3, 5 and 6 have their own song; the other nights dance to "One Song".</summary>
         public static DanceSong ForChapter(int chapter)
         {
-            // Merve's remade songs (S_Dance_Night1..6 under Resources/Merve/): made at a set tempo, starting on beat 1.
+            // Merve's remade songs (S_Dance_Night1..6 under Resources/Sound/): made at a set tempo, starting on beat 1.
             AudioClip remade = SoundBank.Remade("S_Dance_Night" + chapter);
             if (remade != null && chapter >= 1 && chapter <= RemadeBpm.Length)
                 return new DanceSong(SoundBank.RemakeFolder + "/" + remade.name, RemadeBpm[chapter - 1], 0f, remade.length - 0.3f) { Clip = remade };
@@ -50,6 +51,18 @@ namespace Ashes.Audio
                 case 5: return Night5;
                 case 6: return Night6;
                 default: return OneSong;
+            }
+        }
+
+        /// <summary>Evens out Merve's six songs (RMS measured 14.12.2026) to the loudness of the pack before.</summary>
+        public static float Level(string clipName)
+        {
+            switch (clipName)
+            {
+                case "S_Dance_Night1": case "S_Dance_Night3": return 0.68f;
+                case "S_Dance_Night2": case "S_Dance_Night4": return 0.78f;
+                case "S_Dance_Night5": return 0.73f;
+                default: return 1f;
             }
         }
 

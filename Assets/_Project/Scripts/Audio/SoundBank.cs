@@ -1,5 +1,6 @@
 // AI-assisted: Claude Code, 11.12.2026, loads Tuana's sound variants from Resources by name and picks one at random, never the same twice in a row (Phase 19 Audio pass, part 1). Reviewed by: pending.
 // AI-assisted: Claude Code, 11.12.2026, Merve's remade sounds in Resources/Merve/ (any subfolder) replace the old ones of the same name. Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, Merve's own recordings (Resources/Sound: voice lines, steps, music, dances) found by name. Reviewed by: pending.
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using UnityEngine;
@@ -85,14 +86,26 @@ namespace Ashes.Audio
         /// <summary>The remade clip of exactly this name ("S_Dance_Night3"), or null.</summary>
         public static AudioClip Remade(string name) => Remakes().TryGetValue(name, out List<AudioClip> c) && c.Count > 0 ? c[0] : null;
 
-        public const string RemakeFolder = "Merve";
+        /// <summary>Merve's sounds: voice lines per character, steps, music and dance songs (11.12.2026).</summary>
+        public const string RemakeFolder = "Sound";
         private static readonly Regex Variant = new Regex(@"_(\d{2}|Alt\d{2})$");
+        private static readonly Regex VoiceLine = new Regex(@"^(?<who>[A-Za-z]+)_Voice[Ll]ines?_[\d.]+$");
+        // Longer names first: "PalaceDay_Ch4" is not a take of "PalaceDay".
+        private static readonly string[] Tracks =
+        {
+            "S_Music_PalaceDay_Ch4", "S_Music_PalaceDay", "S_Music_PalaceNight", "S_Music_GhostPalace", "S_Music_Menu", "S_Music_Journal", "S_Music_Stealth",
+            "S_Music_Tension", "S_Music_Vashir", "S_Music_Romance", "S_Music_Finale", "S_Music_Prologue", "S_Music_Credits", "S_Music_Death",
+        };
         private static Dictionary<string, List<AudioClip>> _remakes;
 
         /// <summary>"UI/06_Footsteps_Foley/S_Step_Sahra_Stone_Walk" -> "S_Step_Sahra_Stone_Walk"; "S_X_03" -> "S_X".</summary>
         public static string BaseName(string idOrFile)
         {
             string name = idOrFile.Substring(idOrFile.LastIndexOf('/') + 1);
+            Match voice = VoiceLine.Match(name);
+            if (voice.Success) return "S_Voice_" + voice.Groups["who"].Value;
+            // Merve named her tracks: "S_Music_PalaceDay_Courtyard_of_Dunes" is a take of "S_Music_PalaceDay".
+            foreach (string track in Tracks) if (name == track || name.StartsWith(track + "_")) return track;
             return Variant.Replace(name, "");
         }
 

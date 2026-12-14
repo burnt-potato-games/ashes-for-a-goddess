@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 11.12.2026, the game's sound player: UI, 2D and 3D sources, named loops, room ambience by day and night, and the game events that play Tuana's sounds (Phase 19 Audio pass, part 1). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, voice lines: one fitting take after another instead of one murmur. Reviewed by: pending.
 using System.Collections;
 using System.Collections.Generic;
 using Ashes.Core;
@@ -278,6 +279,7 @@ namespace Ashes.Audio
             if (_voice == null) { _voice = NewSource("Voice", true, false); _voice.priority = 20; }
             AudioClip[] takes = SoundBank.Variants(_voiceId);
             if (takes.Length == 0) { _murmur = null; yield break; }
+            if (SoundBank.IsRemade(_voiceId)) { yield return SpeakLines(takes); _murmur = null; yield break; }
             int seed = AudioRules.StableHash(_person);
             AudioClip clip = takes[seed % takes.Length];
             _voice.clip = clip;
@@ -298,6 +300,41 @@ namespace Ashes.Audio
             }
             _voice.Stop();
             _murmur = null;
+        }
+
+        private readonly Dictionary<string, int> _lastTake = new Dictionary<string, int>();
+
+        // Merve 11.12: her recordings as voice lines, "fast or slow according to speech". One take after another with a
+        // breath between, each chosen and paced to fit the time left; the last one fades when the line is over.
+        private IEnumerator SpeakLines(AudioClip[] takes)
+        {
+            var lengths = new float[takes.Length];
+            for (int i = 0; i < takes.Length; i++) lengths[i] = takes[i].length;
+            bool first = true;
+            while (_murmurUntil - Time.unscaledTime > (first ? 0f : 0.7f))
+            {
+                float left = _murmurUntil - Time.unscaledTime;
+                if (!_lastTake.TryGetValue(_person, out int last)) last = -1;
+                // A streamed reply has no known length yet: any take. A whole line: the one that fits.
+                int take = left < 1f ? (last < 0 ? Random.Range(0, takes.Length) : (last + Random.Range(1, takes.Length)) % takes.Length) : AudioRules.BestTake(lengths, left, last, Random.value);
+                if (takes.Length == 1) take = 0;
+                _lastTake[_person] = take;
+                _voice.clip = takes[take];
+                _voice.time = 0f;
+                _voice.pitch = AudioRules.LinePitch(_person, lengths[take], left < 1f ? 0f : left);
+                _voice.volume = VoiceVolume;
+                _voice.Play();
+                first = false;
+                while (_voice.isPlaying && Time.unscaledTime < _murmurUntil) yield return null;
+                if (_voice.isPlaying) break;
+                for (float t = Random.Range(0.12f, 0.3f); t > 0f; t -= Time.unscaledDeltaTime) yield return null;
+            }
+            for (float from = _voice.volume, t = 0f; _voice.isPlaying && t < 0.35f; t += Time.unscaledDeltaTime)
+            {
+                _voice.volume = Mathf.Lerp(from, 0f, t / 0.35f);
+                yield return null;
+            }
+            _voice.Stop();
         }
 
         public void StopLoop(string key)
