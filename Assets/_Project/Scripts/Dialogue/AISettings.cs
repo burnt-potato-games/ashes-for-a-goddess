@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 17.11.2026, settings for the built-in AI and timeouts as a ScriptableObject (SO_AISettings) (Phase 3). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, a reply may take 25 s after its first words, not 120. Reviewed by: pending.
 using System;
 using UnityEngine;
 
@@ -26,6 +27,8 @@ namespace Ashes.Dialogue
         public bool AutoPickGpu = true;
         [Tooltip("-ngl; -1 = let llama.cpp decide.")]
         public int GpuLayers = -1;
+        [Tooltip("-t; 0 = chosen from the processor (the game itself needs some of it).")]
+        public int Threads = 0;
         public float StartupTimeoutSeconds = 90f;
 
         [Header("Timeouts (decided 12.11.2026)")]
@@ -36,7 +39,7 @@ namespace Ashes.Dialogue
         [Tooltip("Hard limit in the editor (slow development PCs).")]
         public float EditorHardLimitSeconds = 60f;
         [Tooltip("Once the first words are on screen, the rest of the reply may take this long (13.11 playtest fix 8).")]
-        public float WordsLimitSeconds = 120f;
+        public float WordsLimitSeconds = 25f;
 
         [Header("Optional external endpoint (Ollama or cloud); empty = built-in model")]
         public string ExternalBaseUrl = "";

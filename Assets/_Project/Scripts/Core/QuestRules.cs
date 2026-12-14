@@ -103,6 +103,9 @@ namespace Ashes.Core
             }
         }
 
+        /// <summary>The line of LettersTalk at which Nura turns to Sahra.</summary>
+        public const int LettersTurn = 3;
+
         public static readonly string[] LettersTalk =
         {
             "Aisha: Zafir's candle burned until dawn again. He was writing.",

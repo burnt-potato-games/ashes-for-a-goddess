@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 24.11.2026, eavesdrop stop next to a hiding spot: while Sahra hides there and a guard waits at the stop, the guards' exchange plays line by line (from SO_Barks) and gives its clue (Phase 10) (Celestial notice kind: Phase 15, 04.12.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, the clue of the talk counts wherever it is overheard (by the throne the guards' clue was refused: wrong place name). Reviewed by: pending.
 using System.Collections;
 using System.Linq;
 using Ashes.Core;
@@ -56,6 +57,7 @@ namespace Ashes.Gameplay
             BarkData bark = BarkFor(chapter);
             if (bark == null || bark.Chapter != chapter || bark.Lines.Count == 0 || (game != null && game.Journal.FoundIds.Contains(bark.ClueId)))
             {
+                if (bark != null && bark.Chapter == chapter) ToastView.Show("They have nothing new to say here.", NoticeKind.Plain);
                 _listening = null;
                 yield break;
             }
@@ -72,7 +74,11 @@ namespace Ashes.Gameplay
                 SpeechView.Say(line); // Merve 06.12: talk goes in the middle text box, the clue notice stays top right
                 yield return new WaitForSeconds(Mathf.Max(_lineSeconds, SpeechRules.Seconds(line)));
             }
-            if (game != null && !string.IsNullOrWhiteSpace(bark.ClueId)) game.AddClue(bark.ClueId, _holder);
+            if (game != null && !string.IsNullOrWhiteSpace(bark.ClueId)) 
+            {
+                ClueAddResult result = game.AddClue(bark.ClueId); // no holder: whoever talks here, she heard it
+                Debug.Log("[Ashes Clue] Overheard at " + name + ": " + bark.ClueId + " " + result);
+            }
             _listening = null;
         }
 

@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 24.11.2026, the nightly dance in the Throne Hall: a 4-lane rhythm game timed on the audio clock (dspTime + PlayScheduled, or real time without a song), its own small screen in the UI kit look, the result feeds Vashir's favor or suspicion and the reward clue, then the night moves on (Phase 11) (Celestial notice kind, the Celestial Night Survived results: Phase 15, 04.12.2026; the Celestial dance screen UI_Dance and the reward after the results plate starts: Phase 15 step 8). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, the Judged event (the court claps or boos at once). Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, dance song loudness (DanceSongs.Level). Reviewed by: pending.
 // AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System;
@@ -45,6 +46,9 @@ namespace Ashes.Gameplay
 
         /// <summary>The dance ended with this outcome (before the night moves on).</summary>
         public static event Action<DanceOutcome> Finished;
+
+        /// <summary>The song is over and the court has made up its mind (before the night's plate; Finished comes after it).</summary>
+        public static event Action<DanceOutcome> Judged;
 
         private DanceGrader _grader;
         private PlayerInputRouter _router;
@@ -143,6 +147,7 @@ namespace Ashes.Gameplay
             StopDancers();
             if (_useDsp) StartCoroutine(FadeSong(_music, 1.5f)); // the song fades out instead of cutting off
             DanceOutcome outcome = DanceGrader.Outcome(chart, _grader.Accuracy);
+            Judged?.Invoke(outcome);
             NightSurvivedView survived = NightSurvivedView.Instance;
             if (survived != null)
             {

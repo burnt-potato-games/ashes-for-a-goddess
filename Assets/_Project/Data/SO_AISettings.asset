@@ -20,11 +20,13 @@ MonoBehaviour:
   PreferredPort: 8731
   ContextSize: 4096
   Device: 
+  AutoPickGpu: 1
   GpuLayers: -1
+  Threads: 0
   StartupTimeoutSeconds: 90
   SoftLimitSeconds: 6
   HardLimitSeconds: 45
   EditorHardLimitSeconds: 60
-  WordsLimitSeconds: 120
+  WordsLimitSeconds: 25
   ExternalBaseUrl: 
   ExternalModel: 

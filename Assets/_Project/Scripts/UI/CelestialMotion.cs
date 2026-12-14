@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 04.12.2026, plays the Celestial kit's frame-by-frame animations (Opening, Eclipse, Ember Burn, Astrolabe Iris, Loading Ritual) over the game with the kit's scene mattes, and hooks them to the game flow (Phase 15 Celestial motion). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, the Opening loops without falling apart (a still covers the seek), and the frames of its moons and title for the sounds. Reviewed by: pending.
 using System;
 using System.Collections;
 using Ashes.Core;
@@ -41,6 +42,12 @@ namespace Ashes.UI
         // Frame marks from the kit's beat sheets (frame = seconds × 30).
         public const int OpeningPressAnyKeyFrame = 234; // 7.8 s: "Press any key" breathes
         public const int OpeningLoopFrom = 240;         // a keyframe; the loop runs to the last frame
+        // After a seek the video's transparency only comes right at its own next keyframe, ten frames later: until then the
+        // picture falls apart into blocks (Merve 14.12: "it glitches right before it ends"). A still covers those frames.
+        public const int SeekSettleFrames = 12;
+        private const float StillFadeSeconds = 0.4f;
+        // The eight moons come up one after the other, then the title writes itself (measured from the frames).
+        public const int OpeningFirstMoonFrame = 74, OpeningMoonEvery = 4, OpeningMoons = 8, OpeningTitleFrame = 156;
         public const int IrisClosedFrame = 36;          // 1.2 s: closed, scene A released
         public const int LoadingLoopFrom = 60;          // 2.0 s: the dust circles while the scene loads
         public const int LoadingLoopTo = 180;           // 6.0 s
@@ -81,6 +88,9 @@ namespace Ashes.UI
         private GameManager _game;
         private int _lastChapter;
         private bool _firstFrame;
+        private RawImage _still;        // the last good frame while the video seeks (Opening loop)
+        private RenderTexture _stillFrame;
+        private long _stillUntil;
         private bool _flipA;
         private bool _keyPressed;
 
@@ -97,6 +107,9 @@ namespace Ashes.UI
         /// <summary>An animation started / ended (tests and other UI listen).</summary>
         public event Action<CelestialClip> Started;
         public event Action<CelestialClip> Finished;
+
+        /// <summary>How many of the Opening's moons have appeared by this frame.</summary>
+        public static int MoonsUp(long frame) => frame < OpeningFirstMoonFrame ? 0 : (int)Math.Min(OpeningMoons, (frame - OpeningFirstMoonFrame) / OpeningMoonEvery + 1);
 
         // ------------------------------------------------------------------ life
 
@@ -149,6 +162,7 @@ namespace Ashes.UI
             if (Instance == this) Instance = null;
             if (_video != null) _video.Release();
             if (_sceneA != null) _sceneA.Release();
+            if (_stillFrame != null) _stillFrame.Release();
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => Bind();
@@ -506,6 +520,7 @@ namespace Ashes.UI
             while (true)
             {
                 long frame = _player.frame;
+                TickStill(frame);
                 long next = rule != null ? rule(frame) : -1;
                 if (next == -2) break;
                 if (next == -3)
@@ -517,6 +532,7 @@ namespace Ashes.UI
                     if (paused) { _player.Play(); paused = false; }
                     if (next >= 0)
                     {
+                        if (!matte) HoldStill(next + SeekSettleFrames);
                         // Seeking is asynchronous: wait until the player is really back before asking the rule again.
                         _player.frame = next;
                         float seekUntil = Time.realtimeSinceStartup + 0.5f;
@@ -535,13 +551,54 @@ namespace Ashes.UI
                 for (float t = 0f; t < fadeOutSeconds; t += Time.unscaledDeltaTime)
                 {
                     float a = 1f - t / fadeOutSeconds;
-                    _overlay.color = new Color(1f, 1f, 1f, a);
+                    bool stillOnly = StillOn && _stillUntil >= 0; // mid-seek: the live picture stays hidden
+                    _overlay.color = new Color(1f, 1f, 1f, stillOnly ? 0f : a);
+                    if (StillOn) _still.color = new Color(1f, 1f, 1f, Mathf.Min(_still.color.a, a));
                     if (_stage != null) _stage.color = new Color(stage.r, stage.g, stage.b, a);
                     yield return null;
                 }
             }
             EndClip();
             Finished?.Invoke(clip);
+        }
+
+        private bool StillOn => _still != null && _still.gameObject.activeSelf;
+
+        // Freezes the picture on screen and hides the video under it until the video has reached this frame.
+        private void HoldStill(long untilFrame)
+        {
+            if (_still == null)
+            {
+                _still = Instantiate(_overlay, _overlay.transform.parent);
+                _still.name = "Still";
+                _still.transform.SetSiblingIndex(_overlay.transform.GetSiblingIndex() + 1);
+            }
+            if (_stillFrame == null || _stillFrame.width != _video.width || _stillFrame.height != _video.height)
+            {
+                if (_stillFrame != null) _stillFrame.Release();
+                _stillFrame = new RenderTexture(_video.width, _video.height, 0, RenderTextureFormat.ARGB32) { name = "CelestialStill" };
+            }
+            Graphics.CopyTexture(_video, _stillFrame);
+            _still.texture = _stillFrame;
+            _still.color = Color.white;
+            _still.gameObject.SetActive(true);
+            _overlay.color = new Color(1f, 1f, 1f, 0f);
+            _stillUntil = untilFrame;
+        }
+
+        // Once the video is clean again it comes back under the still, which dissolves.
+        private void TickStill(long frame)
+        {
+            if (!StillOn) return;
+            if (_stillUntil >= 0)
+            {
+                if (frame < _stillUntil || frame > _stillUntil + 20) return;
+                _stillUntil = -1;
+                _overlay.color = Color.white;
+            }
+            float a = _still.color.a - Time.unscaledDeltaTime / StillFadeSeconds;
+            _still.color = new Color(1f, 1f, 1f, a);
+            if (a <= 0f) _still.gameObject.SetActive(false);
         }
 
         private void EndClip()
@@ -558,6 +615,7 @@ namespace Ashes.UI
             if (_hold != null) _hold.gameObject.SetActive(false);
             if (_blend != null) _blend.gameObject.SetActive(false);
             if (_overlay != null) _overlay.gameObject.SetActive(false);
+            if (_still != null) _still.gameObject.SetActive(false);
             if (_loadingText != null) _loadingText.gameObject.SetActive(false);
             SetStage(0f);
         }

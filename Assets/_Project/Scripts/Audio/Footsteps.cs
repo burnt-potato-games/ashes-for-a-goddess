@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 11.12.2026, footsteps for Sahra, the guards and the people of the palace from Tuana's foley (stone, sand, wood, stairs, anklets, armour) (Phase 19 Audio pass, part 1). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, only three floors for everybody (Terrain sand, carpet, else stone), running steps alternate and keep their beat. Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, Merve's carpet steps at their own volume. Reviewed by: pending.
 // AI-assisted: Claude Code, 11.12.2026, steps now land on the real foot contacts of the humanoid animation (not a distance timer), floor under the foot: Terrain sand or pavement, carpets and rugs, stone (Merve: "it is not in time"). Reviewed by: pending.
 using System.Collections;
@@ -28,8 +29,8 @@ namespace Ashes.Audio
         private const float Plant = 0.03f;         // and is "down" again this close to it
         private const float FootCooldown = 0.22f;  // one foot cannot step twice faster than this
         private const float AnyCooldown = 0.12f;   // nor the two feet together
+        private const float RunCooldown = 0.2f;    // a run lands every 0.28 s: anything sooner is a double hit
         private const float WalkStride = 0.75f, RunStride = 1.25f; // fallback without a humanoid
-        private const float StairRise = 0.12f;
 
         private class Foot
         {
@@ -45,8 +46,9 @@ namespace Ashes.Audio
         private readonly Foot _left = new Foot(), _right = new Foot();
         private bool _near;
         private Vector3 _lastPos;
-        private float _speed, _travelled, _lastAnyStep = -10f, _lastStepY;
+        private float _speed, _travelled, _lastAnyStep = -10f;
         private int _steps, _nextExtra;
+        private bool _other; // the other foot
 
         public void SetUp(Walker walker)
         {
@@ -58,7 +60,6 @@ namespace Ashes.Audio
         private void OnEnable()
         {
             _lastPos = transform.position;
-            _lastStepY = _lastPos.y;
             StartCoroutine(Watch());
         }
 
@@ -99,7 +100,7 @@ namespace Ashes.Audio
             _lastPos = now;
             moved.y = 0f;
             if (dt <= 0f) return;
-            if (moved.magnitude > 3f) { _travelled = 0f; _lastStepY = now.y; return; } // a teleport, not a walk
+            if (moved.magnitude > 3f) { _travelled = 0f; return; } // a teleport, not a walk
             _speed = Mathf.Lerp(_speed, moved.magnitude / dt, 0.3f);
             if (!_near || !Moving()) { _travelled = 0f; Rest(_left); Rest(_right); return; }
 
@@ -148,7 +149,7 @@ namespace Ashes.Audio
                     Foot foot = _landing;
                     _landing = null;
                     _contacts++;
-                    if (Time.time - foot.LastStep >= FootCooldown && Time.time - _lastAnyStep >= AnyCooldown)
+                    if (Time.time - foot.LastStep >= FootCooldown && Time.time - _lastAnyStep >= (Running() ? RunCooldown : AnyCooldown))
                     {
                         foot.LastStep = _lastAnyStep = Time.time;
                         _played++;
@@ -199,8 +200,6 @@ namespace Ashes.Audio
         {
             Surface surface = SurfaceUnder(foot, out string what);
             bool running = Running();
-            bool stairs = Mathf.Abs(transform.position.y - _lastStepY) > StairRise || what.ToLowerInvariant().Contains("stair");
-            _lastStepY = transform.position.y;
             _steps++;
             bool extra = _steps >= _nextExtra;
             if (extra)
@@ -213,21 +212,26 @@ namespace Ashes.Audio
             switch (_walker)
             {
                 case Walker.Sahra:
-                    id = AudioRules.SahraStep(surface, running, stairs);
+                    id = AudioRules.SahraStep(surface, running);
                     volume = AudioRules.StepVolume(id);
-                    if (surface == Surface.Carpet) CarpetStep(running ? CarpetSahraRun : CarpetSahraWalk, id, null, volume);
+                    // Two feet are never equally loud; without it a run sounds like a machine.
+                    _other = !_other;
+                    volume *= (_other ? 0.86f : 1f) * Random.Range(0.94f, 1f);
+                    if (running && _other) Sfx.Play(SoundIds.ClothSilk, 0.1f);
+                    if (surface == Surface.Carpet) CarpetStep(running ? CarpetSahraRun : CarpetSahraWalk, id, null, volume, 1f);
                     else Sfx.Play(id, volume);
                     if (extra) Sfx.Play(SoundIds.AnkletJingle, 0.5f);
-                    if (LogSteps) Debug.Log("[Ashes Audio] Step: " + surface + (running ? " run" : " walk") + (stairs ? " stairs" : "") + " on '" + what + "' -> " + id + "  (foot contacts " + _contacts + ", steps played " + _played + ")");
+                    if (LogSteps) Debug.Log("[Ashes Audio] Step: " + surface + (running ? " run" : " walk") + " on '" + what + "' -> " + id + "  (foot contacts " + _contacts + ", steps played " + _played + ")");
                     break;
                 case Walker.Guard:
                     id = AudioRules.GuardStep(surface);
-                    Sfx.At(id, foot, AudioRules.StepVolume(id) * 0.9f);
+                    if (surface == Surface.Carpet) CarpetStep(CarpetSahraWalk, id, foot, AudioRules.StepVolume(id), 0.9f);
+                    else Sfx.At(id, foot, AudioRules.StepVolume(id) * 0.9f);
                     if (extra) Sfx.At(SoundIds.GuardArmor, foot + Vector3.up, 0.6f);
                     break;
                 default:
                     id = AudioRules.PersonStep(surface, _walker == Walker.Woman);
-                    if (surface == Surface.Carpet) CarpetStep(null, id, foot, AudioRules.StepVolume(id) * 0.75f);
+                    if (surface == Surface.Carpet) CarpetStep(CarpetSahraWalk, id, foot, AudioRules.StepVolume(id), 0.75f);
                     else Sfx.At(id, foot, AudioRules.StepVolume(id) * 0.75f);
                     break;
             }
@@ -241,13 +245,11 @@ namespace Ashes.Audio
 
         // Until then (Merve 11.12: "muffle step sounds so it's like carpet"): Tuana's soft sand step through a low-pass
         // filter (700 Hz), about 6 dB quieter, pitched a little down.
-        private static void CarpetStep(string realId, string fallbackId, Vector3? at, float volume)
+        private static void CarpetStep(string realId, string fallbackId, Vector3? at, float volume, float share)
         {
-            if (realId != null)
-            {
-                if (SoundBank.IsRemade(realId)) { Sfx.Play(realId, AudioRules.StepVolume(realId)); return; }
-            }
-            Sfx.Muffled(fallbackId, at, volume * 0.5f);
+            if (!SoundBank.IsRemade(realId)) { Sfx.Muffled(fallbackId, at, volume * share * 0.5f); return; }
+            if (at == null) Sfx.Play(realId, volume * share);
+            else Sfx.At(realId, at.Value, volume * share);
         }
 
         // ------------------------------------------------------------------ the floor under a foot

@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 11.12.2026, which of Tuana's sounds fits where: room ambience by day and night, the floor under a step, a character's voice (Phase 19 Audio pass, part 1). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, the cast's recordings stay untouched, everybody else has a clearly different pitch; floors are sand, carpet or stone only (Merve 14.12). Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, Merve's voice lines: whose voice, pitch, pace and take; her steps are already even. Reviewed by: pending.
 // AI-assisted: Claude Code, 11.12.2026, carpets, the Terrain's paint layers, step loudness evened out between Tuana's step sets (Merve: steps off and wrong floors). Reviewed by: pending.
 using System.Collections.Generic;
@@ -69,18 +70,15 @@ namespace Ashes.Audio
             return Surface.Sand;
         }
 
-        /// <summary>Sahra's step on a surface. Wood uses the stone steps (Tuana made no wooden steps for her); carpet uses
-        /// the soft sand steps, played quieter by Footsteps (there are no carpet steps yet).</summary>
-        public static string SahraStep(Surface surface, bool running, bool stairs)
+        /// <summary>Sahra's step: sand on the Terrain, carpet (played by Footsteps) on carpets, stone everywhere else, stairs and wood too (Merve 14.12).</summary>
+        public static string SahraStep(Surface surface, bool running)
         {
-            if (stairs) return SoundIds.StepSahraStairs;
             if (surface == Surface.Sand || surface == Surface.Carpet) return running ? SoundIds.StepSahraSandRun : SoundIds.StepSahraSandWalk;
             return running ? SoundIds.StepSahraStoneRun : SoundIds.StepSahraStoneWalk;
         }
 
         /// <summary>A guard's step (no sand set for guards: sand uses the stone steps).</summary>
         public static string GuardStep(Surface surface) =>
-            surface == Surface.Wood ? SoundIds.StepGuardWood :
             surface == Surface.Sand && SoundBank.IsRemade(GuardSand) ? GuardSand : SoundIds.StepGuardStone;
 
         /// <summary>Guards on sand: only once Merve has made them (Tuana made no sand steps for guards).</summary>
@@ -93,7 +91,6 @@ namespace Ashes.Audio
             {
                 case Surface.Sand:
                 case Surface.Carpet: return female ? SoundIds.StepFemaleSand : SoundIds.StepMaleSand;
-                case Surface.Wood: return female ? SoundIds.StepFemaleWood : SoundIds.StepMaleWood;
                 default: return female ? SoundIds.StepFemaleStone : SoundIds.StepMaleStone;
             }
         }
@@ -114,7 +111,7 @@ namespace Ashes.Audio
         public static float StepVolume(string stepId)
         {
             // Merve's steps were evened out to one loudness in the files (14.12.2026).
-            if (stepId != null && SoundBank.IsRemade(stepId)) return stepId.Contains("Walk") ? 0.6f : 0.7f;
+            if (stepId != null && SoundBank.IsRemade(stepId)) return 0.6f; // a run is fuller, not louder
             if (stepId == null || !StepLoudness.TryGetValue(stepId, out float rms)) return 0.7f;
             float volume = UnityEngine.Mathf.Pow(10f, (-30f - rms) / 20f);
             if (stepId.Contains("Walk")) volume *= 0.85f;
@@ -192,21 +189,18 @@ namespace Ashes.Audio
         /// <summary>True when this person has voice lines of their own (Merve's recordings).</summary>
         public static bool HasOwnLines(string person) => !string.IsNullOrEmpty(person) && SoundBank.IsRemade("S_Voice_" + person);
 
+        private static readonly float[] WomenPitches = { 0.86f, 0.9f, 0.94f, 1.06f, 1.1f, 1.14f, 1.18f };
+        private static readonly float[] MenPitches = { 0.82f, 0.86f, 0.9f, 0.94f, 1.06f, 1.1f, 1.14f };
+
         /// <summary>
-        /// The pitch (and with it the pace) of a voice line: a person's own pitch, then up to 8 % slower or faster so the
-        /// take fits the time the line is on screen. More would make them sound like somebody else.
+        /// The pitch of a voice line. The cast: exactly as recorded (Merve 14.12: "don't change them"). Everybody else borrows
+        /// a voice, so they get a pitch of their own, clearly off the lender's and the same every time.
         /// </summary>
-        public static float LinePitch(string person, float clipSeconds, float lineSeconds)
+        public static float LinePitch(string person, bool female)
         {
-            float own = 1f;
-            if (!HasOwnLines(person))
-            {
-                // Clearly not the lender: 6 to 12 % higher or lower, the same every time.
-                int h = StableHash(person) / 11;
-                own = 1f + (h % 2 == 0 ? 1f : -1f) * (0.06f + (h / 2 % 4) * 0.02f);
-            }
-            float pace = lineSeconds > 0.1f ? UnityEngine.Mathf.Clamp(clipSeconds / own / lineSeconds, 0.92f, 1.08f) : 1f;
-            return own * pace;
+            if (HasOwnLines(person)) return 1f;
+            float[] pitches = female ? WomenPitches : MenPitches;
+            return pitches[StableHash(person) % pitches.Length];
         }
 
         /// <summary>One of the takes that fit the line about as well as the best one (within 1.2 s), never the last one again.</summary>
@@ -219,6 +213,58 @@ namespace Ashes.Audio
             for (int i = 0; i < lengths.Length; i++)
                 if ((i != last || lengths.Length == 1) && UnityEngine.Mathf.Abs(lengths[i] - lineSeconds) <= best + 1.2f) fit.Add(i);
             return fit.Count == 0 ? -1 : fit[UnityEngine.Mathf.Min(fit.Count - 1, (int)(random * fit.Count))];
+        }
+
+        /// <summary>Extra level in dB per voice: the recordings measured -15 (Aisha) to -23 dB (Ilyas) on 14.12.2026; about -17 for all, the king's deep voice -14.</summary>
+        public static float VoiceGainDb(string voice)
+        {
+            switch (voice)
+            {
+                case "Aisha": return -2f;
+                case "Idris": return 1.5f;
+                case "Ilyas": return 6f;
+                case "Nura": return 2f;
+                case "Omar": return 3f;
+                case "Sahra": return 2f;
+                case "Tariq": return 2f;
+                case "Vashir": return 7f;
+                case "Zafir": return 1.5f;
+                default: return 0f;
+            }
+        }
+
+        /// <summary>"Omar_VoiceLines_1.2" -> "1": x.1 and x.2 are one line in two tones.</summary>
+        public static string LineNumber(string clipName)
+        {
+            string take = clipName.Substring(clipName.LastIndexOf('_') + 1);
+            int dot = take.IndexOf('.');
+            return dot > 0 ? take.Substring(0, dot) : take;
+        }
+
+        /// <summary>
+        /// The next take: every line number gets its turn before one comes back, and never the same number twice in a row
+        /// (Merve 14.12). Among those, the length that fits the line. "used" is the memory of this voice and is updated.
+        /// </summary>
+        public static int NextTake(string[] names, float[] lengths, float lineSeconds, List<string> used, float random)
+        {
+            var open = new List<int>();
+            for (int i = 0; i < names.Length; i++) if (!used.Contains(LineNumber(names[i]))) open.Add(i);
+            if (open.Count == 0)
+            {
+                string last = used.Count > 0 ? used[used.Count - 1] : null;
+                used.Clear();
+                if (last != null) used.Add(last);
+                for (int i = 0; i < names.Length; i++) if (LineNumber(names[i]) != last) open.Add(i);
+                if (open.Count == 0) for (int i = 0; i < names.Length; i++) open.Add(i); // only one line was recorded
+            }
+            var some = new float[open.Count];
+            for (int i = 0; i < some.Length; i++) some[i] = lengths[open[i]];
+            // A streamed reply has no known length yet: any of them.
+            int take = open[lineSeconds < 1f ? UnityEngine.Mathf.Min(some.Length - 1, (int)(random * some.Length)) : BestTake(some, lineSeconds, -1, random)];
+            string number = LineNumber(names[take]);
+            used.Remove(number);
+            used.Add(number);
+            return take;
         }
 
         /// <summary>A number from a name that is the same in every run (string.GetHashCode is not).</summary>

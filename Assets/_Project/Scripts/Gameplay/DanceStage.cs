@@ -109,6 +109,9 @@ namespace Ashes.Gameplay
 
     public static class DanceRules
     {
+        /// <summary>The private dances in the King's Chamber (Chapters 3 and 6): no court is watching.</summary>
+        public static bool ForTheKingAlone(int chapter) => chapter == 3 || chapter == 6;
+
         /// <summary>A floor serves its only chapter, or every chapter not in its except list.</summary>
         public static bool StageServes(int onlyChapter, int[] exceptChapters, int chapter)
         {

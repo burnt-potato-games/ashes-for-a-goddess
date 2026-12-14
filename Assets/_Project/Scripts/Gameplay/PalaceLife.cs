@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 07.12.2026, the palace is alive (Merve 07.12: "all npc's to move in map, behavior states, not stay in one place"): every character has a state (stand, stroll, visit, chat, greet), walks between places that change each chapter and plays acts that fit the job. Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, Chapter 4: Aisha starts the day next to Nura and both wait for Sahra; the king's chamber door. Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, nobles and pilgrims outside, in the water temple and in the Crimson Zenith (OutsideNobles); villagers carry their gender in their name (voices). Reviewed by: pending.
 using System.Collections;
 using System.Collections.Generic;
@@ -116,6 +117,15 @@ namespace Ashes.Gameplay
                 bool visiting = chapter == 4 && npc.CharacterId == "Omar" && running && game.IntroPending; // at Sahra's door
                 if (phase == DayPhase.Day && !visiting && npc.gameObject.activeInHierarchy) Settle(npc.transform, LifeRules.HomeOf(npc.CharacterId, chapter));
                 Add(npc.transform, npc.CharacterId, npc, LifeRules.JobOf(npc.CharacterId), LifeRules.Walks(npc.CharacterId, chapter, phase));
+            }
+            if (Together(chapter, phase))
+            {
+                Person nura = _people.FirstOrDefault(p => p.Id == "Nura"), aisha = _people.FirstOrDefault(p => p.Id == "Aisha");
+                if (nura != null && aisha != null)
+                {
+                    StoryQuests.BesideNura(nura.Npc, aisha.Npc);
+                    foreach (Person p in new[] { nura, aisha }) { p.Home = p.Seen = p.T.position; p.HomeRotation = p.T.rotation; }
+                }
             }
             GuardAI[] guards = FindObjectsByType<GuardAI>(FindObjectsSortMode.None);
             for (int i = 0; i < guards.Length; i++)
@@ -509,8 +519,11 @@ namespace Ashes.Gameplay
             if (!p.Walks || game == null) return false;
             if (p.Job == LifeRules.Job.Servant) return true;
             if (game.IntroPending) return false;
-            return !(p.Id == "Nura" && game.Flow.Chapter == 4 && !game.HasFlag(QuestRules.HeardLetters));
+            return !((p.Id == "Nura" || p.Id == "Aisha") && Together(game.Flow.Chapter, game.Flow.Phase));
         }
+
+        // Chapter 4, until the silks have been shown: Nura and Aisha stand together in the Hall of Dancers.
+        private static bool Together(int chapter, DayPhase phase) => chapter == 4 && phase == DayPhase.Day && GameManager.Instance != null && !GameManager.Instance.HasFlag(QuestRules.HeardLetters);
 
         private IEnumerator Go(Person p)
         {

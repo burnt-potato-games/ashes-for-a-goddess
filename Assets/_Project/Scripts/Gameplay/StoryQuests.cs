@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 07.12.2026, plays the story steps of QuestRules in the palace (Merve 06.12 and 07.12): Ch4 the overheard letters, hiding in Zafir's room and the ambush; Ch5 the talk before the duet; Ch6 the plan with Zafir, the report and Zafir in the trap; Ch7 the walk into the fire at the temple. Added by DayNightManager. Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, Chapter 4: Nura and Aisha stand together and talk, then both turn to Sahra and her silks. Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, a passer-by speaks with the voice of their body. Reviewed by: pending.
 // AI-assisted: Claude Code, 11.12.2026, Phase 19 Audio pass: sound cues here (murmur under NPC lines, click to go on, door creak and shut, lock turning). Reviewed by: pending.
 using System;
@@ -307,11 +308,45 @@ namespace Ashes.Gameplay
             if (Mathf.Abs(d.y) < 3f && d.magnitude < 9f) Run(Letters());
         }
 
+        /// <summary>Aisha next to Nura, on open floor, the two facing each other (Chapter 4, before the silks are shown).</summary>
+        public static void BesideNura(TalkableNPC nura, TalkableNPC aisha)
+        {
+            if (nura == null || aisha == null || !aisha.gameObject.activeInHierarchy) return;
+            Vector3 n = nura.transform.position;
+            if (Vector3.Distance(n, aisha.transform.position) < 2.2f) return;
+            for (int i = 0; i < 12; i++)
+            {
+                Vector3 at = n + Quaternion.Euler(0f, nura.transform.eulerAngles.y + (i % 2 == 0 ? 15f : -15f) * i, 0f) * Vector3.forward * 1.4f;
+                if (!NavMesh.SamplePosition(at, out NavMeshHit hit, 0.5f, NavMesh.AllAreas) || Vector3.Distance(hit.position, n) < 1.1f) continue;
+                if (Physics.Linecast(n + Vector3.up, hit.position + Vector3.up, out RaycastHit wall, ~0, QueryTriggerInteraction.Ignore) && wall.collider.GetComponentInParent<TalkableNPC>() == null) continue;
+                Teleport.To(aisha.transform, NPCSpawnPoint.FloorBelow(hit.position, aisha.transform), Quaternion.identity);
+                NpcWalk.Face(aisha.transform, n);
+                NpcWalk.Face(nura.transform, aisha.transform.position);
+                return;
+            }
+        }
+
         private IEnumerator Letters()
         {
             TalkableNPC nura = FindObjectsByType<TalkableNPC>(FindObjectsSortMode.None).FirstOrDefault(n => n.CharacterId == "Nura");
-            if (nura != null) StoryCinema.Begin(_sahra, nura.transform);
-            yield return Say(QuestRules.LettersTalk);
+            TalkableNPC aisha = FindObjectsByType<TalkableNPC>(FindObjectsSortMode.None).FirstOrDefault(n => n.CharacterId == "Aisha");
+            if (nura != null)
+            {
+                // Merve 14.12: the two gossip side by side; at "Turn around" Nura (and Aisha) really turn to Sahra.
+                BesideNura(nura, aisha);
+                if (aisha != null) { nura.HoldsFacing = aisha.HoldsFacing = true; NpcWalk.Face(nura.transform, aisha.transform.position); }
+                StoryCinema.Begin(_sahra, nura.transform);
+            }
+            for (int i = 0; i < QuestRules.LettersTalk.Length; i++)
+            {
+                if (i == QuestRules.LettersTurn)
+                {
+                    if (nura != null) { nura.HoldsFacing = false; NpcWalk.Face(nura.transform, _sahra.transform.position); }
+                    if (aisha != null) NpcWalk.Face(aisha.transform, _sahra.transform.position);
+                }
+                yield return Say(QuestRules.LettersTalk[i]);
+            }
+            if (aisha != null) aisha.HoldsFacing = false;
             StoryCinema.End();
             ToastView.Show(_game.Flow.Info.Question, NoticeKind.Question);
             Done(QuestRules.HeardLetters);

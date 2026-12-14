@@ -952314,11 +952314,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3762876817475993196, guid: 134a7dab062278d4cbe5a575ee745d5d, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483645
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4048757198450150098, guid: 134a7dab062278d4cbe5a575ee745d5d, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483645
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6375536376692166133, guid: 134a7dab062278d4cbe5a575ee745d5d, type: 3}
       propertyPath: m_LocalScale.x
@@ -952374,11 +952374,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7332645432109141816, guid: 134a7dab062278d4cbe5a575ee745d5d, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483645
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7623104967621589894, guid: 134a7dab062278d4cbe5a575ee745d5d, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483645
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:

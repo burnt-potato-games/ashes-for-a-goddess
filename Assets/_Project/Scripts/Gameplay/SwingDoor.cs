@@ -1,6 +1,10 @@
 // AI-assisted: Claude Code, 08.12.2026, the door of Vashir's room (Merve's Vashir_Room_Door): swings open on its edge for whoever comes to it and shuts behind them. Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, stays shut for Sahra until the king sends for her. Reviewed by: pending.
 // AI-assisted: Claude Code, 11.12.2026, Phase 19 Audio pass: sound cues here (murmur under NPC lines, click to go on, door creak and shut, lock turning). Reviewed by: pending.
+using System.Linq;
+using Ashes.Core;
 using Ashes.Player;
+using Ashes.UI;
 using UnityEngine;
 
 namespace Ashes.Gameplay
@@ -8,11 +12,16 @@ namespace Ashes.Gameplay
     /// <summary>Added in code by PalaceLife. The walk-through stays free while it is open.</summary>
     public class SwingDoor : MonoBehaviour
     {
+        /// <summary>Shown when Sahra tries the door on a night or day that is not hers.</summary>
+        public const string SealedLine = "The King's Chamber is sealed. No dancer enters unless the king sends for her.";
+
+        private Ashes.Level.RestrictedZone _zone;
+        private ClueTrigger _passage;
+        private bool _refused;
         private const float Near = 4f, OpenAngle = 95f;
 
         private Collider[] _colliders;
-        private Vector3 _edge, _middle, _shutAt;
-        private Quaternion _shut;
+        private Vector3 _middle;
         private Transform _sahra, _king;
         private float _open, _checkAt;
         private bool _wanted;
@@ -28,10 +37,24 @@ namespace Ashes.Gameplay
                 first = false;
             }
             bool wide = b.extents.x >= b.extents.z;
-            _edge = b.center - (wide ? new Vector3(b.extents.x, 0f, 0f) : new Vector3(0f, 0f, b.extents.z));
             _middle = new Vector3(b.center.x, b.min.y + 1f, b.center.z);
-            _shutAt = transform.position;
-            _shut = transform.rotation;
+            foreach (Renderer r in GetComponentsInChildren<Renderer>())
+            {
+                Bounds leaf = r.bounds;
+                Vector3 along = wide ? Vector3.right : Vector3.forward;
+                float side = Vector3.Dot(leaf.center - b.center, along) >= 0f ? 1f : -1f;
+                Vector3 hinge = leaf.center + along * (side * Vector3.Dot(leaf.extents, along));
+                _leaves.Add(new Leaf { T = r.transform, At = r.transform.position, Turn = r.transform.rotation, Hinge = hinge, Way = -side });
+            }
+            foreach (Ashes.Level.RestrictedZone z in FindObjectsByType<Ashes.Level.RestrictedZone>(FindObjectsSortMode.None)) if (z.Room == Ashes.Core.RoomId.KingsChamber) _zone = z;
+            foreach (ClueTrigger t in FindObjectsByType<ClueTrigger>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (t.name.Contains("Passage")) _passage = t;
+            StoryPoint handle = StoryPoint.Make("Sealed", _middle, null, _ =>
+            {
+                Ashes.Audio.Sfx.At(Ashes.Audio.SoundIds.DoorLocked, _middle, 0.8f);
+                ToastView.Show(SealedLine);
+            });
+            handle.Height = 0.6f;
+            handle.When = () => !_wanted && _open <= 0f && !Allowed();
         }
 
         private void Update()
@@ -46,7 +69,7 @@ namespace Ashes.Gameplay
                 }
                 if (_king == null)
                     foreach (TalkableNPC npc in FindObjectsByType<TalkableNPC>(FindObjectsSortMode.None)) if (npc.CharacterId == "Vashir") _king = npc.transform;
-                _wanted = Close(_sahra) || Close(_king);
+                _wanted = (Close(_sahra) && Allowed()) || Close(_king);
                 foreach (Collider c in _colliders) if (c != null) c.enabled = !_wanted && _open < 0.05f;
             }
             float next = Mathf.MoveTowards(_open, _wanted ? 1f : 0f, Time.deltaTime / 1.1f);
@@ -55,8 +78,35 @@ namespace Ashes.Gameplay
             if (_open <= 0f && next > 0f) Ashes.Audio.Sfx.At(Ashes.Audio.SoundIds.DoorOpen, transform.position + Vector3.up, 0.8f);
             else if (next <= 0f && _open > 0f) Ashes.Audio.Sfx.At(Ashes.Audio.SoundIds.DoorClose, transform.position + Vector3.up, 0.7f);
             _open = next;
-            Quaternion swing = Quaternion.AngleAxis(Mathf.SmoothStep(0f, OpenAngle, _open), Vector3.up);
-            transform.SetPositionAndRotation(_edge + swing * (_shutAt - _edge), swing * _shut);
+            float angle = Mathf.SmoothStep(0f, OpenAngle, _open);
+            foreach (Leaf leaf in _leaves)
+            {
+                Quaternion swing = Quaternion.AngleAxis(angle * leaf.Way, Vector3.up);
+                leaf.T.SetPositionAndRotation(leaf.Hinge + swing * (leaf.At - leaf.Hinge), swing * leaf.Turn);
+            }
+        }
+
+        // A panel with the edge it hangs on; a double door opens like one, left and right (Merve 14.12).
+        private struct Leaf
+        {
+            public Transform T;
+            public Vector3 At, Hinge;
+            public Quaternion Turn;
+            public float Way;
+        }
+
+        private readonly System.Collections.Generic.List<Leaf> _leaves = new System.Collections.Generic.List<Leaf>();
+
+        // Merve 14.12: nobody walks in on the king. Open while she is sent for (the zone's rule), to let her out again, and in
+        // Chapter 6 by day as long as the servants' passage clue still lies inside the room.
+        private bool Allowed()
+        {
+            if (_zone == null || _zone.IsOpen || _zone.SahraInside) return true;
+            GameManager game = GameManager.Instance;
+            if (game == null || !game.Flow.IsRunning) return true;
+            if (game.Flow.Chapter == StealthRules.GhostChapter) return true; // the dead need no leave
+            return _passage != null && game.Flow.Chapter == 6 && !game.Journal.FoundIds.Contains("ch6_passage_unlocked")
+                   && _zone.GetComponent<Collider>().bounds.Contains(_passage.GetComponent<Collider>().bounds.center);
         }
 
         private bool Close(Transform who)

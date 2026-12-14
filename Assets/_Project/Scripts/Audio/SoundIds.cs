@@ -174,6 +174,9 @@ namespace Ashes.Audio
         public const string NightSeal = Celestial + "S_Night_Seal";
         public const string SpiritWake = Celestial + "S_Spirit_Wake";
         public const string StingerChapterEnd = Celestial + "S_Stinger_ChapterEnd";
+        // Made for the Opening (Resources/Sound/Opening, 14.12.2026)
+        public const string MoonAppear = "Sound/Opening/S_Moon_Appear";
+        public const string TitleAppear = "Sound/Opening/S_Title_Appear";
         public const string StingerChapterReveal = Celestial + "S_Stinger_ChapterReveal";
 
         // 10 Knife

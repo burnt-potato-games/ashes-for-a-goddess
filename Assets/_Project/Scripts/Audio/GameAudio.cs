@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 11.12.2026, the game's sound player: UI, 2D and 3D sources, named loops, room ambience by day and night, and the game events that play Tuana's sounds (Phase 19 Audio pass, part 1). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, a soft bell for each moon of the Opening and a higher one for the title; the court claps or boos the moment the dance is judged; the cast at their own pitch. Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, voice lines: one fitting take after another instead of one murmur. Reviewed by: pending.
 using System.Collections;
 using System.Collections.Generic;
@@ -106,7 +107,7 @@ namespace Ashes.Audio
             SuspicionMeter.Caught += OnCaught;
             SuspicionMeter.WatchedChanged += OnWatched;
             RestrictedZone.TrespassChanged += OnTrespass;
-            DanceMinigame.Finished += OnDanceFinished;
+            DanceMinigame.Judged += OnDanceJudged;
             StoryVideo.Started += OnVideoStarted;
             StoryVideo.Ended += OnVideoEnded;
         }
@@ -119,7 +120,7 @@ namespace Ashes.Audio
             SuspicionMeter.Caught -= OnCaught;
             SuspicionMeter.WatchedChanged -= OnWatched;
             RestrictedZone.TrespassChanged -= OnTrespass;
-            DanceMinigame.Finished -= OnDanceFinished;
+            DanceMinigame.Judged -= OnDanceJudged;
             StoryVideo.Started -= OnVideoStarted;
             StoryVideo.Ended -= OnVideoEnded;
             Unwatch();
@@ -197,12 +198,12 @@ namespace Ashes.Audio
             return oldest;
         }
 
-        public void PlayUi(string id, float volume)
+        public void PlayUi(string id, float volume, float pitch = 1f)
         {
             AudioClip clip = SoundBank.Pick(id);
             if (clip == null) return;
             AudioSource s = Next(_ui, ref _nextUi);
-            s.pitch = 1f;
+            s.pitch = pitch;
             float v = volume * UiVolume;
             s.PlayOneShot(clip, Mathf.Clamp01(v));
             if (v > 1f) s.PlayOneShot(clip, Mathf.Clamp01(v - 1f));
@@ -282,7 +283,7 @@ namespace Ashes.Audio
             if (SoundBank.IsRemade(_voiceId)) { yield return SpeakLines(takes); _murmur = null; yield break; }
             int seed = AudioRules.StableHash(_person);
             AudioClip clip = takes[seed % takes.Length];
-            _voice.clip = clip;
+            _voice.clip = clip; if (_voiceLevel != null) _voiceLevel.Gain = 1f;
             _voice.pitch = AudioRules.VoicePitch(_person);
             _voice.volume = VoiceVolume;
             bool first = true;
@@ -302,27 +303,28 @@ namespace Ashes.Audio
             _murmur = null;
         }
 
-        private readonly Dictionary<string, int> _lastTake = new Dictionary<string, int>();
+        private VoiceLevel _voiceLevel;
+        private readonly Dictionary<string, List<string>> _usedLines = new Dictionary<string, List<string>>(); // per voice, also when a passer-by borrows it
 
         // Merve 11.12: her recordings as voice lines, "fast or slow according to speech". One take after another with a
         // breath between, each chosen and paced to fit the time left; the last one fades when the line is over.
         private IEnumerator SpeakLines(AudioClip[] takes)
         {
+            var names = new string[takes.Length];
+            if (!_usedLines.TryGetValue(_voiceId, out List<string> used)) _usedLines[_voiceId] = used = new List<string>();
             var lengths = new float[takes.Length];
-            for (int i = 0; i < takes.Length; i++) lengths[i] = takes[i].length;
+            for (int i = 0; i < takes.Length; i++) { lengths[i] = takes[i].length; names[i] = takes[i].name; }
             bool first = true;
             while (_murmurUntil - Time.unscaledTime > (first ? 0f : 0.7f))
             {
                 float left = _murmurUntil - Time.unscaledTime;
-                if (!_lastTake.TryGetValue(_person, out int last)) last = -1;
-                // A streamed reply has no known length yet: any take. A whole line: the one that fits.
-                int take = left < 1f ? (last < 0 ? Random.Range(0, takes.Length) : (last + Random.Range(1, takes.Length)) % takes.Length) : AudioRules.BestTake(lengths, left, last, Random.value);
-                if (takes.Length == 1) take = 0;
-                _lastTake[_person] = take;
+                int take = AudioRules.NextTake(names, lengths, left, used, Random.value);
                 _voice.clip = takes[take];
                 _voice.time = 0f;
-                _voice.pitch = AudioRules.LinePitch(_person, lengths[take], left < 1f ? 0f : left);
+                _voice.pitch = AudioRules.LinePitch(_person, AudioRules.IsFemale(_person));
                 _voice.volume = VoiceVolume;
+                if (_voiceLevel == null) _voiceLevel = _voice.gameObject.AddComponent<VoiceLevel>();
+                _voiceLevel.Gain = Mathf.Pow(10f, AudioRules.VoiceGainDb(_voiceId.Replace("S_Voice_", "")) / 20f);
                 _voice.Play();
                 first = false;
                 while (_voice.isPlaying && Time.unscaledTime < _murmurUntil) yield return null;
@@ -571,11 +573,32 @@ namespace Ashes.Audio
         {
             switch (clip)
             {
-                case CelestialClip.Opening: Sfx.Ui(SoundIds.MotionOpening); break;
+                case CelestialClip.Opening: Sfx.Ui(SoundIds.MotionOpening); StartCoroutine(OpeningBells()); break;
                 case CelestialClip.Eclipse: Sfx.Ui(SoundIds.MotionEclipse); break;
                 case CelestialClip.EmberBurn: Sfx.Ui(SoundIds.MotionEmberBurn); break;
                 case CelestialClip.AstrolabeIris: Sfx.Ui(SoundIds.MotionAstrolabeIris); break;
                 case CelestialClip.LoadingRitual: Sfx.StartLoop("loading", SoundIds.MotionLoadingLoop, true, 0.8f); break;
+            }
+        }
+
+        // The notes the eight moons climb, in half tones from the bell's own: the Hijaz scale of the dance songs.
+        private static readonly int[] MoonNotes = { 0, 1, 4, 5, 7, 8, 10, 12 };
+
+        // Merve 14.12: "a simple sound for each moon when they show up, then the font comes up and we hear a higher pitched one".
+        private IEnumerator OpeningBells()
+        {
+            int rung = 0;
+            while (_motion != null && _motion.Current == CelestialClip.Opening)
+            {
+                long frame = _motion.Frame;
+                if (frame >= CelestialMotion.OpeningTitleFrame) { Sfx.Ui(SoundIds.TitleAppear, 0.55f); yield break; }
+                int up = CelestialMotion.MoonsUp(frame);
+                if (up > rung)
+                {
+                    rung = up;
+                    PlayUi(SoundIds.MoonAppear, 0.4f, Mathf.Pow(2f, MoonNotes[up - 1] / 12f));
+                }
+                yield return null;
             }
         }
 
@@ -662,8 +685,14 @@ namespace Ashes.Audio
             if (door != null) Sfx.At(SoundIds.DoorLocked, door.transform.position + Vector3.up);
         }
 
-        private void OnDanceFinished(DanceOutcome outcome)
+        private void OnDanceJudged(DanceOutcome outcome)
         {
+            if (Ashes.Core.GameManager.Instance != null && DanceRules.ForTheKingAlone(Ashes.Core.GameManager.Instance.Flow.Chapter))
+            {
+                // Merve 14.12: in the King's Chamber nobody else is there; only Vashir says something.
+                Murmur(AudioRules.VoiceFor("Vashir", false), "Vashir", outcome == DanceOutcome.Great ? 8f : 4.5f);
+                return;
+            }
             switch (outcome)
             {
                 case DanceOutcome.Great: Sfx.Play(SoundIds.DanceResultGood); break;

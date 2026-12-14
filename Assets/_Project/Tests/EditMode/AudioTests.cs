@@ -61,16 +61,16 @@ namespace Ashes.Tests
             Assert.AreEqual(Surface.Sand, AudioRules.SurfaceOf("Dune_03", "M_Sand"));
             Assert.AreEqual(Surface.Stone, AudioRules.SurfaceOf("Ground_Stone_Tile", ""));
             Assert.AreEqual(Surface.Stone, AudioRules.SurfaceOf("Floor", "M_Floor"));
-            Assert.AreEqual(SoundIds.StepSahraStairs, AudioRules.SahraStep(Surface.Sand, true, true));
-            Assert.AreEqual(SoundIds.StepSahraSandRun, AudioRules.SahraStep(Surface.Sand, true, false));
-            Assert.AreEqual(SoundIds.StepSahraStoneWalk, AudioRules.SahraStep(Surface.Wood, false, false));
+            Assert.AreEqual(SoundIds.StepSahraStoneRun, AudioRules.SahraStep(Surface.Stone, true));
+            Assert.AreEqual(SoundIds.StepSahraSandRun, AudioRules.SahraStep(Surface.Sand, true));
+            Assert.AreEqual(SoundIds.StepSahraStoneWalk, AudioRules.SahraStep(Surface.Wood, false));
             Assert.AreEqual(Surface.Stone, AudioRules.SurfaceOf("Ground", "M_Ground"), "stone ground is not sand");
             Assert.AreEqual(Surface.Carpet, AudioRules.SurfaceOf("P_Decor_RedCarpet_Runner", "M_Decor_RedCarpet_Runner"));
             Assert.AreEqual(Surface.Carpet, AudioRules.SurfaceOf("P_Decor_Rug_Round", ""));
             Assert.IsFalse(AudioRules.IsCarpet("P_Decor_Wall_Carpet_Blue", "M_Decor_Wall_Carpet_Blue"));
             Assert.AreEqual(Surface.Sand, AudioRules.TerrainSurface("Layer_TFD_Terrain_Sand_02A"));
             Assert.AreEqual(Surface.Stone, AudioRules.TerrainSurface("Layer_TFD_Terrain_Pavement_01A"));
-            Assert.AreEqual(SoundIds.StepSahraSandWalk, AudioRules.SahraStep(Surface.Carpet, false, false));
+            Assert.AreEqual(SoundIds.StepSahraSandWalk, AudioRules.SahraStep(Surface.Carpet, false));
             Assert.AreEqual(SoundIds.StepFemaleSand, AudioRules.PersonStep(Surface.Carpet, true));
         }
 
@@ -78,7 +78,7 @@ namespace Ashes.Tests
         public void StepVolume_EvensOutTheSets()
         {
             // The stone walk set is about 6 dB louder than the stone run set: walking must not be louder than running.
-            Assert.Less(AudioRules.StepVolume(SoundIds.StepSahraStoneWalk), AudioRules.StepVolume(SoundIds.StepSahraStoneRun));
+            Assert.AreEqual(AudioRules.StepVolume(SoundIds.StepSahraStoneWalk), AudioRules.StepVolume(SoundIds.StepSahraStoneRun), "a run is not louder");
             foreach (string id in new[] { SoundIds.StepSahraStoneWalk, SoundIds.StepSahraSandRun, SoundIds.StepMaleWood })
             {
                 float v = AudioRules.StepVolume(id);
@@ -179,11 +179,57 @@ namespace Ashes.Tests
             Assert.AreEqual(noble, AudioRules.VoiceFor("P_Noble_3_F", true), "always the same");
             Assert.That(noble, Is.EqualTo("S_Voice_Nura").Or.EqualTo("S_Voice_Aisha"));
             Assert.IsFalse(AudioRules.IsFemale("P_Guard_Fountain"));
-            Assert.AreEqual(1f, AudioRules.LinePitch("Zafir", 3f, 3f), 0.001f, "his own recording, untouched");
-            Assert.That(AudioRules.LinePitch("Zafir", 9f, 3f), Is.InRange(1.05f, 1.09f), "a long take goes a little faster");
-            Assert.Greater(Mathf.Abs(AudioRules.LinePitch("P_Noble_3_F", 3f, 0f) - 1f), 0.05f, "not the lender");
+            Assert.AreEqual(1f, AudioRules.LinePitch("Zafir", false), 0f, "his own recording, untouched");
+            Assert.AreNotEqual(AudioRules.LinePitch("P_Noble_3_F", true), AudioRules.LinePitch("P_Noble_4_F", true), "neighbours sound different");
+            Assert.IsTrue(Ashes.Core.LanternLights.IsLamp("Light", "P_Decor_Brazier_Standing (28)"));
+            Assert.IsFalse(Ashes.Core.LanternLights.IsLamp("Light", "P_SoulEmber_1_knife"));
+            Assert.AreEqual(0, Ashes.UI.CelestialMotion.MoonsUp(73));
+            Assert.AreEqual(8, Ashes.UI.CelestialMotion.MoonsUp(102));
+            Assert.Greater(Mathf.Abs(AudioRules.LinePitch("P_Noble_3_F", true) - 1f), 0.05f, "not the lender");
             Assert.AreEqual(1, AudioRules.BestTake(new[] { 1f, 3f, 6f }, 3.2f, 0));
             Assert.AreNotEqual(1, AudioRules.BestTake(new[] { 1f, 3f, 6f }, 3.2f, 1), "not twice in a row");
+        }
+
+        [Test]
+        public void NextTake_NeverTheSameLineTwiceInARow_AndAllLinesGetATurn()
+        {
+            var names = new[] { "Omar_VoiceLines_1.1", "Omar_VoiceLines_1.2", "Omar_VoiceLines_2.1", "Omar_VoiceLines_2.2", "Omar_VoiceLines_3.1", "Omar_VoiceLines_3.2" };
+            var lengths = new[] { 2f, 2f, 3f, 3f, 4f, 4f };
+            var used = new System.Collections.Generic.List<string>();
+            string last = "";
+            for (int i = 0; i < 60; i++)
+            {
+                var three = AudioRules.LineNumber(names[AudioRules.NextTake(names, lengths, i % 5 * 1.3f, used, i * 0.37f % 1f)]);
+                Assert.AreNotEqual(last, three, "turn " + i);
+                last = three;
+                Assert.LessOrEqual(used.Count, 3);
+            }
+            Assert.AreEqual(0, AudioRules.NextTake(new[] { "X_1.1" }, new[] { 1f }, 2f, new System.Collections.Generic.List<string> { "1" }, 0f), "one recording: that one");
+        }
+
+        [Test]
+        public void VoiceLevel_VashirIsLifted_AndNothingClips()
+        {
+            Assert.Greater(AudioRules.VoiceGainDb("Vashir"), AudioRules.VoiceGainDb("Zafir"));
+            Assert.AreEqual(0.5f, VoiceLevel.Soft(0.5f));
+            Assert.Less(VoiceLevel.Soft(2.2f), 1.0001f);
+            Assert.Greater(VoiceLevel.Soft(-2.2f), -1.0001f);
+        }
+
+        [Test]
+        public void PrivateDances_AreForTheKingAlone()
+        {
+            Assert.IsTrue(Ashes.Gameplay.DanceRules.ForTheKingAlone(3));
+            Assert.IsTrue(Ashes.Gameplay.DanceRules.ForTheKingAlone(6));
+            Assert.IsFalse(Ashes.Gameplay.DanceRules.ForTheKingAlone(2));
+        }
+
+        [Test]
+        public void GuardPair_WatchesThenTalks()
+        {
+            Assert.IsFalse(Ashes.Gameplay.GuardAI.Gossip(1f));
+            Assert.IsTrue(Ashes.Gameplay.GuardAI.Gossip(Ashes.Gameplay.GuardAI.WatchSeconds + 1f));
+            Assert.IsFalse(Ashes.Gameplay.GuardAI.Gossip(Ashes.Gameplay.GuardAI.WatchSeconds + Ashes.Gameplay.GuardAI.GossipSeconds + 1f));
         }
 
         [Test]

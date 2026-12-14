@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 24.11.2026, palace guard: waypoint patrol with timed stops on the NavMesh, a 70°/9 m view cone with a line-of-sight check at 10 Hz, Notice (stop and look) without chasing (Phase 10). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, a guard on post turns back after he has looked at somebody; two guards on post together talk to each other now and then and then see nothing (Chapter 5 had no way out). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -140,6 +141,7 @@ namespace Ashes.Gameplay
                 yield return wait;
                 if (_animator != null) _animator.SetFloat(SpeedHash, _agent.velocity.magnitude, 0.15f, SuspicionMeter.TickSeconds);
                 if (!OnDuty(GameManager.Instance)) { SeesSahra = false; continue; }
+                if (IsStationary && ((!SeesSahra && Time.time > _noticeUntil) || (Gossip(Time.time) && Mate() != null))) Post();
                 SeesSahra = CanSeeSahra();
                 if (!SeesSahra)
                 {
@@ -156,6 +158,39 @@ namespace Ashes.Gameplay
                 if (meter != null) meter.ReportSeen(rate);
                 Notice();
             }
+        }
+
+        /// <summary>Two guards on post side by side: this long they watch, then this long they talk to each other.</summary>
+        public const float WatchSeconds = 9f, GossipSeconds = 9f, PairRange = 7f, GossipEarshot = 2f;
+        private GuardAI _mate;
+        private float _mateAt = -100f;
+        private bool _gossiping;
+
+        /// <summary>The pair's clock, the same for both: true while they talk and do not look.</summary>
+        public static bool Gossip(float time) => Mathf.Repeat(time, WatchSeconds + GossipSeconds) >= WatchSeconds;
+
+        // Merve 14.12 "how am I supposed to get out if two soldiers watch me all the time": he used to stay turned to her for good.
+        private GuardAI Mate()
+        {
+            if (Time.time - _mateAt > 3f)
+            {
+                _mateAt = Time.time;
+                _mate = null;
+                foreach (GuardAI g in FindObjectsByType<GuardAI>(FindObjectsSortMode.None))
+                    if (g != this && g._onlyChapter > 0 && _onlyChapter == g._onlyChapter && g.IsStationary && g.IsWatching && Vector3.Distance(g.transform.position, transform.position) < PairRange) _mate = g;
+            }
+            return _mate;
+        }
+
+        private void Post()
+        {
+            bool gossip = Mate() != null && Gossip(Time.time);
+            if (StoryCinema.With(transform)) return;
+            Vector3 want = gossip ? _mate.transform.position - transform.position : WaitingAt != null ? WaitingAt.forward : transform.forward;
+            want.y = 0f;
+            if (want.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(want), 0.35f);
+            if (gossip && !_gossiping) CharacterActs.On(gameObject).Play(UnityEngine.Random.value < 0.5f ? "TalkCalm" : "Laugh1", GossipSeconds - 1f);
+            _gossiping = gossip;
         }
 
         private void Notice()
@@ -184,6 +219,7 @@ namespace Ashes.Gameplay
             if (!OnDuty(game)) return false;
             if (Time.time < _ignoreSahraUntil) return false; // a scripted save (Chapter 3: Zafir distracts the door guard)
             if (game != null && game.Flow.IsRunning && game.Flow.Phase == DayPhase.KeyScene && DanceStage.PerformerExcused(_sahra.transform.position, transform.position)) return false;
+            if (_gossiping && Gossip(Time.time) && _mate != null && Vector3.Distance(transform.position, _sahra.transform.position) > GossipEarshot) return false; // busy with each other
             Vector3 eye = transform.position + Vector3.up * _eyeHeight;
             Vector3 chest = _sahra.transform.position + Vector3.up * 1.2f;
             if (!StealthRules.InViewCone(eye, transform.forward, chest)) return false;

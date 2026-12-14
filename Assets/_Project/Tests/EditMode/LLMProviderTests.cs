@@ -66,6 +66,17 @@ namespace Ashes.Tests
         }
 
         [Test]
+        public void Layers_LeaveRoomForTheGame()
+        {
+            Assert.AreEqual(22, LocalModelPaths.LayersFor(2489), "4 GB card with Unreal open");
+            Assert.AreEqual(14, LocalModelPaths.LayersFor(130), "a full card still reads the prompt");
+            Assert.AreEqual(-1, LocalModelPaths.LayersFor(7500), "all of it fits");
+            Assert.AreEqual(2489, LocalModelPaths.FreeFromNvidiaSmi("2489\r\n"));
+            Assert.AreEqual(2489, LocalModelPaths.FreeFromNvidiaSmi("2489\n512\n"));
+            Assert.AreEqual(-1, LocalModelPaths.FreeFromNvidiaSmi("NVIDIA-SMI has failed"));
+        }
+
+        [Test]
         public void ModelDirectory_EnvironmentWins()
         {
             Assert.AreEqual("D:/AshesLLM", LocalModelPaths.ResolveDirectory("D:/AshesLLM", "C:/Game/StreamingAssets", "LLM"));
