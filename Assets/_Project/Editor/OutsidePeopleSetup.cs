@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 08.12.2026, the servants' new looks (Merve 08.12: "change the ones inside the game for adding some color, you can use these new models inside as well, change their colors if possible"): sixteen people from the old and new servant models, each in clothes of another colour. PalaceLife uses the prefabs. Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, also builds the noble looks (NobleSetup). Reviewed by: pending.
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -57,10 +58,10 @@ namespace Ashes.EditorTools
             if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder("Assets/_Project/Resources", place);
             for (int i = 0; i < cast.Length; i++)
             {
-                string from = (cast[i].Model == "Driver" ? "Assets/_Project/Art/Characters/Driver_VRoid" : cast[i].Model.StartsWith("Outside") ? OutsideFolder : ServantFolder) + "/" + cast[i].Model + ".vrm";
+                string from = (cast[i].Model == "Driver" ? "Assets/_Project/Art/Characters/Driver_VRoid" : cast[i].Model.StartsWith("Noble_") ? NobleFolder : cast[i].Model.StartsWith("Outside") ? OutsideFolder : ServantFolder) + "/" + cast[i].Model + ".vrm";
                 var vrm = AssetDatabase.LoadMainAssetAtPath(from) as GameObject;
                 if (vrm == null) { log.AppendLine("missing " + from); continue; }
-                var root = new GameObject("P_" + place + "_" + (i + 1));
+                var root = new GameObject(place == "Nobles" ? "P_" + cast[i].Model : "P_" + place + "_" + (i + 1));
                 var body = root.AddComponent<CapsuleCollider>();
                 body.center = new Vector3(0f, 0.9f, 0f);
                 body.height = 1.8f;

@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 07.12.2026, the palace is alive (Merve 07.12: "all npc's to move in map, behavior states, not stay in one place"): every character has a state (stand, stroll, visit, chat, greet), walks between places that change each chapter and plays acts that fit the job. Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, nobles and pilgrims outside, in the water temple and in the Crimson Zenith (OutsideNobles); villagers carry their gender in their name (voices). Reviewed by: pending.
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,6 +31,8 @@ namespace Ashes.Gameplay
             public readonly List<LifeSpot> Spots = new List<LifeSpot>();
             public readonly List<Vector3> Visits = new List<Vector3>();
             public bool Walks, Moving, Away, Arrived;
+            public bool Stays; // keeps to the place and its act (OutsideNobles)
+            public string Act;
             public int Stuck;
             public float HoldUntil, GreetAt;
             public Person Partner;
@@ -125,12 +128,14 @@ namespace Ashes.Gameplay
                 if (guard.IsStationary) { Straighten(guard); Add(guard.transform, "Guard", null, LifeRules.Job.Guard, false); }
             Servants(chapter);
             Outside(chapter, phase);
+            Nobles(chapter, phase);
 
             foreach (Person p in _people)
             {
                 Places(p, chapter);
                 string after = phase == DayPhase.KeyScene && p.Npc != null ? LifeRules.AfterDance(p.Id, chapter) : null;
                 if (p.Job == LifeRules.Job.King && phase == DayPhase.Day && p.T.gameObject.activeInHierarchy) StartCoroutine(KingsDay(p));
+                else if (p.Stays) StartCoroutine(Stand(p));
                 else StartCoroutine(Live(p));
                 if (after != null && p.T.gameObject.activeInHierarchy) StartCoroutine(Leave(p, after));
             }
@@ -212,6 +217,71 @@ namespace Ashes.Gameplay
             }
         }
 
+        // ------------------------------------------------------------------ nobles and pilgrims at the temples (Merve 14.12)
+        private GameObject[] _nobles;
+
+        private void Nobles(int chapter, DayPhase phase)
+        {
+            bool here = phase == DayPhase.Day && chapter != StealthRules.GhostChapter;
+            if (_nobles == null)
+            {
+                if (!here) return;
+                MakeNobles();
+            }
+            for (int i = 0; i < _nobles.Length; i++)
+            {
+                GameObject n = _nobles[i];
+                if (n == null) continue;
+                OutsideNobles.Place place = OutsideNobles.Places[i];
+                n.SetActive(false); // not in the way of its own search
+                if (!here || !OutsideNobles.FreeSpot(place.At, n.transform, out Vector3 at)) continue;
+                n.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, place.Yaw, 0f));
+                n.SetActive(true);
+                Add(n.transform, place.Noble ? "Noble" : "Villager", null, place.Noble ? LifeRules.Job.Courtier : LifeRules.Job.Villager, place.Walks);
+                Person p = _people[_people.Count - 1];
+                p.Stays = !place.Walks;
+                p.Act = place.Act;
+            }
+        }
+
+        private void MakeNobles()
+        {
+            GameObject[] nobles = Looks("Nobles"), pilgrims = Looks("Outside");
+            _nobles = new GameObject[OutsideNobles.Places.Length];
+            for (int i = 0; i < _nobles.Length; i++)
+            {
+                OutsideNobles.Place place = OutsideNobles.Places[i];
+                GameObject look = (place.Noble ? nobles : pilgrims).FirstOrDefault(g => g.name == "P_" + place.Look);
+                if (look == null) continue;
+                GameObject n = Instantiate(look);
+                bool woman = place.Noble ? place.Female : (place.Look[place.Look.Length - 1] - '0') % 2 == 1;
+                n.name = (place.Noble ? "P_Noble_" : "P_Pilgrim_") + i + (woman ? "_F" : "_M");
+                int who = i;
+                StoryPoint.Make("Talk", n.transform.position, n.transform, null).Use = _ => { if (StoryQuests.Instance != null) StoryQuests.Instance.Chat(n.transform, OutsideNobles.For(Chapter, who)); };
+                _nobles[i] = n;
+            }
+        }
+
+        // Someone who stays: prays or looks about, talks to a neighbour, and turns back after a talk with Sahra.
+        private IEnumerator Stand(Person p)
+        {
+            yield return new WaitForSeconds(Random.Range(0.2f, 3f));
+            while (p.T != null)
+            {
+                if (Busy(p) || p.Partner != null) { yield return new WaitForSeconds(0.5f); continue; }
+                for (float t = 0f; t < 0.6f && !Busy(p); t += Time.deltaTime)
+                {
+                    p.T.rotation = Quaternion.Slerp(p.T.rotation, p.HomeRotation, 8f * Time.deltaTime);
+                    yield return null;
+                }
+                if (Busy(p)) continue;
+                if (p.Act != null) { if (p.Acts.Current != p.Act) p.Acts.Play(p.Act, 20f); yield return new WaitForSeconds(2f); continue; }
+                if (Random.value < 0.4f) yield return Chat(p);
+                else if (p.Acts.Current.Length == 0) p.Acts.Play(ActHere(p));
+                yield return new WaitForSeconds(Random.Range(5f, 11f));
+            }
+        }
+
         private GameObject _driver;
 
         // The carriage's driver has his own model (Merve 08.12) and is there while Sahra is on the road; null = one of the villagers plays him.
@@ -262,7 +332,8 @@ namespace Ashes.Gameplay
                 Transform model = _servants.GetChild(i);
                 GameObject v = Instantiate(i < looks.Length ? looks[i] : model.gameObject);
                 foreach (StoryPoint point in v.GetComponentsInChildren<StoryPoint>(true)) DestroyImmediate(point.gameObject);
-                v.name = "P_Villager_" + _villagers.Count;
+                bool woman = i < looks.Length ? i % 2 == 0 : model.name.Contains("_F"); // Resources/Outside: women and men in turn
+                v.name = "P_Villager_" + _villagers.Count + (woman ? "_F" : "_M");
                 CharacterActs copied = v.GetComponent<CharacterActs>();
                 if (copied != null) DestroyImmediate(copied); // the copy gets its own
                 v.transform.localScale = model.lossyScale;
@@ -462,12 +533,13 @@ namespace Ashes.Gameplay
                 if (Taken(to, p)) yield break;
                 facing = OpenFacing(to);
             }
-            List<Vector3> path = Route(p.T.position, to, 240f, out to);
+            bool outside = p.Id == "Noble" || p.Id == "Villager"; // they keep to their place, also when stuck
+            List<Vector3> path = Route(p.T.position, to, outside ? 40f : 240f, out to);
             if (path == null)
             {
                 // Nowhere to go, four times over: stuck. Back onto open floor while nobody looks.
                 p.Away = false;
-                if (++p.Stuck >= 4 && !NpcWalk.VisibleToPlayer(p.T.position, p.T) && OpenFloor(RoomAt(LifeRules.HomeOf(p.Id, GameManager.Instance.Flow.Chapter), out Vector3 room) ? room : Shared["Courtyard"], 4f, out Vector3 open)
+                if (++p.Stuck >= 4 && !NpcWalk.VisibleToPlayer(p.T.position, p.T) && OpenFloor(outside ? p.Home : RoomAt(LifeRules.HomeOf(p.Id, GameManager.Instance.Flow.Chapter), out Vector3 room) ? room : Shared["Courtyard"], 4f, out Vector3 open)
                     && !NpcWalk.VisibleToPlayer(open))
                 {
                     p.T.position = NPCSpawnPoint.FloorBelow(open, p.T);
@@ -627,7 +699,7 @@ namespace Ashes.Gameplay
         // Two people next to each other talk for a while.
         private IEnumerator Chat(Person p)
         {
-            Person other = _people.FirstOrDefault(o => o != p && o.T != null && o.Partner == null && !o.Moving && o.Job != LifeRules.Job.King && o.T.gameObject.activeInHierarchy
+            Person other = _people.FirstOrDefault(o => o != p && o.T != null && o.Partner == null && !o.Moving && o.Act == null && o.Job != LifeRules.Job.King && o.T.gameObject.activeInHierarchy
                                                        && Vector3.Distance(o.T.position, p.T.position) < 3.5f && !Busy(o));
             if (other == null) yield break;
             p.Partner = other;

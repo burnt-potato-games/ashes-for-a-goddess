@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 17.11.2026, conversation screen logic: log, word-by-word reply, thinking line, portrait by emotion, 3 replies, 200-character input, Send, Leave (Phase 5; choices only offline, replies kept at 3: Phase 6 fixes 4 and 7; mood hint line and scene outcome: Phase 7, 18.11.2026; portrait and choices while the reply streams: Phase 7 playtest fix; only the character's latest line on screen, the whole talk in a History panel, UI kit: 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, Sahra speaks too; no borrowed laugh or sigh for people with their own voice lines. Reviewed by: pending.
 // AI-assisted: Claude Code, 11.12.2026, Tuana's conversation sounds: open and close, Send, typing, the thinking loop, a tick per streamed word, the character's voice murmur and laugh or sigh by emotion (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System;
 using System.Collections;
@@ -313,6 +314,8 @@ namespace Ashes.UI
 
         private void Append(string speaker, string line)
         {
+            if (speaker == "Sahra" && AudioRules.HasOwnLines("Sahra"))
+                Sfx.Murmur(AudioRules.VoiceFor("Sahra", true), "Sahra", Mathf.Clamp(CountWords(line) * 0.28f, 1.2f, 5f));
             if (speaker != "Sahra" && speaker != HintSpeaker && _director != null && !_voicedTurn)
             {
                 // A line that did not stream (offline, the opener): the murmur and the page-turn tick.
@@ -481,7 +484,8 @@ namespace Ashes.UI
             {
                 _lastEmotion = emotion;
                 string voice = AudioRules.EmotionVoice(emotion, CharacterIsFemale);
-                if (voice != null) Sfx.Ui(voice, 0.7f);
+                // A person with Merve's own voice lines does not laugh or sigh in somebody else's voice.
+                if (voice != null && !AudioRules.HasOwnLines(_director != null ? _director.Card.Id : null)) Sfx.Ui(voice, 0.7f);
             }
             ShowPortrait(emotion);
         }

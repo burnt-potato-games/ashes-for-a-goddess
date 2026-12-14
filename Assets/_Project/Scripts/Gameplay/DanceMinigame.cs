@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 24.11.2026, the nightly dance in the Throne Hall: a 4-lane rhythm game timed on the audio clock (dspTime + PlayScheduled, or real time without a song), its own small screen in the UI kit look, the result feeds Vashir's favor or suspicion and the reward clue, then the night moves on (Phase 11) (Celestial notice kind, the Celestial Night Survived results: Phase 15, 04.12.2026; the Celestial dance screen UI_Dance and the reward after the results plate starts: Phase 15 step 8). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, dance song loudness (DanceSongs.Level). Reviewed by: pending.
 // AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System;
 using System.Collections;
@@ -123,7 +124,7 @@ namespace Ashes.Gameplay
                 _start = AudioSettings.dspTime + 0.1;
                 _music.clip = chart.Song;
                 _music.loop = false;
-                _music.volume = GameAudio.MusicVolume;
+                _music.volume = GameAudio.MusicVolume * DanceSongs.Level(chart.Song.name);
                 // beat 0 = the first note's time; the song starts earlier by the time before its first beat
                 _music.PlayScheduled(_start + DanceGrader.LeadIn - songOffset);
             }

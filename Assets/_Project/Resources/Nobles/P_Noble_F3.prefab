@@ -1,0 +1,4355 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &212328802359435983
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 519688132205270941}
+  - component: {fileID: 4812552755894762551}
+  m_Layer: 0
+  m_Name: P_Noble_F3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &519688132205270941
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212328802359435983}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7537634087763584226}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!136 &4812552755894762551
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212328802359435983}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.25
+  m_Height: 1.8
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.9, z: 0}
+--- !u!1 &1240844049681496740
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3835897327788633370}
+  - component: {fileID: 159045280940898607}
+  m_Layer: 0
+  m_Name: Ashes_Collider_Group
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3835897327788633370
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1240844049681496740}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5403229923797976841}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &159045280940898607
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1240844049681496740}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 177ea458e237fee41b0902e3006c744b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VRM10::UniVRM10.VRM10SpringBoneColliderGroup
+  Name: Ashes_LegColliders
+  Colliders:
+  - {fileID: 5726075037438372604}
+  - {fileID: 4352169127518594552}
+  - {fileID: 5908772053322709042}
+  - {fileID: 7858497199923103404}
+  - {fileID: 7957219361817466452}
+--- !u!1 &2927981197582748806
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5515152236014258791}
+  - component: {fileID: 5726075037438372604}
+  m_Layer: 0
+  m_Name: Ashes_Collider_Hips
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5515152236014258791
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2927981197582748806}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5403229923797976841}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5726075037438372604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2927981197582748806}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35bfb658269b2af478e501de243deda6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VRM10::UniVRM10.VRM10SpringBoneCollider
+  ColliderType: 1
+  Offset: {x: 0, y: 0.0022366482, z: 0.00023894537}
+  Radius: 0.12
+  Tail: {x: 0, y: 0.03220774, z: 0.0034408136}
+  Normal: {x: 0, y: 1, z: 0}
+--- !u!1 &3157852977276385527
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1208015100961410775}
+  - component: {fileID: 4352169127518594552}
+  m_Layer: 0
+  m_Name: Ashes_Collider_L_Thigh
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1208015100961410775
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3157852977276385527}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1457890026572360742}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4352169127518594552
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3157852977276385527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35bfb658269b2af478e501de243deda6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VRM10::UniVRM10.VRM10SpringBoneCollider
+  ColliderType: 1
+  Offset: {x: 5.9604643e-10, y: -0.015657611, z: -0.000090890535}
+  Radius: 0.075
+  Tail: {x: 0.000000014305114, y: -0.37578267, z: -0.0021813728}
+  Normal: {x: 0, y: 1, z: 0}
+--- !u!1 &4276220830570459577
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 578792415235589056}
+  - component: {fileID: 7957219361817466452}
+  m_Layer: 0
+  m_Name: Ashes_Collider_R_Shin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &578792415235589056
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4276220830570459577}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 9049641573091509225}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7957219361817466452
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4276220830570459577}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35bfb658269b2af478e501de243deda6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VRM10::UniVRM10.VRM10SpringBoneCollider
+  ColliderType: 1
+  Offset: {x: 0, y: -0.017882701, z: 0.00019817398}
+  Radius: 0.055
+  Tail: {x: 0, y: -0.42918482, z: 0.0047561754}
+  Normal: {x: 0, y: 1, z: 0}
+--- !u!1 &6675186831927327521
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8004198694987481682}
+  - component: {fileID: 5908772053322709042}
+  m_Layer: 0
+  m_Name: Ashes_Collider_L_Shin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8004198694987481682
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6675186831927327521}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8050107024064294950}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5908772053322709042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6675186831927327521}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35bfb658269b2af478e501de243deda6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VRM10::UniVRM10.VRM10SpringBoneCollider
+  ColliderType: 1
+  Offset: {x: 0, y: -0.017882701, z: 0.00019817398}
+  Radius: 0.055
+  Tail: {x: 0, y: -0.42918482, z: 0.0047561754}
+  Normal: {x: 0, y: 1, z: 0}
+--- !u!1 &9113760836245555709
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2260879431582563155}
+  - component: {fileID: 7858497199923103404}
+  m_Layer: 0
+  m_Name: Ashes_Collider_R_Thigh
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2260879431582563155
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9113760836245555709}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7789962039151874815}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7858497199923103404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9113760836245555709}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35bfb658269b2af478e501de243deda6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VRM10::UniVRM10.VRM10SpringBoneCollider
+  ColliderType: 1
+  Offset: {x: -5.9604643e-10, y: -0.015657611, z: -0.000090890535}
+  Radius: 0.075
+  Tail: {x: -0.000000014305114, y: -0.37578267, z: -0.0021813728}
+  Normal: {x: 0, y: 1, z: 0}
+--- !u!1001 &3387749643425015954
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 519688132205270941}
+    m_Modifications:
+    - target: {fileID: -9127714574372108895, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: -9127714574372108895, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: -9127714574372108895, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 1.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -9076214708514649066, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: -9076214708514649066, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: -9076214708514649066, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: -8902624999090231651, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: -8902624999090231651, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: -8902624999090231651, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: -8761582915890974338, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: -8761582915890974338, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: -8761582915890974338, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: -8530306806979798731, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -8530306806979798731, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8530306806979798731, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.16458334
+      objectReference: {fileID: 0}
+    - target: {fileID: -8499214342612726189, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -8499214342612726189, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8499214342612726189, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.126
+      objectReference: {fileID: 0}
+    - target: {fileID: -8410204152673415573, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -8410204152673415573, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8410204152673415573, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8237970244466323352, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: -8237970244466323352, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: -8057643812977141251, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: -8057643812977141251, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: -8057643812977141251, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 1.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -7966161084801169990, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -7966161084801169990, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7966161084801169990, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.060000002
+      objectReference: {fileID: 0}
+    - target: {fileID: -7958977238628789639, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -7958977238628789639, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7958977238628789639, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: -7896552752933793175, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: -7896552752933793175, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: -7338490891683869165, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -7338490891683869165, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7338490891683869165, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.15729167
+      objectReference: {fileID: 0}
+    - target: {fileID: -7319021965092205808, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -7319021965092205808, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7319021965092205808, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: -7060722704677038260, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -7060722704677038260, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7060722704677038260, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.12604167
+      objectReference: {fileID: 0}
+    - target: {fileID: -6762710974889069559, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -6762710974889069559, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6762710974889069559, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: -6675920272957015954, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -6675920272957015954, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6675920272957015954, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.060000002
+      objectReference: {fileID: 0}
+    - target: {fileID: -6551784467262181109, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.0003823318
+      objectReference: {fileID: 0}
+    - target: {fileID: -6551784467262181109, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.040174685
+      objectReference: {fileID: 0}
+    - target: {fileID: -6398450605794504350, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: -6398450605794504350, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: -6398450605794504350, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: -6017667087072366316, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -6017667087072366316, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6017667087072366316, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: -5978774555995168619, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.0003823318
+      objectReference: {fileID: 0}
+    - target: {fileID: -5978774555995168619, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.040174685
+      objectReference: {fileID: 0}
+    - target: {fileID: -5397367654958053861, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -5397367654958053861, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -5397367654958053861, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.060000002
+      objectReference: {fileID: 0}
+    - target: {fileID: -5385077138626696078, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -5385077138626696078, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -5385077138626696078, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.126
+      objectReference: {fileID: 0}
+    - target: {fileID: -4938152423270896887, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -4938152423270896887, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -4938152423270896887, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.106875
+      objectReference: {fileID: 0}
+    - target: {fileID: -4623494398320540198, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -4623494398320540198, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -4623494398320540198, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: -4373290106493727825, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: -4373290106493727825, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: -4373290106493727825, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: -4297446187249348513, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: SpringBone.ColliderGroups.Array.size
+      value: 13
+      objectReference: {fileID: 0}
+    - target: {fileID: -4297446187249348513, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: 'SpringBone.ColliderGroups.Array.data[12]'
+      value: 
+      objectReference: {fileID: 159045280940898607}
+    - target: {fileID: -4297446187249348513, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: SpringBone.Springs.Array.data[2].ColliderGroups.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -4297446187249348513, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: SpringBone.Springs.Array.data[3].ColliderGroups.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -4297446187249348513, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: SpringBone.Springs.Array.data[4].ColliderGroups.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -4297446187249348513, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: SpringBone.Springs.Array.data[5].ColliderGroups.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -4297446187249348513, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: SpringBone.Springs.Array.data[6].ColliderGroups.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -4297446187249348513, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: SpringBone.Springs.Array.data[7].ColliderGroups.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -4297446187249348513, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: 'SpringBone.Springs.Array.data[2].ColliderGroups.Array.data[2]'
+      value: 
+      objectReference: {fileID: 159045280940898607}
+    - target: {fileID: -4297446187249348513, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: 'SpringBone.Springs.Array.data[3].ColliderGroups.Array.data[2]'
+      value: 
+      objectReference: {fileID: 159045280940898607}
+    - target: {fileID: -4297446187249348513, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: 'SpringBone.Springs.Array.data[4].ColliderGroups.Array.data[2]'
+      value: 
+      objectReference: {fileID: 159045280940898607}
+    - target: {fileID: -4297446187249348513, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: 'SpringBone.Springs.Array.data[5].ColliderGroups.Array.data[2]'
+      value: 
+      objectReference: {fileID: 159045280940898607}
+    - target: {fileID: -4297446187249348513, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: 'SpringBone.Springs.Array.data[6].ColliderGroups.Array.data[2]'
+      value: 
+      objectReference: {fileID: 159045280940898607}
+    - target: {fileID: -4297446187249348513, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: 'SpringBone.Springs.Array.data[7].ColliderGroups.Array.data[2]'
+      value: 
+      objectReference: {fileID: 159045280940898607}
+    - target: {fileID: -3966170686191769153, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: -3966170686191769153, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: -3966170686191769153, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 1.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -3462989136853006282, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -3462989136853006282, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3462989136853006282, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: -3381024586265064309, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: -3381024586265064309, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: -3381024586265064309, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: -2698919245058892506, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -2698919245058892506, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -2698919245058892506, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.10875001
+      objectReference: {fileID: 0}
+    - target: {fileID: -2596258896068680049, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: -2596258896068680049, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: -2596258896068680049, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: -2254147540498422508, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -2254147540498422508, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -2254147540498422508, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: -2205409400308228962, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -2205409400308228962, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -2205409400308228962, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.105000004
+      objectReference: {fileID: 0}
+    - target: {fileID: -1933003252444185663, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -1933003252444185663, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -1933003252444185663, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.105000004
+      objectReference: {fileID: 0}
+    - target: {fileID: -1930606062114557412, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -1930606062114557412, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -1930606062114557412, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.060000002
+      objectReference: {fileID: 0}
+    - target: {fileID: -1924852958608894490, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: -1924852958608894490, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: -1894302061171386628, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -1894302061171386628, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -1894302061171386628, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.09875001
+      objectReference: {fileID: 0}
+    - target: {fileID: -1872278711168243143, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -1872278711168243143, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -1872278711168243143, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.09437501
+      objectReference: {fileID: 0}
+    - target: {fileID: -1728013695380148634, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_Name
+      value: Model
+      objectReference: {fileID: 0}
+    - target: {fileID: -1547216051906115370, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -1547216051906115370, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -1547216051906115370, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.060000002
+      objectReference: {fileID: 0}
+    - target: {fileID: -1530406385125192323, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: -1530406385125192323, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: -1443722440031131725, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: -1443722440031131725, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: -1443722440031131725, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: -1421978120160112093, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -1421978120160112093, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -1421978120160112093, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: -1211958451798621355, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -1211958451798621355, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -1211958451798621355, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: -787629724187284416, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: -787629724187284416, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: -787629724187284416, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: -750202883696652464, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: -750202883696652464, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: -718453013301219172, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: -718453013301219172, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: -718453013301219172, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 1.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -186461360869525265, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -186461360869525265, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -186461360869525265, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.09875001
+      objectReference: {fileID: 0}
+    - target: {fileID: 142685448390794737, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 142685448390794737, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: 142685448390794737, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 233286864661490627, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 233286864661490627, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 233286864661490627, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.12604167
+      objectReference: {fileID: 0}
+    - target: {fileID: 317664461130750653, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 317664461130750653, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 612199989655652084, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 612199989655652084, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 736968655873405898, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 736968655873405898, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 736968655873405898, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.11022675
+      objectReference: {fileID: 0}
+    - target: {fileID: 796017518432897614, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 796017518432897614, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 796017518432897614, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.106875
+      objectReference: {fileID: 0}
+    - target: {fileID: 870179139967559421, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 870179139967559421, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 870179139967559421, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.075600006
+      objectReference: {fileID: 0}
+    - target: {fileID: 1406032758182788586, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 1406032758182788586, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 1442462066514373593, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.000059336402
+      objectReference: {fileID: 0}
+    - target: {fileID: 1442462066514373593, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.02235534
+      objectReference: {fileID: 0}
+    - target: {fileID: 1517622141247330209, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 1517622141247330209, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: 1517622141247330209, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1601909314216617261, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 1601909314216617261, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1601909314216617261, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.060000002
+      objectReference: {fileID: 0}
+    - target: {fileID: 1678060660075851594, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 1678060660075851594, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 1854637567651903571, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 1854637567651903571, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1854637567651903571, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.060000002
+      objectReference: {fileID: 0}
+    - target: {fileID: 2195949352001625342, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2195949352001625342, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2195949352001625342, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.060000002
+      objectReference: {fileID: 0}
+    - target: {fileID: 2295056718630734262, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 2295056718630734262, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 2654664082791155682, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2654664082791155682, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2654664082791155682, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.11022675
+      objectReference: {fileID: 0}
+    - target: {fileID: 2675317581434537637, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2675317581434537637, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2675317581434537637, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.075600006
+      objectReference: {fileID: 0}
+    - target: {fileID: 2826458619332170283, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2826458619332170283, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2826458619332170283, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3245552322550047821, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 3245552322550047821, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: 3245552322550047821, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 1.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3252219357463602996, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3252219357463602996, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3252219357463602996, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.10875001
+      objectReference: {fileID: 0}
+    - target: {fileID: 3330356103336993913, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 3330356103336993913, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: 3330356103336993913, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 3383194724776740269, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3383194724776740269, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3383194724776740269, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.060000002
+      objectReference: {fileID: 0}
+    - target: {fileID: 3436768041769573021, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 3436768041769573021, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 3527887663171491620, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3527887663171491620, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3527887663171491620, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.075625
+      objectReference: {fileID: 0}
+    - target: {fileID: 3532804590250682264, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3532804590250682264, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3532804590250682264, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.060000002
+      objectReference: {fileID: 0}
+    - target: {fileID: 3561656053834114711, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 3561656053834114711, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 3874412892632681281, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3874412892632681281, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3874412892632681281, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.105000004
+      objectReference: {fileID: 0}
+    - target: {fileID: 4419220304788213067, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4419220304788213067, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4419220304788213067, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.060000002
+      objectReference: {fileID: 0}
+    - target: {fileID: 4583236042101582810, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 4583236042101582810, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: 4583236042101582810, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 1.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4607933655093676064, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 4607933655093676064, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 4614143614154128406, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4614143614154128406, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4614143614154128406, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.060000002
+      objectReference: {fileID: 0}
+    - target: {fileID: 4655509943930102440, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 4655509943930102440, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 4766418737428167438, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4766418737428167438, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4766418737428167438, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4870552773557632513, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: fee7882861f456a40ab95292c16773f1, type: 2}
+    - target: {fileID: 4896390501819021935, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4896390501819021935, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4896390501819021935, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4905381721471330823, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 4905381721471330823, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 4992094942119542212, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4992094942119542212, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4992094942119542212, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.18125
+      objectReference: {fileID: 0}
+    - target: {fileID: 5159078012444724336, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5159078012444724336, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5159078012444724336, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5159078012444724336, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 5159078012444724336, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5159078012444724336, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5159078012444724336, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5159078012444724336, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5159078012444724336, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5159078012444724336, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5348435706641759888, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.000059336402
+      objectReference: {fileID: 0}
+    - target: {fileID: 5348435706641759888, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.02235534
+      objectReference: {fileID: 0}
+    - target: {fileID: 5482253841435358605, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5482253841435358605, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5482253841435358605, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.18371125
+      objectReference: {fileID: 0}
+    - target: {fileID: 5934814047269392001, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5934814047269392001, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5934814047269392001, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6115043219128161501, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6115043219128161501, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6115043219128161501, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.060000002
+      objectReference: {fileID: 0}
+    - target: {fileID: 6349961437170230629, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6349961437170230629, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6349961437170230629, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6461025572736097116, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6461025572736097116, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6461025572736097116, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.105000004
+      objectReference: {fileID: 0}
+    - target: {fileID: 6532169177869155045, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 6532169177869155045, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 6658101435542415142, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 6658101435542415142, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: 6658101435542415142, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6790032707636856127, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 6790032707636856127, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: 6790032707636856127, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6799326009175053330, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6799326009175053330, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6799326009175053330, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.060000002
+      objectReference: {fileID: 0}
+    - target: {fileID: 6986751832122342636, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 6986751832122342636, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 7076850065563800609, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 7076850065563800609, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7076850065563800609, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.060000002
+      objectReference: {fileID: 0}
+    - target: {fileID: 7088817780676653163, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 7088817780676653163, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7088817780676653163, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.09437501
+      objectReference: {fileID: 0}
+    - target: {fileID: 7441314948819716464, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 7441314948819716464, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7441314948819716464, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7709311860152536984, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 7709311860152536984, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7709311860152536984, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7809753743416357693, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 7809753743416357693, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 7941310074961852222, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 7941310074961852222, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7941310074961852222, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.060000002
+      objectReference: {fileID: 0}
+    - target: {fileID: 8039807258971481873, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 8039807258971481873, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: 8039807258971481873, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8360376808363657160, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 8360376808363657160, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8360376808363657160, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.075625
+      objectReference: {fileID: 0}
+    - target: {fileID: 8387834652015685104, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 8387834652015685104, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8387834652015685104, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.060000002
+      objectReference: {fileID: 0}
+    - target: {fileID: 8446262041265378143, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 8446262041265378143, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: 8446262041265378143, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8492206299017530579, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 8492206299017530579, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_gravityDir.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8492206299017530579, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.060000002
+      objectReference: {fileID: 0}
+    - target: {fileID: 8494010238293681956, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 8494010238293681956, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: 8494010238293681956, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8927236836212038925, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_dragForce
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 8927236836212038925, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_jointRadius
+      value: 0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: 8927236836212038925, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      propertyPath: m_stiffnessForce
+      value: 0.8
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -1873615475184717925, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5515152236014258791}
+    - targetCorrespondingSourceObject: {fileID: -1873615475184717925, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3835897327788633370}
+    - targetCorrespondingSourceObject: {fileID: 4267375168858604724, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1208015100961410775}
+    - targetCorrespondingSourceObject: {fileID: 4662366863936149684, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8004198694987481682}
+    - targetCorrespondingSourceObject: {fileID: 4834672927639157357, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2260879431582563155}
+    - targetCorrespondingSourceObject: {fileID: -3272571796209538181, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 578792415235589056}
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: -1728013695380148634, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4259780604927597773}
+    - targetCorrespondingSourceObject: {fileID: -1728013695380148634, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5234417118553757540}
+    - targetCorrespondingSourceObject: {fileID: -1728013695380148634, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 606026432860558496}
+    - targetCorrespondingSourceObject: {fileID: 7083749964136097225, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4926811516286648745}
+    - targetCorrespondingSourceObject: {fileID: 2415615218488793522, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5604728970112773533}
+    - targetCorrespondingSourceObject: {fileID: 6380505330871427994, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8084874501220342276}
+    - targetCorrespondingSourceObject: {fileID: -7206718456853903048, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3400481499856835819}
+    - targetCorrespondingSourceObject: {fileID: 8291544677386350288, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5413219247186275642}
+    - targetCorrespondingSourceObject: {fileID: -3654516614281078781, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1761687115455302623}
+    - targetCorrespondingSourceObject: {fileID: 8531028724423305373, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1456588577446833342}
+    - targetCorrespondingSourceObject: {fileID: 8446345996590080960, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7480623070654656073}
+    - targetCorrespondingSourceObject: {fileID: -2337432975664871631, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1996090241084002070}
+    - targetCorrespondingSourceObject: {fileID: 2890710271405560517, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2437372092281784728}
+    - targetCorrespondingSourceObject: {fileID: -7856875310405893186, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7539726270964822426}
+    - targetCorrespondingSourceObject: {fileID: 2636156951732643563, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4740693254560946113}
+    - targetCorrespondingSourceObject: {fileID: -1296881954167728729, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4778985395673748518}
+    - targetCorrespondingSourceObject: {fileID: -2124965563545141680, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8137974517357804532}
+    - targetCorrespondingSourceObject: {fileID: -4932205680683563112, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 521565318567021818}
+    - targetCorrespondingSourceObject: {fileID: -498831858141540114, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 164105657183166591}
+    - targetCorrespondingSourceObject: {fileID: 6056070608774531152, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7496155957346924089}
+    - targetCorrespondingSourceObject: {fileID: 3605786272851522717, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2551447461777468679}
+    - targetCorrespondingSourceObject: {fileID: -7554395527931568617, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7267817574031862200}
+    - targetCorrespondingSourceObject: {fileID: 8536378698084461219, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 765093768621686133}
+    - targetCorrespondingSourceObject: {fileID: 8396015055418948068, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2963418900055836213}
+    - targetCorrespondingSourceObject: {fileID: 7685651632154661626, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4622060905538954191}
+    - targetCorrespondingSourceObject: {fileID: 4552868954087871696, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3553427265807488924}
+    - targetCorrespondingSourceObject: {fileID: 6366547057369644654, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 331223902484135342}
+    - targetCorrespondingSourceObject: {fileID: -2887380224813468962, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4391127874581813244}
+    - targetCorrespondingSourceObject: {fileID: -8386535650646930084, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3749986607429821875}
+    - targetCorrespondingSourceObject: {fileID: 5552579468319667267, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 505337252192490853}
+    - targetCorrespondingSourceObject: {fileID: 4028606966391486717, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6787654298001174350}
+    - targetCorrespondingSourceObject: {fileID: 6781241486036570339, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4333271957792208424}
+    - targetCorrespondingSourceObject: {fileID: 5433432917374059833, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1485178074414000290}
+    - targetCorrespondingSourceObject: {fileID: 7661740426083201580, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9067780060928779756}
+    - targetCorrespondingSourceObject: {fileID: -2699332059140965380, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8533467034502023070}
+    - targetCorrespondingSourceObject: {fileID: 3648498986302933664, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 105076969346791706}
+    - targetCorrespondingSourceObject: {fileID: 6511043990916158374, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4441859360019541001}
+    - targetCorrespondingSourceObject: {fileID: -7840043438000919983, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6716420895152291663}
+    - targetCorrespondingSourceObject: {fileID: -5957254284752725779, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7415711921627951057}
+    - targetCorrespondingSourceObject: {fileID: 1920276632391709957, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1602694272405210163}
+    - targetCorrespondingSourceObject: {fileID: -6128827907157021737, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 942791332286781576}
+    - targetCorrespondingSourceObject: {fileID: -7801368297085516285, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 875961731206811469}
+    - targetCorrespondingSourceObject: {fileID: 8148622813337634492, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2761597862430668473}
+    - targetCorrespondingSourceObject: {fileID: 2695832234679799499, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 247362129179502880}
+    - targetCorrespondingSourceObject: {fileID: -8218585053499654580, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 771046725003899724}
+    - targetCorrespondingSourceObject: {fileID: -4567070367135812063, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4356350083223282239}
+    - targetCorrespondingSourceObject: {fileID: 3080316250269104317, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8246043234799842114}
+    - targetCorrespondingSourceObject: {fileID: 1356428245915565889, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5455036289086277540}
+    - targetCorrespondingSourceObject: {fileID: -2553542867816888095, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2004895769489965662}
+    - targetCorrespondingSourceObject: {fileID: -839262957351043256, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7219114738865284874}
+    - targetCorrespondingSourceObject: {fileID: 3659372506301666110, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5881356191260865919}
+    - targetCorrespondingSourceObject: {fileID: 395895589858950394, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2040482303806118740}
+    - targetCorrespondingSourceObject: {fileID: -7153338816933668698, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 584108138279457406}
+    - targetCorrespondingSourceObject: {fileID: 2568473634882745579, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6497442997171560580}
+    - targetCorrespondingSourceObject: {fileID: 282993336286378407, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5765390182725039802}
+    - targetCorrespondingSourceObject: {fileID: -5708035066269305717, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6691322000945468818}
+    - targetCorrespondingSourceObject: {fileID: 7445260406492414480, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1833169287249333000}
+    - targetCorrespondingSourceObject: {fileID: 6724663553716517798, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5016111706702500498}
+    - targetCorrespondingSourceObject: {fileID: -2654139047604223017, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7302914923393611540}
+    - targetCorrespondingSourceObject: {fileID: 4087925261849885778, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3527154811844512426}
+    - targetCorrespondingSourceObject: {fileID: 2841570778047404122, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 633102939186565555}
+    - targetCorrespondingSourceObject: {fileID: -442411260753606922, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8909723418750737993}
+    - targetCorrespondingSourceObject: {fileID: -1126967646207921224, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6587798147043641230}
+    - targetCorrespondingSourceObject: {fileID: 5903037096801139557, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2626155102707872402}
+    - targetCorrespondingSourceObject: {fileID: 5567359208081645588, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4659230789626768508}
+    - targetCorrespondingSourceObject: {fileID: 4534369080089875488, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8037341354009967501}
+    - targetCorrespondingSourceObject: {fileID: 6998960602978878340, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3614875407159308790}
+    - targetCorrespondingSourceObject: {fileID: -5668476763901320966, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8941093833492619052}
+    - targetCorrespondingSourceObject: {fileID: 1557708528512044740, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2641301660699951715}
+    - targetCorrespondingSourceObject: {fileID: -2631023870302371198, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1781485507963191418}
+    - targetCorrespondingSourceObject: {fileID: -7119421583033630711, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1321529243271110810}
+    - targetCorrespondingSourceObject: {fileID: -8005316594087224949, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4741455192265557608}
+    - targetCorrespondingSourceObject: {fileID: 6691151593550514316, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1953557978460590519}
+    - targetCorrespondingSourceObject: {fileID: 6155048028499612573, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9146875781267561870}
+    - targetCorrespondingSourceObject: {fileID: -6224563388786427311, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4138420387672773504}
+    - targetCorrespondingSourceObject: {fileID: 5987400274937294981, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2890095994921641610}
+    - targetCorrespondingSourceObject: {fileID: -902657369817453005, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3091555862237339047}
+    - targetCorrespondingSourceObject: {fileID: 8793757845371711681, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4154270601628741765}
+    - targetCorrespondingSourceObject: {fileID: -6548153979697883468, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1889451120297298416}
+    - targetCorrespondingSourceObject: {fileID: -8160472638240967992, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6806014850166437839}
+    - targetCorrespondingSourceObject: {fileID: -1511378755703877654, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6901187906931659732}
+    - targetCorrespondingSourceObject: {fileID: 740808283090913751, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9121270635354795365}
+    - targetCorrespondingSourceObject: {fileID: -7858016460068340647, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1373438296154984747}
+    - targetCorrespondingSourceObject: {fileID: 5297047395342213581, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2699563384592265577}
+    - targetCorrespondingSourceObject: {fileID: 3633105278967481250, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3018793296969247799}
+    - targetCorrespondingSourceObject: {fileID: 921899298316631550, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4510067810616064231}
+    - targetCorrespondingSourceObject: {fileID: 3939352809502575391, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4908335148150089137}
+    - targetCorrespondingSourceObject: {fileID: 673885646965660220, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7013833567850807737}
+    - targetCorrespondingSourceObject: {fileID: -445331830193391772, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4957097995677200968}
+    - targetCorrespondingSourceObject: {fileID: -2553857368741024594, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3700241422872960249}
+    - targetCorrespondingSourceObject: {fileID: 3265767770012127565, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4014767138533736951}
+    - targetCorrespondingSourceObject: {fileID: 5684236038812734023, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5608645986646938586}
+    - targetCorrespondingSourceObject: {fileID: -7147828432464049102, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8901751685414700330}
+    - targetCorrespondingSourceObject: {fileID: -2842853433040216049, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1214998673246064316}
+    - targetCorrespondingSourceObject: {fileID: 1291122055625085567, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4945520827160460724}
+    - targetCorrespondingSourceObject: {fileID: 57098589207380774, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 938593069720022873}
+    - targetCorrespondingSourceObject: {fileID: -1554989586441180177, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4723318008853816303}
+    - targetCorrespondingSourceObject: {fileID: 553306397295938573, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1100320268729189204}
+    - targetCorrespondingSourceObject: {fileID: -4140857964161869980, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3099587801794764118}
+    - targetCorrespondingSourceObject: {fileID: -1065698846674737477, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3334361167877100191}
+    - targetCorrespondingSourceObject: {fileID: 5806953913928652260, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4200925182877373594}
+    - targetCorrespondingSourceObject: {fileID: 2000342128824561849, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5211663057546503065}
+    - targetCorrespondingSourceObject: {fileID: 6636375276458494025, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2032621958034705835}
+    - targetCorrespondingSourceObject: {fileID: -5942915805694390187, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9210920124425169108}
+    - targetCorrespondingSourceObject: {fileID: 6522591787728286153, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2214972888654379473}
+    - targetCorrespondingSourceObject: {fileID: 2160190220106606476, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5624221369193574385}
+  m_SourcePrefab: {fileID: -3956505258223990651, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+--- !u!1 &166668991156072575 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -5957254284752725779, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7415711921627951057
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 166668991156072575}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.7
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234639
+--- !u!1 &167163296547600863 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3265767770012127565, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4014767138533736951
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 167163296547600863}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.5
+  Drag: 0.05
+  Gravity: 0
+  Radius: 0.019049421
+--- !u!1 &181606154160699591 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -5942915805694390187, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &9210920124425169108
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 181606154160699591}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.5
+  Drag: 0.05
+  Gravity: 0
+  Radius: 0.019049421
+--- !u!1 &413432955741589551 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3080316250269104317, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8246043234799842114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 413432955741589551}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234632
+--- !u!1 &428320422013584197 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -6128827907157021737, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &942791332286781576
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 428320422013584197}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &476920632080487107 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -6224563388786427311, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4138420387672773504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 476920632080487107}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &512963917681424983 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2890710271405560517, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2437372092281784728
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 512963917681424983}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234641
+--- !u!1 &607139099079913672 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2841570778047404122, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &633102939186565555
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 607139099079913672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &730705724593798694 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -6548153979697883468, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1889451120297298416
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 730705724593798694}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &750466681094989401 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2695832234679799499, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &247362129179502880
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 750466681094989401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234624
+--- !u!1 &834914832560852601 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2636156951732643563, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4740693254560946113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 834914832560852601}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &911619880752094329 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2568473634882745579, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6497442997171560580
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 911619880752094329}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234626
+--- !u!1 &1046604657796886816 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2415615218488793522, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5604728970112773533
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1046604657796886816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.5
+  Drag: 0.05
+  Gravity: 0
+  Radius: 0.019049421
+--- !u!1 &1165515770504035394 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4552868954087871696, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3553427265807488924
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1165515770504035394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.50416666
+  Drag: 0.4
+  Gravity: 0.06
+  Radius: 0.013851943
+--- !u!1 &1292221920511032498 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4534369080089875488, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8037341354009967501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1292221920511032498}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!4 &1457890026572360742 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4267375168858604724, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1481399824941887242 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -4932205680683563112, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &521565318567021818
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1481399824941887242}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234629
+--- !u!1 &1709272223206184128 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4087925261849885778, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3527154811844512426
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1709272223206184128}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.00923464
+--- !u!1 &1795749788199702639 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4028606966391486717, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6787654298001174350
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1795749788199702639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.504
+  Drag: 0.4
+  Gravity: 0.06
+  Radius: 0.013851954
+--- !u!1 &1848957274024534925 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3939352809502575391, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4908335148150089137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1848957274024534925}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &2092458420229020687 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3605786272851522717, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2551447461777468679
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2092458420229020687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234671
+--- !u!1 &2119179309200042800 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3633105278967481250, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3018793296969247799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2119179309200042800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.62916666
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.0051878938
+--- !u!1 &2135170377766691378 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3648498986302933664, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &105076969346791706
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2135170377766691378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.7
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234662
+--- !u!1 &2146818108570794924 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3659372506301666110, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5881356191260865919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2146818108570794924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &2185989853061498984 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -5668476763901320966, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8941093833492619052
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2185989853061498984}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234636
+--- !u!1 &2291004015347407897 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -5708035066269305717, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6691322000945468818
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2291004015347407897}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &2432956470901856858 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -8160472638240967992, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6806014850166437839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2432956470901856858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.65833336
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234633
+--- !u!1 &2518088516544272094 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -8218585053499654580, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &771046725003899724
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2518088516544272094}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234624
+--- !u!1 &2578463468572497260 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 921899298316631550, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4510067810616064231
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2578463468572497260}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.62916666
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.0051878938
+--- !u!1 &2638755443774039502 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -8386535650646930084, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3749986607429821875
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2638755443774039502}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.50416666
+  Drag: 0.4
+  Gravity: 0.06
+  Radius: 0.013851943
+--- !u!1 &2685365214727168325 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 740808283090913751, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &9121270635354795365
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2685365214727168325}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.65833336
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234633
+--- !u!1 &2763428098724770478 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 673885646965660220, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7013833567850807737
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2763428098724770478}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.7125
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.00923463
+--- !u!1 &2931290743748912287 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 553306397295938573, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1100320268729189204
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2931290743748912287}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &3061661230824576104 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 395895589858950394, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2040482303806118740
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3061661230824576104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234626
+--- !u!1 &3237754613497794869 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 282993336286378407, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5765390182725039802
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3237754613497794869}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234626
+--- !u!1 &3443404917319674804 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 57098589207380774, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &938593069720022873
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3443404917319674804}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.5
+  Drag: 0.05
+  Gravity: 0
+  Radius: 0.019049421
+--- !u!1 &3616689088604006555 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -7119421583033630711, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1321529243271110810
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3616689088604006555}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &3673034957627313950 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2160190220106606476, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5624221369193574385
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3673034957627313950}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &3727160133980663860 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -7153338816933668698, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &584108138279457406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3727160133980663860}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234626
+--- !u!1 &3733057151271625888 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -7147828432464049102, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8901751685414700330
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3733057151271625888}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.5
+  Drag: 0.05
+  Gravity: 0
+  Radius: 0.019049421
+--- !u!1 &3801338026246527019 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2000342128824561849, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5211663057546503065
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3801338026246527019}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &3818810475667595690 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -7206718456853903048, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3400481499856835819
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3818810475667595690}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &3865642323559652759 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1920276632391709957, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1602694272405210163
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3865642323559652759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.7
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234639
+--- !u!1 &4047277085362435717 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -7554395527931568617, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7267817574031862200
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4047277085362435717}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234671
+--- !u!1 &4223712334004315734 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1557708528512044740, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2641301660699951715
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4223712334004315734}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234636
+--- !u!1 &4337290049933492931 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -7840043438000919983, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6716420895152291663
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4337290049933492931}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &4375331167918141073 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -7801368297085516285, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &875961731206811469
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4375331167918141073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234624
+--- !u!1 &4454258044852213715 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1356428245915565889, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5455036289086277540
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4454258044852213715}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234632
+--- !u!1 &4463353051238487243 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -7858016460068340647, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1373438296154984747
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4463353051238487243}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &4464599753890835244 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -7856875310405893186, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7539726270964822426
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4464599753890835244}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234641
+--- !u!1 &4533234700847250157 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1291122055625085567, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4945520827160460724
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4533234700847250157}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.5
+  Drag: 0.05
+  Gravity: 0
+  Radius: 0.019049421
+--- !u!1 &4604036315437723929 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -8005316594087224949, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4741455192265557608
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4604036315437723929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.734845
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.007581671
+--- !u!1 &4684650580079689013 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -1296881954167728729, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4778985395673748518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4684650580079689013}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234629
+--- !u!1 &4901382445250586488 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -1511378755703877654, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6901187906931659732
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4901382445250586488}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.65833336
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234633
+--- !u!1 &4994575587985955518 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7661740426083201580, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &9067780060928779756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4994575587985955518}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.504
+  Drag: 0.4
+  Gravity: 0.06
+  Radius: 0.013851954
+--- !u!1 &5001288547868607357 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -1554989586441180177, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4723318008853816303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5001288547868607357}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.5
+  Drag: 0.05
+  Gravity: 0
+  Radius: 0.019049421
+--- !u!1 &5020210845468539496 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7685651632154661626, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4622060905538954191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5020210845468539496}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &5118174851660957428 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -1728013695380148634, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4259780604927597773
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5118174851660957428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1cd3a24d539dd6046a7306330e427a92, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidBlink
+  _interval: {x: 2.5, y: 5.5}
+  _closeSeconds: 0.06
+  _openSeconds: 0.09
+  _doubleBlinkChance: 0.15
+--- !u!114 &5234417118553757540
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5118174851660957428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6d2a16ac42a4eae80746301d02141f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidLighting
+  ShadeDarkness: 0.2
+  ShadeWarmth: {r: 1.3, g: 1.05, b: 0.75, a: 1}
+  GiEqualization: 0.3
+  Toony: 0.5
+  ShadingShift: -0.2
+  EmissionScale: 0
+  MatcapScale: 0.25
+--- !u!114 &606026432860558496
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5118174851660957428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26f6362908b64622b94cedee67d86acd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidPerformance
+  PhysicsDistance: 25
+  ShadowDistance: 20
+  DrawDistance: 45
+  StandingOnly: 1
+--- !u!1 &5211039421432801922 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7445260406492414480, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1833169287249333000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5211039421432801922}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.00923464
+--- !u!4 &5403229923797976841 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -1873615475184717925, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &5570175752198507867 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7083749964136097225, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4926811516286648745
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5570175752198507867}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.5
+  Drag: 0.05
+  Gravity: 0
+  Radius: 0.019049421
+--- !u!1 &5584797025452021442 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -2124965563545141680, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8137974517357804532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5584797025452021442}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234629
+--- !u!1 &5630337139235318550 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6998960602978878340, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3614875407159308790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5630337139235318550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234636
+--- !u!1 &6127710729436043347 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8793757845371711681, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4154270601628741765
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6127710729436043347}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.725
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.0042744866
+--- !u!1 &6201596648609462396 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -498831858141540114, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &164105657183166591
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6201596648609462396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &6256178647546732534 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -445331830193391772, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4957097995677200968
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6256178647546732534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.7125
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.00923463
+--- !u!1 &6259872740596772452 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -442411260753606922, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8909723418750737993
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6259872740596772452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234643
+--- !u!1 &6442391806254137359 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8531028724423305373, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1456588577446833342
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6442391806254137359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.5
+  Drag: 0.05
+  Gravity: 0
+  Radius: 0.019049421
+--- !u!1 &6446053393919427121 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8536378698084461219, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &765093768621686133
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6446053393919427121}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234671
+--- !u!1 &6500038642567121746 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8446345996590080960, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7480623070654656073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6500038642567121746}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &6582541453342250970 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -839262957351043256, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7219114738865284874
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6582541453342250970}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234632
+--- !u!1 &6595265946953060726 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8396015055418948068, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2963418900055836213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6595265946953060726}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234671
+--- !u!1 &6634593547748705858 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8291544677386350288, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5413219247186275642
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6634593547748705858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.5
+  Drag: 0.05
+  Gravity: 0
+  Radius: 0.019049421
+--- !u!1 &6663825230318372513 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -902657369817453005, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3091555862237339047
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6663825230318372513}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.725
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.0042744866
+--- !u!1 &6779620705143074350 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8148622813337634492, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2761597862430668473
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6779620705143074350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234624
+--- !u!1 &6788706747384417833 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -1065698846674737477, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3334361167877100191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6788706747384417833}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.5
+  Drag: 0.05
+  Gravity: 0
+  Radius: 0.019049421
+--- !u!1 &6872353116535577386 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -1126967646207921224, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6587798147043641230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6872353116535577386}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234643
+--- !u!1 &7053132714150853333 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5684236038812734023, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5608645986646938586
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7053132714150853333}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.5
+  Drag: 0.05
+  Gravity: 0
+  Radius: 0.019049421
+--- !u!1 &7065318515277814993 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5552579468319667267, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &505337252192490853
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7065318515277814993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &7079816848790325382 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5567359208081645588, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4659230789626768508
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7079816848790325382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234643
+--- !u!1 &7082817349808468113 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -3654516614281078781, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1761687115455302623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7082817349808468113}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.5
+  Drag: 0.05
+  Gravity: 0
+  Radius: 0.019049421
+--- !u!1 &7234146772748283307 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5433432917374059833, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1485178074414000290
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7234146772748283307}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.504
+  Drag: 0.4
+  Gravity: 0.06
+  Radius: 0.013851954
+--- !u!1 &7386273720321050975 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5297047395342213581, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2699563384592265577
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7386273720321050975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.62916666
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.0051878938
+--- !u!4 &7537634087763584226 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5159078012444724336, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &7605176539994734582 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -4140857964161869980, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3099587801794764118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7605176539994734582}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.5
+  Drag: 0.05
+  Gravity: 0
+  Radius: 0.019049421
+--- !u!4 &7789962039151874815 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4834672927639157357, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8042643783506321075 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -4567070367135812063, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4356350083223282239
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8042643783506321075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!4 &8050107024064294950 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4662366863936149684, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8109981607793520547 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -2337432975664871631, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1996090241084002070
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8109981607793520547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234641
+--- !u!1 &8149399220707129457 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6781241486036570339, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4333271957792208424
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8149399220707129457}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.504
+  Drag: 0.4
+  Gravity: 0.06
+  Radius: 0.013851954
+--- !u!1 &8237498808075031348 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6724663553716517798, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5016111706702500498
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8237498808075031348}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.00923464
+--- !u!1 &8294100530858533083 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6636375276458494025, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2032621958034705835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8294100530858533083}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.5
+  Drag: 0.05
+  Gravity: 0
+  Radius: 0.019049421
+--- !u!1 &8326111245715841139 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -2553542867816888095, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2004895769489965662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8326111245715841139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234632
+--- !u!1 &8326403761243194428 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -2553857368741024594, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3700241422872960249
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8326403761243194428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &8347433687399522334 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6691151593550514316, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1953557978460590519
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8347433687399522334}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.734845
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.007581671
+--- !u!1 &8370272798425443141 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -2654139047604223017, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7302914923393611540
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8370272798425443141}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.00923464
+--- !u!1 &8394443489575709200 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -2631023870302371198, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1781485507963191418
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8394443489575709200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234636
+--- !u!1 &8455601042811403060 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6511043990916158374, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4441859360019541001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8455601042811403060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.7
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234662
+--- !u!1 &8468828841851312475 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6522591787728286153, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2214972888654379473
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8468828841851312475}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.5
+  Drag: 0.05
+  Gravity: 0
+  Radius: 0.019049421
+--- !u!1 &8469511204683502446 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -2699332059140965380, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8533467034502023070
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8469511204683502446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &8599958338007897852 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6366547057369644654, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &331223902484135342
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8599958338007897852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.50416666
+  Drag: 0.4
+  Gravity: 0.06
+  Radius: 0.013851943
+--- !u!1 &8615266821746886813 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -2842853433040216049, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1214998673246064316
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8615266821746886813}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 1
+  Drag: 0.5
+  Gravity: 0
+  Radius: 0
+--- !u!1 &8615297649527884552 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6380505330871427994, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8084874501220342276
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8615297649527884552}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.5
+  Drag: 0.05
+  Gravity: 0
+  Radius: 0.019049421
+--- !u!1 &8713975591701617228 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -2887380224813468962, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4391127874581813244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8713975591701617228}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.50416666
+  Drag: 0.4
+  Gravity: 0.06
+  Radius: 0.013851943
+--- !u!1 &8820488746601151247 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6155048028499612573, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &9146875781267561870
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8820488746601151247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.734845
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.007581671
+--- !u!1 &8865556300826501314 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6056070608774531152, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7496155957346924089
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8865556300826501314}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234671
+--- !u!1 &8940824528829503511 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5987400274937294981, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2890095994921641610
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8940824528829503511}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.725
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.0042744866
+--- !u!4 &9049641573091509225 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -3272571796209538181, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &9144691726836110327 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5903037096801139557, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2626155102707872402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9144691726836110327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.4
+  Drag: 0.4
+  Gravity: 0
+  Radius: 0.009234643
+--- !u!1 &9193471417126354294 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5806953913928652260, guid: 85c98e16db5467a468202694ebacbaed, type: 3}
+  m_PrefabInstance: {fileID: 3387749643425015954}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4200925182877373594
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9193471417126354294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a012d5bc1c106704da92ba7fdeef2d35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashes.VRoid::Ashes.Characters.VRoidSkirtJointOriginal
+  Saved: 1
+  Stiffness: 0.5
+  Drag: 0.05
+  Gravity: 0
+  Radius: 0.019049421

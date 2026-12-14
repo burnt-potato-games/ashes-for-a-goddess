@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 11.12.2026, Edit Mode tests for the Phase 19 sound hookup: every sound name finds Tuana's clips, variant picking, ambience, floors and voices. Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, Merve's sounds found by name, one voice per person. Reviewed by: pending.
 using Ashes.Audio;
 using Ashes.Core;
 using NUnit.Framework;
@@ -24,7 +25,7 @@ namespace Ashes.Tests
         public void Variants_FindsNumberedAndAltFiles()
         {
             Assert.AreEqual(3, SoundBank.Variants(SoundIds.UiClick).Length, "S_UI_Click_01..03");
-            Assert.AreEqual(10, SoundBank.Variants(SoundIds.StepSahraStoneWalk).Length, "S_Step_Sahra_Stone_Walk_01..10");
+            Assert.AreEqual(3, SoundBank.Variants(SoundIds.StepSahraStoneWalk).Length, "Merve's 3 takes replace the 10 before");
             Assert.GreaterOrEqual(SoundBank.Variants(SoundIds.SpiritWake).Length, 1, "S_Spirit_Wake_Alt01");
             Assert.AreEqual(2, SoundBank.Variants(SoundIds.DanceResultGood).Length, "Applause/S_Dance_Result_Good_01..02");
         }
@@ -121,6 +122,8 @@ namespace Ashes.Tests
             Assert.AreEqual(MusicRules.Vashir, MusicRules.Choose(new MusicState { Chapter = 3, Stealth = true, TalkingTo = "Vashir" }));
             Assert.AreEqual(MusicRules.Journal, MusicRules.Choose(new MusicState { Chapter = 2, JournalOpen = true }));
             Assert.AreEqual(MusicRules.GhostPalace, MusicRules.Choose(new MusicState { Chapter = 7, Night = true }));
+            Assert.AreEqual(MusicRules.Romance, MusicRules.Choose(new MusicState { Chapter = 5, Night = true, TalkingTo = "Zafir" }));
+            Assert.AreEqual(MusicRules.Prologue, MusicRules.Choose(new MusicState { Video = true, VideoClip = Ashes.UI.StoryVideo.Prologue }));
             Assert.Less(MusicRules.Duck(true, false), 1f);
         }
 
@@ -131,7 +134,10 @@ namespace Ashes.Tests
                          MusicRules.Vashir, MusicRules.Journal, MusicRules.GhostPalace, MusicRules.MysteryMotif })
                 Assert.IsNotNull(Resources.Load<AudioClip>(id), id);
             for (int chapter = 1; chapter <= 7; chapter++)
-                Assert.IsNotNull(Resources.Load<AudioClip>(DanceSongs.ForChapter(chapter).Id), "night " + chapter);
+                {
+                DanceSong song = DanceSongs.ForChapter(chapter);
+                Assert.IsTrue(song.Clip != null || Resources.Load<AudioClip>(song.Id) != null, "night " + chapter);
+            }
         }
 
         [Test]
@@ -148,6 +154,36 @@ namespace Ashes.Tests
             }
             float Rate(int c) => DanceSongs.Notes(DanceSongs.ForChapter(c), c).Count / DanceSongs.Length(DanceSongs.ForChapter(c), c);
             Assert.Less(Rate(1), Rate(6), "night 6 is busier than night 1");
+        }
+
+        [Test]
+        public void MervesSounds_AreFoundByName()
+        {
+            Assert.AreEqual("S_Voice_Nura", SoundBank.BaseName("Nura_Voiceline_3.1"));
+            Assert.AreEqual("S_Voice_Omar", SoundBank.BaseName("Omar_VoiceLines_2.2"));
+            Assert.AreEqual("S_Music_PalaceDay_Ch4", SoundBank.BaseName("S_Music_PalaceDay_Ch4_Royal_Dunes"));
+            Assert.AreEqual("S_Music_PalaceDay", SoundBank.BaseName("S_Music_PalaceDay_Courtyard_of_Dunes"));
+            Assert.AreEqual("S_Step_Guard_Sand", SoundBank.BaseName("S_Step_Guard_Sand_04"));
+            foreach (string who in new[] { "Sahra", "Zafir", "Vashir", "Idris", "Omar", "Ilyas", "Tariq", "Nura", "Aisha" })
+                Assert.GreaterOrEqual(SoundBank.Variants("S_Voice_" + who).Length, 6, who);
+            foreach (string id in new[] { MusicRules.Title, MusicRules.PalaceDay, MusicRules.PalaceDayCh4, MusicRules.PalaceNight, MusicRules.Stealth, MusicRules.Vashir,
+                         MusicRules.Journal, MusicRules.GhostPalace, MusicRules.Romance, MusicRules.Tension, MusicRules.Prologue, MusicRules.Finale })
+                Assert.IsTrue(SoundBank.IsRemade(id), id);
+            for (int chapter = 1; chapter <= 6; chapter++) Assert.IsNotNull(DanceSongs.ForChapter(chapter).Clip, "night " + chapter);
+        }
+
+        [Test]
+        public void VoiceLines_OnePersonOneVoice()
+        {
+            string noble = AudioRules.VoiceFor("P_Noble_3_F", AudioRules.IsFemale("P_Noble_3_F"));
+            Assert.AreEqual(noble, AudioRules.VoiceFor("P_Noble_3_F", true), "always the same");
+            Assert.That(noble, Is.EqualTo("S_Voice_Nura").Or.EqualTo("S_Voice_Aisha"));
+            Assert.IsFalse(AudioRules.IsFemale("P_Guard_Fountain"));
+            Assert.AreEqual(1f, AudioRules.LinePitch("Zafir", 3f, 3f), 0.001f, "his own recording, untouched");
+            Assert.That(AudioRules.LinePitch("Zafir", 9f, 3f), Is.InRange(1.05f, 1.09f), "a long take goes a little faster");
+            Assert.Greater(Mathf.Abs(AudioRules.LinePitch("P_Noble_3_F", 3f, 0f) - 1f), 0.05f, "not the lender");
+            Assert.AreEqual(1, AudioRules.BestTake(new[] { 1f, 3f, 6f }, 3.2f, 0));
+            Assert.AreNotEqual(1, AudioRules.BestTake(new[] { 1f, 3f, 6f }, 3.2f, 1), "not twice in a row");
         }
 
         [Test]

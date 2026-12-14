@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 11.12.2026, footsteps for Sahra, the guards and the people of the palace from Tuana's foley (stone, sand, wood, stairs, anklets, armour) (Phase 19 Audio pass, part 1). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, Merve's carpet steps at their own volume. Reviewed by: pending.
 // AI-assisted: Claude Code, 11.12.2026, steps now land on the real foot contacts of the humanoid animation (not a distance timer), floor under the foot: Terrain sand or pavement, carpets and rugs, stone (Merve: "it is not in time"). Reviewed by: pending.
 using System.Collections;
 using System.Collections.Generic;
@@ -234,7 +235,7 @@ namespace Ashes.Audio
 
         // ------------------------------------------------------------------ carpet
 
-        // Real carpet steps, if Merve adds them later (Assets/_Project/Audio/Resources/Merve/..._01.wav): used as they are.
+        // Real carpet steps, if Merve adds them later (Assets/_Project/Audio/Resources/Sound/Steps/..._01.wav): used as they are.
         public const string CarpetSahraWalk = "S_Step_Sahra_Carpet_Walk";
         public const string CarpetSahraRun = "S_Step_Sahra_Carpet_Run";
 
@@ -244,7 +245,7 @@ namespace Ashes.Audio
         {
             if (realId != null)
             {
-                if (SoundBank.IsRemade(realId)) { Sfx.Play(realId, volume); return; }
+                if (SoundBank.IsRemade(realId)) { Sfx.Play(realId, AudioRules.StepVolume(realId)); return; }
             }
             Sfx.Muffled(fallbackId, at, volume * 0.5f);
         }

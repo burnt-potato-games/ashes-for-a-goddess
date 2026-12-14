@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 11.12.2026, names of Tuana's sound effects in Assets/_Project/Audio/Resources/UI, one per group of variants (Phase 19 Audio pass, part 1). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, comment: the remakes are in Resources/Sound. Reviewed by: pending.
 namespace Ashes.Audio
 {
     /// <summary>
@@ -232,7 +233,7 @@ namespace Ashes.Audio
         // 16 Reactions
         public const string GuardNotice = Huh + "S_Voice_Guard_Notice";
         /// <summary>Being caught. Merve 11.12 found Tuana's caught stinger too cartoony; the "death silence" swell is used
-        /// until a remake named S_Caught (under Resources/Merve/) replaces it.</summary>
+        /// until a remake named S_Caught (under Resources/Sound/) replaces it.</summary>
         public static string CaughtCue => SoundBank.IsRemade("S_Caught") ? "S_Caught" : DeathSilence;
 
         /// <summary>Clicking on to the next line: a quiet paper brush (Merve did not like the text-advance tick).

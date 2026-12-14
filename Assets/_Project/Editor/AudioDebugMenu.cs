@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 11.12.2026, Ashes > Audio menu for listening tests: list every sound playing now, log Sahra's steps with the floor under her foot (Phase 19 Audio pass; Merve: "a constant shhhk sound, what is that?"). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, menu Set Up Merve's Sounds (import settings). Reviewed by: pending.
 using System.Linq;
 using System.Text;
 using Ashes.Audio;
@@ -47,6 +48,28 @@ namespace Ashes.EditorTools
         {
             Menu.SetChecked(StepsItem, Footsteps.LogSteps);
             return true;
+        }
+
+        /// <summary>Import settings for Merve's sounds (Resources/Sound): music streams; voices, steps and dances are ready at once.</summary>
+        [MenuItem("Ashes/Audio/Set Up Merve's Sounds")]
+        public static void SetUpSounds()
+        {
+            int changed = 0;
+            foreach (string guid in AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/_Project/Audio/Resources/Sound" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!(AssetImporter.GetAtPath(path) is AudioImporter importer)) continue;
+                AudioImporterSampleSettings s = importer.defaultSampleSettings;
+                bool music = path.Contains("/BGM/"), steps = path.Contains("/Steps/");
+                s.loadType = music ? AudioClipLoadType.Streaming : steps ? AudioClipLoadType.DecompressOnLoad : AudioClipLoadType.CompressedInMemory;
+                s.compressionFormat = steps ? AudioCompressionFormat.ADPCM : AudioCompressionFormat.Vorbis;
+                s.quality = 0.7f;
+                s.preloadAudioData = !music;
+                importer.defaultSampleSettings = s;
+                importer.SaveAndReimport();
+                changed++;
+            }
+            Debug.Log("[Ashes Audio] Import settings set on " + changed + " of Merve's sounds.");
         }
 
         private static string Path(Transform t) => t.parent == null ? t.name : Path(t.parent) + "/" + t.name;
