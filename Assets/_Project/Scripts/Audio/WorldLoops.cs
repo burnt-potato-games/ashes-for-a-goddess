@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 11.12.2026, gives the palace's fountains, basins and fires Tuana's water and fire loops at runtime (Phase 19 Audio pass, part 1). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, every brazier and fire bowl crackles (own cap of 48, low priority), the water lilies no longer take the water loops, and the Crimson Zenith's big brazier roars down the aisle (Merve 15.12). Reviewed by Merve Özal.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -12,13 +13,19 @@ namespace Ashes.Audio
     /// </summary>
     public static class WorldLoops
     {
-        private const int MaxNew = 16; // was 40: too many loops took the voices the steps needed
+        private const int MaxNew = 16; // water: was 40, too many loops took the voices the steps needed
+        private const int MaxFires = 48; // Merve 15.12 "add sound effects to braziers": every brazier and fire bowl crackles (low priority, short reach)
+
+        /// <summary>The big brazier at the end of the Crimson Zenith's aisle (read from the level, 15.12.2026).</summary>
+        public static readonly Vector3 ZenithFire = new Vector3(171.2f, -51.6f, 65.4f);
         private const float Spacing = 4f;
 
         /// <summary>The loop for an object name, or null when it is not a water or fire place.</summary>
         public static string LoopFor(string objectName)
         {
             string n = (objectName ?? "").ToLowerInvariant();
+            // Not the water lilies (they ate the 16 water loops) and not a model's LOD or collider parts.
+            if (n.Contains("lily") || n.Contains("_lod") || n.EndsWith("_meshcollider")) return null;
             if (n.Contains("sound") || n.Contains("water")) return n.Contains("basin") ? SoundIds.WaterBasinLoop : SoundIds.FountainLoop;
             if (n.Contains("fountain")) return SoundIds.FountainLoop;
             if (n.Contains("basin") || n.Contains("pool")) return SoundIds.WaterBasinLoop;
@@ -41,11 +48,12 @@ namespace Ashes.Audio
                 placed.Add(s.transform.position);
             }
 
-            int added = 0;
+            int added = 0, fires = 0;
             foreach (Transform t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
             {
-                if (added >= MaxNew) break;
                 string id = LoopFor(t.name);
+                bool fire = id == SoundIds.FireBrazierLoop || id == SoundIds.FireBowlLoop;
+                if (id == null || (fire ? fires >= MaxFires : added >= MaxNew)) continue;
                 if (id == null || t.GetComponentInParent<AudioSource>() != null || t.GetComponent<RectTransform>() != null) continue;
                 if (t.name.ToLowerInvariant().Contains("lantern") && t.GetComponent<Light>() == null && t.GetComponentInChildren<ParticleSystem>() == null) continue; // a lantern with no flame
                 if (Near(placed, t.position)) continue;
@@ -56,12 +64,29 @@ namespace Ashes.Audio
                 s.spatialBlend = 1f;
                 s.rolloffMode = AudioRolloffMode.Linear;
                 s.minDistance = 1.5f;
-                s.maxDistance = id == SoundIds.FountainLoop ? 16f : 10f;
+                s.maxDistance = id == SoundIds.FountainLoop ? 16f : fire ? 12f : 10f;
                 s.dopplerLevel = 0f;
                 StartLoop(s, id);
                 placed.Add(t.position);
-                added++;
+                if (fire) fires++; else added++;
             }
+            BigFire();
+        }
+
+        // The Crimson Zenith's big brazier: a roaring fire under its crackle, heard down the whole aisle.
+        private static void BigFire()
+        {
+            Transform best = null;
+            float bestDistance = 4f;
+            foreach (Transform t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                if (!t.name.ToLowerInvariant().Contains("brazier")) continue;
+                float d = Vector3.Distance(t.position, ZenithFire);
+                if (d < bestDistance) { best = t; bestDistance = d; }
+            }
+            if (best == null || best.Find("Loop Big Fire") != null) return;
+            AddLoop(best, SoundIds.AmbPrologueFire, 0.95f, 34f, "Loop Big Fire", 4f);
+            AddLoop(best, SoundIds.FireBrazierLoop, 0.8f, 18f, "Loop Big Crackle", 2.5f);
         }
 
         private static bool Near(List<Vector3> placed, Vector3 p)
@@ -71,15 +96,15 @@ namespace Ashes.Audio
         }
 
         /// <summary>A 3D loop on a child of this transform (the soul embers' hum).</summary>
-        public static void AddLoop(Transform on, string id, float volume, float maxDistance)
+        public static void AddLoop(Transform on, string id, float volume, float maxDistance, string name = null, float minDistance = 1f)
         {
-            var go = new GameObject("Loop " + id.Substring(id.LastIndexOf('/') + 1));
+            var go = new GameObject(name ?? "Loop " + id.Substring(id.LastIndexOf('/') + 1));
             go.transform.SetParent(on, false);
             AudioSource s = go.AddComponent<AudioSource>();
             s.loop = true;
             s.spatialBlend = 1f;
             s.rolloffMode = AudioRolloffMode.Linear;
-            s.minDistance = 1f;
+            s.minDistance = minDistance;
             s.maxDistance = maxDistance;
             s.dopplerLevel = 0f;
             StartLoop(s, id);
@@ -88,6 +113,7 @@ namespace Ashes.Audio
 
         private static void StartLoop(AudioSource s, string id)
         {
+            AudioMixing.Route(s, MixGroup.Ambience);
             s.priority = 200; // loops give way to steps, UI and voices
             AudioClip clip = SoundBank.Pick(id);
             if (clip == null) return;

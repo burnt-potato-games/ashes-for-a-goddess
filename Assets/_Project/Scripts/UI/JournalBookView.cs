@@ -1,5 +1,7 @@
 // AI-assisted: Claude Code, 04.12.2026, the kit's journal book "What I have learned": clues sealed in wax with their glyph, id line and NEW tag, filter tabs, the chapter page with its moons and verse; the book opens, the ribbon drops, seals stamp, moons light one by one (Phase 15 Celestial step 9). Reviewed by: pending.
 // AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, a paper sound when A or D turns the journal's page (polish list B6). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, A and D play the journal's own page sound again (Merve 15.12). Reviewed by: pending.
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -232,6 +234,7 @@ namespace Ashes.UI
         public void ChangeFilter(int direction)
         {
             if (_filters.Count <= 1) return;
+            Sfx.Ui(SoundIds.JournalTab); // Merve 15.12: "journal opening sfx old one was better": the journal's own tab sound, not the pause page
             _filter = (_filter + direction + _filters.Count) % _filters.Count;
             _first = 0;
             BuildTabs();

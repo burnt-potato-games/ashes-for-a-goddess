@@ -1,5 +1,6 @@
 // AI-assisted: Claude Code, 11.12.2026, names of Tuana's sound effects in Assets/_Project/Audio/Resources/UI, one per group of variants (Phase 19 Audio pass, part 1). Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, comment: the remakes are in Resources/Sound. Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, the sunrise, title drop and gate light sounds (polish list B1, B2). Reviewed by: pending.
 namespace Ashes.Audio
 {
     /// <summary>
@@ -177,6 +178,12 @@ namespace Ashes.Audio
         // Made for the Opening (Resources/Sound/Opening, 14.12.2026)
         public const string MoonAppear = "Sound/Opening/S_Moon_Appear";
         public const string TitleAppear = "Sound/Opening/S_Title_Appear";
+        /// <summary>The sun rising in the opening and the epilogue: a piano chord and the scale climbing (made 15.12.2026).</summary>
+        public const string SunRise = "Sound/Opening/S_Sun_Rise";
+        /// <summary>"Ashes for a Goddess" at the end of the epilogue: a deep chord, a soft blow, bells.</summary>
+        public const string TitleDrop = "Sound/Cutscene/S_Title_Drop";
+        /// <summary>The prologue's gate opening into light.</summary>
+        public const string GateLight = "Sound/Cutscene/S_Gate_Light";
         public const string StingerChapterReveal = Celestial + "S_Stinger_ChapterReveal";
 
         // 10 Knife

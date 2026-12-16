@@ -2,6 +2,7 @@
 // AI-assisted: Claude Code, 14.12.2026, the Judged event (the court claps or boos at once). Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, dance song loudness (DanceSongs.Level). Reviewed by: pending.
 // AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, the dance song plays through the mixer's Music group. Reviewed by Merve Özal.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -121,6 +122,7 @@ namespace Ashes.Gameplay
                 _music = gameObject.AddComponent<AudioSource>();
                 _music.playOnAwake = false;
                 _music.spatialBlend = 0f;
+                Ashes.Audio.AudioMixing.Route(_music, Ashes.Audio.MixGroup.Music);
             }
             _useDsp = chart.Song != null && _music != null;
             if (_useDsp)

@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 04.12.2026, Play Mode tests for the Celestial pause menu: Esc freezes and resumes the game, pages, Settings values, Title Settings-only mode; optional screenshots (Phase 15). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, the AI choice sits on its own Settings tab. Reviewed by: pending.
 #if UNITY_EDITOR
 using System.Collections;
 using System.IO;
@@ -140,6 +141,14 @@ namespace Ashes.Tests
             Assert.AreEqual(0.35f, GameSettings.Volume, 1e-4f);
             Assert.AreEqual(0.35f, AudioListener.volume, 1e-4f);
             yield return Shot(menu, "Pause_2_Settings");
+            SettingsTabs tabs = menu.GetComponentInChildren<SettingsTabs>(true);
+            Assert.IsNotNull(tabs, "the Settings page has its tabs");
+            Assert.AreEqual(4, tabs.Controls().Count - 1, "Audio: master, music, sound effects, voices");
+            tabs.Show(SettingsTab.Graphics, true);
+            yield return Shot(menu, "Pause_2b_Graphics");
+            tabs.Show(SettingsTab.AI, true);
+            yield return Shot(menu, "Pause_2c_AI");
+            tabs.Show(SettingsTab.Audio, false);
 
             menu.Back();
             yield return null;
@@ -171,6 +180,7 @@ namespace Ashes.Tests
             yield return Realtime(0.6f);
             VisibleItems(menu)[1].Button.onClick.Invoke();
             yield return null;
+            menu.GetComponentInChildren<SettingsTabs>(true).Show(SettingsTab.AI, false); // the AI choice has its own tab (15.12)
             Button offline = null;
             foreach (Button b in menu.GetComponentsInChildren<Button>(false)) if (b.name == "Offline") offline = b;
             Assert.IsNotNull(offline);

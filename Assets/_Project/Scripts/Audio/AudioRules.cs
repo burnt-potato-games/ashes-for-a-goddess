@@ -2,8 +2,10 @@
 // AI-assisted: Claude Code, 14.12.2026, the cast's recordings stay untouched, everybody else has a clearly different pitch; floors are sand, carpet or stone only (Merve 14.12). Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, Merve's voice lines: whose voice, pitch, pace and take; her steps are already even. Reviewed by: pending.
 // AI-assisted: Claude Code, 11.12.2026, carpets, the Terrain's paint layers, step loudness evened out between Tuana's step sets (Merve: steps off and wrong floors). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, the story videos' sound cues and the opening's sunrise frame (polish list B1, B2). Reviewed by: pending.
 using System.Collections.Generic;
 using Ashes.Core;
+using Ashes.UI;
 
 namespace Ashes.Audio
 {
@@ -294,5 +296,46 @@ namespace Ashes.Audio
             if (e.Contains("surpris") || e.Contains("shock") || e.Contains("startl") || e.Contains("astonish") || e.Contains("alarm")) return SoundIds.HuhSurprised;
             return null;
         }
+
+        /// <summary>One sound at a moment of a story video (seconds from its start).</summary>
+        public readonly struct VideoCue
+        {
+            public readonly float At;
+            public readonly string Id;
+            public readonly float Volume;
+            public VideoCue(float at, string id, float volume) { At = at; Id = id; Volume = volume; }
+        }
+
+        // Read from the videos' frames (15.12.2026): the Prologue (50 s) and the two Epilogues (48 s, the same beats).
+        private static readonly VideoCue[] PrologueCues =
+        {
+            new VideoCue(2.4f, SoundIds.TitleAppear, 0.45f),     // the plate "Prologue: Ash"
+            new VideoCue(24.4f, SoundIds.MotionEmberBurn, 0.75f), // the festival fire bursts
+            new VideoCue(36.6f, SoundIds.PhoenixRise, 0.6f),      // the ember opens its wings
+            new VideoCue(39.6f, SoundIds.RevealHorizon, 0.45f),   // the gate of Sama'zar
+            new VideoCue(45.2f, SoundIds.GateLight, 0.7f),        // the gate opens in light
+        };
+
+        private static readonly VideoCue[] EpilogueCues =
+        {
+            new VideoCue(2.4f, SoundIds.TitleAppear, 0.45f),      // the plate "Epilogue: The Long Flame"
+            new VideoCue(15.6f, SoundIds.MotionEmberBurn, 0.6f),  // the pyre flares
+            new VideoCue(20.2f, SoundIds.PhoenixRise, 0.65f),     // she rises with wings of fire
+            new VideoCue(27.0f, SoundIds.FireRedToGold, 0.6f),    // Vashir burns in his own fire
+            new VideoCue(33.0f, SoundIds.SunRise, 0.6f),          // the sun comes back
+            new VideoCue(44.0f, SoundIds.Shine, 0.4f),            // the light between their hands
+            new VideoCue(45.6f, SoundIds.TitleDrop, 0.8f),        // "Ashes for a Goddess"
+        };
+
+        /// <summary>The sounds of a story video in time order (Merve 14.12: "SFX at the important moments, the title drop").</summary>
+        public static VideoCue[] VideoCues(string clip)
+        {
+            if (clip == StoryVideo.Prologue) return PrologueCues;
+            if (clip == StoryVideo.EpilogueRomance || clip == StoryVideo.EpilogueComrade) return EpilogueCues;
+            return new VideoCue[0];
+        }
+
+        /// <summary>The opening's frame where the sun breaks through after the eighth moon (Merve 14.12: it was silent there).</summary>
+        public const int OpeningSunFrame = 106;
     }
 }

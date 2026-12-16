@@ -1,4 +1,6 @@
 // AI-assisted: Claude Code, 07.12.2026, the story steps between the big scenes (Merve 06.12: "gameplay to flow better, bind all the story together"): which step comes next, its goal line, and when the night has to wait. Plain C#, Edit Mode testable. Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, the Chapter 7 pyre goal and the "Rise Again" prompt (polish list C5). Reviewed by: pending.
+// AI-assisted: Claude Code, 16.12.2026, Chapter 3 night: after the audience, talk to Nura in the Throne Hall; she brings the king's summons (Merve 16.12). Reviewed by Merve Özal.
 using System;
 using System.Collections.Generic;
 
@@ -22,7 +24,21 @@ namespace Ashes.Core
         };
 
         public const string HeardLetters = "ch4_heard_letters";
+        /// <summary>Chapter 3 night: the audience is over (ConversationController.NightSceneFlag(3)); then Nura brings the king's summons.</summary>
+        public const string AudienceDone = "night_scene_done_ch3", KingSummons = "ch3_nura_summons";
+
+        /// <summary>Nura in the Throne Hall after the audience (Merve 16.12): the king sends for Sahra while he goes up to his chamber.</summary>
+        public static string[] SummonsLines(bool invitedByHim) => invitedByHim
+            ? new[] { "Nura: The king was pleased with you. He summons you to dance for him in his chamber, tonight.", "Nura: He has gone up already. Do not keep him waiting." }
+            : new[] { "Nura: The king will see you dance in his chamber after all.", "Nura: He has gone up already. Go, and don't make me regret it." };
         public const string LetterSeen = "tail_done_ch4";
+
+        // Merve 14.12: "after we pick all 6 we should not teleport into palace gates, and lets update the quest so it says something
+        // like go to the Crimson Zenith, your body lies in the temples fire ... an interaction with the flame. Rise Again."
+        public const string PyreGoal = "Go to the Crimson Zenith. Your body lies in the temple's fire.";
+        public const string RiseAgain = "Rise Again";
+        /// <summary>How long the night takes to lift into day after "Rise Again", before the Epilogue.</summary>
+        public const float DawnSeconds = 6f;
         public const string Ambush = "ch4_ambush";
         public const string DuetTalk = "ch5_duet_talk";
         public const string Plan = "ch6_plan";
@@ -53,6 +69,7 @@ namespace Ashes.Core
                 return "Climb the long stairs to the palace gate.";
             }
             if (phase == DayPhase.Day && introPending) return null;
+            if (chapter == 3 && phase == DayPhase.Night && flag(AudienceDone)) return flag(KingSummons) ? "Dance for the king in his chamber." : "Talk to Nura in the Throne Hall.";
             if (chapter == 4 && phase == DayPhase.Day && !flag(HeardLetters)) return "Show Nura the king's silks. She is in the Hall of Dancers.";
             if (chapter == 4 && phase == DayPhase.KeyScene && flag(LetterSeen)) return flag(Ambush) ? "Make Zafir talk." : "Hide in Zafir's room, across from yours, before he comes back.";
             if (chapter == 5 && phase == DayPhase.Day && cluesMissing <= 0 && !flag(DuetTalk)) return "Find Zafir in the practice room before tonight's duet.";

@@ -1,4 +1,6 @@
 // AI-assisted: Claude Code, 17.11.2026, world-space "E: Talk" prompt that follows the Interactor's focus (Phase 2; Celestial look: a diamond keycap with the key, the verb on a veil tag, popping in on the Ember ease with a turning sparkle and fading out, Phase 15 step 8, 04.12.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, bigger prompts that keep their size with distance, and "Dance" / "Rise Again" larger in gold (polish list B7). Reviewed by: pending.
+// AI-assisted: Claude Code, 16.12.2026, the prompt draws over the world, so Sahra's head or a wall never hides it (Merve 16.12). Reviewed by Merve Özal.
 using System.Collections;
 using Ashes.Player;
 using TMPro;
@@ -16,6 +18,13 @@ namespace Ashes.UI
         public const string Key = "E";
         public const float PopSeconds = 0.38f;
         public const float FadeSeconds = 0.16f;
+        /// <summary>How much bigger than the built prefab the prompt shows (Merve 14.12: "bigger interact prompts").</summary>
+        public const float Grow = 1.5f;
+        /// <summary>Beyond this distance the prompt grows with it, so it reads the same from further away.</summary>
+        public const float SteadyFrom = 3.5f;
+        /// <summary>The highlighted verbs grow this much more, in gold (the dance, the last flame).</summary>
+        public const float AccentGrow = 1.25f;
+        private static readonly Color Gold = new Color32(0xFB, 0xE6, 0xA8, 0xFF);
 
         [SerializeField] private Interactor _interactor;
         [SerializeField] private GameObject _panel;
@@ -29,6 +38,23 @@ namespace Ashes.UI
         private IInteractable _target;
         private Camera _camera;
         private Coroutine _motion;
+        private Vector3 _baseScale;
+        private float _accent = 1f;
+        private Color _labelColour;
+        private FontStyles _labelStyle;
+
+        /// <summary>True for the verbs that matter most: they show larger and in gold ("Dance", "Rise Again").</summary>
+        public static bool IsAccent(string verb) => !string.IsNullOrEmpty(verb) && (verb == "Dance" || verb.StartsWith("Rise Again"));
+
+        /// <summary>The prompt's scale factor at this distance from the camera.</summary>
+        public static float ScaleAt(float distance, bool accent) => Grow * Mathf.Max(1f, distance / SteadyFrom) * (accent ? AccentGrow : 1f);
+
+        private void Awake()
+        {
+            _baseScale = transform.localScale;
+            DrawOnTop();
+            if (_label != null) { _labelColour = _label.color; _labelStyle = _label.fontStyle; }
+        }
 
         /// <summary>The text the prompt shows for this verb ("E: Talk" in the plain look, "Talk" next to the keycap).</summary>
         public static string LabelFor(string verb, bool keycap) => keycap ? verb : Key + ": " + verb;
@@ -74,7 +100,12 @@ namespace Ashes.UI
             bool celestial = _keyText != null && _group != null;
             if (visible && _label != null)
             {
-                _label.text = LabelFor(target.GetInteractPrompt(), celestial);
+                string verb = target.GetInteractPrompt();
+                _label.text = LabelFor(verb, celestial);
+                bool accent = IsAccent(verb);
+                _accent = accent ? AccentGrow : 1f;
+                _label.color = accent ? Gold : _labelColour;
+                _label.fontStyle = accent ? _labelStyle | FontStyles.Bold : _labelStyle;
             }
             if (celestial && _keyText != null) _keyText.text = Key;
             if (_panel == null) return;
@@ -129,6 +160,29 @@ namespace Ashes.UI
             _motion = null;
         }
 
+        // Merve 16.12: the prompt was hidden behind Sahra's head. It is drawn over the world (no depth test, after
+        // everything else), so a character or a wall in front never covers it.
+        private void DrawOnTop()
+        {
+            const int always = (int)UnityEngine.Rendering.CompareFunction.Always;
+            foreach (UnityEngine.UI.Graphic g in GetComponentsInChildren<UnityEngine.UI.Graphic>(true))
+            {
+                if (g is TMP_Text text)
+                {
+                    Material m = text.fontMaterial; // its own copy
+                    m.SetFloat("unity_GUIZTestMode", always);
+                    m.renderQueue = OnTopQueue;
+                    continue;
+                }
+                var copy = new Material(g.materialForRendering != null ? g.materialForRendering : g.defaultMaterial);
+                copy.SetFloat("unity_GUIZTestMode", always);
+                copy.renderQueue = OnTopQueue;
+                g.material = copy;
+            }
+        }
+
+        private const int OnTopQueue = 4000; // Overlay
+
         // Only follows and faces the camera while a target is shown.
         private void LateUpdate()
         {
@@ -143,6 +197,8 @@ namespace Ashes.UI
             transform.position = _target.PromptPosition;
             if (_camera != null)
             {
+                float distance = Vector3.Distance(transform.position, _camera.transform.position);
+                transform.localScale = _baseScale * ScaleAt(distance, _accent > 1f);
                 transform.rotation = Quaternion.LookRotation(transform.position - _camera.transform.position, Vector3.up);
             }
         }

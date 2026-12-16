@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 17.11.2026, finds the interactable in front of Sahra on a 0.1 s coroutine and uses it on E (Phase 2; no rescan while off during a conversation, Phase 5 fix). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, room for 128 colliders round Sahra (the Zenith's pews had more than 32, so a bench's [E] could be missed). Reviewed by Merve Özal.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -16,7 +17,7 @@ namespace Ashes.Player
         [SerializeField] private float _radius = InteractionRules.Radius;
         [SerializeField] private LayerMask _layers = ~0;
 
-        private readonly Collider[] _hits = new Collider[32];
+        private readonly Collider[] _hits = new Collider[128]; // 32 was full in the Zenith's pews: the bench's [E] was cut off (15.12)
         private readonly List<IInteractable> _candidates = new List<IInteractable>();
         private readonly List<Vector3> _positions = new List<Vector3>();
         private WaitForSeconds _wait;

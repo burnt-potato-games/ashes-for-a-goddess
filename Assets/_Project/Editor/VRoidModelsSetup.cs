@@ -1,4 +1,6 @@
 // AI-assisted: Claude Code, 25.11.2026, Tuana's VRoid models in the game (Merve 25.11): Sahra with her two dresses (P_Sahra_VRoid, outfits switched by SahraOutfits), Nura (P_Nura_VRoid), both made the same way as the first VRoid Sahra trial; the Palace player and Nura swapped to them (the Quaternius prefabs stay as fallback); a wardrobe in Sahra's room. Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, how much shin stays under a long dress can be set per dress (the king's gift keeps only the ankles; polish list C1). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, the leg cut can take the feet too (NoFeet), for the king's gift dress (Merve 15.12 22:24). Reviewed by Merve Özal.
 using System.Linq;
 using System.Text;
 using Ashes.Gameplay;
@@ -252,8 +254,9 @@ namespace Ashes.EditorTools
         /// legs from the hips down to mid-calf are left out of a copy of the body mesh (saved as an asset); the ankles
         /// and feet below the hem stay. The other dress keeps the original mesh.
         /// </summary>
-        private static string HideLegsUnderSkirt(GameObject model, string assetPath)
+        private static string HideLegsUnderSkirt(GameObject model, string assetPath, float shinKept = ShinKept)
         {
+            bool feetToo = shinKept < 0f; // NoFeet: the whole leg and the foot go (a gown long enough to cover the floor)
             Animator animator = model.GetComponent<Animator>();
             if (animator == null || !animator.isHuman) return "legs: no humanoid animator";
             var legs = new[] { HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg };
@@ -273,7 +276,7 @@ namespace Ashes.EditorTools
                     foreach (HumanBodyBones leg in legs)
                     {
                         Transform legBone = animator.GetBoneTransform(leg);
-                        if (legBone != null && (bone == legBone || bone.IsChildOf(legBone) && !bone.IsChildOf(animator.GetBoneTransform(leg == HumanBodyBones.LeftUpperLeg || leg == HumanBodyBones.LeftLowerLeg ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot))))
+                        if (legBone != null && (bone == legBone || bone.IsChildOf(legBone) && (feetToo || !bone.IsChildOf(animator.GetBoneTransform(leg == HumanBodyBones.LeftUpperLeg || leg == HumanBodyBones.LeftLowerLeg ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot)))))
                             legIndex.Add(b);
                     }
                 }
@@ -286,7 +289,8 @@ namespace Ashes.EditorTools
                 // so the lower shins and ankles under the hem stay.
                 float hemY = HemHeight(model);
                 // The rest-pose hem sits at the ankles, but a low camera sees up into the wide skirt, so the lower shin stays too.
-                float cutY = Mathf.Clamp(Mathf.Max(hemY + HemMargin, ankleY + (kneeY - ankleY) * ShinKept), ankleY, kneeY);
+                float cutY = Mathf.Clamp(Mathf.Max(hemY + HemMargin, ankleY + (kneeY - ankleY) * shinKept), ankleY, kneeY);
+                if (feetToo) cutY = float.NegativeInfinity;
                 report.Append(" hem " + hemY.ToString("0.000") + " cut " + cutY.ToString("0.000") + " (ankle " + ankleY.ToString("0.000") + ", knee " + kneeY.ToString("0.000") + ")");
 
                 Vector3[] vertices = mesh.vertices;

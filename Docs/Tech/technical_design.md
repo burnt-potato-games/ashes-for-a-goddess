@@ -289,7 +289,7 @@ Text entry uses a TextMeshPro Input Field; the Exploration map is disabled while
 ---
 
 ## 9. Audio (Merve)
-- **Mixer:** one Audio Mixer `AM_Main` with groups Music, SFX and UI under Master; exposed volume parameters for the volume slider (GDD lists "volume"; separate sliders *proposed*) **(derived)**. Dance songs are separate clips per night (the tempo rise is in the songs), scheduled with `AudioSource.PlayScheduled` for the dance timing.
+- **Mixer (built 15.12.2026):** one Audio Mixer `Resources/Mixer/AM_Main` (made by Ashes > Audio > Build Main Mixer) with the groups Music, SFX, Ambience, UI and Voice under Master, each with an exposed volume (`MusicVolume`, `SFXVolume`, `AmbienceVolume`, `UIVolume`, `VoiceVolume`, `MasterVolume`). `AudioMixing` routes every AudioSource to a group: `GameAudio`, `MusicDirector`, `WorldLoops` and the dance song route their own voices, and a sweep every 2 s routes any other source (decor loops, bells). The Settings sliders set the groups (Music; Sound effects for SFX, Ambience and UI; Voices); the master volume stays on the AudioListener. The Play Mode test `TitleToPalacePlayModeTests` fails if any AudioSource has no group. Dance songs are separate clips per night (the tempo rise is in the songs), scheduled with `AudioSource.PlayScheduled` for the dance timing.
 - **Who plays which sound:** Animation Events on Sahra's and the guards' clips for footsteps on stone; fire sounds on lantern and brazier prefabs; the fountain loop in the garden; the nightfall bell and the midnight bell from `DayNightManager`; the UI prefabs for UI sounds; `DayNightManager` switches palace loop (day), dance song (night), romance loop (Zafir key scenes), the ghost palace loop (Chapter 7) and the finale (Epilogue).
 
 ---

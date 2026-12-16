@@ -1,4 +1,7 @@
 // AI-assisted: Claude Code, 14.12.2026, nobles and pilgrims outside the palace, in the water temple and in the Crimson Zenith (Merve 14.12: "maybe add more npcs outside palace aswell, some in the crimson zenith, and some in the water temple, scatter them here and there"): who stands where, what they do and what they say per chapter. PalaceLife puts them there. Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, two nobles in the Crimson Zenith sit on its benches (polish list D1). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, four more nobles sit on the Crimson Zenith's pews (Merve 15.12). Reviewed by Merve Özal.
+// AI-assisted: Claude Code, 16.12.2026, KneelByFire: floor spots beside the Zenith's big fire where nobles in short dresses kneel instead of sitting. Reviewed by Merve Özal.
 using Ashes.Level;
 using UnityEngine;
 
@@ -16,7 +19,9 @@ namespace Ashes.Gameplay
             public Vector3 At;
             public float Yaw;
             /// <summary>Strolls around its place; whoever holds an act stays (the level has a NavMesh everywhere since 14.12).</summary>
-            public bool Walks => Act == null;
+            public bool Walks => Act == null && !Sits;
+            /// <summary>Sits on the nearest bench, facing the fire (polish D1).</summary>
+            public bool Sits;
             /// <summary>Held act ("Kneel"); null = looks about and talks to a neighbour.</summary>
             public string Act;
 
@@ -27,6 +32,8 @@ namespace Ashes.Gameplay
         // The aisle of the Crimson Zenith runs from its entrance to the fire, 45 degrees between x and z.
         private static readonly Vector3 ZenithDoor = new Vector3(145.7f, -54.6f, 39.8f);
         private const float Aisle = 45f;
+        /// <summary>Which way the Zenith's aisle runs (ZenithDoors face it).</summary>
+        public const float AisleYaw = Aisle;
 
         /// <summary>Metres along the aisle and to its right.</summary>
         public static Vector3 InZenith(float along, float right) => ZenithDoor + Quaternion.Euler(0f, Aisle, 0f) * new Vector3(right, 0f, along);
@@ -52,15 +59,27 @@ namespace Ashes.Gameplay
             // The Crimson Zenith: a talk by the door, one by the side, the faithful near the fire.
             new Place { Look = "Noble_M2", Where = Area.Zenith, At = InZenith(3f, -4.2f), Yaw = Aisle + 90f },
             new Place { Look = "Noble_F1", Where = Area.Zenith, At = InZenith(3.2f, -2.8f), Yaw = Aisle - 90f },
-            new Place { Look = "Noble_F5", Where = Area.Zenith, At = InZenith(10.2f, 5f), Yaw = Aisle + 90f },
+            new Place { Look = "Noble_F5", Where = Area.Zenith, At = InZenith(10.2f, 5f), Yaw = Aisle, Sits = true },
             new Place { Look = "Outside_5", Where = Area.Zenith, At = InZenith(29.5f, -1.5f), Yaw = Aisle, Act = "Kneel" },
             new Place { Look = "Outside_6", Where = Area.Zenith, At = InZenith(29.8f, 1.6f), Yaw = Aisle, Act = "Kneel" },
             new Place { Look = "Noble_F2", Where = Area.Zenith, At = InZenith(27f, 0.2f), Yaw = Aisle },
-            new Place { Look = "Noble_M1", Where = Area.Zenith, At = InZenith(28f, -7f), Yaw = Aisle + 30f },
+            new Place { Look = "Noble_M1", Where = Area.Zenith, At = InZenith(28f, -7f), Yaw = Aisle, Sits = true },
             new Place { Look = "Noble_F4", Where = Area.Zenith, At = InZenith(14f, -10.5f), Yaw = Aisle + 60f },
+            // Merve 15.12 "npcs are still not sitting in the temple": four more on the pews, facing the fire.
+            new Place { Look = "Noble_M2", Where = Area.Zenith, At = InZenith(6f, -5f), Yaw = Aisle, Sits = true },
+            new Place { Look = "Noble_F3", Where = Area.Zenith, At = InZenith(14f, 5f), Yaw = Aisle, Sits = true },
+            new Place { Look = "Noble_F1", Where = Area.Zenith, At = InZenith(18f, -5f), Yaw = Aisle, Sits = true },
+            new Place { Look = "Noble_M1", Where = Area.Zenith, At = InZenith(22f, 5f), Yaw = Aisle, Sits = true },
         };
 
         /// <summary>Solid floor with room for a person at this place or up to 2 m beside it; false = nowhere to stand.</summary>
+        /// <summary>Where a noble in a short dress kneels instead of sitting: around the Zenith's big fire, off the carpet (Merve 16.12).</summary>
+        public static readonly Vector3[] KneelByFire = { ByFire(-2.7f, 0.8f), ByFire(2.7f, 0.8f), ByFire(-4.2f, -1.2f), ByFire(4.2f, -1.2f), ByFire(-1.6f, 2.2f), ByFire(1.6f, 2.2f) };
+        /// <summary>The big brazier at the Zenith's far end.</summary>
+        public static Vector3 BigFire => Ashes.Audio.WorldLoops.ZenithFire;
+        // A point beside the big fire: `right` across the hall, `before` towards the door.
+        private static Vector3 ByFire(float right, float before) { Vector3 p = BigFire + Quaternion.Euler(0f, Aisle, 0f) * new Vector3(right, 0f, -before); p.y = InZenith(0f, 0f).y; return p; } // on the floor, not the brazier's rim
+
         public static bool FreeSpot(Vector3 wanted, Transform self, out Vector3 at)
         {
             for (int ring = 0; ring <= 4; ring++)

@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 04.12.2026, Celestial crescent pause menu (Resume, Settings, Restart Chapter, Quit) and the Settings page (volume, AI mode and status) (Phase 15 Pause and Settings; Ember Burn on Restart and Astrolabe Iris on Quit: Phase 15 Celestial motion; the Long Count astrolabe: Phase 15 step 6a). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, the Settings page in tabs (Audio, Graphics, AI) with Music, Sound effects, Voices, quality and brightness (SettingsTabs; polish list B8). Reviewed by: pending.
 // AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System.Collections;
 using Ashes.Audio;
@@ -88,6 +89,8 @@ namespace Ashes.UI
         /// <summary>True while the game is frozen by this menu (any instance).</summary>
         public static bool GamePaused { get; private set; }
 
+        private SettingsTabs _tabs;
+
         private void Awake()
         {
             _back = new InputAction("PauseMenuBack", InputActionType.Button, "<Keyboard>/escape");
@@ -101,6 +104,13 @@ namespace Ashes.UI
             }
             if (_onlineButton != null) _onlineButton.onClick.AddListener(() => GameSettings.AIMode = AIMode.Online);
             if (_offlineButton != null) _offlineButton.onClick.AddListener(() => GameSettings.AIMode = AIMode.Offline);
+            if (_settingsPage != null)
+            {
+                _tabs = _settingsPage.AddComponent<SettingsTabs>();
+                _tabs.Build(_volumeSlider, _volumeValue, _onlineButton, _offlineButton, _radioOn, _radioOff, _trackPad);
+                _tabs.AddMaster(_volumeSlider, _volumeValue);
+                _tabs.TabChanged += LinkNavigation;
+            }
         }
 
         private void OnEnable()
@@ -282,9 +292,13 @@ namespace Ashes.UI
             var chain = new System.Collections.Generic.List<Selectable>();
             if (_page == Page.Settings)
             {
-                if (_volumeSlider != null) chain.Add(_volumeSlider);
-                if (_onlineButton != null) chain.Add(_onlineButton);
-                if (_offlineButton != null) chain.Add(_offlineButton);
+                if (_tabs != null) chain.AddRange(_tabs.Controls());
+                else
+                {
+                    if (_volumeSlider != null) chain.Add(_volumeSlider);
+                    if (_onlineButton != null) chain.Add(_onlineButton);
+                    if (_offlineButton != null) chain.Add(_offlineButton);
+                }
             }
             foreach (CrescentMenuItem item in _items)
             {
@@ -297,13 +311,28 @@ namespace Ashes.UI
                 nav.selectOnDown = chain[(i + 1) % chain.Count];
                 chain[i].navigation = nav;
             }
+            // Left / Right walk the tabs (each shows its page as it is reached).
+            if (_page == Page.Settings && _tabs != null)
+            {
+                var tabs = new System.Collections.Generic.List<Button>(_tabs.TabButtons);
+                for (int i = 0; i < tabs.Count; i++)
+                {
+                    Navigation nav = tabs[i].navigation;
+                    nav.mode = Navigation.Mode.Explicit;
+                    nav.selectOnLeft = tabs[(i - 1 + tabs.Count) % tabs.Count];
+                    nav.selectOnRight = tabs[(i + 1) % tabs.Count];
+                    if (!chain.Contains(tabs[i])) { nav.selectOnUp = chain.Count > 0 ? chain[chain.Count - 1] : null; nav.selectOnDown = chain.Count > 1 ? chain[1] : null; }
+                    tabs[i].navigation = nav;
+                }
+            }
         }
 
         private void SelectFirst()
         {
             if (EventSystem.current == null) return;
             Selectable first = null;
-            if (_page == Page.Settings && _volumeSlider != null) first = _volumeSlider;
+            if (_page == Page.Settings && _tabs != null && _tabs.Controls().Count > 0) first = _tabs.Controls()[0];
+            else if (_page == Page.Settings && _volumeSlider != null) first = _volumeSlider;
             else
             {
                 foreach (CrescentMenuItem item in _items)
@@ -408,6 +437,7 @@ namespace Ashes.UI
             if (_offlineRadio != null) _offlineRadio.sprite = mode == AIMode.Offline ? _radioOn : _radioOff;
             LocalModelService model = LocalModelService.Instance;
             if (_statusText != null) _statusText.text = GameSettings.AIStatusLine(mode, model != null ? model.State : (LocalModelState?)null);
+            if (_tabs != null) _tabs.Refresh();
         }
 
         private void UpdateVolumeVisuals(float volume)

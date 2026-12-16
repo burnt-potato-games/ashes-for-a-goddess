@@ -1,5 +1,8 @@
 // AI-assisted: Claude Code, 11.12.2026, Edit Mode tests for the Phase 19 sound hookup: every sound name finds Tuana's clips, variant picking, ambience, floors and voices. Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, Merve's sounds found by name, one voice per person. Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, tests for the polish list part B: music by place, the slow way back from stealth, the dancers' room, the video cues, the prompts, the new settings. Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, music tests follow Merve's BGM outside and in the temples; the dancers' room music is gone. Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, music changes crossfade over 4 s. Reviewed by Merve Özal.
 using Ashes.Audio;
 using Ashes.Core;
 using NUnit.Framework;
@@ -124,6 +127,10 @@ namespace Ashes.Tests
             Assert.AreEqual(MusicRules.GhostPalace, MusicRules.Choose(new MusicState { Chapter = 7, Night = true }));
             Assert.AreEqual(MusicRules.Romance, MusicRules.Choose(new MusicState { Chapter = 5, Night = true, TalkingTo = "Zafir" }));
             Assert.AreEqual(MusicRules.Prologue, MusicRules.Choose(new MusicState { Video = true, VideoClip = Ashes.UI.StoryVideo.Prologue }));
+            Assert.AreEqual(MusicRules.EpilogueRomance, MusicRules.Choose(new MusicState { Video = true, VideoClip = Ashes.UI.StoryVideo.EpilogueRomance }));
+            Assert.AreEqual(MusicRules.EpilogueComrade, MusicRules.Choose(new MusicState { Video = true, VideoClip = Ashes.UI.StoryVideo.EpilogueComrade }));
+            Assert.IsNotNull(Resources.Load<AudioClip>(MusicRules.EpilogueRomance));
+            Assert.IsNotNull(Resources.Load<AudioClip>(MusicRules.EpilogueComrade));
             Assert.Less(MusicRules.Duck(true, false), 1f);
         }
 
@@ -246,6 +253,86 @@ namespace Ashes.Tests
             Assert.IsTrue(UISoundHook.IsBackName("BackButton"));
             Assert.IsTrue(UISoundHook.IsBackName("Leave"));
             Assert.IsFalse(UISoundHook.IsBackName("Send"));
+        }
+
+        // ------------------------------------------------------------------ polish list B (15.12.2026)
+
+        [Test]
+        public void Music_OutsideAndTemples_PlayMervesBgm()
+        {
+            Assert.AreEqual(MusicRules.OutsideDay, MusicRules.Choose(new MusicState { Chapter = 2, Place = MusicPlace.Outside }));
+            Assert.AreEqual(MusicRules.OutsideNight, MusicRules.Choose(new MusicState { Chapter = 4, Night = true, Place = MusicPlace.Outside }));
+            Assert.AreEqual(MusicRules.Zenith, MusicRules.Choose(new MusicState { Chapter = 7, Place = MusicPlace.Zenith }), "the temple wins over the ghost palace");
+            Assert.AreEqual(MusicRules.WaterTemple, MusicRules.Choose(new MusicState { Chapter = 3, Place = MusicPlace.WaterTemple }));
+            StringAssert.StartsWith("Sound/BGM/", MusicRules.OutsideDay, "her BGM, not the old library tracks (Merve 15.12)");
+            StringAssert.StartsWith("Sound/BGM/", MusicRules.WaterTemple);
+            Assert.AreEqual(MusicRules.Stealth, MusicRules.Choose(new MusicState { Chapter = 4, Stealth = true, Place = MusicPlace.Outside }));
+            Assert.AreEqual(MusicRules.PalaceDay, MusicRules.Choose(new MusicState { Chapter = 2, Place = MusicPlace.Palace }));
+            Assert.IsTrue(MusicRules.IsExact(MusicRules.Zenith));
+            Assert.IsNotNull(Resources.Load<AudioClip>(MusicRules.Zenith), "Sacred Ember is there");
+            Assert.IsNotNull(Resources.Load<AudioClip>(MusicRules.OutsideDay), "Sands of the Dying Sun is there");
+        }
+
+        [Test]
+        public void Music_PlaceOf_KnowsThePalaceAndTheTemples()
+        {
+            Assert.AreEqual(MusicPlace.Palace, MusicRules.PlaceOf(new Vector3(1.6f, -56f, -361f)), "throne hall");
+            Assert.AreEqual(MusicPlace.WaterTemple, MusicRules.PlaceOf(new Vector3(-8.46f, -75.5f, -153.4f)), "the spring");
+            Assert.AreEqual(MusicPlace.Zenith, MusicRules.PlaceOf(Ashes.Gameplay.OutsideNobles.InZenith(20f, 0f)));
+            Assert.AreEqual(MusicPlace.Outside, MusicRules.PlaceOf(new Vector3(-91f, -71.2f, -84.5f)), "the road outside");
+        }
+
+        [Test]
+        public void Music_ComesBackFromStealthSlowly()
+        {
+            Assert.AreEqual(1.2f, MusicRules.FadeSeconds(MusicRules.PalaceNight, MusicRules.Stealth));
+            Assert.Greater(MusicRules.FadeSeconds(MusicRules.Stealth, MusicRules.PalaceNight), 4f);
+            Assert.AreEqual(4f, MusicRules.FadeSeconds(MusicRules.PalaceDay, MusicRules.Journal)); // 4 s overlaps (Merve 15.12: no silence in between)
+        }
+
+        [Test]
+        public void VideoCues_AreInOrderAndInsideTheVideos()
+        {
+            foreach (string clip in new[] { Ashes.UI.StoryVideo.Prologue, Ashes.UI.StoryVideo.EpilogueRomance, Ashes.UI.StoryVideo.EpilogueComrade })
+            {
+                AudioRules.VideoCue[] cues = AudioRules.VideoCues(clip);
+                Assert.Greater(cues.Length, 3, clip);
+                for (int i = 0; i < cues.Length; i++)
+                {
+                    Assert.That(cues[i].At, Is.InRange(0f, 48f), clip);
+                    if (i > 0) Assert.Greater(cues[i].At, cues[i - 1].At, clip);
+                    Assert.Greater(SoundBank.Variants(cues[i].Id).Length, 0, cues[i].Id);
+                }
+            }
+            Assert.AreEqual(SoundIds.TitleDrop, AudioRules.VideoCues(Ashes.UI.StoryVideo.EpilogueRomance)[6].Id);
+            Assert.AreEqual(0, AudioRules.VideoCues("StoryVideos/Other").Length);
+            Assert.Greater(SoundBank.Variants(SoundIds.SunRise).Length, 0);
+            Assert.That(AudioRules.OpeningSunFrame, Is.InRange(Ashes.UI.CelestialMotion.OpeningFirstMoonFrame + 7 * Ashes.UI.CelestialMotion.OpeningMoonEvery, Ashes.UI.CelestialMotion.OpeningTitleFrame - 1));
+        }
+
+        [Test]
+        public void Prompts_AreBiggerAndTheDanceStandsOut()
+        {
+            Assert.IsTrue(Ashes.UI.InteractPromptView.IsAccent("Dance"));
+            Assert.IsTrue(Ashes.UI.InteractPromptView.IsAccent("Rise Again"));
+            Assert.IsFalse(Ashes.UI.InteractPromptView.IsAccent("Talk"));
+            Assert.AreEqual(Ashes.UI.InteractPromptView.Grow, Ashes.UI.InteractPromptView.ScaleAt(2f, false), 1e-4f);
+            Assert.Greater(Ashes.UI.InteractPromptView.ScaleAt(7f, false), Ashes.UI.InteractPromptView.ScaleAt(3f, false), "keeps its size further away");
+            Assert.Greater(Ashes.UI.InteractPromptView.ScaleAt(2f, true), Ashes.UI.InteractPromptView.ScaleAt(2f, false));
+        }
+
+        [Test]
+        public void Settings_LevelsAndBrightness_SnapAndLabel()
+        {
+            Assert.AreEqual(1.5f, GameSettings.SnapBrightness(9f), 1e-4f);
+            Assert.AreEqual(-1f, GameSettings.SnapBrightness(-3f), 1e-4f);
+            Assert.AreEqual(0.3f, GameSettings.SnapBrightness(0.27f), 1e-4f);
+            Assert.AreEqual("0", GameSettings.BrightnessLabel(0.01f));
+            Assert.AreEqual("+0.5", GameSettings.BrightnessLabel(0.5f));
+            Assert.AreEqual(1.4f, BrightnessControl.Exposure(0.9f, 0.5f), 1e-4f);
+            Assert.AreEqual(0.5f, Ashes.UI.SettingsTabs.FillFor(0.5f, 0.1f), 1e-4f);
+            Assert.AreEqual(0.1f, Ashes.UI.SettingsTabs.FillFor(0f, 0.1f), 1e-4f);
+            Assert.AreEqual("GRAPHICS", Ashes.UI.SettingsTabs.TabLabel(Ashes.UI.SettingsTab.Graphics));
         }
     }
 }

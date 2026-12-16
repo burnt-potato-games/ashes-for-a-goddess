@@ -1,6 +1,11 @@
 // AI-assisted: Claude Code, 24.11.2026, Zafir's Chapter 1 schedule (Merve 25.11): practice area with Nura and Aisha → walks to the fountain after Sahra meets Nura → walks to the dance floor at nightfall → after the dance Sahra tails him to the knife spot (this object), glancing back; "E: Take his knife" (flag knife_taken), then the key scene (Phase 12). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, the Chapter 4 tail leaves the palace for the Temple of the Last Spring, where the king's rider waits and takes Zafir's letter (polish list C2). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, OnHisWay: he is walking between his day spots (Merve 15.12, the brush-off camera). Reviewed by: pending.
+// AI-assisted: Claude Code, 16.12.2026, no jumps on stairs: his feet go to the floor nearest his walking height, and the end of a broken path is finished out of sight (Merve 16.12). Reviewed by Merve Özal.
 using System.Collections;
+using System.Linq;
 using Ashes.Core;
+using Ashes.Level;
 using Ashes.Player;
 using Ashes.UI;
 using UnityEngine;
@@ -49,6 +54,9 @@ namespace Ashes.Gameplay
 
         /// <summary>True once he arrived and turned his back: the knife can be taken.</summary>
         public static bool AtFountain { get; private set; }
+
+        /// <summary>True while he walks between his day spots (out of the practice room, to the fountain): no camera shot on him then.</summary>
+        public static bool OnHisWay { get; private set; }
 
         /// <summary>He noticed her on the way (changes his line; she gets the knife either way).</summary>
         public static bool SeenByZafir { get; private set; }
@@ -126,6 +134,7 @@ namespace Ashes.Gameplay
             if (!InChapter) return;
             Debug.Log("[Ashes Zafir] schedule: " + _game.Flow.Phase + (walk ? " (walk)" : " (place)"));
             StopAll();
+            ShowRider(false);
             _placedOnce = true;
             ChapterInfo info = _game.Flow.Info;
             ZafirSpot spot = TailRules.SpotFor(_game.Flow.Phase, !info.HasIntro || _game.HasFlag(info.IntroFlag));
@@ -139,7 +148,7 @@ namespace Ashes.Gameplay
                     _running = StartCoroutine(Tail(_tailFrom ?? DanceFloorPosition));
                     return;
                 }
-                Vector3 spotOnFloor = KnifeSpot;
+                Vector3 spotOnFloor = ToSpring ? Ground(Snap(MeetingSpot)) : KnifeSpot;
                 _zafir.transform.SetPositionAndRotation(spotOnFloor, transform.rotation);
                 _lastPosition = spotOnFloor;
                 return;
@@ -170,6 +179,56 @@ namespace Ashes.Gameplay
             }
         }
 
+        /// <summary>Chapter 4: the tail ends outside the palace, at the Temple of the Last Spring (Merve 14.12).</summary>
+        private bool ToSpring => !_takeKnife;
+
+        /// <summary>Merve's MAP marker for the temple, or its place when the level has no markers.</summary>
+        private static Vector3 MeetingSpot
+        {
+            get
+            {
+                GameObject marker = GameObject.Find(TailRules.SpringMarker);
+                return marker != null ? marker.transform.position : TailRules.SpringSpot;
+            }
+        }
+
+        // ------------------------------------------------------------------ the king's rider (Chapter 4)
+        private GameObject _rider;
+
+        /// <summary>The rider waits at the temple, facing the way Zafir comes in; he is only there during the Chapter 4 tail.</summary>
+        private void ShowRider(bool show, Vector3 at = default, Vector3 zafirComesFrom = default)
+        {
+            if (!show)
+            {
+                if (_rider != null) _rider.SetActive(false);
+                return;
+            }
+            if (_rider == null)
+            {
+                // The carriage driver's model (Resources/Driver): one of the king's own riders.
+                GameObject look = Resources.LoadAll<GameObject>("Driver").Where(g => g.GetComponentInChildren<Animator>(true) != null).OrderBy(g => g.name).FirstOrDefault();
+                if (look == null) return;
+                _rider = Instantiate(look);
+                _rider.name = "P_KingsRider";
+            }
+            Vector3 toZafir = zafirComesFrom - at;
+            toZafir.y = 0f;
+            Quaternion facing = toZafir.sqrMagnitude > 0.01f ? Quaternion.LookRotation(toZafir) : Quaternion.identity;
+            _rider.transform.SetPositionAndRotation(NPCSpawnPoint.FloorBelow(at, _rider.transform), facing);
+            _rider.SetActive(true);
+        }
+
+        // Ahead of Zafir on the floor he walks on; if that is the pool's rim or the water, to his left or right instead.
+        private static Vector3 RiderSpot(Vector3 zafirAt, Vector3 ahead)
+        {
+            foreach (float turn in new[] { 0f, 90f, -90f, 45f, -45f })
+            {
+                Vector3 wanted = zafirAt + Quaternion.Euler(0f, turn, 0f) * ahead * TailRules.RiderGap;
+                if (NavMesh.SamplePosition(wanted, out NavMeshHit hit, 0.4f, NavMesh.AllAreas) && Mathf.Abs(hit.position.y - zafirAt.y) < 0.25f) return hit.position;
+            }
+            return zafirAt + ahead * TailRules.RiderGap;
+        }
+
         // A short, steep last step (a railing or a ledge), not a ramp or a long staircase.
         private static bool ClimbsOntoProp(Vector3 a, Vector3 b)
         {
@@ -181,14 +240,17 @@ namespace Ashes.Gameplay
         private Vector3 Ground(Vector3 p)
         {
             RaycastHit[] hits = Physics.RaycastAll(p + Vector3.up * 1.2f, Vector3.down, 3f, ~0, QueryTriggerInteraction.Ignore);
+            // Merve 16.12 "Zafir teleports on stairs": the highest hit could be a railing or the floor above a stair; the floor
+            // nearest to the walking height is the one under his feet.
             float best = float.MaxValue;
             Vector3 result = p;
             foreach (RaycastHit h in hits)
             {
-                if (h.distance >= best) continue;
                 if (_zafir != null && h.transform.IsChildOf(_zafir.transform)) continue;
                 if (h.collider.GetComponentInParent<CharacterController>() != null) continue;
-                best = h.distance;
+                float off = Mathf.Abs(h.point.y - p.y);
+                if (off >= best) continue;
+                best = off;
                 result = h.point;
             }
             return result;
@@ -279,9 +341,15 @@ namespace Ashes.Gameplay
 
         private IEnumerator WalkTo(Vector3 from, Transform target)
         {
+            OnHisWay = true;
             BuildPath(from, target.position, "walk to " + target.name);
             while (!Step(Time.deltaTime)) yield return null;
+            OnHisWay = false;
             SetSpeed(0f);
+            // A path that ends short of the place (a gap in the NavMesh) is finished out of Sahra's sight, never as a jump before her eyes.
+            Vector3 left = target.position - _zafir.transform.position;
+            left.y = 0f;
+            while (left.magnitude > 1.5f && NpcWalk.VisibleToPlayer(_zafir.transform.position, _zafir.transform)) yield return new WaitForSeconds(0.5f);
             Place(target);
             Debug.Log("[Ashes Zafir] arrived at " + target.name);
             _running = null;
@@ -302,6 +370,7 @@ namespace Ashes.Gameplay
             StopAgent();
             Active = false;
             AtFountain = false;
+            OnHisWay = false;
         }
 
         // Caught by a guard: the after-dance checkpoint puts Sahra back; Zafir starts from the dance floor again.
@@ -327,8 +396,17 @@ namespace Ashes.Gameplay
             SeenByZafir = false;
             _zafir.gameObject.SetActive(true);
             _sahra = FindFirstObjectByType<PlayerMovement>();
-            Vector3 end = KnifeSpot;
-            BuildPath(from, end, "tail to the knife spot");
+            Vector3 end = ToSpring ? Snap(MeetingSpot) : KnifeSpot;
+            BuildPath(from, end, ToSpring ? "tail to the Temple of the Last Spring" : "tail to the knife spot");
+            Vector3 comesFrom = _path.Count > 1 ? _path[_path.Count - 2] : from;
+            Vector3 riderAt = end;
+            if (ToSpring)
+            {
+                Vector3 way = end - comesFrom;
+                way.y = 0f;
+                riderAt = RiderSpot(end, way.sqrMagnitude > 0.01f ? way.normalized : Vector3.forward);
+                ShowRider(true, riderAt, end);
+            }
             ToastView.Show(_takeKnife ? _startLine : MidnightLine);
             Transform z = _zafir.transform;
             float lastGlance = Time.time, nextCheck = 0f, started = Time.time;
@@ -348,13 +426,21 @@ namespace Ashes.Gameplay
                 }
             }
             SetSpeed(0f);
-            z.SetPositionAndRotation(end, transform.rotation);
+            Vector3 toRider = riderAt - end;
+            toRider.y = 0f;
+            z.SetPositionAndRotation(end, ToSpring && toRider.sqrMagnitude > 0.01f ? Quaternion.LookRotation(toRider) : transform.rotation);
             _lastPosition = end;
             if (!_takeKnife)
             {
-                // Chapter 4: he hands his letter to the king's rider; Sahra goes back before him and hides in his room (StoryQuests).
-                if (!string.IsNullOrEmpty(_arriveLine)) ToastView.Show(_arriveLine);
-                yield return new WaitForSeconds(4f);
+                // Chapter 4: he hands his letter to the king's rider at the temple and they talk; Sahra goes back before him and
+                // hides in his room (StoryQuests). The scene's own line still names the City Gate, so the spring has its own.
+                ToastView.Show(ToSpring ? TailRules.SpringArriveLine : _arriveLine);
+                yield return new WaitForSeconds(1.5f);
+                foreach (string line in TailRules.RiderTalk)
+                {
+                    SpeechView.Say(line);
+                    yield return new WaitForSeconds(SpeechRules.Seconds(line) + 0.4f);
+                }
                 _game.SetFlag(TailDoneFlag);
                 Active = false;
                 if (SuspicionMeter.Instance != null) SuspicionMeter.Instance.TakeNightSpot();

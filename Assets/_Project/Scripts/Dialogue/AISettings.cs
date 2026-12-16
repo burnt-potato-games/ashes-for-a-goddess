@@ -1,5 +1,6 @@
 // AI-assisted: Claude Code, 17.11.2026, settings for the built-in AI and timeouts as a ScriptableObject (SO_AISettings) (Phase 3). Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, a reply may take 25 s after its first words, not 120. Reviewed by: pending.
+// AI-assisted: Claude Code, 16.12.2026, the rest of a reply may take as long as the hard limit (Merve 16.12: replies cut at 25 s). Reviewed by Merve Özal.
 using System;
 using UnityEngine;
 
@@ -50,6 +51,12 @@ namespace Ashes.Dialogue
         {
             return isEditor ? EditorHardLimitSeconds : HardLimitSeconds;
         }
+
+        /// <summary>
+        /// How long the rest of a reply may take once its first words are on screen. Merve 16.12: Vashir's audience replies
+        /// were cut at 25 s on a slow run (most of the model on the processor), so it is never shorter than the hard limit.
+        /// </summary>
+        public float WordsLimitFor(bool isEditor) => Math.Max(WordsLimitSeconds, HardLimitFor(isEditor));
 
         /// <summary>Device for llama.cpp: ASHES_LLM_DEVICE wins over the asset value.</summary>
         public string ResolveDevice()

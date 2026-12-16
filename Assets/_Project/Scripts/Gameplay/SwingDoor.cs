@@ -1,6 +1,8 @@
 // AI-assisted: Claude Code, 08.12.2026, the door of Vashir's room (Merve's Vashir_Room_Door): swings open on its edge for whoever comes to it and shuts behind them. Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, stays shut for Sahra until the king sends for her. Reviewed by: pending.
 // AI-assisted: Claude Code, 11.12.2026, Phase 19 Audio pass: sound cues here (murmur under NPC lines, click to go on, door creak and shut, lock turning). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, opens on every Chapter 3 and 6 night and never shuts Sahra in (Merve 14.12: "in chapter 3 the door did not open"). Reviewed by: pending.
+// AI-assisted: Claude Code, 16.12.2026, on the Chapter 3 night the door opens once Nura has brought the king's summons (Merve 16.12). Reviewed by Merve Özal.
 using System.Linq;
 using Ashes.Core;
 using Ashes.Player;
@@ -18,7 +20,7 @@ namespace Ashes.Gameplay
         private Ashes.Level.RestrictedZone _zone;
         private ClueTrigger _passage;
         private bool _refused;
-        private const float Near = 4f, OpenAngle = 95f;
+        private const float Near = 5f, OpenAngle = 95f;
 
         private Collider[] _colliders;
         private Vector3 _middle;
@@ -104,6 +106,12 @@ namespace Ashes.Gameplay
             if (_zone == null || _zone.IsOpen || _zone.SahraInside) return true;
             GameManager game = GameManager.Instance;
             if (game == null || !game.Flow.IsRunning) return true;
+            // The king sends for her on the Chapter 3 and 6 nights, also when the zone missed the change (Merve 14.12: "the door did not open").
+            // Chapter 3: only once Nura has brought the summons after the audience (Merve 16.12).
+            bool sentFor = game.Flow.Chapter == 6 || game.Flow.Phase == DayPhase.KeyScene || game.HasFlag(QuestRules.KingSummons);
+            if ((game.Flow.Chapter == 3 || game.Flow.Chapter == 6) && (game.Flow.Phase == DayPhase.Night || game.Flow.Phase == DayPhase.KeyScene) && sentFor) return true;
+            // Already on the chamber side: never shut in.
+            if (_sahra != null && _sahra.position.z < _middle.z - 0.5f && Mathf.Abs(_sahra.position.x - _middle.x) < 3f) return true;
             if (game.Flow.Chapter == StealthRules.GhostChapter) return true; // the dead need no leave
             return _passage != null && game.Flow.Chapter == 6 && !game.Journal.FoundIds.Contains("ch6_passage_unlocked")
                    && _zone.GetComponent<Collider>().bounds.Contains(_passage.GetComponent<Collider>().bounds.center);

@@ -1,6 +1,9 @@
 // AI-assisted: Claude Code, 11.12.2026, the game's sound player: UI, 2D and 3D sources, named loops, room ambience by day and night, and the game events that play Tuana's sounds (Phase 19 Audio pass, part 1). Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, a soft bell for each moon of the Opening and a higher one for the title; the court claps or boos the moment the dance is judged; the cast at their own pitch. Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, voice lines: one fitting take after another instead of one murmur. Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, puts the dancers' room music in place, a sound when the sun rises in the opening, the story videos' cues, and the Music / Sound effects / Voice sliders of the Settings (polish list B1, B2, B4, B8). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, no dance music in the dancers' room any more (Merve 15.12: "i dont like dancers room music remove that please"). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, every voice goes to a group of the Audio Mixer AM_Main and the Settings sliders set the groups (course audio requirement, Merve 15.12 22:24). Reviewed by Merve Özal.
 using System.Collections;
 using System.Collections.Generic;
 using Ashes.Core;
@@ -27,11 +30,12 @@ namespace Ashes.Audio
         // Group volumes (0..1); the master volume is GameSettings.Volume. Music is for the BGM and dance songs (later).
         // UI can go above 1 (Tuana's UI files are mastered quiet): the part above 1 plays the same clip a second time on
         // the same voice in the same frame, which adds up to +6 dB at 2. Merve 11.12: "UI sounds are very low".
-        public static float UiVolume = 1.8f;
-        public static float SfxVolume = 1f;
-        public static float AmbienceVolume = 0.35f;
-        public static float MusicVolume = 0.8f;
-        public static float VoiceVolume = 1f;
+        // With the Audio Mixer (AM_Main, 15.12) the sliders set its groups, so here they count only when the mixer is missing.
+        public static float UiVolume => 1.8f * AudioMixing.Slider(GameSettings.Effects);
+        public static float SfxVolume => AudioMixing.Slider(GameSettings.Effects);
+        public static float AmbienceVolume => 0.35f * AudioMixing.Slider(GameSettings.Effects);
+        public static float MusicVolume => 0.8f * AudioMixing.Slider(GameSettings.Music);
+        public static float VoiceVolume => AudioMixing.Slider(GameSettings.Voice); // The Settings sliders (Merve 14.12) scale each group.
 
         private const int UiVoices = 4, SfxVoices = 8, WorldVoices = 10;
         private const float AmbienceCheckSeconds = 1f, AmbienceFadeSeconds = 2f;
@@ -128,6 +132,10 @@ namespace Ashes.Audio
 
         private void Start()
         {
+            // The Settings sliders onto the mixer's groups, now and whenever they move; and any source nobody routed.
+            ApplyMix();
+            GameSettings.Changed += ApplyMix;
+            StartCoroutine(RouteLeftovers());
             OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
             StartCoroutine(AmbienceLoop());
         }
@@ -136,7 +144,21 @@ namespace Ashes.Audio
 
         private void OnDestroy()
         {
+            GameSettings.Changed -= ApplyMix;
             if (_instance == this) _instance = null;
+        }
+
+        private static void ApplyMix() => AudioMixing.ApplySettings(GameSettings.Music, GameSettings.Effects, GameSettings.Voice);
+
+        // Sources from the scene, prefabs and other scripts (decor loops, bells, the dance music) join a mixer group too.
+        private static IEnumerator RouteLeftovers()
+        {
+            var wait = new WaitForSecondsRealtime(2f);
+            while (true)
+            {
+                AudioMixing.RouteAll();
+                yield return wait;
+            }
         }
 
         // ------------------------------------------------------------------ playing
@@ -148,6 +170,7 @@ namespace Ashes.Audio
             AudioSource s = go.AddComponent<AudioSource>();
             s.playOnAwake = false;
             s.ignoreListenerPause = ui;
+            AudioMixing.Route(s, label == "Voice" ? MixGroup.Voice : label.StartsWith("Ambience") ? MixGroup.Ambience : ui ? MixGroup.UI : label.StartsWith("Loop ") ? MixGroup.Ambience : MixGroup.SFX);
             s.spatialBlend = world ? 1f : 0f;
             if (world)
             {
@@ -410,6 +433,7 @@ namespace Ashes.Audio
                          SoundIds.StepFemaleWood, SoundIds.StepMaleStone, SoundIds.StepMaleSand, SoundIds.StepMaleWood,
                          SoundIds.UiHover, SoundIds.UiClick, SoundIds.UiBack })
                 SoundBank.Variants(id);
+            // The dancers practise in their quarters the whole day: their music plays there (3D), Merve 14.12.
             WorldLoops.Dress();
             Watch();
         }
@@ -588,9 +612,12 @@ namespace Ashes.Audio
         private IEnumerator OpeningBells()
         {
             int rung = 0;
+            bool sun = false;
             while (_motion != null && _motion.Current == CelestialClip.Opening)
             {
                 long frame = _motion.Frame;
+                // Merve 14.12: after the moons go out and the sun comes, a piano (it was silent there).
+                if (!sun && frame >= AudioRules.OpeningSunFrame) { sun = true; Sfx.Ui(SoundIds.SunRise, 0.7f); }
                 if (frame >= CelestialMotion.OpeningTitleFrame) { Sfx.Ui(SoundIds.TitleAppear, 0.55f); yield break; }
                 int up = CelestialMotion.MoonsUp(frame);
                 if (up > rung)
@@ -702,8 +729,38 @@ namespace Ashes.Audio
         }
 
         // The story videos have their own sound (or silence): the ambience steps back while they play.
-        private void OnVideoStarted(string clip) => _ambienceDuck = 0f;
+        private void OnVideoStarted(string clip)
+        {
+            _ambienceDuck = 0f;
+            if (_videoCues != null) StopCoroutine(_videoCues);
+            _videoCues = StartCoroutine(VideoCues(clip));
+        }
 
-        private void OnVideoEnded(string clip) => _ambienceDuck = 1f;
+        private Coroutine _videoCues;
+
+        // The videos are silent: their moments get a sound each, timed by the video's own clock (a skip ends them).
+        private IEnumerator VideoCues(string clip)
+        {
+            AudioRules.VideoCue[] cues = AudioRules.VideoCues(clip);
+            foreach (AudioRules.VideoCue cue in cues) SoundBank.Variants(cue.Id);
+            int next = 0;
+            while (next < cues.Length && StoryVideo.Playing)
+            {
+                double t = StoryVideo.Seconds;
+                while (next < cues.Length && t >= cues[next].At)
+                {
+                    if (t - cues[next].At < 1.5) Sfx.Ui(cues[next].Id, cues[next].Volume); // not a burst of late ones after a stall
+                    next++;
+                }
+                yield return null;
+            }
+            _videoCues = null;
+        }
+
+        private void OnVideoEnded(string clip)
+        {
+            _ambienceDuck = 1f;
+            if (_videoCues != null) { StopCoroutine(_videoCues); _videoCues = null; }
+        }
     }
 }
