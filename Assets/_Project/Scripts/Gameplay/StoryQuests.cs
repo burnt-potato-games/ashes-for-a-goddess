@@ -5,6 +5,7 @@
 // AI-assisted: Claude Code, 15.12.2026, Chapter 7: after the sixth ember Sahra walks to the Crimson Zenith's fire herself, [E] "Rise Again", and the night lifts before the Epilogue (polish list C5). Reviewed by: pending.
 // AI-assisted: Claude Code, 15.12.2026, Chat takes a callback for the end of the talk (gossip clues, polish list D2). Reviewed by: pending.
 // AI-assisted: Claude Code, 16.12.2026, Chapter 3 night: Nura waits in the Throne Hall after the audience and brings the king's summons (Merve 16.12). Reviewed by Merve Özal.
+// AI-assisted: Claude Code, 16.12.2026, SummonsBegun: the king leaves his throne as Nura starts the summons (Merve 16.12). Reviewed by Merve Özal.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -155,6 +156,7 @@ namespace Ashes.Gameplay
         // A chapter or phase has just begun.
         private void Enter()
         {
+            SummonsBegun = false;
             if (QuestRules.OnTheRoad(_game.Flow.Chapter, _game.Flow.Phase, Flag, _game.IntroPending) && _sahra != null)
             {
                 _road = Arrival.Road();
@@ -319,6 +321,9 @@ namespace Ashes.Gameplay
         /// <summary>Where Nura waits in the Throne Hall after the audience (beside the dance platform, off the arch's steps).</summary>
         public static readonly Vector3 NuraHallSpot = new Vector3(-3.2f, -57f, -355.6f);
 
+        /// <summary>Nura has begun to bring the king's summons tonight (cleared when a phase begins).</summary>
+        public static bool SummonsBegun { get; private set; }
+
         private void NuraInTheHall()
         {
             TalkableNPC nura = FindObjectsByType<TalkableNPC>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(n => n.CharacterId == "Nura");
@@ -342,6 +347,7 @@ namespace Ashes.Gameplay
         private IEnumerator Summons(TalkableNPC nura)
         {
             int favor = _game.State.Values.TryGetValue("Vashir", out var values) && values.TryGetValue("favor", out int f) ? f : 0;
+            SummonsBegun = true; // the king leaves his throne now (PalaceLife), to be in his chamber before Sahra
             NpcWalk.Face(nura.transform, _sahra.transform.position);
             StoryCinema.Begin(_sahra, nura.transform);
             SpeechView.Body = nura.name; // her voice

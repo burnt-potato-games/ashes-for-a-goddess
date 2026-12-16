@@ -7,6 +7,8 @@
 // AI-assisted: Claude Code, 15.12.2026, the one-time setup (Sahra's acts, the doors, the benches, the NavMesh link) runs outside the Start coroutine, so a rebuild in the same frame cannot skip it (Merve 15.12: benches had no [E] from the title menu). Reviewed by Merve Özal.
 // AI-assisted: Claude Code, 16.12.2026, NPCs whose skirt ends at or above the knee no longer sit on benches: half kneel by the Zenith's big fire, half stroll (court ones in the rooms); seated skirt wearers keep their knees together (VRoidSeatSkirt); at the private dance (Ch 3 and 6) Vashir sits on the couch by the dance floor; waiting spots kept out of narrow corridors, away from stairs and doors and 3 m apart, and a third fewer court nobles outside the hall. Reviewed by Merve Özal.
 // AI-assisted: Claude Code, 16.12.2026, Chapter 3 night: Vashir holds the audience on his throne, then walks up to his chamber couch as Nura brings the summons (Merve 16.12). Reviewed by Merve Özal.
+// AI-assisted: Claude Code, 16.12.2026, a NavMesh link through the King's Chamber door (the bake left a gap there), so the king and Zafir can walk in. Reviewed by Merve Özal.
+// AI-assisted: Claude Code, 16.12.2026, the king is in his chamber, unseen, before Nura has finished; a character placed facing a wall turns to the open side (Merve 16.12). Reviewed by Merve Özal.
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -104,8 +106,9 @@ namespace Ashes.Gameplay
             if (!Reachable(Shared["Courtyard"], new Vector3(26.2f, -55.9f, -403f), 400f, out _))
                 NavMesh.AddLink(new NavMeshLinkData { startPosition = new Vector3(26.2f, -59.9f, -388.8f), endPosition = new Vector3(26.2f, -55.9f, -394.6f), width = 1.2f, bidirectional = true, costModifier = -1f, agentTypeID = 0 });
             // Merve 16.12: the King's Chamber door was baked shut into the NavMesh, so nobody could walk in (Vashir, Zafir in Chapter 6).
-            if (!Reachable(KingsDoorOut, Shared["Room_Vashir"], 400f, out _))
-                NavMesh.AddLink(new NavMeshLinkData { startPosition = KingsDoorOut, endPosition = KingsDoorIn, width = 1.2f, bidirectional = true, costModifier = -1f, agentTypeID = 0 });
+            if (!Joined(KingsDoorOut, KingsDoorIn))
+                NavMesh.AddLink(new NavMeshLinkData { startPosition = KingsDoorOut, endPosition = KingsDoorIn, width = 0f, // a wide link did not catch in the narrow doorway
+                    bidirectional = true, costModifier = -1f, agentTypeID = 0 });
         }
 
         private void OnDestroy()
@@ -123,6 +126,7 @@ namespace Ashes.Gameplay
         private void Rebuild()
         {
             SetUp(); // the benches and doors exist before anyone is seated
+            KingInHisChamber = false;
             StopAllCoroutines();
             foreach (Person p in _people)
             {
@@ -187,8 +191,42 @@ namespace Ashes.Gameplay
             StartCoroutine(Greetings());
         }
 
+        /// <summary>Closer than this to a wall or prop in front, a standing character turns around.</summary>
+        public const float FacingWallWithin = 0.8f;
+
+        // Merve 16.12 "Idris is looking at the wall": a spot whose facing points into a brazier, a wall or a stand turns the
+        // character around (or to the most open side), so nobody stares at the wall.
+        private static void OffTheWall(Transform t)
+        {
+            BenchSeat seated = t.GetComponent<BenchSeat>();
+            if (seated != null && seated.enabled) return;
+            if (Free(t, t.forward, FacingWallWithin) >= FacingWallWithin) return;
+            Vector3 best = -t.forward;
+            float room = 0f;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 d = Quaternion.Euler(0f, 180f + 45f * ((i + 1) / 2) * (i % 2 == 0 ? 1 : -1), 0f) * t.forward;
+                float free = Free(t, d, 3f);
+                if (free > room + 0.2f) { room = free; best = d; }
+            }
+            t.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(best, Vector3.up).normalized, Vector3.up);
+            Debug.Log("[Ashes Life] " + t.name + " faced a wall; turned to the open side.");
+        }
+
+        private static float Free(Transform t, Vector3 dir, float within)
+        {
+            float free = within;
+            foreach (RaycastHit h in Physics.RaycastAll(t.position + Vector3.up * 1.4f, dir, within, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (h.collider.transform.IsChildOf(t) || h.collider.GetComponentInParent<TalkableNPC>() != null || h.collider.GetComponentInParent<CharacterController>() != null) continue;
+                free = Mathf.Min(free, h.distance);
+            }
+            return free;
+        }
+
         private void Add(Transform t, string id, TalkableNPC npc, LifeRules.Job job, bool walks)
         {
+            if (npc != null && t.gameObject.activeInHierarchy) OffTheWall(t);
             _people.Add(new Person
             {
                 T = t, Id = id, Npc = npc, Job = job, Walks = walks, Acts = CharacterActs.On(t.gameObject), Animator = t.GetComponentInChildren<Animator>(true),
@@ -568,6 +606,14 @@ namespace Ashes.Gameplay
 
         private static bool Reachable(Vector3 from, Vector3 to, float longest, out Vector3 there) => Route(from, to, longest, out there) != null;
 
+        // Straight from one point to the other on the NavMesh (Reachable also tries starts around `from`, here on both sides of a door).
+        private static bool Joined(Vector3 a, Vector3 b)
+        {
+            var path = new NavMeshPath();
+            return NavMesh.SamplePosition(a, out NavMeshHit ha, 0.5f, NavMesh.AllAreas) && NavMesh.SamplePosition(b, out NavMeshHit hb, 0.5f, NavMesh.AllAreas)
+                   && NavMesh.CalculatePath(ha.position, hb.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
+        }
+
         // The way there; a step off a dais first when the dais is not joined to the rest of the floor. Null = no way.
         private static List<Vector3> Route(Vector3 from, Vector3 to, float longest, out Vector3 there)
         {
@@ -779,7 +825,7 @@ namespace Ashes.Gameplay
             // Merve 16.12: the audience is in the Throne Hall; only after it does he wait in his chamber.
             GameManager game = GameManager.Instance;
             bool audienceOver = game == null || !game.Flow.IsRunning || ConversationController.NightDanceOpen(game.Flow.Info, game.HasFlag(ConversationController.NightSceneFlag(chapter)));
-            if (chapter == 3 && game != null && game.Flow.IsRunning && !game.HasFlag(QuestRules.KingSummons)) audienceOver = false; // he goes up as Nura brings the summons
+            if (chapter == 3 && game != null && game.Flow.IsRunning && !game.HasFlag(QuestRules.KingSummons) && !StoryQuests.SummonsBegun) audienceOver = false; // he goes up as Nura brings the summons
             bool night = (phase == DayPhase.Night && audienceOver) || (phase == DayPhase.KeyScene && !king.gameObject.activeInHierarchy);
             DanceStage stage = DanceRules.ForTheKingAlone(chapter) && night ? DanceStage.For(chapter) : null;
             Transform couch = stage != null ? BenchSeat.Nearest(stage.transform.position, KingsCouchWithin) : null;
@@ -791,37 +837,43 @@ namespace Ashes.Gameplay
             king.gameObject.SetActive(true);
             Vector3 front = couch.position + couch.forward * (BenchSeat.SideToward(couch.forward, stage.transform.position - couch.position) * 0.8f);
             Teleport.To(king.transform, NPCSpawnPoint.FloorBelow(front, king.transform), Quaternion.LookRotation(Vector3.ProjectOnPlane(stage.transform.position - front, Vector3.up).normalized + Vector3.forward * 0.0001f, Vector3.up));
-            return BenchSeat.Seat(king.gameObject, couch, stage.transform.position) != null;
+            bool sat = BenchSeat.Seat(king.gameObject, couch, stage.transform.position) != null;
+            if (sat && phase == DayPhase.Night) KingInHisChamber = true;
+            return sat;
         }
 
-        // Merve 16.12: after the audience Sahra talks to Nura in the Throne Hall; as Nura brings the king's summons, he walks
-        // from his throne up to his chamber (or goes there out of sight when there is no way) and sits on the couch.
+        /// <summary>The king sits on his chamber couch tonight; on the Chapter 3 night the chamber door waits for it (Merve 16.12).</summary>
+        public static bool KingInHisChamber { get; private set; }
+
+        // Merve 16.12: after the audience Sahra talks to Nura in the Throne Hall; as Nura begins, the king walks from his throne
+        // toward his chamber, and the moment Sahra cannot see him he is there, seated on the couch, before she can climb up.
         private IEnumerator KingAfterAudience(Person p, int chapter)
         {
             GameManager game = GameManager.Instance;
-            string sent = chapter == 3 ? QuestRules.KingSummons : ConversationController.NightSceneFlag(chapter);
-            while (p.T != null && game != null && game.Flow.Phase == DayPhase.Night && (!game.HasFlag(sent) || (p.Npc != null && p.Npc.InConversation) || ConversationController.AnyOpen))
-                yield return new WaitForSeconds(0.5f);
+            string sent = ConversationController.NightSceneFlag(chapter);
+            bool Go() => chapter == 3 ? StoryQuests.SummonsBegun || game.HasFlag(QuestRules.KingSummons) : game.HasFlag(sent);
+            while (p.T != null && game != null && game.Flow.Phase == DayPhase.Night && (!Go() || (p.Npc != null && p.Npc.InConversation) || ConversationController.AnyOpen))
+                yield return new WaitForSeconds(0.25f);
             if (p.T == null || game == null || game.Flow.Phase != DayPhase.Night) yield break;
             KingSeat seat = p.T.GetComponent<KingSeat>();
             if (seat != null) seat.Away = true;
             p.Arrived = false;
+            Coroutine walk = null;
             if (RoomAt("Room_Vashir", out Vector3 room))
             {
-                if (seat != null && seat.Throne != null && NavMesh.SamplePosition(seat.Throne.position + seat.Throne.forward * 4.5f, out NavMeshHit foot, 3f, NavMesh.AllAreas))
-                {
+                if (seat != null && seat.Throne != null)
                     p.T.position = NPCSpawnPoint.FloorBelow(seat.Throne.position + seat.Throne.forward * 1.2f + Vector3.up, p.T); // off the throne's seat
-                    yield return Follow(p, new List<Vector3> { p.T.position, foot.position });
-                }
                 List<Vector3> way = Route(p.T.position, room, 400f, out _);
-                // No way on the NavMesh up to the chamber itself: at least out of the hall to his chamber's door, then up unseen.
-                GameObject door = way == null ? GameObject.Find("Vashir_Room_Door") : null;
-                if (door != null) way = Route(p.T.position, door.transform.position, 400f, out _);
-                Debug.Log("[Ashes Life] The king goes up to his chamber: " + (way != null ? way.Count + " corners" + (door != null ? " to his door" : "") : "no way, out of sight") + " from " + p.T.position.ToString("F1"));
-                if (way != null) yield return Follow(p, way);
+                Debug.Log("[Ashes Life] The king goes up to his chamber: " + (way != null ? way.Count + " corners" : "no way, out of sight") + " from " + p.T.position.ToString("F1"));
+                if (way != null) walk = StartCoroutine(Follow(p, way));
             }
-            while (!p.Arrived && NpcWalk.VisibleToPlayer(p.T.position, p.T)) yield return new WaitForSeconds(1f);
-            if (p.Npc != null && KingOnHisCouch(p.Npc, chapter, DayPhase.Night)) { p.Act = "SitSeat"; p.Seen = p.T.position; }
+            // Out of her sight (or arrived) he is in his chamber at once; she never finds the room without him.
+            while (p.T != null && !p.Arrived && NpcWalk.VisibleToPlayer(p.T.position + Vector3.up, p.T)) yield return new WaitForSeconds(0.25f);
+            if (walk != null) StopCoroutine(walk);
+            if (p.T == null) yield break;
+            p.Moving = false;
+            NpcWalk.SetSpeed(p.Animator, 0f);
+            if (p.Npc != null && KingOnHisCouch(p.Npc, chapter, DayPhase.Night)) { p.Act = "SitSeat"; p.Arrived = true; p.Seen = p.T.position; }
         }
 
         /// <summary>How far from the private dance floor the king's couch may be.</summary>

@@ -3,6 +3,7 @@
 // AI-assisted: Claude Code, 11.12.2026, Phase 19 Audio pass: sound cues here (murmur under NPC lines, click to go on, door creak and shut, lock turning). Reviewed by: pending.
 // AI-assisted: Claude Code, 15.12.2026, opens on every Chapter 3 and 6 night and never shuts Sahra in (Merve 14.12: "in chapter 3 the door did not open"). Reviewed by: pending.
 // AI-assisted: Claude Code, 16.12.2026, on the Chapter 3 night the door opens once Nura has brought the king's summons (Merve 16.12). Reviewed by Merve Özal.
+// AI-assisted: Claude Code, 16.12.2026, on the Chapter 3 night the door stays shut until the king sits in his chamber (Merve 16.12). Reviewed by Merve Özal.
 using System.Linq;
 using Ashes.Core;
 using Ashes.Player;
@@ -103,12 +104,18 @@ namespace Ashes.Gameplay
         // Chapter 6 by day as long as the servants' passage clue still lies inside the room.
         private bool Allowed()
         {
-            if (_zone == null || _zone.IsOpen || _zone.SahraInside) return true;
+            if (_zone == null || _zone.SahraInside) return true;
             GameManager game = GameManager.Instance;
+            // Chapter 3 night (Merve 16.12): shut until Nura has brought the summons and the king waits on his couch, even where
+            // the zone's own rule opens the chamber for the whole night.
+            bool chapter3Night = game != null && game.Flow.IsRunning && game.Flow.Chapter == 3 && game.Flow.Phase == DayPhase.Night;
+            bool onChamberSide = _sahra != null && _sahra.position.z < _middle.z - 0.5f && Mathf.Abs(_sahra.position.x - _middle.x) < 3f;
+            if (chapter3Night && !onChamberSide && !(game.HasFlag(QuestRules.KingSummons) && PalaceLife.KingInHisChamber)) return false;
+            if (_zone.IsOpen) return true;
             if (game == null || !game.Flow.IsRunning) return true;
             // The king sends for her on the Chapter 3 and 6 nights, also when the zone missed the change (Merve 14.12: "the door did not open").
             // Chapter 3: only once Nura has brought the summons after the audience (Merve 16.12).
-            bool sentFor = game.Flow.Chapter == 6 || game.Flow.Phase == DayPhase.KeyScene || game.HasFlag(QuestRules.KingSummons);
+            bool sentFor = game.Flow.Chapter == 6 || game.Flow.Phase == DayPhase.KeyScene || (game.HasFlag(QuestRules.KingSummons) && PalaceLife.KingInHisChamber); // and he waits inside already (Merve 16.12)
             if ((game.Flow.Chapter == 3 || game.Flow.Chapter == 6) && (game.Flow.Phase == DayPhase.Night || game.Flow.Phase == DayPhase.KeyScene) && sentFor) return true;
             // Already on the chamber side: never shut in.
             if (_sahra != null && _sahra.position.z < _middle.z - 0.5f && Mathf.Abs(_sahra.position.x - _middle.x) < 3f) return true;
