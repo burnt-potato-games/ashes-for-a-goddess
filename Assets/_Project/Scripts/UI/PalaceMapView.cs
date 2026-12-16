@@ -1,7 +1,10 @@
 // AI-assisted: Claude Code, 04.12.2026, the Celestial palace map (M): the kit's chart of Sama'zar with our rooms on its pins, "you are here", sealed places with their reason on a parchment (Phase 15 Celestial step 6c). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, the Crimson Zenith is open by day, shut at night and open for the festival (polish list C4). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Ashes.Audio;
 using Ashes.Core;
 using Ashes.Level;
 using Ashes.Player;
@@ -96,7 +99,7 @@ namespace Ashes.UI
         /// and 6, at night); the City Gate while its door is locked; the temple for the festival (Chapter 7); the Lantern
         /// House lies beyond the walls.
         /// </summary>
-        public static string SealedReason(MapPlace place, int chapter, bool kingsChamberOpen, bool gateLocked)
+        public static string SealedReason(MapPlace place, int chapter, bool kingsChamberOpen, bool gateLocked, bool zenithOpen = false)
         {
             switch (place)
             {
@@ -105,13 +108,22 @@ namespace Ashes.UI
                 case MapPlace.CityGate:
                     return gateLocked ? "The City Gate is barred. The guards let no one out of Sama'zar." : null;
                 case MapPlace.CrimsonZenith:
-                    return chapter >= 7 ? null : "The temple of the Crimson Zenith opens for the Festival of the Long Flame.";
+                    return chapter >= 7 || zenithOpen ? null : ZenithShutLine;
                 case MapPlace.LanternHouse:
                     return "The Lantern House lies beyond the palace walls.";
                 default:
                     return null;
             }
         }
+
+        /// <summary>Shown when the Crimson Zenith's doors are shut (map and door).</summary>
+        public const string ZenithShutLine = "The Crimson Zenith is shut for the night. Its doors open at dawn for prayer, and wide for the Festival of the Long Flame.";
+
+        /// <summary>
+        /// Merve 14.12 "crimson zenith was not actually sealed though... should we seal it? add some doors to the entrance?":
+        /// its doors (ZenithDoors) stand open by day for the court's prayers, are shut at night, and stay open for the festival (Chapter 7).
+        /// </summary>
+        public static bool ZenithOpenByRule(int chapter, DayPhase phase) => chapter >= 7 || phase == DayPhase.Day;
 
         /// <summary>The King's Chamber's default rule (RestrictedZone): open in Chapters 3 and 6 at night and in the key scene.</summary>
         public static bool KingsChamberOpenByRule(int chapter, DayPhase phase)
@@ -560,6 +572,8 @@ namespace Ashes.UI
             if (_player == null) _player = FindAnyObjectByType<PlayerMovement>();
             Refresh();
             _panel.SetActive(true);
+            Sfx.Ui(SoundIds.MapOpen);
+            if (Here != null) Sfx.Ui(SoundIds.MapYouAreHere, 0.6f);
             _close.Enable();
             if (_player != null) _player.SetGameplayInputEnabled(false);
             if (ToastView.Instance != null) ToastView.Instance.Suspend(true);
@@ -574,6 +588,7 @@ namespace Ashes.UI
         public void Close()
         {
             if (_panel == null || !IsOpen) return;
+            Sfx.Ui(SoundIds.MapClose);
             _panel.SetActive(false);
             _close.Disable();
             if (_notice != null) _notice.gameObject.SetActive(false);
@@ -601,7 +616,7 @@ namespace Ashes.UI
 
             foreach (Pin pin in _pins)
             {
-                bool sealedNow = SealedReason(pin.Place, chapter, kingsOpen, gateLocked) != null;
+                bool sealedNow = SealedReason(pin.Place, chapter, kingsOpen, gateLocked, ZenithOpenByRule(chapter, phase)) != null;
                 bool here = !levelMap && Here == pin.Place;
                 if (pin.Image != null)
                 {
@@ -698,7 +713,8 @@ namespace Ashes.UI
             bool kingsOpen = zone != null ? zone.IsOpen : KingsChamberOpenByRule(chapter, phase);
             bool gateLocked = false;
             foreach (LockedDoor door in FindObjectsByType<LockedDoor>(FindObjectsSortMode.None)) gateLocked |= door.IsLocked;
-            string reason = SealedReason(pin.Place, chapter, kingsOpen, gateLocked);
+            string reason = SealedReason(pin.Place, chapter, kingsOpen, gateLocked, ZenithOpenByRule(chapter, phase));
+            Sfx.Ui(reason != null ? SoundIds.MapPinSealed : SoundIds.MapPinHover, 0.6f);
             _notice.gameObject.SetActive(reason != null);
             if (reason == null) return;
             if (_noticeText != null) _noticeText.text = "<color=#7A2A2A><b>SEALED</b></color>\n" + reason;

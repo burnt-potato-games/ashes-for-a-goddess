@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 09.12.2026, full-screen story videos: the Prologue "Ash" after New Game, the Epilogue "The Long Flame" (romance or comrade route) when Chapter 7 ends, then back to the Title (Phase 14 stand-in until the visual-novel cutscene player exists). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, tells how far the video is, for its sound cues (polish list B2). Reviewed by: pending.
 using System;
 using System.Collections;
 using Ashes.Core;
@@ -48,6 +49,9 @@ namespace Ashes.UI
 
         /// <summary>True while a story video is on screen.</summary>
         public static bool Playing => _instance != null && _instance._running != null;
+
+        /// <summary>Seconds into the video on show, or -1 when none plays (GameAudio times its sounds by it).</summary>
+        public static double Seconds => _instance != null && _instance._player != null && _instance._running != null ? _instance._player.time : -1d;
 
         /// <summary>The video that just started (its Resources path).</summary>
         public static event Action<string> Started;

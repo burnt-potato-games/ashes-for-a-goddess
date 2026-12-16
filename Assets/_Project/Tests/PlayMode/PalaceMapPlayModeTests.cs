@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 04.12.2026, Play Mode test for the Celestial palace map: pins open or sealed for the chapter, the sealed parchment, open and close; optional screenshots (Phase 15 Celestial step 6c). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, the Crimson Zenith pin is open by day (polish list C4). Reviewed by: pending.
 #if UNITY_EDITOR
 using System.Collections;
 using System.IO;
@@ -76,7 +77,8 @@ namespace Ashes.Tests
             foreach (Image i in _map.GetComponentsInChildren<Image>(true))
             {
                 if (!i.name.StartsWith("Pin_")) continue;
-                bool shouldBeSealed = i.name == "Pin_KingsChamber" || i.name == "Pin_CrimsonZenith" || i.name == "Pin_LanternHouse";
+                // 15.12 (polish C4): the Crimson Zenith is open by day for prayer and shut only at night.
+                bool shouldBeSealed = i.name == "Pin_KingsChamber" || i.name == "Pin_LanternHouse";
                 StringAssert.Contains(shouldBeSealed ? "PinSealed" : "PinOpen", i.sprite.name, i.name);
             }
             TMP_Text title = null;

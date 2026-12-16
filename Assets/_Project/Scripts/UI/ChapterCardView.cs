@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 22.11.2026, chapter card: number and title, one line of verse and the chapter question for 3 seconds (Phase 8; no question when the chapter opens with an intro goal: Phase 9 playtest fix, 23.11.2026; steps aside for the Celestial Chapter Reveal: Phase 15, 04.12.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System;
 using System.Collections;
 using Ashes.Core;
@@ -79,6 +80,7 @@ namespace Ashes.UI
 
         private IEnumerator Play()
         {
+            Ashes.Audio.Sfx.Ui(Ashes.Audio.SoundIds.ChapterCard);
             yield return Fade(_group.alpha, 1f);
             yield return new WaitForSecondsRealtime(_holdSeconds);
             yield return Fade(1f, 0f);

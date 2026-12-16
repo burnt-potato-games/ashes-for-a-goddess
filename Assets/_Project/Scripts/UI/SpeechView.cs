@@ -1,4 +1,6 @@
 // AI-assisted: Claude Code, 07.12.2026, the text box in the middle of the screen for what people say outside conversations (Merve 06.12: barks and eavesdropped talk in the middle, the top right only for announcements and clues). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, Merve's voice lines, Sahra's too; one voice per passer-by. Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, Phase 19 Audio pass: sound cues here (murmur under NPC lines, click to go on, door creak and shut, lock turning). Reviewed by: pending.
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -44,11 +46,15 @@ namespace Ashes.UI
             _instance.Enqueue(line.Trim());
         }
 
+        /// <summary>The name of the passer-by Sahra talks to now ("P_Noble_3_F"): whose voice speaks. Null = by the speaker's name.</summary>
+        public static string Body;
+
         /// <summary>Drops the line on screen and the ones waiting (Sahra walked away).</summary>
         public static void Clear()
         {
             if (_instance == null) return;
             _instance.StopAllCoroutines();
+            Ashes.Audio.Sfx.StopMurmur();
             _instance._running = null;
             _instance._queue.Clear();
             _instance._group.alpha = 0f;
@@ -91,6 +97,14 @@ namespace Ashes.UI
                 _line.text = words;
                 LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)_group.transform);
                 float seconds = SpeechRules.Seconds(words);
+                // Phase 19 (Merve 11.12: murmurs on every NPC line, one sentence too): the speaker murmurs while the
+                // line is read; Sahra herself does not (she is the player).
+                // Merve 11.12: her voice lines, also Sahra's own; a passer-by keeps one voice of the body that speaks.
+                string person = speaker == "You" ? "Sahra" : speaker;
+                if (person != "Sahra" && !string.IsNullOrEmpty(Body) && !Ashes.Audio.AudioRules.HasOwnLines(person)) person = Body;
+                if (speaker.Length > 0 && (person != "Sahra" || Ashes.Audio.AudioRules.HasOwnLines("Sahra")))
+                    Ashes.Audio.Sfx.Murmur(Ashes.Audio.AudioRules.VoiceFor(person, Ashes.Audio.AudioRules.IsFemale(person)), person,
+                        Mathf.Clamp(seconds * 0.75f, 1.2f, 6f));
                 for (float t = 0f; t < seconds;)
                 {
                     bool hold = Wait;

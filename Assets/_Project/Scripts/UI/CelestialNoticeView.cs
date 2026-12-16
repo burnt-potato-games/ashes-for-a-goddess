@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 04.12.2026, the Celestial kit's notice (11_Motion/08_CelestialNotice) rebuilt from its layers and timeline with a live tag, badge and line, for every toast (Phase 15 Celestial step 4; a kit icon on the blank badge: step 9). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -164,6 +165,7 @@ namespace Ashes.UI
             float exit = ExitTime(text, hurry);
             float end = exit + ExitSeconds;
             gameObject.SetActive(true);
+            Ashes.Audio.Sfx.Ui(Ashes.Audio.SoundIds.NoticeIn, 0.8f);
 
             bool sparkle = false, dissolve = false;
             float t = 0f;
@@ -174,11 +176,13 @@ namespace Ashes.UI
                 if (!sparkle && t >= 1.3f)
                 {
                     sparkle = true;
+                    Ashes.Audio.Sfx.Ui(Ashes.Audio.SoundIds.NoticeBadge, 0.6f);
                     if (_particles != null) _particles.Burst(CelestialParticleKind.Burst, 30, CelestialHue.Star, 1516.8f, 256.5f, 0f, 0f, 30f, 160f);
                 }
                 if (!dissolve && t >= exit + 0.05f)
                 {
                     dissolve = true;
+                    Ashes.Audio.Sfx.Ui(Ashes.Audio.SoundIds.NoticeDissolve, 0.6f);
                     if (_particles != null)
                     {
                         _particles.Burst(CelestialParticleKind.Burst, 160, CelestialHue.Gold, 1516.8f, 183.9f, 345.6f, 107.1f, 10f, 90f);

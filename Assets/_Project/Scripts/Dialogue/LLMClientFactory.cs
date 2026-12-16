@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 17.11.2026, wires the built-in model (or an optional external endpoint) and the offline provider into one LLMClient (Phase 3; fallback lines Phase 4). Reviewed by: pending.
+// AI-assisted: Claude Code, 16.12.2026, the words limit comes from AISettings.WordsLimitFor (never shorter than the hard limit). Reviewed by Merve Özal.
 using System.Collections.Generic;
 using Ashes.Data;
 using UnityEngine;
@@ -22,7 +23,7 @@ namespace Ashes.Dialogue
             if (!string.IsNullOrWhiteSpace(settings.ExternalBaseUrl))
             {
                 string url = settings.ExternalBaseUrl.Trim();
-                online = new OpenAICompatibleLLMProvider(() => url, () => true, settings.ExternalModel, hardLimit, settings.WordsLimitSeconds);
+                online = new OpenAICompatibleLLMProvider(() => url, () => true, settings.ExternalModel, hardLimit, settings.WordsLimitFor(Application.isEditor));
             }
             else
             {
@@ -31,7 +32,7 @@ namespace Ashes.Dialogue
                     () => service.State == LocalModelState.Ready,
                     settings.ModelAlias,
                     hardLimit,
-                    settings.WordsLimitSeconds);
+                    settings.WordsLimitFor(Application.isEditor));
             }
             return new LLMClient(online, offline, settings.SoftLimitSeconds);
         }

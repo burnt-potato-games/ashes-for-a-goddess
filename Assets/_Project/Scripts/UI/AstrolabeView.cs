@@ -1,6 +1,8 @@
 // AI-assisted: Claude Code, 04.12.2026, the Celestial kit's astrolabe as the Long Count in the pause menu: lit cells for the nights passed, tonight in ember, the chapter's moon, the needle and the turning rings (Phase 15 Celestial step 6a). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System.Collections;
 using System.Collections.Generic;
+using Ashes.Audio;
 using Ashes.Core;
 using TMPro;
 using UnityEngine;
@@ -58,6 +60,8 @@ namespace Ashes.UI
             if (_line != null) _line.text = LongCount.MoonName(moon) + " · " + LongCount.WatchOf(phase) + "\n<size=80%>" + LongCount.Remaining(chapter) + "</size>";
             if (_motion != null) StopCoroutine(_motion);
             if (isActiveAndEnabled) _motion = StartCoroutine(Move());
+            Sfx.Ui(SoundIds.AstrolabeRings, 0.6f);
+            Sfx.Ui(SoundIds.AstrolabeNeedle, 0.7f);
         }
 
         private void BuildCells(int night)

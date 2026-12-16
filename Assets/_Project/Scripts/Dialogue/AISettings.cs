@@ -1,4 +1,6 @@
 // AI-assisted: Claude Code, 17.11.2026, settings for the built-in AI and timeouts as a ScriptableObject (SO_AISettings) (Phase 3). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, a reply may take 25 s after its first words, not 120. Reviewed by: pending.
+// AI-assisted: Claude Code, 16.12.2026, the rest of a reply may take as long as the hard limit (Merve 16.12: replies cut at 25 s). Reviewed by Merve Özal.
 using System;
 using UnityEngine;
 
@@ -26,6 +28,8 @@ namespace Ashes.Dialogue
         public bool AutoPickGpu = true;
         [Tooltip("-ngl; -1 = let llama.cpp decide.")]
         public int GpuLayers = -1;
+        [Tooltip("-t; 0 = chosen from the processor (the game itself needs some of it).")]
+        public int Threads = 0;
         public float StartupTimeoutSeconds = 90f;
 
         [Header("Timeouts (decided 12.11.2026)")]
@@ -36,7 +40,7 @@ namespace Ashes.Dialogue
         [Tooltip("Hard limit in the editor (slow development PCs).")]
         public float EditorHardLimitSeconds = 60f;
         [Tooltip("Once the first words are on screen, the rest of the reply may take this long (13.11 playtest fix 8).")]
-        public float WordsLimitSeconds = 120f;
+        public float WordsLimitSeconds = 25f;
 
         [Header("Optional external endpoint (Ollama or cloud); empty = built-in model")]
         public string ExternalBaseUrl = "";
@@ -47,6 +51,12 @@ namespace Ashes.Dialogue
         {
             return isEditor ? EditorHardLimitSeconds : HardLimitSeconds;
         }
+
+        /// <summary>
+        /// How long the rest of a reply may take once its first words are on screen. Merve 16.12: Vashir's audience replies
+        /// were cut at 25 s on a slow run (most of the model on the processor), so it is never shorter than the hard limit.
+        /// </summary>
+        public float WordsLimitFor(bool isEditor) => Math.Max(WordsLimitSeconds, HardLimitFor(isEditor));
 
         /// <summary>Device for llama.cpp: ASHES_LLM_DEVICE wins over the asset value.</summary>
         public string ResolveDevice()

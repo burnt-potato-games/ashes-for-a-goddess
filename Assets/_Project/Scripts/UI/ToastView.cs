@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 23.11.2026, short messages at the top of the screen: "New clue", refusals, "not yet" (Phase 9; hidden while the journal is open: Phase 9 fix; Celestial notices with a kind (tag and badge), the "Night falls" notice, waiting for full-screen Celestial moments: Phase 15, 04.12.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -152,6 +153,7 @@ namespace Ashes.UI
                     continue;
                 }
                 if (_text != null) _text.text = Current;
+                Ashes.Audio.Sfx.Ui(Ashes.Audio.SoundIds.NoticeIn, 0.7f);
                 yield return Fade(0f, 1f);
                 yield return new WaitForSecondsRealtime(_seconds);
                 yield return Fade(1f, 0f);

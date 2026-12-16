@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 22.11.2026, HUD goal line and day / night tag (Phase 8; hidden while a conversation is open: Phase 9 playtest fix, 23.11.2026; moon phase icon from the UI kit, 23.11.2026; Celestial look: the moon medallion with its turning glyph ring, the gold rule that draws in with a glint and the rising text, Phase 15 step 8, 04.12.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using Ashes.Core;
 using Ashes.Gameplay;
 using TMPro;
@@ -158,6 +159,8 @@ namespace Ashes.UI
             {
                 if (_announce != null) StopCoroutine(_announce);
                 _announce = StartCoroutine(Announce());
+                if (!string.IsNullOrEmpty(_shownGoal)) Ashes.Audio.Sfx.Ui(Ashes.Audio.SoundIds.ObjectiveDone, 0.7f);
+                Ashes.Audio.Sfx.Ui(Ashes.Audio.SoundIds.GoalAnnounce, 0.8f);
             }
             _shownGoal = goal;
         }

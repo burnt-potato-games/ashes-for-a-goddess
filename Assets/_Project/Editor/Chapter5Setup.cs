@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 01.12.2026, Chapter 5 in Palace (level-design §8): Chapter 1 spots copied, Zafir only at the duet and on the Rooftop Terrace, Ilyas in the garden, the king's servant following Sahra by day, the doubled guard at the Dancers' Quarters and the two nobles' eavesdrop in the Throne Hall (Phase 13). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, the two nobles wear Merve's new noble models. Reviewed by: pending.
 using System.Linq;
 using Ashes.Core;
 using Ashes.Data;
@@ -19,7 +20,7 @@ namespace Ashes.EditorTools
         private const string PalacePath = "Assets/_Project/Scenes/Palace.unity";
         private const string BarksPath = "Assets/_Project/Data/SO_Barks.asset";
         private const string ServantVrm = "Assets/_Project/Art/Characters/Servants_VRoid/Servant_M2.vrm";
-        private static readonly string[] NobleVrms = { "Assets/_Project/Art/Characters/Servants_VRoid/Servant_F3.vrm", "Assets/_Project/Art/Characters/Servants_VRoid/Servant_M3.vrm" };
+        private static readonly string[] NobleVrms = { "Assets/_Project/Art/Characters/Nobles_VRoid/Noble_F4.vrm", "Assets/_Project/Art/Characters/Nobles_VRoid/Noble_M2.vrm" };
 
         [MenuItem("Ashes/Level/Set Up Chapter 5 (Palace)")]
         public static void Run()

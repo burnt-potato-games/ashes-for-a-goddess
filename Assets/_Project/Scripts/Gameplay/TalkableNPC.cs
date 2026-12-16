@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 17.11.2026, talkable character placeholder: "E: Talk" starts a scene event and stops Sahra (Phase 2; the real conversation comes in Phase 5; unavailable line for characters without a scene yet: 23.11.2026; talk gate before the chapter intro: 24.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, faces Sahra through the small scenes too (at night they turned back to the dance floor while talking). Reviewed by: pending.
 using System;
 using Ashes.Player;
 using UnityEngine;
@@ -111,6 +112,9 @@ namespace Ashes.Gameplay
             SceneEnded?.Invoke(this);
         }
 
+        /// <summary>A story scene turns this person itself (Chapter 4: Nura talks to Aisha first).</summary>
+        public bool HoldsFacing { get; set; }
+
         private void LateUpdate()
         {
             if (_talkingWith != null)
@@ -118,6 +122,13 @@ namespace Ashes.Gameplay
                 Vector3 look = _talkingWith.transform.position - transform.position;
                 look.y = 0f;
                 if (look.sqrMagnitude > 0.01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(look), TurnSpeed * Time.deltaTime);
+            }
+            else if (StoryCinema.With(transform) && StoryQuests.Instance != null && StoryQuests.Instance.Sahra != null && !HoldsFacing)
+            {
+                Vector3 look = StoryQuests.Instance.Sahra.position - transform.position;
+                look.y = 0f;
+                if (look.sqrMagnitude > 0.01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(look), TurnSpeed * Time.deltaTime);
+                _turnBack = 1f; // back to the post once the scene is over
             }
             else if (_turnBack > 0f)
             {

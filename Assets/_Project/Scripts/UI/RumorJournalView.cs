@@ -1,7 +1,9 @@
 // AI-assisted: Claude Code, 23.11.2026, Rumor Journal (Tab): chapter question, found clues with who said them, "?" slots for the missing ones (Phase 9; toast hidden while open: Phase 9 fix; the Celestial Relic Viewer: each found clue as a torn letter, turned with A / D, arrows or the mouse: Phase 15 step 6b, 04.12.2026; the kit journal book with tabs, scrolling and NEW clues: Phase 15 step 9). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
+using Ashes.Audio;
 using Ashes.Core;
 using Ashes.Data;
 using Ashes.Player;
@@ -128,6 +130,7 @@ namespace Ashes.UI
             _index = int.MaxValue; // the newest letter first
             Refresh();
             _panel.SetActive(true);
+            Sfx.Ui(SoundIds.JournalOpen);
             if (Relics || Book) { _prev.Enable(); _next.Enable(); }
             if (Book) { _up.Enable(); _down.Enable(); _book.PlayOpen(); }
             if (ToastView.Instance != null) ToastView.Instance.Suspend(true);
@@ -137,6 +140,7 @@ namespace Ashes.UI
         public void Close()
         {
             if (_panel == null || !IsOpen) return;
+            Sfx.Ui(SoundIds.JournalClose);
             _panel.SetActive(false);
             _prev.Disable();
             _next.Disable();
@@ -239,6 +243,7 @@ namespace Ashes.UI
             int count = GameManager.Instance.Journal.CountIn(chapter);
             int target = Mathf.Clamp(_index + direction, 0, Mathf.Max(0, count - 1));
             if (target == _index) return;
+            Sfx.Ui(SoundIds.JournalLetter);
             if (_turning != null) StopCoroutine(_turning);
             _turning = StartCoroutine(TurnRoutine(target, direction));
         }

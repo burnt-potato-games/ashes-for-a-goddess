@@ -1,4 +1,14 @@
 // AI-assisted: Claude Code, 07.12.2026, the palace is alive (Merve 07.12: "all npc's to move in map, behavior states, not stay in one place"): every character has a state (stand, stroll, visit, chat, greet), walks between places that change each chapter and plays acts that fit the job. Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, Chapter 4: Aisha starts the day next to Nura and both wait for Sahra; the king's chamber door. Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, nobles and pilgrims outside, in the water temple and in the Crimson Zenith (OutsideNobles); villagers carry their gender in their name (voices). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, builds the Crimson Zenith's doors (polish list C4). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, servants, villagers and the people outside pass on clues by day (polish list D2). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, nobles inside the palace and four talking pairs in the Throne Hall (Merve 15.12). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, the one-time setup (Sahra's acts, the doors, the benches, the NavMesh link) runs outside the Start coroutine, so a rebuild in the same frame cannot skip it (Merve 15.12: benches had no [E] from the title menu). Reviewed by Merve Özal.
+// AI-assisted: Claude Code, 16.12.2026, NPCs whose skirt ends at or above the knee no longer sit on benches: half kneel by the Zenith's big fire, half stroll (court ones in the rooms); seated skirt wearers keep their knees together (VRoidSeatSkirt); at the private dance (Ch 3 and 6) Vashir sits on the couch by the dance floor; waiting spots kept out of narrow corridors, away from stairs and doors and 3 m apart, and a third fewer court nobles outside the hall. Reviewed by Merve Özal.
+// AI-assisted: Claude Code, 16.12.2026, Chapter 3 night: Vashir holds the audience on his throne, then walks up to his chamber couch as Nura brings the summons (Merve 16.12). Reviewed by Merve Özal.
+// AI-assisted: Claude Code, 16.12.2026, a NavMesh link through the King's Chamber door (the bake left a gap there), so the king and Zafir can walk in. Reviewed by Merve Özal.
+// AI-assisted: Claude Code, 16.12.2026, the king is in his chamber, unseen, before Nura has finished; a character placed facing a wall turns to the open side (Merve 16.12). Reviewed by Merve Özal.
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,6 +40,8 @@ namespace Ashes.Gameplay
             public readonly List<LifeSpot> Spots = new List<LifeSpot>();
             public readonly List<Vector3> Visits = new List<Vector3>();
             public bool Walks, Moving, Away, Arrived;
+            public bool Stays; // keeps to the place and its act (OutsideNobles)
+            public string Act;
             public int Stuck;
             public float HoldUntil, GreetAt;
             public Person Partner;
@@ -64,17 +76,39 @@ namespace Ashes.Gameplay
             while (_sahra == null)
             {
                 PlayerMovement player = FindFirstObjectByType<PlayerMovement>();
-                if (player != null) _sahra = player.transform;
+                if (player != null) { _sahra = player.transform; break; }
                 yield return null;
             }
+            SetUp();
+            yield return null;
+            if (_people.Count == 0) Rebuild();
+        }
+
+        // Once, as soon as Sahra is there. Not part of the Start coroutine any more (Merve 15.12 "I can't interact with the
+        // benches"): a phase shown in the same frame rebuilt the people, and Rebuild's StopAllCoroutines ended Start before
+        // the benches and the Zenith doors were made when the game came from the title menu.
+        /// <summary>Both sides of the King's Chamber door (z -385) on the NavMesh.</summary>
+        public static readonly Vector3 KingsDoorOut = new Vector3(2.2f, -48.9f, -383.4f), KingsDoorIn = new Vector3(2.3f, -48.9f, -387.2f);
+
+        private bool _setUp;
+
+        private void SetUp()
+        {
+            if (_setUp || _sahra == null) return;
+            _setUp = true;
             CharacterActs.On(_sahra.gameObject);
             GameObject door = GameObject.Find("Vashir_Room_Door");
             if (door != null && door.GetComponent<SwingDoor>() == null) door.AddComponent<SwingDoor>();
+            // Merve 14.12: the Crimson Zenith gets doors (open by day, shut at night, open for the festival).
+            if (FindFirstObjectByType<ZenithDoors>() == null) ZenithDoors.Build();
+            BenchSeat.Build(); // [E] Sit on every bench (polish D1)
             // A NavMesh baked before 07.12 stops at the steep steps to the Dancers' Quarters: a link joins the two floors.
             if (!Reachable(Shared["Courtyard"], new Vector3(26.2f, -55.9f, -403f), 400f, out _))
                 NavMesh.AddLink(new NavMeshLinkData { startPosition = new Vector3(26.2f, -59.9f, -388.8f), endPosition = new Vector3(26.2f, -55.9f, -394.6f), width = 1.2f, bidirectional = true, costModifier = -1f, agentTypeID = 0 });
-            yield return null;
-            if (_people.Count == 0) Rebuild();
+            // Merve 16.12: the King's Chamber door was baked shut into the NavMesh, so nobody could walk in (Vashir, Zafir in Chapter 6).
+            if (!Joined(KingsDoorOut, KingsDoorIn))
+                NavMesh.AddLink(new NavMeshLinkData { startPosition = KingsDoorOut, endPosition = KingsDoorIn, width = 0f, // a wide link did not catch in the narrow doorway
+                    bidirectional = true, costModifier = -1f, agentTypeID = 0 });
         }
 
         private void OnDestroy()
@@ -91,6 +125,8 @@ namespace Ashes.Gameplay
         /// <summary>Everyone starts the chapter or phase from where they were put.</summary>
         private void Rebuild()
         {
+            SetUp(); // the benches and doors exist before anyone is seated
+            KingInHisChamber = false;
             StopAllCoroutines();
             foreach (Person p in _people)
             {
@@ -113,6 +149,21 @@ namespace Ashes.Gameplay
                 bool visiting = chapter == 4 && npc.CharacterId == "Omar" && running && game.IntroPending; // at Sahra's door
                 if (phase == DayPhase.Day && !visiting && npc.gameObject.activeInHierarchy) Settle(npc.transform, LifeRules.HomeOf(npc.CharacterId, chapter));
                 Add(npc.transform, npc.CharacterId, npc, LifeRules.JobOf(npc.CharacterId), LifeRules.Walks(npc.CharacterId, chapter, phase));
+                if (npc.CharacterId == "Vashir")
+                {
+                    Person king = _people[_people.Count - 1];
+                    if (KingOnHisCouch(npc, chapter, phase)) { king.Stays = true; king.Act = "SitSeat"; }
+                    else if (phase == DayPhase.Night && DanceRules.ForTheKingAlone(chapter) && npc.gameObject.activeInHierarchy) { king.Stays = true; StartCoroutine(KingAfterAudience(king, chapter)); }
+                }
+            }
+            if (Together(chapter, phase))
+            {
+                Person nura = _people.FirstOrDefault(p => p.Id == "Nura"), aisha = _people.FirstOrDefault(p => p.Id == "Aisha");
+                if (nura != null && aisha != null)
+                {
+                    StoryQuests.BesideNura(nura.Npc, aisha.Npc);
+                    foreach (Person p in new[] { nura, aisha }) { p.Home = p.Seen = p.T.position; p.HomeRotation = p.T.rotation; }
+                }
             }
             GuardAI[] guards = FindObjectsByType<GuardAI>(FindObjectsSortMode.None);
             for (int i = 0; i < guards.Length; i++)
@@ -125,20 +176,57 @@ namespace Ashes.Gameplay
                 if (guard.IsStationary) { Straighten(guard); Add(guard.transform, "Guard", null, LifeRules.Job.Guard, false); }
             Servants(chapter);
             Outside(chapter, phase);
+            Nobles(chapter, phase);
+            Court(chapter, phase);
 
             foreach (Person p in _people)
             {
                 Places(p, chapter);
                 string after = phase == DayPhase.KeyScene && p.Npc != null ? LifeRules.AfterDance(p.Id, chapter) : null;
                 if (p.Job == LifeRules.Job.King && phase == DayPhase.Day && p.T.gameObject.activeInHierarchy) StartCoroutine(KingsDay(p));
+                else if (p.Stays) StartCoroutine(Stand(p));
                 else StartCoroutine(Live(p));
                 if (after != null && p.T.gameObject.activeInHierarchy) StartCoroutine(Leave(p, after));
             }
             StartCoroutine(Greetings());
         }
 
+        /// <summary>Closer than this to a wall or prop in front, a standing character turns around.</summary>
+        public const float FacingWallWithin = 0.8f;
+
+        // Merve 16.12 "Idris is looking at the wall": a spot whose facing points into a brazier, a wall or a stand turns the
+        // character around (or to the most open side), so nobody stares at the wall.
+        private static void OffTheWall(Transform t)
+        {
+            BenchSeat seated = t.GetComponent<BenchSeat>();
+            if (seated != null && seated.enabled) return;
+            if (Free(t, t.forward, FacingWallWithin) >= FacingWallWithin) return;
+            Vector3 best = -t.forward;
+            float room = 0f;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 d = Quaternion.Euler(0f, 180f + 45f * ((i + 1) / 2) * (i % 2 == 0 ? 1 : -1), 0f) * t.forward;
+                float free = Free(t, d, 3f);
+                if (free > room + 0.2f) { room = free; best = d; }
+            }
+            t.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(best, Vector3.up).normalized, Vector3.up);
+            Debug.Log("[Ashes Life] " + t.name + " faced a wall; turned to the open side.");
+        }
+
+        private static float Free(Transform t, Vector3 dir, float within)
+        {
+            float free = within;
+            foreach (RaycastHit h in Physics.RaycastAll(t.position + Vector3.up * 1.4f, dir, within, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (h.collider.transform.IsChildOf(t) || h.collider.GetComponentInParent<TalkableNPC>() != null || h.collider.GetComponentInParent<CharacterController>() != null) continue;
+                free = Mathf.Min(free, h.distance);
+            }
+            return free;
+        }
+
         private void Add(Transform t, string id, TalkableNPC npc, LifeRules.Job job, bool walks)
         {
+            if (npc != null && t.gameObject.activeInHierarchy) OffTheWall(t);
             _people.Add(new Person
             {
                 T = t, Id = id, Npc = npc, Job = job, Walks = walks, Acts = CharacterActs.On(t.gameObject), Animator = t.GetComponentInChildren<Animator>(true),
@@ -170,7 +258,7 @@ namespace Ashes.Gameplay
                 string[] rooms = LifeRules.RoomsFor("Servant", LifeRules.Job.Servant, chapter, i * 3);
                 if (!NpcWalk.VisibleToPlayer(s.position, s)) Settle(s, rooms[0], rooms[1], rooms[2]);
                 int who = i;
-                Chatty(s, () => !DanceMinigame.Dancing && !ZafirTail.Active, () => SmallTalk.Servant(Chapter, GameManager.Instance != null ? GameManager.Instance.Flow.Phase : DayPhase.Day, who));
+                Chatty(s, () => !DanceMinigame.Dancing && !ZafirTail.Active, () => SmallTalk.Servant(Chapter, GameManager.Instance != null ? GameManager.Instance.Flow.Phase : DayPhase.Day, who), who * 2 + 1);
                 Add(s, "Servant", null, LifeRules.Job.Servant, true);
             }
         }
@@ -207,8 +295,160 @@ namespace Ashes.Gameplay
                 if (!found) continue;
                 v.transform.SetPositionAndRotation(NPCSpawnPoint.FloorBelow(hit.position, v.transform), Quaternion.Euler(0f, i * 73f, 0f));
                 string[] lines = VillagerTalk.For(chapter, i);
-                _talks[i].Use = _ => { if (StoryQuests.Instance != null) StoryQuests.Instance.Chat(v.transform, lines); };
+                int gossip = i * 2;
+                _talks[i].Use = _ => Gossip.Chat(v.transform, lines, gossip);
                 Add(v.transform, "Villager", null, LifeRules.Job.Villager, true);
+            }
+        }
+
+        // ------------------------------------------------------------------ nobles and pilgrims at the temples (Merve 14.12)
+        private GameObject[] _nobles;
+
+        private void Nobles(int chapter, DayPhase phase)
+        {
+            bool here = phase == DayPhase.Day && chapter != StealthRules.GhostChapter;
+            if (_nobles == null)
+            {
+                if (!here) return;
+                MakeNobles();
+            }
+            int unseated = 0, kneelers = 0;
+            for (int i = 0; i < _nobles.Length; i++)
+            {
+                GameObject n = _nobles[i];
+                if (n == null) continue;
+                OutsideNobles.Place place = OutsideNobles.Places[i];
+                n.SetActive(false); // not in the way of its own search
+                // A short dress does not sit (Merve 16.12): the first, third... kneel by the big fire, the others stroll about the hall.
+                bool walks = place.Walks, kneels = false;
+                Vector3 wanted = place.At;
+                float yaw = place.Yaw;
+                if (place.Sits && Ashes.Characters.VRoidSeatSkirt.IsShortSkirt(n))
+                {
+                    if (unseated++ % 2 == 1) walks = true;
+                    else
+                    {
+                        kneels = true;
+                        wanted = OutsideNobles.KneelByFire[kneelers++ % OutsideNobles.KneelByFire.Length];
+                        Vector3 toFire = OutsideNobles.BigFire - wanted;
+                        yaw = Mathf.Atan2(toFire.x, toFire.z) * Mathf.Rad2Deg;
+                    }
+                }
+                if (!here || !OutsideNobles.FreeSpot(wanted, n.transform, out Vector3 at)) continue;
+                n.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+                n.SetActive(true);
+                Add(n.transform, place.Noble ? "Noble" : "Villager", null, place.Noble ? LifeRules.Job.Courtier : LifeRules.Job.Villager, walks);
+                Person p = _people[_people.Count - 1];
+                p.Stays = !walks;
+                p.Act = kneels ? "Kneel" : place.Act;
+                if (walks || kneels) continue;
+                if (place.Sits && BenchSeat.Seat(n, BenchSeat.Nearest(at, 4f), OutsideNobles.InZenith(31.5f, 0f)) != null) p.Act = "SitSeat";
+            }
+        }
+
+        private void MakeNobles()
+        {
+            GameObject[] nobles = Looks("Nobles"), pilgrims = Looks("Outside");
+            _nobles = new GameObject[OutsideNobles.Places.Length];
+            for (int i = 0; i < _nobles.Length; i++)
+            {
+                OutsideNobles.Place place = OutsideNobles.Places[i];
+                GameObject look = (place.Noble ? nobles : pilgrims).FirstOrDefault(g => g.name == "P_" + place.Look);
+                if (look == null) continue;
+                GameObject n = Instantiate(look);
+                bool woman = place.Noble ? place.Female : (place.Look[place.Look.Length - 1] - '0') % 2 == 1;
+                n.name = (place.Noble ? "P_Noble_" : "P_Pilgrim_") + i + (woman ? "_F" : "_M");
+                int who = i;
+                StoryPoint.Make("Talk", n.transform.position, n.transform, null).Use = _ => Gossip.Chat(n.transform, OutsideNobles.For(Chapter, who), who);
+                _nobles[i] = n;
+            }
+        }
+
+        // ------------------------------------------------------------------ the court inside the palace (Merve 15.12)
+        private GameObject[] _court;
+
+        private void Court(int chapter, DayPhase phase)
+        {
+            if (_court == null)
+            {
+                if (!PalaceNobles.Places.Any(p => PalaceNobles.Here(p, chapter, phase))) return;
+                GameObject[] looks = Looks("Nobles");
+                _court = new GameObject[PalaceNobles.Places.Length];
+                for (int i = 0; i < _court.Length; i++)
+                {
+                    PalaceNobles.Place place = PalaceNobles.Places[i];
+                    GameObject look = looks.FirstOrDefault(g => g.name == "P_" + place.Look);
+                    if (look == null) continue;
+                    GameObject n = Instantiate(look);
+                    n.name = "P_CourtNoble_" + i + (place.Female ? "_F" : "_M");
+                    int who = i;
+                    StoryPoint.Make("Talk", n.transform.position, n.transform, null).Use = _ => Gossip.Chat(n.transform, PalaceNobles.For(Chapter, who), 100 + who);
+                    _court[i] = n;
+                }
+            }
+            for (int i = 0; i < _court.Length; i++)
+            {
+                GameObject n = _court[i];
+                if (n == null) continue;
+                PalaceNobles.Place place = PalaceNobles.Places[i];
+                n.SetActive(false); // not in the way of its own search
+                if (!PalaceNobles.Here(place, chapter, phase)) continue;
+                Vector3 at;
+                Quaternion facing;
+                // A short dress meant to sit in the throne hall strolls in the court's rooms instead (Merve 16.12).
+                bool inHall = place.InThroneHall && !(place.Sits && Ashes.Characters.VRoidSeatSkirt.IsShortSkirt(n));
+                if (!inHall && i % 3 == 2) continue; // Merve 16.12: the palace was too crowded; a third of the court outside the hall stays away
+                if (inHall)
+                {
+                    if (place.Sits)
+                    {
+                        Transform bench = BenchSeat.Nearest(place.At, 1.5f);
+                        if (bench == null) continue;
+                        n.SetActive(true);
+                        BenchSeat.Seat(n, bench, PalaceNobles.Place.DanceFloor);
+                        Add(n.transform, "Noble", null, LifeRules.Job.Courtier, false);
+                        _people[_people.Count - 1].Stays = true;
+                        _people[_people.Count - 1].Act = "SitSeat";
+                        continue;
+                    }
+                    // The hall's carpets are not on the NavMesh: they stand on the floor itself and stay.
+                    if (!PalaceNobles.HallSpot(place.At, n.transform, out at)) continue;
+                    facing = Quaternion.Euler(0f, place.Yaw, 0f);
+                }
+                else
+                {
+                    // Their room first; when it is crowded, another of the court's rooms.
+                    bool placed = false;
+                    at = default;
+                    foreach (string room in new[] { place.Room, "Courtyard", "Garden", "Entrance", "Fountain" })
+                        if (RoomAt(room, out Vector3 centre) && OpenFloor(centre, 8f, out at)) { placed = true; break; }
+                    if (!placed) continue;
+                    facing = OpenFacing(at);
+                }
+                n.transform.SetPositionAndRotation(NPCSpawnPoint.FloorBelow(at, n.transform), facing);
+                n.SetActive(true);
+                Add(n.transform, "Noble", null, LifeRules.Job.Courtier, !inHall);
+                _people[_people.Count - 1].Stays = inHall;
+            }
+        }
+
+        // Someone who stays: prays or looks about, talks to a neighbour, and turns back after a talk with Sahra.
+        private IEnumerator Stand(Person p)
+        {
+            yield return new WaitForSeconds(Random.Range(0.2f, 3f));
+            while (p.T != null)
+            {
+                if (Busy(p) || p.Partner != null) { yield return new WaitForSeconds(0.5f); continue; }
+                for (float t = 0f; t < 0.6f && !Busy(p); t += Time.deltaTime)
+                {
+                    p.T.rotation = Quaternion.Slerp(p.T.rotation, p.HomeRotation, 8f * Time.deltaTime);
+                    yield return null;
+                }
+                if (Busy(p)) continue;
+                if (p.Act != null) { if (p.Acts.Current != p.Act) p.Acts.Play(p.Act, 20f); yield return new WaitForSeconds(2f); continue; }
+                if (Random.value < 0.4f) yield return Chat(p);
+                else if (p.Acts.Current.Length == 0) p.Acts.Play(ActHere(p));
+                yield return new WaitForSeconds(Random.Range(5f, 11f));
             }
         }
 
@@ -262,7 +502,8 @@ namespace Ashes.Gameplay
                 Transform model = _servants.GetChild(i);
                 GameObject v = Instantiate(i < looks.Length ? looks[i] : model.gameObject);
                 foreach (StoryPoint point in v.GetComponentsInChildren<StoryPoint>(true)) DestroyImmediate(point.gameObject);
-                v.name = "P_Villager_" + _villagers.Count;
+                bool woman = i < looks.Length ? i % 2 == 0 : model.name.Contains("_F"); // Resources/Outside: women and men in turn
+                v.name = "P_Villager_" + _villagers.Count + (woman ? "_F" : "_M");
                 CharacterActs copied = v.GetComponent<CharacterActs>();
                 if (copied != null) DestroyImmediate(copied); // the copy gets its own
                 v.transform.localScale = model.lossyScale;
@@ -294,6 +535,25 @@ namespace Ashes.Gameplay
         }
 
         // A place with a metre of free floor around it, joined to the courtyard, nobody on it.
+        /// <summary>Half the narrowest corridor someone may wait in; how far apart people wait; how far from stairs and doors.</summary>
+        public const float CorridorHalf = 1.5f, Apart = 3f, ClearOfStairs = 2.5f, StepUp = 0.5f;
+
+        // Stairs nearby (the floor a step up or down within ClearOfStairs) or a door, gate or stair object.
+        private static bool ByStairsOrDoor(Vector3 at)
+        {
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 round = at + Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward * ClearOfStairs;
+                if (NavMesh.SamplePosition(round, out NavMeshHit near, 1f, NavMesh.AllAreas) && Mathf.Abs(near.position.y - at.y) > StepUp) return true;
+            }
+            foreach (Collider c in Physics.OverlapSphere(at + Vector3.up, ClearOfStairs, ~0, QueryTriggerInteraction.Ignore))
+            {
+                string n = c.name + "/" + (c.transform.parent != null ? c.transform.parent.name : ""); // not the level roots ("OUTDOORS")
+                if (n.IndexOf("Stair", System.StringComparison.OrdinalIgnoreCase) >= 0 || n.IndexOf("Door", System.StringComparison.OrdinalIgnoreCase) >= 0 || n.IndexOf("Gate", System.StringComparison.OrdinalIgnoreCase) >= 0 || n.IndexOf("Step", System.StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            }
+            return false;
+        }
+
         private bool OpenFloor(Vector3 centre, float radius, out Vector3 at)
         {
             at = centre;
@@ -301,10 +561,12 @@ namespace Ashes.Gameplay
             {
                 Vector2 r = Random.insideUnitCircle * radius;
                 if (!NavMesh.SamplePosition(centre + new Vector3(r.x, 0f, r.y), out NavMeshHit hit, 1.2f, NavMesh.AllAreas)) continue;
-                if (NavMesh.FindClosestEdge(hit.position, out NavMeshHit edge, NavMesh.AllAreas) && edge.distance < (i < 16 ? 0.8f : 0.3f)) continue;
+                // Merve 16.12: not in narrow corridors (under about 3 m wide), not by stairs or doorways, and apart from the others.
+                if (NavMesh.FindClosestEdge(hit.position, out NavMeshHit edge, NavMesh.AllAreas) && edge.distance < (i < 16 ? CorridorHalf : 1f)) continue;
                 if (_sahra != null && Vector3.Distance(_sahra.position, hit.position) < 2f) continue;
+                if (i < 16 && ByStairsOrDoor(hit.position)) continue;
                 bool taken = false;
-                foreach (Person o in _people) if (o.T != null && Vector3.Distance(o.T.position, hit.position) < 1.4f) taken = true;
+                foreach (Person o in _people) if (o.T != null && Vector3.Distance(o.T.position, hit.position) < (i < 16 ? Apart : 1.6f)) taken = true;
                 if (taken || !Reachable(hit.position, Shared["Courtyard"], 400f, out _)) continue;
                 at = hit.position;
                 return true;
@@ -343,6 +605,14 @@ namespace Ashes.Gameplay
         }
 
         private static bool Reachable(Vector3 from, Vector3 to, float longest, out Vector3 there) => Route(from, to, longest, out there) != null;
+
+        // Straight from one point to the other on the NavMesh (Reachable also tries starts around `from`, here on both sides of a door).
+        private static bool Joined(Vector3 a, Vector3 b)
+        {
+            var path = new NavMeshPath();
+            return NavMesh.SamplePosition(a, out NavMeshHit ha, 0.5f, NavMesh.AllAreas) && NavMesh.SamplePosition(b, out NavMeshHit hb, 0.5f, NavMesh.AllAreas)
+                   && NavMesh.CalculatePath(ha.position, hb.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
+        }
 
         // The way there; a step off a dais first when the dais is not joined to the rest of the floor. Null = no way.
         private static List<Vector3> Route(Vector3 from, Vector3 to, float longest, out Vector3 there)
@@ -400,7 +670,8 @@ namespace Ashes.Gameplay
         }
 
         // ------------------------------------------------------------------ a sentence from everybody (Merve 08.12)
-        private static void Chatty(Transform t, System.Func<bool> when, System.Func<string[]> lines)
+        /// <param name="gossip">The person's number for `Gossip` (every third random person passes on a clue by day), or -1 for none.</param>
+        private static void Chatty(Transform t, System.Func<bool> when, System.Func<string[]> lines, int gossip = -1)
         {
             if (t.Find("StoryPoint_Talk") != null) return;
             StoryPoint point = StoryPoint.Make("Talk", t.position, t, null);
@@ -409,7 +680,8 @@ namespace Ashes.Gameplay
             {
                 if (StoryQuests.Instance == null) return;
                 GuardAI guard = t.GetComponent<GuardAI>();
-                if (StoryQuests.Instance.Chat(t, lines()) && guard != null) guard.Attend(StoryQuests.Instance.Sahra, 8f);
+                bool talked = gossip >= 0 ? Gossip.Chat(t, lines(), gossip) : StoryQuests.Instance.Chat(t, lines());
+                if (talked && guard != null) guard.Attend(StoryQuests.Instance.Sahra, 8f);
             };
         }
 
@@ -438,8 +710,11 @@ namespace Ashes.Gameplay
             if (!p.Walks || game == null) return false;
             if (p.Job == LifeRules.Job.Servant) return true;
             if (game.IntroPending) return false;
-            return !(p.Id == "Nura" && game.Flow.Chapter == 4 && !game.HasFlag(QuestRules.HeardLetters));
+            return !((p.Id == "Nura" || p.Id == "Aisha") && Together(game.Flow.Chapter, game.Flow.Phase));
         }
+
+        // Chapter 4, until the silks have been shown: Nura and Aisha stand together in the Hall of Dancers.
+        private static bool Together(int chapter, DayPhase phase) => chapter == 4 && phase == DayPhase.Day && GameManager.Instance != null && !GameManager.Instance.HasFlag(QuestRules.HeardLetters);
 
         private IEnumerator Go(Person p)
         {
@@ -462,12 +737,13 @@ namespace Ashes.Gameplay
                 if (Taken(to, p)) yield break;
                 facing = OpenFacing(to);
             }
-            List<Vector3> path = Route(p.T.position, to, 240f, out to);
+            bool outside = p.Id == "Noble" || p.Id == "Villager"; // they keep to their place, also when stuck
+            List<Vector3> path = Route(p.T.position, to, outside ? 40f : 240f, out to);
             if (path == null)
             {
                 // Nowhere to go, four times over: stuck. Back onto open floor while nobody looks.
                 p.Away = false;
-                if (++p.Stuck >= 4 && !NpcWalk.VisibleToPlayer(p.T.position, p.T) && OpenFloor(RoomAt(LifeRules.HomeOf(p.Id, GameManager.Instance.Flow.Chapter), out Vector3 room) ? room : Shared["Courtyard"], 4f, out Vector3 open)
+                if (++p.Stuck >= 4 && !NpcWalk.VisibleToPlayer(p.T.position, p.T) && OpenFloor(outside ? p.Home : RoomAt(LifeRules.HomeOf(p.Id, GameManager.Instance.Flow.Chapter), out Vector3 room) ? room : Shared["Courtyard"], 4f, out Vector3 open)
                     && !NpcWalk.VisibleToPlayer(open))
                 {
                     p.T.position = NPCSpawnPoint.FloorBelow(open, p.T);
@@ -540,6 +816,68 @@ namespace Ashes.Gameplay
             }
             return Quaternion.Euler(0f, yaw, 0f);
         }
+
+        // Merve 16.12: at the private dance (Chapters 3 and 6) Vashir waits in his chamber on the couch by the dance floor,
+        // facing it, until the night is over. Any other time he gets up from it.
+        private static bool KingOnHisCouch(TalkableNPC king, int chapter, DayPhase phase)
+        {
+            BenchSeat seated = king.GetComponent<BenchSeat>();
+            // Merve 16.12: the audience is in the Throne Hall; only after it does he wait in his chamber.
+            GameManager game = GameManager.Instance;
+            bool audienceOver = game == null || !game.Flow.IsRunning || ConversationController.NightDanceOpen(game.Flow.Info, game.HasFlag(ConversationController.NightSceneFlag(chapter)));
+            if (chapter == 3 && game != null && game.Flow.IsRunning && !game.HasFlag(QuestRules.KingSummons) && !StoryQuests.SummonsBegun) audienceOver = false; // he goes up as Nura brings the summons
+            bool night = (phase == DayPhase.Night && audienceOver) || (phase == DayPhase.KeyScene && !king.gameObject.activeInHierarchy);
+            DanceStage stage = DanceRules.ForTheKingAlone(chapter) && night ? DanceStage.For(chapter) : null;
+            Transform couch = stage != null ? BenchSeat.Nearest(stage.transform.position, KingsCouchWithin) : null;
+            if (couch == null)
+            {
+                if (seated != null && seated.enabled) seated.StandUp();
+                return false;
+            }
+            king.gameObject.SetActive(true);
+            Vector3 front = couch.position + couch.forward * (BenchSeat.SideToward(couch.forward, stage.transform.position - couch.position) * 0.8f);
+            Teleport.To(king.transform, NPCSpawnPoint.FloorBelow(front, king.transform), Quaternion.LookRotation(Vector3.ProjectOnPlane(stage.transform.position - front, Vector3.up).normalized + Vector3.forward * 0.0001f, Vector3.up));
+            bool sat = BenchSeat.Seat(king.gameObject, couch, stage.transform.position) != null;
+            if (sat && phase == DayPhase.Night) KingInHisChamber = true;
+            return sat;
+        }
+
+        /// <summary>The king sits on his chamber couch tonight; on the Chapter 3 night the chamber door waits for it (Merve 16.12).</summary>
+        public static bool KingInHisChamber { get; private set; }
+
+        // Merve 16.12: after the audience Sahra talks to Nura in the Throne Hall; as Nura begins, the king walks from his throne
+        // toward his chamber, and the moment Sahra cannot see him he is there, seated on the couch, before she can climb up.
+        private IEnumerator KingAfterAudience(Person p, int chapter)
+        {
+            GameManager game = GameManager.Instance;
+            string sent = ConversationController.NightSceneFlag(chapter);
+            bool Go() => chapter == 3 ? StoryQuests.SummonsBegun || game.HasFlag(QuestRules.KingSummons) : game.HasFlag(sent);
+            while (p.T != null && game != null && game.Flow.Phase == DayPhase.Night && (!Go() || (p.Npc != null && p.Npc.InConversation) || ConversationController.AnyOpen))
+                yield return new WaitForSeconds(0.25f);
+            if (p.T == null || game == null || game.Flow.Phase != DayPhase.Night) yield break;
+            KingSeat seat = p.T.GetComponent<KingSeat>();
+            if (seat != null) seat.Away = true;
+            p.Arrived = false;
+            Coroutine walk = null;
+            if (RoomAt("Room_Vashir", out Vector3 room))
+            {
+                if (seat != null && seat.Throne != null)
+                    p.T.position = NPCSpawnPoint.FloorBelow(seat.Throne.position + seat.Throne.forward * 1.2f + Vector3.up, p.T); // off the throne's seat
+                List<Vector3> way = Route(p.T.position, room, 400f, out _);
+                Debug.Log("[Ashes Life] The king goes up to his chamber: " + (way != null ? way.Count + " corners" : "no way, out of sight") + " from " + p.T.position.ToString("F1"));
+                if (way != null) walk = StartCoroutine(Follow(p, way));
+            }
+            // Out of her sight (or arrived) he is in his chamber at once; she never finds the room without him.
+            while (p.T != null && !p.Arrived && NpcWalk.VisibleToPlayer(p.T.position + Vector3.up, p.T)) yield return new WaitForSeconds(0.25f);
+            if (walk != null) StopCoroutine(walk);
+            if (p.T == null) yield break;
+            p.Moving = false;
+            NpcWalk.SetSpeed(p.Animator, 0f);
+            if (p.Npc != null && KingOnHisCouch(p.Npc, chapter, DayPhase.Night)) { p.Act = "SitSeat"; p.Arrived = true; p.Seen = p.T.position; }
+        }
+
+        /// <summary>How far from the private dance floor the king's couch may be.</summary>
+        public const float KingsCouchWithin = 12f;
 
         // ------------------------------------------------------------------ the king's day (Merve 08.12: on his throne, but by day he may walk to his balcony and his room)
         private IEnumerator KingsDay(Person p)
@@ -627,7 +965,7 @@ namespace Ashes.Gameplay
         // Two people next to each other talk for a while.
         private IEnumerator Chat(Person p)
         {
-            Person other = _people.FirstOrDefault(o => o != p && o.T != null && o.Partner == null && !o.Moving && o.Job != LifeRules.Job.King && o.T.gameObject.activeInHierarchy
+            Person other = _people.FirstOrDefault(o => o != p && o.T != null && o.Partner == null && !o.Moving && o.Act == null && o.Job != LifeRules.Job.King && o.T.gameObject.activeInHierarchy
                                                        && Vector3.Distance(o.T.position, p.T.position) < 3.5f && !Busy(o));
             if (other == null) yield break;
             p.Partner = other;

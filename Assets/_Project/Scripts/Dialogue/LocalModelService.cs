@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 17.11.2026, starts and stops the bundled llama-server (hidden, free port, killed on quit) and reports when it is ready (Phase 3; editor auto-fill and a clear error for a missing Settings reference, Phase 5 fix; picks the strongest GPU, Phase 6). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, only as many layers on an NVIDIA card as fit beside the game (the rest on the processor). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Diagnostics;
@@ -147,7 +148,23 @@ namespace Ashes.Dialogue
             }
 
             Port = FindFreePort(_settings.PreferredPort);
-            string args = LocalModelPaths.BuildServerArguments(model, Port, _settings.ContextSize, _settings.ModelAlias, device, _settings.GpuLayers);
+            int layers = _settings.GpuLayers;
+            if (layers < 0 && device != "none")
+            {
+                // Measured when the game starts, with everything else that is open (Unreal, Blender, a browser).
+                System.Threading.Tasks.Task<int> free = System.Threading.Tasks.Task.Run(FreeCardMemory);
+                while (!free.IsCompleted) yield return null;
+                if (State != LocalModelState.Starting) yield break;
+                int mib = free.Status == System.Threading.Tasks.TaskStatus.RanToCompletion ? free.Result : -1;
+                if (mib >= 0)
+                {
+                    layers = LocalModelPaths.LayersFor(mib);
+                    Debug.Log("[Ashes AI] " + mib + " MiB free on the graphics card: " + (layers < 0 ? "the whole model fits." : layers + " of 33 layers go there, the rest on the processor."));
+                }
+            }
+
+            int threads = _settings.Threads > 0 ? _settings.Threads : LocalModelPaths.ThreadsFor(SystemInfo.processorCount);
+            string args = LocalModelPaths.BuildServerArguments(model, Port, _settings.ContextSize, _settings.ModelAlias, device, layers, threads);
             try
             {
                 var info = new ProcessStartInfo(exe, args)
@@ -166,8 +183,27 @@ namespace Ashes.Dialogue
                 yield break;
             }
             Debug.Log("[Ashes AI] Built-in AI starting on port " + Port + ": " + Path.GetFileName(model) + " (device: " +
-                      (string.IsNullOrEmpty(device) ? "default" : device) + ")");
+                      (string.IsNullOrEmpty(device) ? "default" : device) + ", " + threads + " threads)");
             _healthCheck = StartCoroutine(PollHealth());
+        }
+
+        // -1 without an NVIDIA card (llama.cpp then decides by itself).
+        private static int FreeCardMemory()
+        {
+            try
+            {
+                using (Process process = Process.Start(new ProcessStartInfo("nvidia-smi", "--query-gpu=memory.free --format=csv,noheader,nounits")
+                       { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true }))
+                {
+                    System.Threading.Tasks.Task<string> output = process.StandardOutput.ReadToEndAsync();
+                    if (!process.WaitForExit(5000)) { KillProcess(process); return -1; }
+                    return LocalModelPaths.FreeFromNvidiaSmi(output.Result);
+                }
+            }
+            catch (Exception)
+            {
+                return -1;
+            }
         }
 
         private static string ListDevices(string exe)

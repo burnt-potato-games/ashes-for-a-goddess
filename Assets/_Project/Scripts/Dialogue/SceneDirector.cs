@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 17.11.2026, Scene Director: opener, turns, validated replies, beats, values, closing line (Phase 5; stock suggestions, warm-up when ready, offline flag: Phase 6 fixes 4, 6, 7; state machine, NPCBrain, nudge, forced beats, offline trees: Phase 7, 18.11.2026; emotion and choices shown while the reply streams: Phase 7 playtest fix; journal clues known from the start, ClueFound, clue topics as suggestions: Phase 9, 23.11.2026; own clue topic as a choice and the authored clue answer, online and offline: Phase 9 fix, 23.11.2026; side characters give clues only from written lines, clue questions locked until the chapter intro: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, never without choices: general lines when the model and the scene have none left. Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -552,6 +553,9 @@ namespace Ashes.Dialogue
         /// Model suggestions topped up to 3 with stock lines Sahra has not said yet (fix 4);
         /// with the offline tree the node's 3 choices.
         /// </summary>
+        // After everything of the scene has been said (a slow PC cuts the model's own choices off).
+        private static readonly string[] GeneralChoices = { "Go on. I am listening.", "Why are you telling me this?", "What do you want from me?", "And if I don't believe you?", "Then what should I do?" };
+
         private void SetSuggestions(IEnumerable<string> fromReply)
         {
             if (UsingOfflineTree)
@@ -569,7 +573,7 @@ namespace Ashes.Dialogue
             IEnumerable<string> held = HeldTopicClues().Take(1).Select(c => c.TopicFor(_card.Id));
             var topics = new HashSet<string>(held.Concat(ClueTopics()), StringComparer.OrdinalIgnoreCase);
             bool topicShown = false;
-            foreach (string text in held.Concat(reply.Take(2)).Concat(ClueTopics()).Concat(reply.Skip(2)).Concat(_scene.StockSuggestions))
+            foreach (string text in held.Concat(reply.Take(2)).Concat(ClueTopics()).Concat(reply.Skip(2)).Concat(_scene.StockSuggestions).Concat(GeneralChoices))
             {
                 if (list.Count >= 3)
                 {

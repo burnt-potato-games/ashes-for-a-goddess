@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 22.11.2026, a door that stays shut until its chapter (the City Gate) (Phase 8). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, Phase 19 Audio pass: sound cues here (murmur under NPC lines, click to go on, door creak and shut, lock turning). Reviewed by: pending.
 using System;
 using Ashes.Core;
 using Ashes.Player;
@@ -53,8 +54,13 @@ namespace Ashes.Level
 
         public void Unlock()
         {
+            bool wasLocked = IsLocked;
             _unlockedByCode = true;
             SetLocked(false);
+            // Phase 19: the lock turns (a gate gets the gate's own sound).
+            if (wasLocked && Application.isPlaying)
+                Ashes.Audio.Sfx.At(name.ToLowerInvariant().Contains("gate") ? Ashes.Audio.SoundIds.GateUnlockOpen : Ashes.Audio.SoundIds.DoorUnlockOpen,
+                    transform.position + Vector3.up, 0.9f);
         }
 
         public void Lock()

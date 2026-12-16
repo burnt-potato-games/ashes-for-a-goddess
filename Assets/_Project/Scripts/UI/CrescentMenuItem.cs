@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 04.12.2026, one item of the Celestial crescent menu: label, gem on the rim, sparkle on hover / keyboard focus (Phase 15 Pause). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -86,6 +87,7 @@ namespace Ashes.UI
             selected &= Button.interactable;
             if (_selected == selected) return;
             _selected = selected;
+            if (selected) Ashes.Audio.Sfx.Ui(_danger ? Ashes.Audio.SoundIds.CrescentHoverDanger : Ashes.Audio.SoundIds.CrescentHover, 0.6f);
             Refresh();
             if (_sparkle == null || !isActiveAndEnabled) return;
             if (_sparkleRoutine != null) StopCoroutine(_sparkleRoutine);

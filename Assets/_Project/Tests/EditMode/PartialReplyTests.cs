@@ -7,6 +7,27 @@ namespace Ashes.Tests
     public class PartialReplyTests
     {
         [Test]
+        public void ReplyDone_OnlyOnceItIsClosed()
+        {
+            Assert.IsFalse(PartialReply.ReplyDone("{\"emotion\":\"calm\""));
+            Assert.IsFalse(PartialReply.ReplyDone("{\"emotion\":\"calm\",\"reply\":\"Sit down, Sahra."));
+            Assert.IsTrue(PartialReply.ReplyDone("{\"emotion\":\"calm\",\"reply\":\"Sit down, Sahra.\","));
+        }
+
+        [Test]
+        public void Salvage_KeepsEveryFinishedField()
+        {
+            string saved = PartialReply.Salvage("{\"emotion\":\"calm\",\"reply\":\"Sit down beside me, Sahra.\",\"suggestions\":[\"Why, though?\",\"No.\",\"Yes.\"],\"deltas\":{\"trust\":4},\"beats\":[\"a");
+            var obj = Newtonsoft.Json.Linq.JObject.Parse(saved);
+            Assert.AreEqual("Sit down beside me, Sahra.", (string)obj["reply"]);
+            Assert.AreEqual(3, ((Newtonsoft.Json.Linq.JArray)obj["suggestions"]).Count);
+            Assert.AreEqual(4, (int)obj["deltas"]["trust"]);
+            obj = Newtonsoft.Json.Linq.JObject.Parse(PartialReply.Salvage("{\"reply\":\"Sit down beside me, Sahra.\",\"trust_delta\":4,\"suggestions\":[\"Why, though?\",\"No"));
+            Assert.AreEqual(4, (int)obj["trust_delta"]);
+            Assert.AreEqual(1, ((Newtonsoft.Json.Linq.JArray)obj["suggestions"]).Count, "only the whole ones");
+        }
+
+        [Test]
         public void CompleteObject_IsSeen_EvenWithTextAfterIt_AndBracesInStrings()
         {
             Assert.IsFalse(PartialReply.IsCompleteObject("{\"reply\": \"Come {closer"));

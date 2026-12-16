@@ -1,7 +1,9 @@
 // AI-assisted: Claude Code, 04.12.2026, the Celestial kit's Chapter Reveal rebuilt from its layers and timeline with live text (chapter numeral, neighbours, name, line) and its particles; replaces the chapter card (Phase 15 Celestial step 3). Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Ashes.Audio;
 using Ashes.Core;
 using Ashes.Player;
 using TMPro;
@@ -186,9 +188,11 @@ namespace Ashes.UI
             _keyListener?.Dispose();
             _keyListener = InputSystem.onAnyButtonPress.Call(_ => _skip = true);
             StartParticles();
+            Sfx.Ui(SoundIds.StingerChapterReveal);
+            Sfx.Ui(SoundIds.RevealHorizon, 0.8f);
             float t = 0f;
             int nextSweep = 0;
-            bool burst = false;
+            bool burst = false, titleSound = false;
             while (t < Length)
             {
                 if (_skip && t >= SkipAfter && t < FadeStart) t = FadeStart;
@@ -198,7 +202,13 @@ namespace Ashes.UI
                 if (!burst && t >= 1.75f)
                 {
                     burst = true;
+                    Sfx.Ui(SoundIds.RevealStars, 0.8f);
                     if (_particles != null) _particles.Burst(CelestialParticleKind.Burst, 110, CelestialHue.Gold, 1190.4f, 604.8f, 0f, 0f, 50f, 340f);
+                }
+                if (!titleSound && t >= 2.1f && t < FadeStart)
+                {
+                    titleSound = true;
+                    Sfx.Ui(SoundIds.RevealTitle);
                 }
                 // The gold dust trail under the title: 15 sweeps, 80 ms apart, from x 134 to 941 (kit fx).
                 while (nextSweep < 15 && t >= 2.1f + nextSweep * 0.08f)

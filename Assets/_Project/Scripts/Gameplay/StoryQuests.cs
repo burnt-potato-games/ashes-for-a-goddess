@@ -1,4 +1,11 @@
 // AI-assisted: Claude Code, 07.12.2026, plays the story steps of QuestRules in the palace (Merve 06.12 and 07.12): Ch4 the overheard letters, hiding in Zafir's room and the ambush; Ch5 the talk before the duet; Ch6 the plan with Zafir, the report and Zafir in the trap; Ch7 the walk into the fire at the temple. Added by DayNightManager. Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, Chapter 4: Nura and Aisha stand together and talk, then both turn to Sahra and her silks. Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, a passer-by speaks with the voice of their body. Reviewed by: pending.
+// AI-assisted: Claude Code, 11.12.2026, Phase 19 Audio pass: sound cues here (murmur under NPC lines, click to go on, door creak and shut, lock turning). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, Chapter 7: after the sixth ember Sahra walks to the Crimson Zenith's fire herself, [E] "Rise Again", and the night lifts before the Epilogue (polish list C5). Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, Chat takes a callback for the end of the talk (gossip clues, polish list D2). Reviewed by: pending.
+// AI-assisted: Claude Code, 16.12.2026, Chapter 3 night: Nura waits in the Throne Hall after the audience and brings the king's summons (Merve 16.12). Reviewed by Merve Özal.
+// AI-assisted: Claude Code, 16.12.2026, SummonsBegun: the king leaves his throne as Nura starts the summons (Merve 16.12). Reviewed by Merve Özal.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -29,7 +36,8 @@ namespace Ashes.Gameplay
             { "Place_PracticeRoom", new Vector3(34.7f, -59.8f, -340.1f) },
             { "Place_TrapZafir", new Vector3(4.8f, -48.9f, -398.2f) },
             { "Place_TempleStart", new Vector3(0f, -71.7f, -201f) },
-            { "Place_Pyre", new Vector3(0f, -75.6f, -185f) },
+            // Merve 14.12: the pyre is the great fire bowl of the Crimson Zenith; Sahra stands before it, at the end of the aisle.
+            { "Place_Pyre", OutsideNobles.InZenith(31.5f, 0f) },
         };
 
         public static Vector3 At(string name)
@@ -148,6 +156,7 @@ namespace Ashes.Gameplay
         // A chapter or phase has just begun.
         private void Enter()
         {
+            SummonsBegun = false;
             if (QuestRules.OnTheRoad(_game.Flow.Chapter, _game.Flow.Phase, Flag, _game.IntroPending) && _sahra != null)
             {
                 _road = Arrival.Road();
@@ -171,8 +180,10 @@ namespace Ashes.Gameplay
             if (goal != null && day.Goal != goal) day.SetGoalOverride(goal);
             if (_step != null || ConversationController.AnyOpen) return;
 
-            if (Is(4, DayPhase.Day) && !_game.IntroPending && !Flag(QuestRules.HeardLetters)) WaitForNura();
+            if (Is(3, DayPhase.Night) && Flag(QuestRules.AudienceDone) && !Flag(QuestRules.KingSummons)) NuraInTheHall();
+            else             if (Is(4, DayPhase.Day) && !_game.IntroPending && !Flag(QuestRules.HeardLetters)) WaitForNura();
             else if (Is(4, DayPhase.KeyScene) && Flag(QuestRules.LetterSeen) && !Flag(QuestRules.Ambush)) WaitForAmbush();
+            else if (Is(EmberRules.Chapter, DayPhase.Night) && EmberRules.AllGathered(Enumerable.Range(1, EmberRules.Count).Count(i => Flag(EmberRules.Flag(i))))) Run(Pyre()); // also after a load
             else if (Is(5, DayPhase.Day) && day.CluesMissing <= 0 && !Flag(QuestRules.DuetTalk))
                 ZafirTalk("Place_PracticeRoom", QuestRules.DuetTalkLines, QuestRules.DuetTalk);
             else if (Is(6, DayPhase.Day) && !Flag(QuestRules.Plan)) ZafirTalk("Place_SahraDoor", QuestRules.PlanTalk, QuestRules.Plan, GoToHisRoom());
@@ -205,7 +216,11 @@ namespace Ashes.Gameplay
                 float end = Time.time + SpeechRules.Seconds(line) + 0.4f;
                 do yield return null;
                 while (Time.time < end && !(StoryCinema.Playing && Next()));
-                if (Time.time < end) SpeechView.Clear();
+                if (Time.time < end)
+                {
+                    Ashes.Audio.Sfx.Ui(Ashes.Audio.SoundIds.LineClick, 0.3f); // Merve 11.12: a subtle cue on the click (a soft paper brush)
+                    SpeechView.Clear();
+                }
             }
         }
 
@@ -261,25 +276,28 @@ namespace Ashes.Gameplay
         }
 
         /// <summary>A passer-by's few lines as a small scene; false while another scene runs.</summary>
-        public bool Chat(Transform who, string[] lines, string flag = null)
+        public bool Chat(Transform who, string[] lines, string flag = null, System.Action done = null)
         {
             if (_step != null || _sahra == null || ConversationController.AnyOpen) return false;
-            Run(ChatStep(who, lines, flag));
+            Run(ChatStep(who, lines, flag, done));
             return true;
         }
 
-        private IEnumerator ChatStep(Transform who, string[] lines, string flag)
+        private IEnumerator ChatStep(Transform who, string[] lines, string flag, System.Action done = null)
         {
             NpcWalk.Face(who, _sahra.transform.position);
             StoryCinema.Begin(_sahra, who);
             CharacterActs acts = CharacterActs.On(who.gameObject);
+            SpeechView.Body = who.name; // whose voice (Merve 14.12)
             foreach (string line in lines)
             {
                 if (!line.StartsWith("Sahra:")) acts.Play(CharacterActs.TalkActs[UnityEngine.Random.Range(0, 3)], SpeechRules.Seconds(line));
                 yield return Say(line);
             }
+            SpeechView.Body = null;
             StoryCinema.End();
             if (flag != null && !Flag(flag)) _game.SetFlag(flag);
+            done?.Invoke(); // e.g. a clue from gossip, once the talk is over (polish D2)
         }
 
         private IEnumerator GoToHisRoom()
@@ -299,11 +317,85 @@ namespace Ashes.Gameplay
             if (Mathf.Abs(d.y) < 3f && d.magnitude < 9f) Run(Letters());
         }
 
+        // ------------------------------------------------------------------ Chapter 3 night: Nura brings the king's summons
+        /// <summary>Where Nura waits in the Throne Hall after the audience (beside the dance platform, off the arch's steps).</summary>
+        public static readonly Vector3 NuraHallSpot = new Vector3(-3.2f, -57f, -355.6f);
+
+        /// <summary>Nura has begun to bring the king's summons tonight (cleared when a phase begins).</summary>
+        public static bool SummonsBegun { get; private set; }
+
+        private void NuraInTheHall()
+        {
+            TalkableNPC nura = FindObjectsByType<TalkableNPC>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(n => n.CharacterId == "Nura");
+            if (nura == null) { Done(QuestRules.KingSummons); return; }
+            bool there = nura.gameObject.activeInHierarchy && Vector3.Distance(nura.transform.position, NuraHallSpot) < 3f;
+            if (!there)
+            {
+                // She comes in unseen: not popping up in front of Sahra.
+                if (nura.gameObject.activeInHierarchy && NpcWalk.VisibleToPlayer(nura.transform.position, nura.transform)) return;
+                if (NpcWalk.VisibleToPlayer(NuraHallSpot + Vector3.up) && Vector3.Distance(NuraHallSpot, _sahra.transform.position) < 6f) return;
+                nura.gameObject.SetActive(true);
+                PalaceNobles.HallSpot(NuraHallSpot, nura.transform, out Vector3 spot);
+                Teleport.To(nura.transform, spot, Quaternion.identity);
+                NpcWalk.Face(nura.transform, _sahra.transform.position);
+                return;
+            }
+            Vector3 d = nura.transform.position - _sahra.transform.position;
+            if (Mathf.Abs(d.y) < 3f && d.magnitude < 3.5f) Run(Summons(nura));
+        }
+
+        private IEnumerator Summons(TalkableNPC nura)
+        {
+            int favor = _game.State.Values.TryGetValue("Vashir", out var values) && values.TryGetValue("favor", out int f) ? f : 0;
+            SummonsBegun = true; // the king leaves his throne now (PalaceLife), to be in his chamber before Sahra
+            NpcWalk.Face(nura.transform, _sahra.transform.position);
+            StoryCinema.Begin(_sahra, nura.transform);
+            SpeechView.Body = nura.name; // her voice
+            yield return Say(QuestRules.SummonsLines(favor >= ConversationController.InvitationFavor));
+            SpeechView.Body = null;
+            StoryCinema.End();
+            Done(QuestRules.KingSummons);
+        }
+
+        /// <summary>Aisha next to Nura, on open floor, the two facing each other (Chapter 4, before the silks are shown).</summary>
+        public static void BesideNura(TalkableNPC nura, TalkableNPC aisha)
+        {
+            if (nura == null || aisha == null || !aisha.gameObject.activeInHierarchy) return;
+            Vector3 n = nura.transform.position;
+            if (Vector3.Distance(n, aisha.transform.position) < 2.2f) return;
+            for (int i = 0; i < 12; i++)
+            {
+                Vector3 at = n + Quaternion.Euler(0f, nura.transform.eulerAngles.y + (i % 2 == 0 ? 15f : -15f) * i, 0f) * Vector3.forward * 1.4f;
+                if (!NavMesh.SamplePosition(at, out NavMeshHit hit, 0.5f, NavMesh.AllAreas) || Vector3.Distance(hit.position, n) < 1.1f) continue;
+                if (Physics.Linecast(n + Vector3.up, hit.position + Vector3.up, out RaycastHit wall, ~0, QueryTriggerInteraction.Ignore) && wall.collider.GetComponentInParent<TalkableNPC>() == null) continue;
+                Teleport.To(aisha.transform, NPCSpawnPoint.FloorBelow(hit.position, aisha.transform), Quaternion.identity);
+                NpcWalk.Face(aisha.transform, n);
+                NpcWalk.Face(nura.transform, aisha.transform.position);
+                return;
+            }
+        }
+
         private IEnumerator Letters()
         {
             TalkableNPC nura = FindObjectsByType<TalkableNPC>(FindObjectsSortMode.None).FirstOrDefault(n => n.CharacterId == "Nura");
-            if (nura != null) StoryCinema.Begin(_sahra, nura.transform);
-            yield return Say(QuestRules.LettersTalk);
+            TalkableNPC aisha = FindObjectsByType<TalkableNPC>(FindObjectsSortMode.None).FirstOrDefault(n => n.CharacterId == "Aisha");
+            if (nura != null)
+            {
+                // Merve 14.12: the two gossip side by side; at "Turn around" Nura (and Aisha) really turn to Sahra.
+                BesideNura(nura, aisha);
+                if (aisha != null) { nura.HoldsFacing = aisha.HoldsFacing = true; NpcWalk.Face(nura.transform, aisha.transform.position); }
+                StoryCinema.Begin(_sahra, nura.transform);
+            }
+            for (int i = 0; i < QuestRules.LettersTalk.Length; i++)
+            {
+                if (i == QuestRules.LettersTurn)
+                {
+                    if (nura != null) { nura.HoldsFacing = false; NpcWalk.Face(nura.transform, _sahra.transform.position); }
+                    if (aisha != null) NpcWalk.Face(aisha.transform, _sahra.transform.position);
+                }
+                yield return Say(QuestRules.LettersTalk[i]);
+            }
+            if (aisha != null) aisha.HoldsFacing = false;
             StoryCinema.End();
             ToastView.Show(_game.Flow.Info.Question, NoticeKind.Question);
             Done(QuestRules.HeardLetters);
@@ -440,23 +532,35 @@ namespace Ashes.Gameplay
 
         private IEnumerator Pyre()
         {
-            Vector3 start = StoryPlaces.At("Place_TempleStart"), pyre = StoryPlaces.At("Place_Pyre");
-            bool temple = Physics.Raycast(start + Vector3.up, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore)
-                          && Physics.Raycast(pyre + Vector3.up, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore);
-            if (temple)
+            // Merve 14.12: no jump to the palace gates. Sahra walks to the Crimson Zenith herself, [E] "Rise Again" at its fire,
+            // and the sky and the palace light up before the Epilogue.
+            Vector3 pyre = StoryPlaces.At("Place_Pyre");
+            DayNightManager.Instance.SetGoalOverride(QuestRules.PyreGoal);
+            GameObject glow = Fire(pyre);
+            _extras.Add(glow);
+            bool risen = false;
+            _point = StoryPoint.Make(QuestRules.RiseAgain, pyre, null, _ => risen = true);
+            _point.Height = 1.2f;
+            while (!risen) yield return null;
+            Destroy(_point.gameObject);
+            _point = null;
+            _sahra.SetGameplayInputEnabled(false);
+            _waiting = true;
+            Look(OutsideNobles.InZenith(1f, 0f) - OutsideNobles.InZenith(0f, 0f)); // toward the fire
+            Ashes.Audio.Sfx.At(Ashes.Audio.SoundIds.PhoenixRise, pyre, 1f);
+            Light lamp = glow.GetComponentInChildren<Light>();
+            float lampFrom = lamp != null ? lamp.intensity : 0f;
+            Coroutine dawn = StartCoroutine(DayNightManager.Instance.Dawn(QuestRules.DawnSeconds));
+            for (float t = 0f; t < QuestRules.DawnSeconds; t += Time.deltaTime)
             {
-                yield return Fade(1f, 1f);
-                Vector3 look = pyre - start;
-                look.y = 0f;
-                Teleport.To(_sahra.transform, start, Quaternion.LookRotation(look));
-                Look(look);
-                _extras.Add(Fire(pyre));
-                DayNightManager.Instance.SetGoalOverride("Your body lies in the temple's fire. Walk into it.");
-                yield return Fade(0f, 1.2f);
-                while (Vector3.Distance(_sahra.transform.position, pyre) > 2.2f) yield return null;
-                yield return Fade(1f, 0.8f);
-                _black.color = Color.clear;
+                if (lamp != null) lamp.intensity = Mathf.Lerp(lampFrom, lampFrom * 3f, Mathf.SmoothStep(0f, 1f, t / QuestRules.DawnSeconds));
+                if (t > 1.5f && t - Time.deltaTime <= 1.5f) Ashes.Audio.Sfx.Play(Ashes.Audio.SoundIds.SunRise, 0.8f);
+                yield return null;
             }
+            yield return dawn;
+            yield return new WaitForSeconds(2f);
+            _sahra.SetGameplayInputEnabled(true);
+            _waiting = false;
             DayNightManager.Instance.SetGoalOverride(null);
             DayNightManager.Instance.Advance();
         }

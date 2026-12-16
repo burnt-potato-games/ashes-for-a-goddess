@@ -1,7 +1,10 @@
 // AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026; clues into the Rumor Journal, key scene gate: Phase 9, 23.11.2026; one talk per day with a repeat line: Phase 9 fix, 23.11.2026; AnyOpenChanged for the HUD, side characters' clues only from written lines, chapter intro (Nura first) and clue questions locked until then: Phase 9 playtest fix, 23.11.2026; a short line for characters without a scene yet: 23.11.2026; only the intro character can be talked to before the intro: 24.11.2026; AI mode from Settings: Phase 15, 04.12.2026). Zafir's Affection kept in the save for the Epilogue route: 09.12.2026. Reviewed by: pending.
+// AI-assisted: Claude Code, 15.12.2026, no camera shot and a silk swish when someone walking brushes Sahra off (Merve 15.12). Reviewed by: pending.
+// AI-assisted: Claude Code, 16.12.2026, in Chapter 3 the summons after the audience comes from Nura in the Throne Hall (Merve 16.12). Reviewed by Merve Özal.
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Ashes.Audio;
 using Ashes.Core;
 using Ashes.Data;
 using Ashes.Dialogue;
@@ -210,8 +213,20 @@ namespace Ashes.Gameplay
         private static void Brief(TalkableNPC npc, string line)
         {
             npc.EndScene();
+            if (OnTheMove(npc))
+            {
+                // Merve 15.12: talking to Zafir while he walks, "the camera pans him to walking in a weird angle not even showing his
+                // face and we need to add one sfx for that part": no shot on someone walking away; Sahra turns to him, a silk swish.
+                if (StoryQuests.Instance != null && StoryQuests.Instance.Sahra != null) NpcWalk.Face(StoryQuests.Instance.Sahra, npc.transform.position);
+                Sfx.At(SoundIds.ClothSilk, npc.transform.position + Vector3.up * 1.2f, 0.9f);
+                SpeechView.Say(line);
+                return;
+            }
             if (ZafirTail.Active || StoryQuests.Instance == null || !StoryQuests.Instance.Chat(npc.transform, new[] { line })) SpeechView.Say(line);
         }
+
+        /// <summary>Somebody walking somewhere (Zafir between his day spots, a story walk) gets no camera shot.</summary>
+        public static bool OnTheMove(TalkableNPC npc) => npc != null && (NpcWalk.Walking.Contains(npc.gameObject) || (npc.CharacterId == "Zafir" && ZafirTail.OnHisWay));
 
         /// <summary>Said when Sahra comes back to a day conversation already held, if the scene card has no line.</summary>
         public const string GenericRepeatLine = "I've told you what I know. Come back another day.";
@@ -294,8 +309,12 @@ namespace Ashes.Gameplay
             int saved = game.State.Values.TryGetValue("Vashir", out Dictionary<string, int> v) && v.TryGetValue("favor", out int f) ? f : 0;
             game.AddValue("Vashir", "favor", favor - saved);
             game.SetFlag(NightSceneFlag(game.Flow.Chapter));
-            if (favor < InvitationFavor) SpeechView.Say(LateInvitationLine);
-            if (DayNightManager.Instance != null) DayNightManager.Instance.SetGoalOverride("Dance for the king in his chamber.");
+            // Chapter 3: Nura brings the summons in the Throne Hall (StoryQuests; QuestRules sets the goal, Merve 16.12).
+            if (game.Flow.Chapter != 3)
+            {
+                if (favor < InvitationFavor) SpeechView.Say(LateInvitationLine);
+                if (DayNightManager.Instance != null) DayNightManager.Instance.SetGoalOverride("Dance for the king in his chamber.");
+            }
             Debug.Log("[Ashes Talk] Audience over: Vashir favor " + favor + (favor >= InvitationFavor ? " (invited)" : " (late invitation through Nura)"));
         }
 

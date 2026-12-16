@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 17.11.2026, builds the model request from card, lore, scene, state, clue hints and the last 8 turns (Phase 4; ported from the UE era PromptBuilder of 11.–12.11.2026; state after the history, scene facts, plainer replies: Phase 6 playtest fixes 18.11.2026; Director nudge note: Phase 7; key order emotion, reply, suggestions first: Phase 7 playtest fix; answer Sahra's last line first, no invented facts for side characters: Phase 9 playtest fix, 23.11.2026). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, JSON on one line, values and beats before the gesture (what is cut off late does not matter). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -263,11 +264,12 @@ namespace Ashes.Dialogue
                    // first words, then the reply, then the 3 suggestions so the choices appear right after the words.
                    "Reply ONLY with one JSON object, with the keys in exactly this order: " +
                    "\"emotion\" (one of: " + string.Join(", ", card.Emotions) + "), \"reply\" (what you say), " +
-                   "\"suggestions\" (array of exactly 3 short lines Sahra could say next, written as her exact words in first person, e.g. \"Why are you out here?\", never a description like \"Asks about the king\", and about the talk, never a strange action; Sahra IS the new dancer from the Lantern House, so she never asks about \"the new dancer\" as someone else; she is speaking TO you, so she says \"you\" (to the King: \"you\" or \"my King\"), never your name or \"the king\"), " +
-                   gesture + deltas +
+                   deltas +
+                   "\"suggestions\" (array of exactly 3 very short lines, at most 7 words each, that Sahra could say next, written as her exact words in first person, e.g. \"Why are you out here?\", never a description like \"Asks about the king\", and about the talk, never a strange action; Sahra IS the new dancer from the Lantern House, so she never asks about \"the new dancer\" as someone else; she is speaking TO you, so she says \"you\" (to the King: \"you\" or \"my King\"), never your name or \"the king\"), " +
                    "\"beats\" (array; only these ids: " + beatIds + "; usually empty), " +
                    "\"off_topic\" (true if Sahra talks about things outside this world), " +
-                   "\"clues\" (array; usually empty).\n\n";
+                   "\"clues\" (array; usually empty), " +
+                   gesture.TrimEnd(',', ' ') + ".\nWrite the whole object on one line, without line breaks or indentation.\n\n";
         }
 
         private static void AddSection(StringBuilder sb, string title, string body)

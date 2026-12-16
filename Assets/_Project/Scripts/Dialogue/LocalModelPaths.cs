@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 17.11.2026, plain C# rules for the built-in model's folder and server arguments (Phase 3). Best GPU pick from --list-devices: Phase 6, 18.11.2026. Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, how many layers fit on the graphics card (a full card wrote 3 words a second instead of 17). Reviewed by: pending.
 using System.Globalization;
 using System.IO;
 
@@ -23,7 +24,7 @@ namespace Ashes.Dialogue
         /// Arguments for llama-server: one request at a time, no web UI, no reasoning, an alias so requests can
         /// name the model. Same flags as the Unreal version (11.11.2026).
         /// </summary>
-        public static string BuildServerArguments(string modelPath, int port, int contextSize, string alias, string device, int gpuLayers)
+        public static string BuildServerArguments(string modelPath, int port, int contextSize, string alias, string device, int gpuLayers, int threads = 0)
         {
             string args = string.Format(CultureInfo.InvariantCulture,
                 "-m \"{0}\" --host 127.0.0.1 --port {1} -c {2} -np 1 --no-webui --reasoning off -a {3}",
@@ -36,7 +37,30 @@ namespace Ashes.Dialogue
             {
                 args += " -ngl " + gpuLayers.ToString(CultureInfo.InvariantCulture);
             }
+            if (threads > 0) args += " -t " + threads.ToString(CultureInfo.InvariantCulture);
             return args;
+        }
+
+        /// <summary>
+        /// Layers of the 4B model for the card (-ngl), from its free memory in MiB; the rest runs on the processor. An over-full card
+        /// swaps. Never under 14: the card reads the long prompt in 7 s, the processor alone needs 48 s, and Windows moves the memory of
+        /// idle programs away for it (measured with the palace running and Unreal open, 14.12.2026). -1 = all fits, let llama.cpp decide.
+        /// </summary>
+        public static int LayersFor(int freeMiB)
+        {
+            const int keepFree = 700, least = 14, perLayer = 80, all = 33;
+            int layers = (freeMiB - keepFree) / perLayer;
+            return layers >= all ? -1 : Math.Max(least, layers);
+        }
+
+        /// <summary>Threads for the model: the real cores less one for the game.</summary>
+        public static int ThreadsFor(int logicalProcessors) => Math.Max(2, logicalProcessors / 2 - 1);
+
+        /// <summary>"2489" (nvidia-smi --query-gpu=memory.free) -> free MiB; -1 when it is not there or not readable.</summary>
+        public static int FreeFromNvidiaSmi(string output)
+        {
+            string line = (output ?? "").Trim().Split('\n')[0];
+            return int.TryParse(line.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int free) ? free : -1;
         }
 
         /// <summary>

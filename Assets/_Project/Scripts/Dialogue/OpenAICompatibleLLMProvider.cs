@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 17.11.2026, streamed UnityWebRequest provider for OpenAI-compatible endpoints (built-in llama-server, Ollama, cloud) with a hard time limit (Phase 3; separate limit once words flow, Phase 6 fix 8). Reviewed by: pending.
+// AI-assisted: Claude Code, 14.12.2026, once the words and choices are there the hidden rest gets 5 s, then the talk goes on without it. Reviewed by: pending.
 using System;
 using System.IO;
 using System.Threading;
@@ -20,6 +21,9 @@ namespace Ashes.Dialogue
         private readonly string _model;
         private readonly float _hardLimitSeconds;
         private readonly float _wordsLimitSeconds;
+
+        /// <summary>The whole reply is on screen: choices, values and beats may take this much longer (Merve 14.12: "the talk keeps getting stuck"); what is missing then comes from the written choices.</summary>
+        public const float TailSeconds = 7f;
 
         /// <param name="baseUrl">Read on every request, e.g. http://127.0.0.1:8731/v1 (the port can change on restart).</param>
         /// <param name="isReady">True when the endpoint can answer.</param>
@@ -49,6 +53,7 @@ namespace Ashes.Dialogue
             float firstToken = -1f;
             var parser = new ServerSentEventsParser();
             bool jsonDone = false;
+            bool tail = false;
             TaskCompletionSource<bool> finishedEarly = null;
             using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
             {
@@ -71,6 +76,12 @@ namespace Ashes.Dialogue
                     }
                 }
                 onToken?.Invoke(piece);
+                if (!tail && PartialReply.ReplyDone(parser.Text))
+                {
+                    tail = true;
+                    try { if (!timeout.IsCancellationRequested) timeout.CancelAfter(TimeSpan.FromSeconds(TailSeconds)); }
+                    catch (ObjectDisposedException) { }
+                }
                 // The JSON reply is complete: stop here instead of waiting for the model to stop writing.
                 if (!jsonDone && PartialReply.IsCompleteObject(parser.Text))
                 {
