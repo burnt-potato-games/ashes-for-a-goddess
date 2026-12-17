@@ -1,4 +1,5 @@
 // AI-assisted: Claude, 17.12.2026 (v2 the same day: smaller drops, thinner rings, dim in shade), water dripping from Sahra after she leaves water (Genshin look, approved in the preview "Sudan çıkış damlaları önizlemesi"): drops hang at the hem, the hair tips, the sleeve ends and the hands, fall and splash in rings; ripples while she wades. Made from code when the scene loads, so the scene file does not change (Kayra's VFX task). Reviewed by: pending.
+// AI-assisted: Codex, 17.12.2026, mesh droplets and broken ripple crests. Review pending.
 using System.Collections;
 using System.Collections.Generic;
 using Ashes.Core;
@@ -92,6 +93,7 @@ namespace Ashes.VFX
         private ParticleSystem _splashDrops;
         private ParticleSystem _rings;
         private Material _dropMaterial;
+        private Mesh _bead;
         private Material _ringMaterial;
         private Texture2D _dropTexture;
         private Texture2D _ringTexture;
@@ -167,6 +169,7 @@ namespace Ashes.VFX
             if (_dropMaterial != null) Destroy(_dropMaterial);
             if (_ringMaterial != null) Destroy(_ringMaterial);
             if (_dropTexture != null) Destroy(_dropTexture);
+            if (_bead != null) Destroy(_bead);
             if (_ringTexture != null) Destroy(_ringTexture);
         }
 
@@ -188,9 +191,18 @@ namespace Ashes.VFX
                 return;
             }
 
-            _dropTexture = MakeDropTexture();
+            Shader glass = Resources.Load<Shader>("AshesWaterBead");
+            if (glass != null && glass.isSupported)
+            {
+                _bead = MakeBead();
+                _dropMaterial = new Material(glass) { name = "Moonlit water" };
+            }
+            else
+            {
+                _dropTexture = MakeDropTexture();
+                _dropMaterial = AlphaCopy(s.ShaderMaterial, "water drops", _dropTexture);
+            }
             _ringTexture = MakeRingTexture();
-            _dropMaterial = AlphaCopy(s.ShaderMaterial, "water drops", _dropTexture);
             _ringMaterial = AlphaCopy(s.ShaderMaterial, "water rings", _ringTexture);
 
             // Drops: placed by this script every frame (hang, fall, land), drawn as upright teardrops.
@@ -199,6 +211,7 @@ namespace Ashes.VFX
             dropMain.startSize3D = true;
             dropRenderer.minParticleSize = s.MinScreenSize;
             dropRenderer.maxParticleSize = 0.25f;
+            ConfigureBeads(dropRenderer);
 
             // Tiny drops that bounce up from a splash: thrown up and they die when they are back on the ground.
             _splashDrops = MakeSystem("Splash drops", _dropMaterial, 200, out ParticleSystemRenderer splashRenderer);
@@ -209,6 +222,7 @@ namespace Ashes.VFX
             splashColor.enabled = true;
             splashColor.color = new ParticleSystem.MinMaxGradient(AlphaGradient(new[] { 0f, 0.7f, 1f }, new[] { 1f, 1f, 0.3f }));
             splashRenderer.maxParticleSize = 0.05f;
+            ConfigureBeads(splashRenderer);
 
             // Rings lying flat where drops land and around Sahra's legs while she wades.
             _rings = MakeSystem("Water rings", _ringMaterial, 300, out ParticleSystemRenderer ringRenderer);
@@ -245,6 +259,53 @@ namespace Ashes.VFX
         }
 
         // GLSL-style smoothstep (Mathf.SmoothStep is an interpolation, not this).
+        private void ConfigureBeads(ParticleSystemRenderer renderer)
+        {
+            if (_bead == null) return;
+            renderer.renderMode = ParticleSystemRenderMode.Mesh;
+            renderer.mesh = _bead;
+            renderer.alignment = ParticleSystemRenderSpace.World;
+        }
+
+        // A shared, slightly top-heavy taper with smooth normals. No per-drop GameObjects.
+        private static Mesh MakeBead()
+        {
+            const int sides = 10, bands = 8;
+            var vertices = new Vector3[sides * (bands + 1)];
+            var normals = new Vector3[vertices.Length];
+            var indices = new int[sides * (bands - 1) * 6];
+            int k = 0;
+            for (int j = 0; j <= bands; j++)
+            {
+                float angle = Mathf.PI * j / bands;
+                float y = Mathf.Cos(angle), radius = Mathf.Sin(angle);
+                float taper = 1f - 0.22f * y;
+                for (int i = 0; i < sides; i++)
+                {
+                    float phi = 2f * Mathf.PI * i / sides;
+                    Vector3 radial = new Vector3(Mathf.Cos(phi), 0f, Mathf.Sin(phi));
+                    int v = j * sides + i;
+                    vertices[v] = 0.5f * (Vector3.up * y + radial * (radius * taper));
+                    normals[v] = (radial * radius + Vector3.up * (y * taper + 0.22f * radius * radius)).normalized;
+                    if (j == bands) continue;
+                    int next = j * sides + (i + 1) % sides;
+                    if (j > 0)
+                    {
+                        indices[k++] = v;
+                        indices[k++] = next;
+                        indices[k++] = v + sides;
+                    }
+                    if (j < bands - 1)
+                    {
+                        indices[k++] = next;
+                        indices[k++] = next + sides;
+                        indices[k++] = v + sides;
+                    }
+                }
+            }
+            return new Mesh { name = "Water bead", vertices = vertices, normals = normals, triangles = indices };
+        }
+
         private static float Smooth(float edge0, float edge1, float x)
         {
             float t = Mathf.Clamp01((x - edge0) / (edge1 - edge0));
@@ -303,10 +364,10 @@ namespace Ashes.VFX
             return texture;
         }
 
-        // A thin soft ring for the splashes and ripples, white (tinted by the particle colour). 64 x 64.
+        // A lit crescent and a weaker returning wave, rotated independently at each impact.
         private static Texture2D MakeRingTexture()
         {
-            const int size = 64;
+            const int size = 128;
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, true)
             {
                 name = "WaterDrip_Ring",
@@ -321,8 +382,12 @@ namespace Ashes.VFX
                     float dx = (x + 0.5f) / size * 2f - 1f;
                     float dy = (y + 0.5f) / size * 2f - 1f;
                     float r = Mathf.Sqrt(dx * dx + dy * dy);
-                    float a = WaterDripRules.RingAlpha(r);
-                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+                    float angle = Mathf.Atan2(dy, dx);
+                    float wave = r + 0.012f * Mathf.Sin(5f * angle) + 0.009f * Mathf.Sin(9f * angle);
+                    float sheen = Mathf.Pow(Mathf.Abs(Mathf.Cos(angle)), 3f);
+                    float crest = WaterDripRules.RingAlpha(wave) * (0.27f + 0.73f * sheen);
+                    float echo = WaterDripRules.RingAlpha(wave * 1.32f) * (0.42f - 0.32f * sheen);
+                    pixels[y * size + x] = new Color(0.72f + 0.28f * sheen, 0.92f, 1f, crest + echo);
                 }
             }
             texture.SetPixels32(pixels);
@@ -813,7 +878,7 @@ namespace Ashes.VFX
                 {
                     position = at + Vector3.up * 0.01f,
                     velocity = new Vector3(Mathf.Cos(angle) * sideways, up, Mathf.Sin(angle) * sideways),
-                    startSize3D = new Vector3(width, width * 2f, width),
+                    startSize3D = new Vector3(width, width * (_bead != null ? 1.23f : 2f), width),
                     startLifetime = Mathf.Max(0.05f, WaterDripRules.FlightTime(up)),
                     startColor = new Color(s.DropColor.r, s.DropColor.g, s.DropColor.b, s.DropColor.a * 0.9f),
                 };
@@ -827,6 +892,7 @@ namespace Ashes.VFX
             {
                 position = at + Vector3.up * 0.01f,
                 startSize = size,
+                rotation = Random.Range(0f, 360f),
                 startLifetime = life,
                 startColor = color,
             };
@@ -848,9 +914,13 @@ namespace Ashes.VFX
                 ParticleSystem.Particle p = _particles[i];
                 p.position = d.Position;
                 p.velocity = Vector3.zero;
-                p.startSize3D = new Vector3(width, width * WaterDripRules.DropStretch(speed), width);
+                float stretch = WaterDripRules.DropStretch(speed);
+                if (_bead != null) stretch = hanging ? 1f + 0.28f * grow : stretch - 0.8f;
+                p.startSize3D = new Vector3(width, width * stretch, width);
                 p.startColor = new Color(c.r, c.g, c.b, d.Alpha);
-                p.rotation = 0f;
+                if (_bead != null && !hanging && d.Velocity.sqrMagnitude > 0.001f)
+                    p.rotation3D = Quaternion.FromToRotation(Vector3.down, d.Velocity).eulerAngles;
+                else p.rotation3D = Vector3.zero;
                 p.startLifetime = 2f;
                 p.remainingLifetime = 1f;
                 p.randomSeed = (uint)(i + 1);

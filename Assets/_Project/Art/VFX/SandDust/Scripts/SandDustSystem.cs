@@ -1,4 +1,5 @@
 // AI-assisted: Claude, 16.12.2026 (v3: 17.12.2026), sand and dust in the Palace scene (v3): small sparse sand grains that are bright only in the sun (each one tested with a ray to the sun and the sky), sun glints, crisp sand streaks, wind lines with a bright core and twins, cartoon footstep puffs; the desert stops at the palace gate and in the Crimson Zenith. Made from code when the scene loads, so the scene file does not change (Kayra's VFX task 1). Reviewed by: pending.
+// AI-assisted: Codex, 17.12.2026, gold flecks and wind-driven dust. Review pending.
 using System.Collections;
 using System.Collections.Generic;
 using Ashes.Core;
@@ -218,12 +219,31 @@ namespace Ashes.VFX
                 return;
             }
 
-            _grainTexture = MakeTexture("SandDust_Grain", 32, (x, y, ppu) => new Color(1f, 1f, 1f, SandDustRules.GrainAlpha(Mathf.Sqrt(x * x + y * y))));
+            _grainTexture = MakeTexture("SandDust_Grain", 64, (x, y, ppu) =>
+            {
+                float r = Mathf.Sqrt(x * x + y * y);
+                // Uneven facets retain a distinct silhouette even when the grain tumbles.
+                float edge = Mathf.Max(Mathf.Abs(x + y * 0.21f) * 1.52f, Mathf.Abs(y - 0.1f * x));
+                edge = Mathf.Max(edge, (Mathf.Abs(x) + Mathf.Abs(y)) * 0.93f);
+                float facet = Mathf.SmoothStep(0f, 1f, 0.5f + 6f * (y - 0.42f * x));
+                float core = 1f - Mathf.SmoothStep(0f, 1f, (edge - 0.47f) / 0.17f);
+                float halo = 0.18f * Mathf.Pow(Mathf.Clamp01(1f - r), 1.4f);
+                return new Color(0.85f + 0.15f * facet, 0.59f + 0.41f * facet, 0.32f + 0.68f * facet,
+                    Mathf.Max(core, halo));
+            });
             _glintTexture = MakeTexture("SandDust_Glint", 64, (x, y, ppu) => new Color(1f, 1f, 1f, SandDustRules.GlintAlpha(x, y)));
             _toonTexture = MakeTexture("SandDust_ToonPuff", 128, (x, y, ppu) =>
             {
-                SandDustRules.ToonPuffPixel(x, y, ppu, out float shade, out float alpha);
-                return new Color(shade, shade, shade, alpha);
+                // Bake the cloud once. Three scales of turbulence break up its silhouette.
+                float billow = Mathf.PerlinNoise(5f + 2.6f * x, 8f + 2.6f * y);
+                float wisp = Mathf.PerlinNoise(19f + 7f * x, 21f + 7f * y);
+                float grit = Mathf.PerlinNoise(40f + 19f * x, 32f + 19f * y);
+                float density = billow * 0.58f + wisp * 0.29f + grit * 0.13f;
+                float r = Mathf.Sqrt(x * x + y * y);
+                float alpha = Mathf.SmoothStep(0f, 1f, (1f - r) * 1.55f)
+                    * Mathf.SmoothStep(0f, 1f, density * 2.1f - 0.39f);
+                float sun = Mathf.Clamp01(0.45f + y * 0.7f - x * 0.3f + (wisp - billow) * 0.5f);
+                return new Color(0.69f + 0.31f * sun, 0.56f + 0.44f * sun, 0.54f + 0.46f * sun, alpha);
             });
 
             _moteMaterial = AlphaCopy(s.MoteMaterial, "sand specks");
@@ -383,6 +403,9 @@ namespace Ashes.VFX
             gust.y = 0f;
             gust.z = 0f;
 
+            var tumble = _motes.rotationOverLifetime;
+            tumble.enabled = true;
+            tumble.z = new ParticleSystem.MinMaxCurve(-2.3f, 2.3f);
             _moteRenderer.maxParticleSize = _settings.MaxScreenSize;
             _moteRenderer.minParticleSize = _settings.MinScreenSize;
         }
@@ -503,13 +526,13 @@ namespace Ashes.VFX
             size.size = new ParticleSystem.MinMaxCurve(_settings.PuffGrowth, AnimationCurve.Linear(0f, 0.45f, 1f, 1f));
 
             ParticleSystem.RotationOverLifetimeModule rotation = ps.rotationOverLifetime;
-            rotation.enabled = false; // only the soft cloud spins (SetPuffStyle); the cartoon puff stays upright, lit from above
+            rotation.enabled = false; // Keep the baked light above the foot.
             rotation.z = new ParticleSystem.MinMaxCurve(-0.7f, 0.7f); // radians per second
 
             particleRenderer.sortMode = ParticleSystemSortMode.Distance;
         }
 
-        // Cartoon puff (made by code, upright) or the pack's soft cloud (spinning); switchable in Play mode.
+        // Switch between the procedural plume and the pack texture.
         private void SetPuffStyle(bool toon)
         {
             if (_puffs == null || toon == _puffsAreToon) return;
@@ -743,6 +766,7 @@ namespace Ashes.VFX
                 startSize = Random.Range(look.SizeCm.x, look.SizeCm.y) * 0.01f,
                 startLifetime = Random.Range(look.Life.x, look.Life.y),
                 startColor = SpeckColor(look, seed, LightNow(spot)),
+                rotation = seed % 360u,
                 randomSeed = seed,
             };
             _motes.Emit(emit, 1);
@@ -755,7 +779,9 @@ namespace Ashes.VFX
         {
             Color tint = SandDustRules.LightTint(light, _settings.ShadeTint);
             float bright = SandDustRules.SpeckBrightness(seed);
-            Color c = look.Color;
+            float gold = Mathf.Clamp01(light * (1f - Night * 0.72f));
+            float flash = Mathf.InverseLerp(0.94f, 1.12f, bright);
+            Color c = Color.Lerp(look.Color, new Color(1f, 0.8f + 0.16f * flash, 0.39f + 0.36f * flash, look.Color.a), 0.86f * gold);
             return new Color(Mathf.Min(1f, c.r * bright) * tint.r, Mathf.Min(1f, c.g * bright) * tint.g, Mathf.Min(1f, c.b * bright) * tint.b,
                 c.a * SandDustRules.SpeckOpacity(seed) * tint.a);
         }
@@ -811,6 +837,7 @@ namespace Ashes.VFX
                 {
                     position = spot,
                     velocity = look.Wind + Vector3.up * look.Rise,
+                    rotation = Random.Range(-42f, 42f),
                     startSize = Random.Range(s.GlintSizeCm.x, s.GlintSizeCm.y) * 0.01f,
                     startLifetime = Random.Range(s.GlintLife.x, s.GlintLife.y),
                     startColor = GlintColor(LightNow(spot)),
@@ -1292,7 +1319,10 @@ namespace Ashes.VFX
                 float angle = Random.Range(0f, 2f * Mathf.PI);
                 Vector3 outward = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
                 float size = Random.Range(s.PuffSize.x, s.PuffSize.y) * grow;
-                float life = Random.Range(s.PuffLife.x, s.PuffLife.y);
+                bool plume = run && (i % 2 == 0);
+                size *= plume ? 1.32f : 0.88f;
+                float life = Random.Range(s.PuffLife.x, s.PuffLife.y) * (plume ? 1.15f : 0.68f);
+                Vector3 drift = Vector3.ClampMagnitude(s.OutdoorSand.Wind, 1f) * (plume ? 0.28f : 0.05f);
                 float drawnStart = size * s.PuffGrowth * 0.45f;
                 float drawnEnd = size * s.PuffGrowth;
                 // The puff spreads a little (the preview's quick burst, spread over its life) and its centre rises as fast as
@@ -1302,11 +1332,12 @@ namespace Ashes.VFX
                 var emit = new ParticleSystem.EmitParams
                 {
                     position = hit.point + outward * (Mathf.Sqrt(Random.value) * 0.06f) + Vector3.up * (0.02f + PuffSit * drawnStart),
-                    velocity = outward * spreadSpeed - moveDirection * (0.15f * pace / (2.5f * life)) + Vector3.up * lift,
+                    velocity = outward * spreadSpeed + drift - moveDirection * (pace * (plume ? 0.47f : 0.24f))
+                        + Vector3.up * (lift + (plume ? 0.13f : 0f)),
                     startSize = size,
                     startLifetime = life,
-                    startColor = new Color(color.r, color.g, color.b, color.a * Random.Range(0.7f, 1f)),
-                    rotation = _puffsAreToon ? 0f : Random.Range(0f, 360f), // the cartoon puff stays upright
+                    startColor = new Color(color.r, color.g, color.b, color.a * (plume ? 0.48f : 0.72f)),
+                    rotation = _puffsAreToon ? Random.Range(-38f, 38f) : Random.Range(0f, 360f),
                 };
                 _puffs.Emit(emit, 1);
             }
