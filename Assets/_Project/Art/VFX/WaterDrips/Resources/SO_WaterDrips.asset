@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3038c27d08da1c36075016e6e65a0e0b, type: 3}
+  m_Name: SO_WaterDrips
+  m_EditorClassIdentifier: Ashes.VFX.Water::Ashes.VFX.WaterDripSettings
+  Scenes:
+  - Palace
+  ShaderMaterial: {fileID: 2100000, guid: 3f2fc3d11b033db43be209e09d0b5010, type: 2}
+  WaterNames:
+  - Water
+  MaxDepth: 3
+  Hem:
+    Rate: 18
+    DrySeconds: 8
+  Hair:
+    Rate: 7
+    DrySeconds: 10
+  Sleeves:
+    Rate: 2
+    DrySeconds: 6
+  Hands:
+    Rate: 3
+    DrySeconds: 4
+  DryCurve: 1.2
+  HemWords:
+  - Skirt
+  - Coat
+  HairWords:
+  - Hair
+  SleeveWords:
+  - Sleeve
+  DropColor: {r: 0.74, g: 0.9, b: 1, a: 0.9}
+  DropWidthCm: {x: 2.8, y: 4.2}
+  MinScreenSize: 0.004
+  HangSeconds: {x: 0.06, y: 0.24}
+  RingColor: {r: 0.86, g: 0.95, b: 1, a: 0.6}
+  RingSize: {x: 0.14, y: 0.22}
+  WaterRingScale: 1.6
+  RingSeconds: 0.45
+  DoubleRing: 1
+  Bounce: {x: 2, y: 3}
+  WadeRipples: 1
+  RippleEvery: 0.24
+  RippleSize: {x: 0.7, y: 1.2}
+  RippleSeconds: 0.9
+  RippleColor: {r: 0.92, g: 0.98, b: 1, a: 0.4}
+  LightTest: 1
+  ShadeLight: 0.55
+  IndoorLight: 0.3
+  ShadeTint: {r: 0.82, g: 0.88, b: 1, a: 1}
+  LightBlockers:
+    serializedVersion: 2
+    m_Bits: 1
+  NightTint: {r: 0.62, g: 0.72, b: 0.95, a: 1}
+  NightBrightness: 0.62
+  GroundLayers:
+    serializedVersion: 2
+    m_Bits: 1
+  ShowDebug: 0
+  LookVersion: 2

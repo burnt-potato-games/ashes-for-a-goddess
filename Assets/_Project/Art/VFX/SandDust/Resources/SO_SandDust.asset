@@ -1,0 +1,218 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79c0629d40ec1613b62b4206a3e4a55d, type: 3}
+  m_Name: SO_SandDust
+  m_EditorClassIdentifier: Ashes.VFX::Ashes.VFX.SandDustSettings
+  Scenes:
+  - Palace
+  MoteMaterial: {fileID: 2100000, guid: 3f2fc3d11b033db43be209e09d0b5010, type: 2}
+  PuffMaterial: {fileID: 2100000, guid: cb2c94407f95f1542ab17439cda57529, type: 2}
+  Zones:
+  - Name: Desert
+    Enabled: 1
+    Kind: 0
+    Center: {x: 0, y: -60, z: -153}
+    Size: {x: 800, y: 140, z: 800}
+    Yaw: 0
+    Density: 1
+    NightDensity: 0.6
+    SandyGround: 0
+    Feather: 10
+  - Name: Palace (no desert from the gate in)
+    Enabled: 1
+    Kind: 3
+    Center: {x: 6, y: -55, z: -332}
+    Size: {x: 108, y: 70, z: 200}
+    Yaw: 0
+    Density: 1
+    NightDensity: 0
+    SandyGround: 0
+    Feather: 4
+  - Name: Crimson Zenith (no desert inside)
+    Enabled: 1
+    Kind: 3
+    Center: {x: 156.3066, y: -54.6, z: 50.4066}
+    Size: {x: 24, y: 20, z: 30}
+    Yaw: 45
+    Density: 1
+    NightDensity: 0
+    SandyGround: 0
+    Feather: 3
+  - Name: Entrance hall
+    Enabled: 0
+    Kind: 2
+    Center: {x: -1, y: -54, z: -262}
+    Size: {x: 22, y: 16, z: 54}
+    Yaw: 0
+    Density: 1
+    NightDensity: 0.3
+    SandyGround: 0
+    Feather: 4
+  - Name: Garden of Dusk
+    Enabled: 0
+    Kind: 1
+    Center: {x: 0.5, y: -56, z: -318.5}
+    Size: {x: 71, y: 20, z: 61}
+    Yaw: 0
+    Density: 1
+    NightDensity: 0.6
+    SandyGround: 0
+    Feather: 4
+  - Name: Throne court
+    Enabled: 0
+    Kind: 1
+    Center: {x: 1, y: -55, z: -359}
+    Size: {x: 40, y: 18, z: 28}
+    Yaw: 0
+    Density: 1
+    NightDensity: 0.6
+    SandyGround: 0
+    Feather: 4
+  - Name: Hall of Dancers
+    Enabled: 0
+    Kind: 2
+    Center: {x: 39.5, y: -56, z: -344}
+    Size: {x: 25, y: 12, z: 32}
+    Yaw: 0
+    Density: 1
+    NightDensity: 0.3
+    SandyGround: 0
+    Feather: 4
+  MotesOn: 1
+  OutdoorSand:
+    Color: {r: 0.7, g: 0.52, b: 0.32, a: 0.95}
+    SizeCm: {x: 3, y: 6}
+    Life: {x: 3, y: 6}
+    Rate: 70
+    Wind: {x: 1.2, y: 0, z: 0.5}
+    Rise: 0.02
+    Low: 0.5
+    Turbulence: 0.25
+  Garden:
+    Color: {r: 0.74, g: 0.56, b: 0.34, a: 0.9}
+    SizeCm: {x: 1.8, y: 3.4}
+    Life: {x: 6, y: 10}
+    Rate: 18
+    Wind: {x: 0.2, y: 0, z: 0.1}
+    Rise: 0.03
+    Low: 0.2
+    Turbulence: 0.15
+  SunlitHall:
+    Color: {r: 1, g: 0.9, b: 0.66, a: 0.9}
+    SizeCm: {x: 2, y: 3.6}
+    Life: {x: 8, y: 14}
+    Rate: 22
+    Wind: {x: 0.03, y: 0, z: 0.02}
+    Rise: 0.01
+    Low: 0
+    Turbulence: 0.12
+  EmitterBox: {x: 10, y: 5, z: 8}
+  EmitterAhead: 3.5
+  EmitterDrop: 0.5
+  MaxMotes: 800
+  NightBrightness: 0.5
+  NightTint: {r: 0.72, g: 0.8, b: 1, a: 1}
+  MaxScreenSize: 0.016
+  MinScreenSize: 0.003
+  StreaksOn: 1
+  StreakColor: {r: 0.78, g: 0.56, b: 0.32, a: 1}
+  StreakAlpha: {x: 0.5, y: 0.75}
+  StreakWidthCm: {x: 2, y: 3}
+  StreakStretch: 30
+  StreakLife: {x: 0.5, y: 1}
+  StreakRate: 35
+  StreakHeight: {x: 0.03, y: 0.2}
+  StreakSpeed: 3.2
+  StreakNight: 0.5
+  LinesOn: 1
+  LineRate: 2
+  MaxLines: 24
+  LineLife: {x: 1.8, y: 3}
+  LineSpeed: {x: 5, y: 8}
+  LineWidthCm: {x: 4, y: 6}
+  LineHeight: {x: 0.5, y: 3.5}
+  LineWiggle: {x: 0.3, y: 0.7}
+  LineColor: {r: 1, g: 0.99, b: 0.95, a: 1}
+  LineAlpha: {x: 0.6, y: 0.85}
+  LineTrailSeconds: 0.45
+  LoopChance: 0.35
+  LoopRadius: {x: 0.35, y: 0.6}
+  LoopSeconds: 0.55
+  LineNearFade: {x: 1.2, y: 3.5}
+  PairChance: 0.4
+  PairOffset: {x: 0.12, y: 0.2}
+  LineNight: 0.5
+  WindNightTint: {r: 0.45, g: 0.5, b: 0.65, a: 1}
+  GlintsOn: 1
+  GlintRate: 8
+  GlintSizeCm: {x: 3.5, y: 6}
+  GlintLife: {x: 1.6, y: 3}
+  GlintColor: {r: 1, g: 0.97, b: 0.86, a: 1}
+  GlintNight: 0.15
+  GlintMaxScreenSize: 0.02
+  LightTest: 1
+  ShadeLight: 0.42
+  IndoorLight: 0.12
+  ShadeTint: {r: 0.82, g: 0.88, b: 1, a: 1}
+  LightBlockers:
+    serializedVersion: 2
+    m_Bits: 1
+  LightTestsPerFrame: 48
+  SunRayLength: 80
+  SkyRayLength: 40
+  Gusts: 1
+  GustEvery: {x: 7, y: 12}
+  GustRise: 1
+  GustHold: 1.5
+  GustFall: 1.8
+  GustWind: 1.8
+  GustStreaks: 2.2
+  GustLines: 3
+  PuffsOn: 1
+  NpcPuffs: 1
+  ToonPuffs: 1
+  PuffDay: {r: 1, g: 0.88, b: 0.68, a: 0.95}
+  PuffNight: {r: 0.34, g: 0.33, b: 0.38, a: 0.45}
+  PuffSize: {x: 0.16, y: 0.28}
+  PuffGrowth: 2.2
+  PuffLife: {x: 0.8, y: 1.3}
+  PuffsWalk: 3
+  PuffsRun: 5
+  GrainsWalk: 2
+  GrainsRun: 4
+  GrainColor: {r: 0.7, g: 0.5, b: 0.28, a: 0.95}
+  GrainSizeCm: {x: 1.2, y: 2.2}
+  GrainLife: {x: 0.3, y: 0.5}
+  MinStepSpeed: 0.6
+  RunSpeed: 4.2
+  GroundLayers:
+    serializedVersion: 2
+    m_Bits: 1
+  TerrainIsSand: 1
+  SandWords:
+  - sand
+  - dune
+  - desert
+  - dust
+  - dirt
+  NotSandWords:
+  - rock
+  - stone
+  - cliff
+  - grass
+  - pave
+  - tile
+  - brick
+  - road
+  CharacterRange: 40
+  ShowDebug: 0
+  LookVersion: 3

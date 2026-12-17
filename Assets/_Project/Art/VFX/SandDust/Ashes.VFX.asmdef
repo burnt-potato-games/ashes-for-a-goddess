@@ -1,0 +1,16 @@
+{
+    "name": "Ashes.VFX",
+    "rootNamespace": "Ashes.VFX",
+    "references": [
+        "Ashes"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
