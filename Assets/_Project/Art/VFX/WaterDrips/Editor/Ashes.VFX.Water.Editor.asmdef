@@ -1,0 +1,18 @@
+{
+    "name": "Ashes.VFX.Water.Editor",
+    "rootNamespace": "Ashes.VFX.EditorTools",
+    "references": [
+        "Ashes.VFX.Water"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
