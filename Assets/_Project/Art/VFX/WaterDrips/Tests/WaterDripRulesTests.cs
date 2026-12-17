@@ -1,4 +1,5 @@
 // AI-assisted: Claude, 17.12.2026 (v2 the same day: light and ring tests), Edit Mode tests for the water drip rules (Kayra's VFX task). Reviewed by: pending.
+// AI-assisted: Codex, 17.12.2026, check bead shader and mesh winding. Review pending.
 using NUnit.Framework;
 using UnityEngine;
 
@@ -9,6 +10,37 @@ namespace Ashes.VFX.Tests
         private static readonly string[] Hem = { "Skirt", "Coat" };
         private static readonly string[] Hair = { "Hair" };
         private static readonly string[] Sleeve = { "Sleeve" };
+
+        [Test]
+        public void WaterBeadShaderLoadsAndCompiles()
+        {
+            Shader shader = Resources.Load<Shader>("AshesWaterBead");
+            Assert.IsNotNull(shader);
+            Assert.IsFalse(UnityEditor.ShaderUtil.ShaderHasError(shader));
+        }
+
+        [Test]
+        public void WaterBeadFacesPointOutward()
+        {
+            var factory = typeof(WaterDripSystem).GetMethod("MakeBead",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            Assert.IsNotNull(factory);
+            Mesh mesh = (Mesh)factory.Invoke(null, null);
+            try
+            {
+                var vertices = mesh.vertices;
+                var indices = mesh.triangles;
+                Assert.IsNotEmpty(indices);
+                for (int i = 0; i < indices.Length; i += 3)
+                {
+                    Vector3 a = vertices[indices[i]];
+                    Vector3 b = vertices[indices[i + 1]];
+                    Vector3 c = vertices[indices[i + 2]];
+                    Assert.Greater(Vector3.Dot(Vector3.Cross(b - a, c - a), a), 0f);
+                }
+            }
+            finally { Object.DestroyImmediate(mesh); }
+        }
 
         [Test]
         public void SahrasEndBonesDrip()

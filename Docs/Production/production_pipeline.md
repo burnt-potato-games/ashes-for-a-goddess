@@ -65,6 +65,10 @@ Phases 0 to 6                      Phases 7 to 17                    Phases 18 t
 ---
 
 ## PROGRESS TRACKER
+> 17.12.2026 · Follow-up VFX polish on `feature/merve-vfx-depth`. Unity close-up reviewed, 381 Edit Mode and 31 regular Play Mode tests passed, one skipped. Gameplay camera review pending.
+
+> 17.12.2026 · PR #41 merged (sand dust and water drips). Edit Mode 379 passed, Play Mode 31 passed and 1 skipped. Palace loaded. Visual review pending. See PROGRESS.md.
+
 > Update this table after every work session. Status: `⬜ NOT STARTED` · `🔄 IN PROGRESS` · `✅ DONE` · `⏸️ BLOCKED`.
 > When you resume, start from the first row that is not `✅`.
 > **GitHub:** every phase is an issue on the project board: Phase N = issue #(N+2) (Phase 0 = #2 … Phase 22 = #24), labelled by week and owner, with the day-by-day tasks as checkboxes. Close the issue when its gate passes (or put `Closes #N` in the PR). The day-by-day view is `Docs/Production/workplan/index.html`.

@@ -1,4 +1,5 @@
 // AI-assisted: Claude, 16.12.2026 (v3: 17.12.2026), sand and dust settings for Kayra's VFX task 1 (v3: small sparse sand grains lit by the sun and dark in shade, sun glints, crisp streaks, wind lines with a bright core that sometimes come in pairs, toon footstep puffs; all of it stops inside the palace walls and the Crimson Zenith). Reviewed by: pending.
+// AI-assisted: Codex, 17.12.2026, update dust style tooltip. Review pending.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -308,7 +309,7 @@ namespace Ashes.VFX
         [Tooltip("Guards and talking characters raise dust too.")]
         public bool NpcPuffs = true;
 
-        [Tooltip("Cartoon puffs: round lumps lit from the upper left in two tones, upright (no spin). Off = the pack's soft sand-storm cloud.")]
+        [Tooltip("Layered, shaded dust with wispy edges. Off uses the pack sand-storm texture.")]
         public bool ToonPuffs = true;
 
         public Color PuffDay = new Color(1f, 0.88f, 0.68f, 0.95f);

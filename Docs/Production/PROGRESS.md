@@ -4,6 +4,18 @@
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 > Paths in older entries (`Docs/<file>.md`, `SKILL.md`, `Screenshots/`, `Data/`, the `Test` scene) are from before the repo cleanup of 11.12.2026; see that entry for where things are now.
 
+## 17.12.2026 · VFX polish after #41 (`feature/merve-vfx-depth`)
+
+- Added tumbling gold facets and layered footfall dust. Falling water and splashes use a shared mesh with a URP shader and retain a sprite fallback. Ripple crests vary in brightness.
+- Unity 6000.3.27f2 compiled. Edit Mode 381 passed. Play Mode 31 regular tests and one temporary close-up capture passed, one chapter rendering test skipped. Palace loaded. Local evidence in Logs/VfxFinalEditMode.xml, Logs/VfxFinalPlayMode.xml and Logs/VfxDepthPreview.png. The capture used staged particles on a plain background. Removed the temporary capture script.
+- Next, run across sand at the gate and wade in and out of water by day and night. Check visibility and frame time at the gameplay camera distance. Review pending. Prompt log row waiting.
+
+## 17.12.2026 · Kayra's VFX PR #41
+
+- Merged as `ace1f7f` after excluding .vsconfig and restoring the existing UI font. All 52 additions are under Art/VFX/SandDust and Art/VFX/WaterDrips. Both effects load at runtime in Palace.
+- Unity 6000.3.27f2 compiled the merged tree. Edit Mode passed 379/379. Play Mode passed 31 with one skipped (EveryChapter_RendersFullyRevealed), including a successful Title to Palace run. Logs/PR41EditMode.xml and Logs/PR41PlayMode.xml are local. Audio listener warnings appeared during tests.
+- Next, visually check dust at the gate and water drips in Palace. Continue the existing polish work below. No phase status changed.
+
 ## 16.12.2026, morning (Merve's sitting feedback of 15.12 23:02 and 16.12 10:35; branch `feature/merve-polish`)
 
 - Bench sitting: the seat is measured from the bench's collider (static batching hid the mesh size), so sitters sit at the front edge with their legs in front of the bench (`BenchSeat`).
