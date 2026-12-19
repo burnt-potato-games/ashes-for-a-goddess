@@ -1,3 +1,5 @@
+// AI-assisted: Codex, 18.12.2026, seat bounds, smooth daylight and voice regression checks. Reviewer: pending.
+// AI-assisted: Codex, 18.12.2026, daylight classification and crouch sight threshold. Reviewer: pending.
 // AI-assisted: Claude Code, 15.12.2026, Edit Mode tests for polish list part D and Merve's 15.12 changes: gossip clues, fog, candles by day, benches, the court inside the palace, the music by place. Reviewed by: pending.
 // AI-assisted: Claude Code, 16.12.2026, the Throne Hall holds two talking pairs now (Merve 16.12). Reviewed by Merve Özal.
 using System.Collections.Generic;
@@ -13,6 +15,46 @@ namespace Ashes.Tests
 {
     public class PolishLastTests
     {
+        [Test]
+        public void CouchFacesOutAndAvoidsArmrests()
+        {
+            var sofa = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Decor/P_Decor_Seat_Palace.prefab");
+            var sitter = new GameObject("Seat test");
+            try
+            {
+                var seat = BenchSeat.Seat(sitter, sofa.transform, sofa.transform.position - Vector3.forward, 2f);
+                Assert.IsNotNull(seat);
+                var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                var target = (Vector3)typeof(BenchSeat).GetField("_seat", flags).GetValue(seat);
+                Assert.That(target.y, Is.InRange(0.40f, 0.44f));
+                Assert.That(target.z, Is.InRange(0.15f, 0.30f));
+                Assert.Less(Mathf.Abs(target.x), 0.50f);
+            }
+            finally { Object.DestroyImmediate(sitter); }
+        }
+
+        [Test]
+        public void FlamesStayLitAndFadeSmoothly()
+        {
+            Assert.AreEqual(1f, LanternLights.DistanceWeight(25f));
+            Assert.AreEqual(0.5f, LanternLights.DistanceWeight(34f), 0.001f);
+            Assert.AreEqual(0f, LanternLights.DistanceWeight(43f));
+            Assert.IsTrue(LanternLights.IsFire("P_Decor_Brazier_Standing"));
+            Assert.IsTrue(LanternLights.IsFire("P_Decor_Candelabra_Table"));
+            Assert.IsTrue(LanternLights.IsFire("Candles (1)"));
+            Assert.AreEqual(0.32f, LanternLights.Strength(0f, false));
+            Assert.AreEqual(0f, LanternLights.Strength(0f, true));
+            Assert.AreEqual(1f, LanternLights.Strength(1f, false));
+            Assert.That(LanternLights.Strength(0.5f, false), Is.InRange(0.55f, 0.75f));
+        }
+
+        [Test]
+        public void CaptainIdrisUsesHisOwnVoiceBeforeAndAfterNura()
+        {
+            Assert.AreEqual("Idris", Ashes.UI.SpeechRules.VoiceId("Captain Idris"));
+            Assert.AreEqual("Idris", Ashes.UI.SpeechRules.VoiceId("Idris"));
+        }
+
         private static ClueJournal Journal()
         {
             return new ClueJournal(new List<ClueData>
@@ -60,12 +102,22 @@ namespace Ashes.Tests
         }
 
         [Test]
-        public void Candles_DimByDay_FiresKeepTheirGlow()
+        public void OnlyLampsSwitchOffByDay()
         {
-            Assert.IsTrue(LanternLights.IsFlame("TFD_Atlas_Lights_01A", "Candle_03", "P_Decor_Candelabra_Table"));
-            Assert.IsFalse(LanternLights.IsFlame("TFD_Atlas_Lights_01A", "TFD_Fire_Big", "Fire"));
-            Assert.IsFalse(LanternLights.IsFlame("M_Wood", "Candle_03", "Table"));
-            Assert.Less(LanternLights.DayFlame, 0.5f);
+            Assert.IsTrue(LanternLights.IsLamp("Lantern Light", "Wall"));
+            Assert.IsTrue(LanternLights.IsLamp("Light", "P_Lamp"));
+            Assert.IsFalse(LanternLights.IsLamp("Candle_03", "P_Decor_Candelabra_Table"));
+            Assert.IsFalse(LanternLights.IsLamp("Light", "P_Decor_Brazier_Standing"));
+        }
+
+        [Test]
+        public void CrouchReducesSightButDoesNotHideAtCloseRange()
+        {
+            float range = Ashes.Gameplay.StealthRules.SightRange(true);
+            Assert.AreEqual(5.85f, range, 0.001f);
+            Assert.AreEqual(9f, Ashes.Gameplay.StealthRules.SightRange(false));
+            Assert.IsTrue(Ashes.Gameplay.StealthRules.InViewCone(UnityEngine.Vector3.zero, UnityEngine.Vector3.forward, UnityEngine.Vector3.forward * 3f, range));
+            Assert.IsFalse(Ashes.Gameplay.StealthRules.InViewCone(UnityEngine.Vector3.zero, UnityEngine.Vector3.forward, UnityEngine.Vector3.forward * 7f, range));
         }
 
         [Test]

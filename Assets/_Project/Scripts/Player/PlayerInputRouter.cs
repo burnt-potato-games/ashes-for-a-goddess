@@ -1,3 +1,4 @@
+// AI-assisted: Codex, 18.12.2026, exploration jump and crouch controls. Reviewer: pending.
 // AI-assisted: Claude Code, 17.11.2026, Input System router: enables one action map per mode and exposes the player's input (Phase 1; Tab for the Rumor Journal: Phase 9, 23.11.2026; Esc in conversations too: Phase 15 Pause, 04.12.2026). Reviewed by: pending.
 using System;
 using UnityEngine;
@@ -16,8 +17,7 @@ namespace Ashes.Player
     }
 
     /// <summary>
-    /// Owns IA_Ashes. Other scripts read the current values or subscribe to the events;
-    /// nothing polls the keyboard directly.
+    /// Owns IA_Ashes and the exploration-only Space and Left Ctrl bindings.
     /// </summary>
     public class PlayerInputRouter : MonoBehaviour
     {
@@ -28,6 +28,16 @@ namespace Ashes.Player
         private InputAction _move;
         private InputAction _look;
         private InputAction _run;
+        private bool Exploring => Mode == InputMode.Exploration && _exploration.enabled && Keyboard.current != null;
+        private bool _spaceHeld;
+        public bool ConsumeJumpPress()
+        {
+            bool down = Keyboard.current != null && Keyboard.current.spaceKey.isPressed;
+            bool pressed = Exploring && down && !_spaceHeld;
+            _spaceHeld = down;
+            return pressed;
+        }
+        public bool CrouchHeld => Exploring && Keyboard.current.leftCtrlKey.isPressed;
         private InputAction _interact;
         private InputAction _pause;
         private InputAction _conversationPause;
@@ -132,6 +142,7 @@ namespace Ashes.Player
             {
                 _actions.FindActionMap(mode.ToString(), true).Enable();
             }
+            _spaceHeld = Keyboard.current != null && Keyboard.current.spaceKey.isPressed;
             Mode = mode;
             bool lockCursor = _lockCursorInExploration && mode == InputMode.Exploration;
             Cursor.lockState = lockCursor ? CursorLockMode.Locked : CursorLockMode.None;

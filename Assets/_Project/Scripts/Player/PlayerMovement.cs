@@ -1,3 +1,5 @@
+// AI-assisted: Codex, 18.12.2026, track the jump arc and landing recovery for animation. Reviewer: pending.
+// AI-assisted: Codex, 18.12.2026, grounded jump and slower crouched movement. Reviewer: pending.
 // AI-assisted: Claude Code, 17.11.2026, CharacterController movement for Sahra: walk 2.2 m/s, run 4.5 m/s, no jump, camera-relative (Phase 1). Reviewed by: pending.
 // AI-assisted: Claude Code, 19.11.2026, ground snapping on stairs (Merve: "the square keeps bobbing up and down") and a scripted-move hook for cutscenes and tests. Reviewed by: pending.
 using UnityEngine;
@@ -32,6 +34,12 @@ namespace Ashes.Player
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
 
         /// <summary>True while Sahra runs; guards read this (Phase 10).</summary>
+        public bool IsCrouching { get; private set; }
+        public bool IsJumping { get; private set; }
+        private float _landingTime = float.NegativeInfinity;
+        public float Landing => Mathf.Clamp01(1f - (Time.time - _landingTime) / 0.3f);
+        public float JumpPhase => Mathf.Clamp01(0.5f * (1f - _verticalSpeed / LaunchSpeed));
+        private static float LaunchSpeed => Mathf.Sqrt(-2f * MovementRules.Gravity * 0.75f);
         public bool IsRunning { get; private set; }
 
         /// <summary>True while Sahra is in a hiding spot (Phase 10).</summary>
@@ -84,6 +92,14 @@ namespace Ashes.Player
 
         private void Update()
         {
+            bool manual = !_hasScriptedMove && _gameplayInputEnabled && !IsHidden && _input != null && Time.timeScale > 0f;
+            IsCrouching = manual && _controller.isGrounded && _input.CrouchHeld;
+            bool jumpPressed = _input != null && _input.ConsumeJumpPress();
+            if (manual && !IsCrouching && _controller.isGrounded && jumpPressed)
+            {
+                _verticalSpeed = LaunchSpeed;
+                IsJumping = true;
+            }
             Vector3 direction;
             bool runHeld;
             float speed;
@@ -96,10 +112,10 @@ namespace Ashes.Player
             else
             {
                 Vector2 move = _gameplayInputEnabled && _input != null ? _input.Move : Vector2.zero;
-                runHeld = _gameplayInputEnabled && _input != null && _input.RunHeld;
+                runHeld = _gameplayInputEnabled && _input != null && !IsCrouching && _input.RunHeld;
                 float yaw = _cameraRig != null ? _cameraRig.Yaw : transform.eulerAngles.y;
                 direction = MovementRules.CameraRelativeDirection(move, yaw);
-                speed = MovementRules.TargetSpeed(move, runHeld);
+                speed = MovementRules.TargetSpeed(move, runHeld) * (IsCrouching ? 0.5f : 1f);
             }
 
             if (direction.sqrMagnitude > 0f)
@@ -125,14 +141,17 @@ namespace Ashes.Player
                 _verticalSpeed = -2f;
             }
             IsGrounded = grounded;
+            if (grounded && IsJumping) _landingTime = Time.time;
+            if (grounded) IsJumping = false;
+            else IsCrouching = false;
             _wasGrounded = grounded;
 
             CurrentSpeed = speed;
             IsRunning = runHeld && speed > 0f;
             if (_animator != null)
             {
-                _animator.SetFloat(SpeedHash, speed);
-                _animator.speed = MovementRules.AnimatorSpeed(speed);
+                _animator.SetFloat(SpeedHash, IsJumping ? 0f : speed);
+                _animator.speed = IsCrouching && speed > 0f ? 0.7f : MovementRules.AnimatorSpeed(speed);
             }
         }
 

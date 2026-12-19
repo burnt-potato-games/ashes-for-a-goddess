@@ -1,5 +1,7 @@
+// AI-assisted: Codex, 18.12.2026, verify independent Display navigation. Reviewer: pending.
 // AI-assisted: Claude Code, 04.12.2026, Play Mode tests for the Celestial pause menu: Esc freezes and resumes the game, pages, Settings values, Title Settings-only mode; optional screenshots (Phase 15). Reviewed by: pending.
 // AI-assisted: Claude Code, 15.12.2026, the AI choice sits on its own Settings tab. Reviewed by: pending.
+// AI-assisted: Codex, 18.12.2026, graphics navigation and exploration input regression checks. Reviewer: pending.
 #if UNITY_EDITOR
 using System.Collections;
 using System.IO;
@@ -145,7 +147,11 @@ namespace Ashes.Tests
             Assert.IsNotNull(tabs, "the Settings page has its tabs");
             Assert.AreEqual(4, tabs.Controls().Count - 1, "Audio: master, music, sound effects, voices");
             tabs.Show(SettingsTab.Graphics, true);
+            Assert.IsFalse(tabs.Controls().Exists(control => control.name == "BorderlessFullscreen"));
             yield return Shot(menu, "Pause_2b_Graphics");
+            tabs.Show(SettingsTab.Display, true);
+            Assert.IsTrue(tabs.Controls().Exists(control => control.name == "BorderlessFullscreen"));
+            yield return Shot(menu, "Pause_Display");
             tabs.Show(SettingsTab.AI, true);
             yield return Shot(menu, "Pause_2c_AI");
             tabs.Show(SettingsTab.Audio, false);
@@ -235,6 +241,55 @@ namespace Ashes.Tests
             menu.Back();
             yield return Realtime(0.8f);
             Assert.IsFalse(menu.IsOpen);
+        }
+
+        [Test]
+        public void Exploration_CrouchAndJump_StopInConversation()
+        {
+            var router = MakeRouter();
+            Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                Assert.AreEqual(InputMode.Exploration, router.Mode);
+                InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                InputSystem.Update();
+                Assert.IsFalse(router.ConsumeJumpPress(), "Start with Space released before testing its rising edge.");
+                InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState(Key.LeftCtrl, Key.Space));
+                InputSystem.Update();
+                Assert.AreSame(keyboard, Keyboard.current);
+                Assert.IsTrue(keyboard.spaceKey.isPressed, "Space is down");
+                Assert.IsTrue(keyboard.leftCtrlKey.isPressed, "Synthetic keyboard state must be processed before reading actions.");
+                Assert.IsTrue(router.CrouchHeld);
+                Assert.IsTrue(router.ConsumeJumpPress());
+                Assert.IsFalse(router.ConsumeJumpPress(), "Holding Space must not cause repeated jumps.");
+                router.SetMode(InputMode.Conversation);
+                Assert.IsFalse(router.CrouchHeld);
+                Assert.IsFalse(router.ConsumeJumpPress());
+            }
+            finally
+            {
+                router.gameObject.SetActive(false);
+                InputSystem.RemoveDevice(keyboard);
+            }
+        }
+
+        [Test]
+        public void ImmediateConversationEnd_DoesNotRestartGestures()
+        {
+            var npc = _scene.AddComponent<Ashes.Gameplay.TalkableNPC>();
+            var player = new GameObject("Player");
+            player.transform.SetParent(_scene.transform);
+            player.AddComponent<PlayerMovement>();
+            void EndImmediately(Ashes.Gameplay.TalkableNPC speaker) => speaker.EndScene();
+            Ashes.Gameplay.TalkableNPC.SceneStarted += EndImmediately;
+            try
+            {
+                var acts = Ashes.Gameplay.CharacterActs.On(_scene);
+                npc.Interact(player);
+                Assert.IsFalse(npc.InConversation);
+                Assert.IsFalse((bool)typeof(Ashes.Gameplay.CharacterActs).GetField("_talking", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(acts));
+            }
+            finally { Ashes.Gameplay.TalkableNPC.SceneStarted -= EndImmediately; }
         }
 
         // ------------------------------------------------------------ screenshots (only with ASHES_SHOT_DIR)

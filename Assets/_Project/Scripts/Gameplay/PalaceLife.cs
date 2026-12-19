@@ -282,6 +282,8 @@ namespace Ashes.Gameplay
                 if (road != null && i < Arrival.Talks.Length && Arrival.Spot(road, i, out Vector3 at, out Quaternion facing))
                 {
                     int person = i;
+                    // AI-assisted: Codex, 18.12.2026, use authored roles for nearby NPCs. Reviewer: pending.
+                    _talks[i].Speaker = SpeakerOf(Arrival.Talks[person]);
                     v.SetActive(true);
                     v.transform.SetPositionAndRotation(NPCSpawnPoint.FloorBelow(at, v.transform), facing);
                     _talks[i].Use = _ => { if (StoryQuests.Instance != null) StoryQuests.Instance.Chat(v.transform, Arrival.Talks[person], QuestRules.Way[person]); };
@@ -295,6 +297,7 @@ namespace Ashes.Gameplay
                 if (!found) continue;
                 v.transform.SetPositionAndRotation(NPCSpawnPoint.FloorBelow(hit.position, v.transform), Quaternion.Euler(0f, i * 73f, 0f));
                 string[] lines = VillagerTalk.For(chapter, i);
+                _talks[i].Speaker = SpeakerOf(lines);
                 int gossip = i * 2;
                 _talks[i].Use = _ => Gossip.Chat(v.transform, lines, gossip);
                 Add(v.transform, "Villager", null, LifeRules.Job.Villager, true);
@@ -359,7 +362,9 @@ namespace Ashes.Gameplay
                 bool woman = place.Noble ? place.Female : (place.Look[place.Look.Length - 1] - '0') % 2 == 1;
                 n.name = (place.Noble ? "P_Noble_" : "P_Pilgrim_") + i + (woman ? "_F" : "_M");
                 int who = i;
-                StoryPoint.Make("Talk", n.transform.position, n.transform, null).Use = _ => Gossip.Chat(n.transform, OutsideNobles.For(Chapter, who), who);
+                var point = StoryPoint.Make("Talk", n.transform.position, n.transform, null);
+                point.Speaker = place.Noble ? "Noble" : "Pilgrim";
+                point.Use = _ => Gossip.Chat(n.transform, OutsideNobles.For(Chapter, who), who);
                 _nobles[i] = n;
             }
         }
@@ -382,7 +387,9 @@ namespace Ashes.Gameplay
                     GameObject n = Instantiate(look);
                     n.name = "P_CourtNoble_" + i + (place.Female ? "_F" : "_M");
                     int who = i;
-                    StoryPoint.Make("Talk", n.transform.position, n.transform, null).Use = _ => Gossip.Chat(n.transform, PalaceNobles.For(Chapter, who), 100 + who);
+                    var point = StoryPoint.Make("Talk", n.transform.position, n.transform, null);
+                    point.Speaker = "Noble";
+                    point.Use = _ => Gossip.Chat(n.transform, PalaceNobles.For(Chapter, who), 100 + who);
                     _court[i] = n;
                 }
             }
@@ -468,7 +475,9 @@ namespace Ashes.Gameplay
                 if (look == null) return null;
                 _driver = Instantiate(look);
                 _driver.name = "P_Driver";
-                StoryPoint.Make("Talk", _driver.transform.position, _driver.transform, null).Use = _ => { if (StoryQuests.Instance != null) StoryQuests.Instance.Chat(_driver.transform, Arrival.Talks[0], QuestRules.Way[0]); };
+                var point = StoryPoint.Make("Talk", _driver.transform.position, _driver.transform, null);
+                point.Speaker = SpeakerOf(Arrival.Talks[0]);
+                point.Use = _ => { if (StoryQuests.Instance != null) StoryQuests.Instance.Chat(_driver.transform, Arrival.Talks[0], QuestRules.Way[0]); };
             }
             _driver.SetActive(true);
             _driver.transform.SetPositionAndRotation(NPCSpawnPoint.FloorBelow(at, _driver.transform), facing);
@@ -669,12 +678,24 @@ namespace Ashes.Gameplay
             return act.StartsWith("Dance") && !hall ? (Random.value < 0.6f ? "LookAround" : "TouchCheek") : act;
         }
 
+        private static string SpeakerOf(string[] lines)
+        {
+            foreach (string line in lines)
+            {
+                Ashes.UI.SpeechRules.Split(line, out string speaker, out _);
+                if (speaker.Length > 0 && speaker != "Sahra" && speaker != "You") return speaker;
+            }
+            return null;
+        }
+
         // ------------------------------------------------------------------ a sentence from everybody (Merve 08.12)
         /// <param name="gossip">The person's number for `Gossip` (every third random person passes on a clue by day), or -1 for none.</param>
         private static void Chatty(Transform t, System.Func<bool> when, System.Func<string[]> lines, int gossip = -1)
         {
             if (t.Find("StoryPoint_Talk") != null) return;
             StoryPoint point = StoryPoint.Make("Talk", t.position, t, null);
+            if (t.GetComponent<TalkableNPC>() == null)
+                point.Speaker = t.GetComponent<GuardAI>() != null ? "Guard" : "Servant";
             point.When = when;
             point.Use = _ =>
             {

@@ -1,3 +1,4 @@
+// AI-assisted: Codex, 18.12.2026, location-aware desert and palace pages with mouse and keyboard navigation. Reviewer: pending.
 // AI-assisted: Claude Code, 04.12.2026, the Celestial palace map (M): the kit's chart of Sama'zar with our rooms on its pins, "you are here", sealed places with their reason on a parchment (Phase 15 Celestial step 6c). Reviewed by: pending.
 // AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 // AI-assisted: Claude Code, 15.12.2026, the Crimson Zenith is open by day, shut at night and open for the festival (polish list C4). Reviewed by: pending.
@@ -16,6 +17,42 @@ using UnityEngine.UI;
 
 namespace Ashes.UI
 {
+    // AI-assisted: Codex, 19.12.2026, render the compass through the same RawImage path as the map. Reviewer: pending.
+    internal static class MapCompassRose
+    {
+        public static Texture2D Draw()
+        {
+            const int size = 252;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true, false)
+            {
+                name = "Compass rose", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear
+            };
+            var pixels = new Color32[size * size];
+            Color32 gold = new Color32(245, 207, 135, 255), bronze = new Color32(168, 111, 54, 255);
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = (x + 0.5f - size / 2) / 2, dy = (y + 0.5f - size / 2) / 2;
+                float r = Mathf.Sqrt(dx * dx + dy * dy);
+                float angle = Mathf.Atan2(dx, dy);
+                int ray = Mathf.RoundToInt(angle * 4 / Mathf.PI);
+                float offset = angle - ray * Mathf.PI / 4;
+                float along = r * Mathf.Cos(offset), across = r * Mathf.Sin(offset);
+                float reach = ray % 2 == 0 ? 62 : 35;
+                Color32 ink = default;
+                if (r >= 52 && r <= 54 || r >= 42 && r <= 43) ink = gold;
+                if (r >= 45 && r <= 50 && Mathf.Abs(Mathf.Sin(angle * 16)) < 0.32f) ink = bronze;
+                if (Mathf.Abs(across) < 10 * (1 - along / reach))
+                    ink = across < 0 ? gold : ray == 0 ? new Color32(220, 78, 38, 255) : bronze;
+                if (r < 7) ink = r > 4 ? gold : new Color32(98, 31, 24, 255);
+                pixels[y * size + x] = ink;
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(true, true);
+            return texture;
+        }
+    }
+
     /// <summary>The places on the palace map (the kit's eight pins, given our rooms).</summary>
     public enum MapPlace
     {
@@ -154,16 +191,27 @@ namespace Ashes.UI
         /// <summary>The part of the level on the map picture: x from left to right, y is world z (north up).</summary>
         public static readonly Rect WorldArea = new Rect(-135f, -445f, 320f, 540f);
 
-        /// <summary>The palace close-up on the right of the map.</summary>
+        /// <summary>The palace bounds for the detailed page.</summary>
         public static readonly Rect InsetArea = new Rect(-42f, -425f, 96f, 158f);
 
-        public static readonly Vector2 MainSize = new Vector2(890f * 320f / 540f, 890f), MainCenter = new Vector2(-330f, -28f);
-        public static readonly Vector2 InsetSize = new Vector2(720f * 96f / 158f, 720f), InsetCenter = new Vector2(360f, -45f);
+        // AI-assisted: Codex, 19.12.2026, orient each page along the route from its entrance. Reviewer: pending.
+        public static readonly Vector2 MainSize = new Vector2(816f, 816f * 540f / 320f);
+        // AI-assisted: Codex, 19.12.2026, center both pages and the caravan route. Reviewer: pending.
+        private const float CaravanZ = -89f;
+        public static readonly Vector2 MainCenter = new Vector2(0f, -64f);
+        public static readonly Vector2 InsetSize = new Vector2(816f * 96f / 158f, 816f), InsetCenter = new Vector2(0f, -64f);
+
+        private static Quaternion Orientation(Rect area) =>
+            Quaternion.Euler(0f, 0f, area == WorldArea ? 90f : area == InsetArea ? 180f : 0f);
 
         /// <summary>Where a world spot sits on a map panel (chart px from its centre).</summary>
         public static Vector2 ToMap(Vector3 world, Rect area, Vector2 center, Vector2 size)
         {
-            return center + new Vector2((world.x - area.center.x) / area.width * size.x, (world.z - area.center.y) / area.height * size.y);
+            var delta = new Vector2((world.x - area.center.x) / area.width * size.x, (world.z - area.center.y) / area.height * size.y);
+            if (area == WorldArea)
+                delta.y = (world.z - CaravanZ) * size.y * 0.5f /
+                    (world.z < CaravanZ ? CaravanZ - area.yMin : area.yMax - CaravanZ);
+            return center + (Vector2)(Orientation(area) * delta);
         }
 
         public static bool Inside(Vector3 world, Rect area) => area.Contains(new Vector2(world.x, world.z));
@@ -269,7 +317,12 @@ namespace Ashes.UI
         }
 
         private bool _built;
-        private Image _hereMarker, _insetHere, _insetHereDot;
+        private Image _hereMarker, _desertTab, _palaceTab;
+        private GameObject _desertFrame, _palaceFrame, _palaceOutline;
+        private RectTransform _compass;
+        private Texture2D _roseTexture;
+        private readonly List<Pin> _mapped = new List<Pin>();
+        public bool PalacePage { get; private set; }
         private RectTransform _hereTag;
 
         private static readonly Color32 InkColour = new Color32(0x3A, 0x22, 0x0E, 0xFF);
@@ -289,34 +342,39 @@ namespace Ashes.UI
             int at = routes != null ? routes.GetSiblingIndex() + 1 : 1;
 
             RawImage main = Panel(chart, "LevelMap", MainCenter, MainSize, picture, new Rect(0, 0, 1, 1), at);
+            // Share the same seam as ToMap. Each side fills half the chart before rotation.
+            float split = (CaravanZ - WorldArea.yMin) / WorldArea.height;
+            main.uvRect = new Rect(0, 0, 1, split);
+            main.rectTransform.sizeDelta = new Vector2(MainSize.x, MainSize.y * 0.5f);
+            main.rectTransform.anchoredPosition = Vector2.down * (MainSize.y * 0.25f);
+            RawImage north = Instantiate(main, main.transform.parent);
+            north.name = "NorthernDesert";
+            north.uvRect = new Rect(0, split, 1, 1 - split);
+            north.rectTransform.anchoredPosition = -main.rectTransform.anchoredPosition;
             Rect uv = new Rect((InsetArea.x - WorldArea.x) / WorldArea.width, (InsetArea.y - WorldArea.y) / WorldArea.height,
                 InsetArea.width / WorldArea.width, InsetArea.height / WorldArea.height);
             RawImage close = Panel(chart, "PalaceInset", InsetCenter, InsetSize, picture, uv, main.transform.parent.GetSiblingIndex() + 1);
             int above = close.transform.parent.GetSiblingIndex() + 1;
 
-            // Which part the close-up shows, on the main map, with a dotted lead to the close-up.
+            main.transform.parent.localRotation = Orientation(WorldArea);
+            close.transform.parent.localRotation = Orientation(InsetArea);
             Vector2 a = ToMap(new Vector3(InsetArea.xMin, 0, InsetArea.yMin), WorldArea, MainCenter, MainSize);
             Vector2 b = ToMap(new Vector3(InsetArea.xMax, 0, InsetArea.yMax), WorldArea, MainCenter, MainSize);
-            RectTransform box = Box(chart, "InsetFrame", (a + b) * 0.5f, b - a, new Color(0.55f, 0.2f, 0.08f, 0.95f), 3f, above);
-            for (int i = 1; i < 12; i++)
-            {
-                Vector2 from = new Vector2(b.x, (a.y + b.y) * 0.5f), to = new Vector2(InsetCenter.x - InsetSize.x * 0.5f - 6f, InsetCenter.y);
-                var dot = Plain(chart, "Lead", Vector2.Lerp(from, to, i / 12f), new Vector2(6f, 6f), new Color(0.86f, 0.68f, 0.32f, 0.8f), above);
-            }
-
+            RectTransform box = Box(chart, "InsetFrame", (a + b) * 0.5f, Vector2.Max(a, b) - Vector2.Min(a, b), new Color(0.55f, 0.2f, 0.08f, 0.95f), 3f, above);
+            _desertFrame = main.transform.parent.gameObject;
+            _palaceFrame = close.transform.parent.gameObject;
+            _palaceOutline = box.gameObject;
+            Image palaceLink = box.gameObject.AddComponent<Image>();
+            palaceLink.color = new Color(0.5f, 0.24f, 0.06f, 0.05f);
+            Button openPalace = box.gameObject.AddComponent<Button>();
+            openPalace.targetGraphic = palaceLink;
+            openPalace.onClick.AddListener(() => ShowPage(true));
             TMP_Text template = null;
             foreach (Pin pin in _pins) if (pin.Label != null) { template = pin.Label; break; }
             if (template == null) return;
-            TMP_Text heading = Instantiate(template, chart);
-            heading.name = "InsetTitle";
-            heading.text = "THE PALACE";
-            heading.alignment = TextAlignmentOptions.Center;
-            heading.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-            heading.rectTransform.anchoredPosition = InsetCenter + new Vector2(0f, InsetSize.y * 0.5f + 34f);
-            heading.color = new Color32(0xFB, 0xE6, 0xA8, 0xFF);
-            heading.fontSize = 26f;
-
-            // The pins: one per MAP marker, or the prefab's own at their places when the level has none.
+            BuildCompass(chart, template);
+            _desertTab = PageButton(chart, template, false);
+            _palaceTab = PageButton(chart, template, true);
             Pin model = _pins.Length > 0 ? _pins[0] : null;
             var markers = new List<(string label, Vector3 world)>();
             GameObject mapRoot = GameObject.Find("MARKERS/MAP");
@@ -329,7 +387,7 @@ namespace Ashes.UI
                     if (label.Length > 0 && seen.Add(label)) markers.Add((label, t.position));
                 }
             }
-            var pins = new List<Pin>();
+            var pins = _mapped;
             if (markers.Count > 0 && model != null && model.Image != null)
             {
                 foreach (Pin old in _pins)
@@ -384,7 +442,7 @@ namespace Ashes.UI
                     pin.Scale = scale;
                     if (pin.Rect != null) pin.Rect.anchoredPosition = spots[i];
                     pin.Label.text = pin.Name ?? LabelOf(pin.Place);
-                    pin.Label.fontSize = inset ? 16f : 18f;
+                    pin.Label.fontSize = 19f;
                     pin.Label.fontStyle |= FontStyles.Bold;
                     pin.Label.alignment = TextAlignmentOptions.Center;
                     pin.Label.enableWordWrapping = false;
@@ -396,6 +454,8 @@ namespace Ashes.UI
                 Vector2[] spotsOut = PlaceLabels(spots, sizes, new Vector2(52.5f * scale / 0.7f, 70.7f * scale / 0.7f));
                 for (int i = 0; i < group.Count; i++)
                 {
+                    float limit = (inset ? InsetSize.x : MainSize.y) * 0.5f - sizes[i].x * 0.5f - 8f;
+                    if (limit > 0) spotsOut[i].x = Mathf.Clamp(spotsOut[i].x, -limit, limit);
                     group[i].Label.rectTransform.anchoredPosition = spotsOut[i];
                     group[i].Chip = Chip(group[i].Label, sizes[i]);
                 }
@@ -431,12 +491,7 @@ namespace Ashes.UI
             if (_hereGlow != null)
             {
                 _hereGlow.rectTransform.sizeDelta = new Vector2(150f, 150f);
-                _insetHere = Instantiate(_hereGlow, chart);
-                _insetHere.name = "InsetHereGlow";
-                _insetHere.rectTransform.sizeDelta = new Vector2(110f, 110f);
-                _insetHere.raycastTarget = false;
-                _insetHereDot = Plain(chart, "InsetHereDot", Vector2.zero, new Vector2(14f, 14f), new Color(0.75f, 0.12f, 0.06f, 1f), chart.childCount);
-                _insetHereDot.sprite = _hereGlow.sprite;
+
             }
             if (_notice != null) _notice.SetAsLastSibling();
         }
@@ -494,42 +549,107 @@ namespace Ashes.UI
         }
 
         // Moves the "you are here" marker and glows to Sahra's spot; hidden when she is off the map.
-        private void PlaceHere()
+        private void BuildCompass(Transform chart, TMP_Text template)
         {
-            if (_hereMarker == null) return;
-            if (_player == null) _player = FindAnyObjectByType<PlayerMovement>();
-            bool onMap = _player != null && Inside(_player.transform.position, WorldArea);
-            bool inPalace = _player != null && Inside(_player.transform.position, InsetArea);
-            _hereMarker.gameObject.SetActive(onMap);
-            if (_hereGlow != null) _hereGlow.gameObject.SetActive(onMap);
-            if (onMap)
+            // The former static north arrow is baked into the chart background.
+            if (chart.Find("Background") is Transform background)
+                background.gameObject.SetActive(false);
+            var rose = new GameObject("Compass", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage)).GetComponent<RawImage>();
+            rose.texture = _roseTexture = MapCompassRose.Draw();
+            rose.raycastTarget = false;
+            _compass = rose.rectTransform;
+            _compass.SetParent(chart, false);
+            _compass.sizeDelta = new Vector2(126, 126);
+            foreach (char direction in "NESW")
             {
-                // In the palace the big marker goes in the close-up, where it can be read; the main map keeps a glow.
-                Vector2 big = inPalace ? ToMap(_player.transform.position, InsetArea, InsetCenter, InsetSize) : ToMap(_player.transform.position, WorldArea, MainCenter, MainSize);
-                _hereMarker.rectTransform.anchoredPosition = big;
-                if (_hereGlow != null) _hereGlow.rectTransform.anchoredPosition = big;
-                if (_hereGlow != null) _hereGlow.transform.SetAsLastSibling();
-                _hereMarker.transform.SetAsLastSibling();
-                if (_notice != null) _notice.SetAsLastSibling();
-            }
-            if (_insetHere != null)
-            {
-                _insetHere.gameObject.SetActive(inPalace);
-                _insetHereDot.gameObject.SetActive(inPalace);
-                if (inPalace)
-                {
-                    Vector2 small = ToMap(_player.transform.position, WorldArea, MainCenter, MainSize);
-                    _insetHere.rectTransform.anchoredPosition = small;
-                    _insetHereDot.rectTransform.anchoredPosition = small;
-                    _insetHere.transform.SetAsLastSibling();
-                    _insetHereDot.transform.SetAsLastSibling();
-                    _hereMarker.transform.SetAsLastSibling();
-                    if (_notice != null) _notice.SetAsLastSibling();
-                }
+                TMP_Text letter = Instantiate(template, _compass);
+                letter.gameObject.SetActive(true);
+                letter.name = letter.text = direction.ToString();
+                letter.fontSize = 20;
+                letter.fontStyle = FontStyles.Bold;
+                letter.characterSpacing = 0;
+                letter.color = direction == 'N' ? new Color32(255, 224, 154, 255) : new Color32(202, 164, 101, 255);
+                letter.raycastTarget = false;
+                letter.alignment = TextAlignmentOptions.Center;
+                letter.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                letter.rectTransform.sizeDelta = new Vector2(36, 32);
+                letter.rectTransform.anchoredPosition = Quaternion.Euler(0, 0, -90 * (letter.transform.GetSiblingIndex())) * Vector3.up * 78;
             }
         }
 
-        // ------------------------------------------------------------------ life
+        private Image PageButton(Transform chart, TMP_Text template, bool palace)
+        {
+            Image face = Plain(chart, palace ? "PalaceTab" : "DesertTab",
+                new Vector2(palace ? 143f : -143f, 400f), new Vector2(274f, 54f), Color.clear, chart.childCount);
+            face.raycastTarget = true;
+            Button button = face.gameObject.AddComponent<Button>();
+            button.targetGraphic = face;
+            button.onClick.AddListener(() => ShowPage(palace));
+            TMP_Text caption = Instantiate(template, face.transform);
+            caption.gameObject.SetActive(true);
+            caption.rectTransform.anchorMin = Vector2.zero;
+            caption.rectTransform.anchorMax = Vector2.one;
+            caption.rectTransform.offsetMin = caption.rectTransform.offsetMax = Vector2.zero;
+            caption.alignment = TextAlignmentOptions.Center;
+            caption.fontSize = 23f;
+            caption.fontStyle = FontStyles.Bold;
+            caption.characterSpacing = 3f;
+            caption.text = palace ? "PALACE    [D]" : "[A]    DESERT";
+            caption.raycastTarget = false;
+            return face;
+        }
+
+        public void ShowPage(bool palace)
+        {
+            if (_desertFrame == null) return;
+            if (IsOpen && palace != PalacePage) Sfx.Ui(SoundIds.UiClick);
+            PalacePage = palace;
+            if (_notice != null) _notice.gameObject.SetActive(false);
+            _desertFrame.SetActive(!palace);
+            _palaceOutline.SetActive(!palace);
+            _palaceFrame.SetActive(palace);
+            if (_compass != null)
+            {
+                _compass.anchoredPosition = new Vector2((palace ? InsetSize.x : MainSize.y) / 2 + 128, -372);
+                _compass.localRotation = Orientation(palace ? InsetArea : WorldArea);
+                foreach (Transform letter in _compass) letter.localRotation = Quaternion.Inverse(_compass.localRotation);
+            }
+            foreach (Image tab in new[] { _desertTab, _palaceTab })
+            {
+                bool selected = (tab == _palaceTab) == palace;
+                Color gold = new Color32(245, 211, 142, 255), ink = new Color32(50, 29, 34, 255);
+                tab.color = selected ? gold : ink;
+                TMP_Text text = tab.GetComponentInChildren<TMP_Text>(true);
+                text.color = selected ? Color.black : gold;
+            }
+            foreach (Pin pin in _mapped)
+            {
+                bool show = Inside(pin.World, InsetArea) == palace;
+                if (pin.Image != null) pin.Image.gameObject.SetActive(show);
+                if (pin.Label != null) pin.Label.gameObject.SetActive(show);
+                if (pin.Chip != null) pin.Chip.gameObject.SetActive(show);
+            }
+            PlaceHere();
+        }
+
+        private void PlaceHere()
+        {
+            if (_hereMarker == null) return;
+            Rect area = PalacePage ? InsetArea : WorldArea;
+            bool visible = _player != null && Inside(_player.transform.position, area);
+            _hereMarker.gameObject.SetActive(visible);
+            if (_hereGlow != null) _hereGlow.gameObject.SetActive(visible);
+            if (!visible) return;
+            Vector2 point = ToMap(_player.transform.position, area, PalacePage ? InsetCenter : MainCenter, PalacePage ? InsetSize : MainSize);
+            if (_hereGlow != null)
+            {
+                _hereGlow.rectTransform.anchoredPosition = point;
+                _hereGlow.transform.SetAsLastSibling();
+            }
+            _hereMarker.rectTransform.anchoredPosition = point;
+            _hereMarker.transform.SetAsLastSibling();
+            if (_notice != null) _notice.SetAsLastSibling();
+        }
 
         private void Awake()
         {
@@ -552,6 +672,7 @@ namespace Ashes.UI
 
         private void OnDestroy()
         {
+            if (_roseTexture != null) Destroy(_roseTexture);
             _toggle?.Dispose();
             _close?.Dispose();
         }
@@ -570,6 +691,7 @@ namespace Ashes.UI
             RumorJournalView journal = FindAnyObjectByType<RumorJournalView>();
             if (journal != null && journal.IsOpen) return;
             if (_player == null) _player = FindAnyObjectByType<PlayerMovement>();
+            PalacePage = _player != null && Inside(_player.transform.position, InsetArea);
             Refresh();
             _panel.SetActive(true);
             Sfx.Ui(SoundIds.MapOpen);
@@ -633,7 +755,7 @@ namespace Ashes.UI
                 }
                 if (here && _hereGlow != null && pin.Rect != null) _hereGlow.rectTransform.anchoredPosition = pin.Rect.anchoredPosition;
             }
-            if (levelMap) PlaceHere();
+            if (levelMap) ShowPage(PalacePage);
             else if (_hereGlow != null) _hereGlow.gameObject.SetActive(Here != null);
         }
 
@@ -736,6 +858,9 @@ namespace Ashes.UI
         {
             while (IsOpen)
             {
+                Keyboard keys = Keyboard.current;
+                if (keys != null && keys.aKey.wasPressedThisFrame) ShowPage(false);
+                if (keys != null && keys.dKey.wasPressedThisFrame) ShowPage(true);
                 if (_hereGlow != null) _hereGlow.color = new Color(1f, 0.75f, 0.4f, 0.35f + 0.35f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3f)));
                 yield return null;
             }

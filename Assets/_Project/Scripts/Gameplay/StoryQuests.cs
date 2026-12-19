@@ -48,8 +48,23 @@ namespace Ashes.Gameplay
     }
 
     /// <summary>An "E: ..." point made at runtime.</summary>
+    // AI-assisted: Codex, 18.12.2026, nearby role names for everyday speakers. Reviewer: pending.
     public class StoryPoint : MonoBehaviour, IInteractable
     {
+        public string Speaker;
+        private TMPro.TextMeshPro _role;
+
+        private void LateUpdate()
+        {
+            if (string.IsNullOrEmpty(Speaker) && _role == null) return;
+            TalkableNPC.UpdateNameplate(ref _role, transform, PromptPosition, CanInteract(null) ? Speaker : null, false);
+        }
+
+        private void OnDisable()
+        {
+            if (_role != null) _role.enabled = false;
+        }
+
         public string Prompt = "Talk";
         public float Height = 2.1f;
         public Action<GameObject> Use;

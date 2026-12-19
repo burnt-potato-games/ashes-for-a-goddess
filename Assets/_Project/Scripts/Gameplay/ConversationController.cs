@@ -1,6 +1,7 @@
 // AI-assisted: Claude Code, 17.11.2026, opens the conversation screen when E is pressed on a talkable character and gives control back on Close (Phase 5; warm-up when the model gets ready, Phase 6 fix 6; NPCBrain per character, offline trees, first-words log, outcomes: Phase 7, 18.11.2026; SceneFinished event, AnyOpen and the chapter heading from GameManager: Phase 8, 22.11.2026; clues into the Rumor Journal, key scene gate: Phase 9, 23.11.2026; one talk per day with a repeat line: Phase 9 fix, 23.11.2026; AnyOpenChanged for the HUD, side characters' clues only from written lines, chapter intro (Nura first) and clue questions locked until then: Phase 9 playtest fix, 23.11.2026; a short line for characters without a scene yet: 23.11.2026; only the intro character can be talked to before the intro: 24.11.2026; AI mode from Settings: Phase 15, 04.12.2026). Zafir's Affection kept in the save for the Epilogue route: 09.12.2026. Reviewed by: pending.
 // AI-assisted: Claude Code, 15.12.2026, no camera shot and a silk swish when someone walking brushes Sahra off (Merve 15.12). Reviewed by: pending.
 // AI-assisted: Claude Code, 16.12.2026, in Chapter 3 the summons after the audience comes from Nura in the Throne Hall (Merve 16.12). Reviewed by Merve Özal.
+// AI-assisted: Codex, 18.12.2026, quicker conversation framing and interrupted talk cleanup. Reviewer: pending.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -82,7 +83,12 @@ namespace Ashes.Gameplay
             if (TalkableNPC.TalkAllowed == (System.Func<TalkableNPC, bool>)CanTalkNow) TalkableNPC.TalkAllowed = null;
             if (_current == this) _current = null;
             if (_view != null) _view.Closed -= Close;
-            if (_npc != null) AnyOpen = false;
+            if (_npc != null)
+            {
+                AnyOpen = false;
+                if (_npc.InConversation) _npc.EndScene();
+                _npc = null;
+            }
         }
 
         private void OnSceneStarted(TalkableNPC npc)
@@ -202,7 +208,7 @@ namespace Ashes.Gameplay
         // Merve 08.12 "small cutscenes for every talking action even llm ones": first the two of them in the picture, then the talk.
         private System.Collections.IEnumerator OpenScreen(SceneDirector director, string title, string goal)
         {
-            if (StoryCinema.Playing) yield return new WaitForSeconds(1.4f);
+            if (StoryCinema.Playing) yield return new WaitForSeconds(0.75f);
             if (_director != director) yield break;
             _view.Show(director, title, goal);
             _service = LocalModelService.Instance;

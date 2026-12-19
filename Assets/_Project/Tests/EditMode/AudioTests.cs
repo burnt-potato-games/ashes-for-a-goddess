@@ -1,3 +1,4 @@
+// AI-assisted: Codex, 18.12.2026, daytime brazier expectation. Reviewer: pending.
 // AI-assisted: Claude Code, 11.12.2026, Edit Mode tests for the Phase 19 sound hookup: every sound name finds Tuana's clips, variant picking, ambience, floors and voices. Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, Merve's sounds found by name, one voice per person. Reviewed by: pending.
 // AI-assisted: Claude Code, 15.12.2026, tests for the polish list part B: music by place, the slow way back from stealth, the dancers' room, the video cues, the prompts, the new settings. Reviewed by: pending.
@@ -188,7 +189,7 @@ namespace Ashes.Tests
             Assert.IsFalse(AudioRules.IsFemale("P_Guard_Fountain"));
             Assert.AreEqual(1f, AudioRules.LinePitch("Zafir", false), 0f, "his own recording, untouched");
             Assert.AreNotEqual(AudioRules.LinePitch("P_Noble_3_F", true), AudioRules.LinePitch("P_Noble_4_F", true), "neighbours sound different");
-            Assert.IsTrue(Ashes.Core.LanternLights.IsLamp("Light", "P_Decor_Brazier_Standing (28)"));
+            Assert.IsFalse(Ashes.Core.LanternLights.IsLamp("Light", "P_Decor_Brazier_Standing (28)"));
             Assert.IsFalse(Ashes.Core.LanternLights.IsLamp("Light", "P_SoulEmber_1_knife"));
             Assert.AreEqual(0, Ashes.UI.CelestialMotion.MoonsUp(73));
             Assert.AreEqual(8, Ashes.UI.CelestialMotion.MoonsUp(102));

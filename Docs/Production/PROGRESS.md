@@ -4,6 +4,45 @@
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 > Paths in older entries (`Docs/<file>.md`, `SKILL.md`, `Screenshots/`, `Data/`, the `Test` scene) are from before the repo cleanup of 11.12.2026; see that entry for where things are now.
 
+## 19.12.2026 · Compass visibility
+
+- Replaced the missing custom mesh with a generated RawImage. Verified both roses in Unity captures (`Builds/Compasses.png`). All 385 Edit Mode tests and the focused map Play Mode test passed, including pixel checks on both pages. No player build.
+
+## 19.12.2026 · Map centering and compass
+
+- Centered the chart under the tabs. Desert uses two horizontal scales meeting at Caravan Rest, shared by artwork, pins, player and palace link. The gold compass at lower right turns with the page and keeps its letters upright.
+- Unity's standalone C# compiler accepted Ashes and Ashes.Tests.PlayMode. Added page alignment and compass assertions. Palace was open without an editor bridge, so check both pages in Play Mode and run the Unity suites after refresh. No player build.
+
+## 19.12.2026 · Outfits and map orientation
+
+- Restored Sahra's full leg meshes in Play Mode and build scene copies. Fitted the long gowns to movement and sitting, adjusted the low camera angle and reviewed the three outfits in `Builds/Fit3.jpg`. Check unusual poses and furniture in Palace manually.
+- Rotated the desert and palace views to put Caravan Rest and the guard post at the bottom of their respective pages. Lowercased overhead names for uniform lettering.
+- Unity passed 385 Edit Mode and 38 Play Mode tests (`Builds/GownEdit.xml`, `Builds/GownPlay.xml`). The separate Ashes-1219-Outfits player started and responded. Further builds wait for an explicit request.
+
+## 19.12.2026 · Playtest follow-up (`feature/merve-display-plan`)
+
+- Packaged `Builds/Ashes-1219/Ashes.exe` (8.86 GiB with the local model and server), including the saved Palace and font edits. Model checksum verified. The hidden player was responsive after 20 seconds. The launch log contains a D3D12 info queue warning and no managed exceptions. Full gameplay verification remains open.
+- Fullscreen moved to Settings → Display. The map opens to Sahra's current area, with Desert (A) and Palace (D) tabs. Clicking the palace outline also opens the close-up.
+- Nearby everyday speakers show their role in the dialogue UI font. No new personal names were invented. Captain Idris uses the Idris voice ID before and after Nura. Check recordings by ear on both paths.
+- Refined the jump arc, landing, crouch and gown motion. The couch uses the measured cushion height, faces forward and checks for adjacent obstacles. Pose captures use the player and palace couch prefabs on a test stage. The exact seat from the playtest screenshot still needs a Palace check.
+- Two nested fire-effect lights duplicated the brazier's own point light. Keep the fixture's light, cap long-range fixture lights at 18 m, fade over 25–43 m from Sahra and blend fire intensity from 32% by day to 100% at night. Check camera rotation in a dense Palace area.
+- Unity 6000.3.27f2 passed 385 Edit Mode and 36 Play Mode tests with no skips. Local XML reports are `Builds/polishRev3EditMode.xml` and `Builds/polishRev3PlayMode.xml`. Reviewed the map, Display and player pose captures in `Builds/PolishShots`.
+
+## 18.12.2026 · Playtest changes (`feature/merve-display-plan`)
+
+- Updated Windows build in `Builds/Ashes-1218-Polish` (8.86 GiB). Model SHA-256 matches the project pin. Hidden player responded after 20 seconds and was stopped by the test harness. The log shows a D3D12 info queue warning and no managed exception. The earlier build is unchanged.
+- Space jumps from the ground. Hold Left Ctrl to crouch at half walking speed. Sahra's humanoid IK lowers her hips and lifts her feet in a jump. The crouch changes guard aim height and reduces sight range from 9 m to 5.85 m. Her collision capsule stays the same.
+- Nearby LLM NPCs show gold names, with Zafir in red. Labels fade by 16 m and hide during conversations. No forced camera pan. The opening shot lasts 0.75 s and the minimum wait for a ready reply is 0.15 s.
+- A brief response can end the talk inside the start event. Both animation listeners now check whether the talk is still open. Interrupted conversations and outfit changes clear stale poses.
+- Graphics now has a Fullscreen toggle using the Windows player's native resolution settings. Default exposure is +0.5 stops for players without a saved value. Lamps and lanterns switch off in daylight. Candles and braziers retain their authored light and glow.
+- [Recording script](StoryVoiceLines.md) contains all 17 unique voice cues from the prologue and both epilogues. Approximate windows checked against the three MP4s.
+- Unity 6000.3.27f2 compiled. All 382 Edit Mode and 34 Play Mode tests passed, including the synchronous conversation close and input checks. Graphics screenshot reviewed. Local evidence in `Builds/polishFinalEditMode.xml`, `Builds/polishFinalPlayMode.xml` and `Builds/PolishShots/Pause_2b_Graphics.png`.
+- Pending hands-on checks in Test and Palace include stairs and outfit poses, stealth behind cover, NPC labels in crowds, Nura to Zafir pacing, repeated talks, morning and night visibility, fullscreen switching and restart. No live-model latency measurement.
+
+## 18.12.2026 · Windows build and display settings follow-up
+
+Unity 6000.3.27f2 built `Builds/Ashes-1218/Ashes.exe` with Title and Palace. The packaged model matched the pinned SHA-256. The player responded during a short windowed launch. Gameplay, model dialogue and the fullscreen launcher remain unverified. Window resizing is disabled. A Display Mode control for the existing Graphics tab is planned in the pipeline tracker.
+
 ## 17.12.2026 · VFX polish after #41 (`feature/merve-vfx-depth`)
 
 - Added tumbling gold facets and layered footfall dust. Falling water and splashes use a shared mesh with a URP shader and retain a sprite fallback. Ripple crests vary in brightness.

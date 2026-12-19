@@ -34,6 +34,9 @@ namespace Ashes.Player
 
         private float _yaw;
         private float _pitch = 10f;
+        // AI-assisted: Codex, 19.12.2026, ease out of ground-level framing as Sahra bends or jumps. Reviewer: pending.
+        private PlayerMovement _motion;
+        private float _poseLift;
 
         private CinemachineThirdPersonFollow _follow;
         private float _baseDistance = 3.5f;
@@ -69,6 +72,7 @@ namespace Ashes.Player
         private void Awake()
         {
             _yaw = transform.eulerAngles.y;
+            _motion = GetComponent<PlayerMovement>();
             _lastPosition = transform.position;
             ApplyRotation(_pitch);
         }
@@ -121,16 +125,19 @@ namespace Ashes.Player
                 _horizSpeed = Mathf.Lerp(_horizSpeed, new Vector2(delta.x, delta.z).magnitude / dt, 1f - Mathf.Exp(-dt / 0.15f));
             }
 
+            bool lowPose = _motion != null && (_motion.IsJumping || _motion.IsCrouching || _motion.Landing > 0f);
+            _poseLift = Mathf.MoveTowards(_poseLift, lowPose ? 1f : 0f, dt * (lowPose ? 7f : 3f));
+            float framed = Mathf.Lerp(_pitch, Mathf.Max(_pitch, 8f), Mathf.SmoothStep(0f, 1f, _poseLift));
             if (!_assist || _follow == null)
             {
-                EffectivePitch = _pitch;
-                ApplyRotation(_pitch);
+                EffectivePitch = framed;
+                ApplyRotation(framed);
                 return;
             }
 
             float tiltTarget = CameraAssistRules.SlopeTilt(_vertSpeed, _horizSpeed);
             _tilt = Mathf.SmoothDamp(_tilt, tiltTarget, ref _tiltVel, 0.35f, Mathf.Infinity, dt);
-            float basePitch = _pitch + _tilt;
+            float basePitch = framed + _tilt * (1f - _poseLift);
 
             Solve(basePitch, out float raiseTarget, out float sideTarget, out float distanceTarget);
             _raise = CameraAssistRules.Approach(_raise, raiseTarget, ref _raiseVel, raiseTarget > _raise, dt);

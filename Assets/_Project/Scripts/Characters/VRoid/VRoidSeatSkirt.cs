@@ -48,7 +48,9 @@ namespace Ashes.Characters
             Vrm10Instance vrm = sitter.GetComponentInChildren<Vrm10Instance>();
             if (vrm == null) return null;
             float skirt = SkirtLength(vrm);
-            if (skirt > 0f) SeatedKnees.On(BodyOf(vrm), skirt >= LongGown);
+            // AI-assisted: Codex, 19.12.2026, keep Sahra's full legs while the fitted cloth covers her lap. Reviewer: pending.
+            var gown = sitter.GetComponentInChildren<GownWalk>();
+            if (skirt > 0f) SeatedKnees.On(BodyOf(vrm), skirt >= LongGown && (gown == null || !gown.FittedSkirt));
             foreach (var spring in vrm.SpringBone.Springs)
             {
                 if (!VRoidSkirtFix.IsSkirt(spring)) continue;

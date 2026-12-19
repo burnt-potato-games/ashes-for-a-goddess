@@ -65,6 +65,16 @@ Phases 0 to 6                      Phases 7 to 17                    Phases 18 t
 ---
 
 ## PROGRESS TRACKER
+
+19.12.2026 · Centered map and rotating compass verified on both pages with a focused Play Mode render test and screenshot review. All 385 Edit Mode tests passed.
+
+19.12.2026 · Outfit and navigation follow-up passed 385 Edit Mode and 38 Play Mode tests. Check the fitted gowns on Palace furniture and walk both map routes manually. Hold further builds until requested.
+
+> 19.12.2026 · Display tab, two map pages, role labels, Idris voice selection, stance and seating changes, and stable fixture lighting implemented. Unity passed 385 Edit Mode and 36 Play Mode tests. Manual review remains open for Palace camera flicker, the reported seat, voice playback, outfit motion and Windows display switching.
+
+> 18.12.2026 · Playtest changes in progress. Space jumps, Left Ctrl crouches, guard visibility is reduced and nearby LLM characters have names. Graphics includes a Fullscreen toggle. Conversation timing, gesture cleanup and daylight lighting changed. See [recording cues for both endings](StoryVoiceLines.md).
+
+- [ ] Verify windowed and borderless switching, Alt+Enter and relaunch in Windows. Check the Test scene before the Palace pass. Review foot placement, guard detection, name visibility, interrupted dialogue and both lighting states.
 > 17.12.2026 · Follow-up VFX polish on `feature/merve-vfx-depth`. Unity close-up reviewed, 381 Edit Mode and 31 regular Play Mode tests passed, one skipped. Gameplay camera review pending.
 
 > 17.12.2026 · PR #41 merged (sand dust and water drips). Edit Mode 379 passed, Play Mode 31 passed and 1 skipped. Palace loaded. Visual review pending. See PROGRESS.md.

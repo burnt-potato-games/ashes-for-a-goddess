@@ -1,3 +1,5 @@
+// AI-assisted: Codex, 18.12.2026, check sitting positions against neighbouring solid furniture. Reviewer: pending.
+// AI-assisted: Codex, 18.12.2026, use measured cushion surface, inward seat margins and reject occupied positions. Reviewer: pending.
 // AI-assisted: Claude Code, 15.12.2026, Sahra and NPCs sit on the benches (Merve 14.12: "sahra and npcs can sit if they interact"; polish list D1). Reviewed by: pending.
 // AI-assisted: Claude Code, 15.12.2026, sitters sit near the bench's front edge (shins hang in front of it) and a long skirt rests on the seat (spring-bone colliders) instead of going through it (Merve 15.12 23:02). Reviewed by Merve Özal.
 // AI-assisted: Claude Code, 16.12.2026, NPCs whose skirt ends at or above the knee no longer sit on benches (they stand); seated skirt wearers keep their knees together (VRoidSeatSkirt). Reviewed by Merve Özal.
@@ -16,6 +18,7 @@ namespace Ashes.Gameplay
     /// Crimson Zenith) get an [E] "Sit". Sahra sits on the side she stands on and gets up with E or by walking. NPCs are
     /// seated in code (PalaceLife: two nobles in the Throne Hall, two in the Crimson Zenith). On the sitter while seated.
     /// </summary>
+    [DefaultExecutionOrder(300)]
     public class BenchSeat : MonoBehaviour
     {
         public const string Prompt = "Sit";
@@ -104,33 +107,67 @@ namespace Ashes.Gameplay
         {
             PlayerMovement sahra = FindAnyObjectByType<PlayerMovement>();
             if (sahra == null || SahraSeated) return;
-            Vector3 from = sahra.transform.position - bench.position;
+            Vector3 from = sahra.transform.position - Top(bench);
             Put(sahra.gameObject, bench, SideToward(bench.forward, from), Vector3.Dot(from, bench.right), true);
         }
 
         private static BenchSeat Put(GameObject who, Transform bench, int side, float along, bool sahra)
         {
+            if (!TrySpot(bench, side, along, who, out Vector3 target, out Vector3 front)) return null;
             BenchSeat seat = who.GetComponent<BenchSeat>();
             if (seat == null) seat = who.AddComponent<BenchSeat>();
-            seat.Take(bench, side, along, sahra);
+            seat.Take(bench, target, front, sahra);
             return seat;
         }
 
-        private void Take(Transform bench, int side, float along, bool sahra)
+        private static bool IsCouch(Transform bench) => bench.name.StartsWith("P_Decor_Seat_Palace");
+
+        private static bool TrySpot(Transform bench, int side, float wanted, GameObject who, out Vector3 target, out Vector3 front)
+        {
+            bool couch = IsCouch(bench);
+            Vector3 middle = Top(bench);
+            front = Vector3.ProjectOnPlane(bench.forward, Vector3.up).normalized *
+                (couch ? Mathf.Sign(bench.lossyScale.z) : side);
+            float half = Local(bench).extents.x * Mathf.Abs(bench.lossyScale.x);
+            float limit = couch ? half * 0.42f : Mathf.Max(0f, half - 0.35f);
+            float along = Mathf.Clamp(wanted, -limit, limit);
+            Vector3 origin = middle + front * (couch ? HalfDepth(bench) * 0.5f : Forward(HalfDepth(bench)));
+            target = origin + bench.right * along;
+            if (Clear(target, who, bench, front)) return true;
+            target = origin + bench.right * (along < 0f ? limit : -limit);
+            if (Clear(target, who, bench, front)) return true;
+            target = origin + bench.right * (along < 0f ? -limit : limit);
+            return Clear(target, who, bench, front);
+        }
+
+        private static readonly Collider[] Nearby = new Collider[32];
+
+        private static bool Clear(Vector3 at, GameObject who, Transform bench, Vector3 front)
+        {
+            foreach (BenchSeat other in Sitting)
+                if (other != null && other.gameObject != who && (other._seat - at).sqrMagnitude < Apart * Apart) return false;
+            // Reserve the torso and knees. Ignore the seat's own back collider and the actor's capsule.
+            Vector3 hips = at + Vector3.up * 0.19f;
+            return Room(hips, hips + Vector3.up * 0.58f, who, bench)
+                && Room(hips, hips + front * 0.37f, who, bench);
+        }
+
+        private static bool Room(Vector3 a, Vector3 b, GameObject who, Transform bench)
+        {
+            int count = Physics.OverlapCapsuleNonAlloc(a, b, 0.17f, Nearby, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                Transform t = Nearby[i].transform;
+                if (!t.IsChildOf(bench) && !t.IsChildOf(who.transform)) return false;
+            }
+            return count < Nearby.Length;
+        }
+
+        private void Take(Transform bench, Vector3 target, Vector3 front, bool sahra)
         {
             Bench = bench;
             IsSahra = sahra;
-            Bounds b = Size(bench);
-            float half = Mathf.Max(b.extents.x, b.extents.z);
-            along = Along(along, half);
-            // Not on someone else's lap: the free place on the bench nearest to the one wanted.
-            foreach (BenchSeat other in Sitting)
-                if (other != null && other != this && other.Bench == bench && Mathf.Abs(Vector3.Dot(other._seat - Top(bench), bench.right) - along) < Apart)
-                    along = Along(Vector3.Dot(other._seat - Top(bench), bench.right) + (along >= Vector3.Dot(other._seat - Top(bench), bench.right) ? Apart : -Apart), half);
-            Vector3 front = bench.forward * side;
-            front.y = 0f;
-            front.Normalize();
-            _seat = Top(bench) + bench.right * along + front * Forward(HalfDepth(bench));
+            _seat = target;
             _facing = Quaternion.LookRotation(front, Vector3.up);
             _settledAt = Time.time + 0.8f;
             _standAt = Time.time + 0.4f; // the E that sat her down is not the one that stands her up
@@ -219,7 +256,7 @@ namespace Ashes.Gameplay
                 Vector3 now = _hips.position - transform.position;
                 _offset = Time.time < _settledAt || (now - _offset).sqrMagnitude > 0.01f ? now : Vector3.Lerp(_offset, now, Time.deltaTime);
             }
-            transform.position = _seat + Vector3.up * HipsAbove - _offset;
+            transform.position = _seat + Vector3.up * (IsCouch(Bench) ? 0.13f : HipsAbove) - _offset;
             _last = transform.position;
             _placed = true;
             if (_body == null) return;
@@ -260,17 +297,13 @@ namespace Ashes.Gameplay
         /// <summary>The middle of the bench's top (its own shape, not the world box, which is wider on a turned bench).</summary>
         private static Vector3 Top(Transform bench)
         {
-            Bounds b = Size(bench);
-            Vector3 middle = bench.TransformPoint(Local(bench).center);
-            // A couch with a back (P_Decor_Seat_Palace, one box to the top of its back): the cushion is about half way up,
-            // not on top of the back (Merve 16.12: "vashir floats").
-            float height = b.size.y;
-            float top = height > WithBack ? b.min.y + height * CushionOfBack : b.max.y;
-            return new Vector3(middle.x, top, middle.z);
+            Bounds shape = Local(bench);
+            Vector3 center = shape.center;
+            // Decor_Batch16 has its cushion at y=0.42 and the back at y=0.97.
+            center.y = IsCouch(bench) ? shape.min.y + shape.size.y * 0.43f : shape.max.y;
+            return bench.TransformPoint(center);
         }
 
-        /// <summary>A seat taller than this has a back; its cushion is this share of the way up.</summary>
-        public const float WithBack = 0.75f, CushionOfBack = 0.5f;
 
         // The bench's shape in its own axes (x along, z front to back). From its colliders and unbatched meshes: a mesh
         // that is part of the static batch only knows the whole batch's box.
@@ -334,17 +367,17 @@ namespace Ashes.Gameplay
         private static float SahraNear(Transform bench)
         {
             PlayerMovement sahra = FindAnyObjectByType<PlayerMovement>();
-            return sahra != null ? Vector3.Dot(sahra.transform.position - bench.position, bench.right) : 0f;
+            return sahra != null ? Vector3.Dot(sahra.transform.position - Top(bench), bench.right) : 0f;
         }
 
         // Room for Sahra on this bench (nobody already sits where she would).
         private static bool Free(Transform bench, float along)
         {
             if (SahraSeated) return false;
-            Bounds b = Size(bench);
-            float half = Mathf.Max(b.extents.x, b.extents.z);
-            int taken = Sitting.Count(s => s != null && s.Bench == bench);
-            return taken == 0 || half * 2f >= (taken + 1) * Apart;
+            PlayerMovement player = FindAnyObjectByType<PlayerMovement>();
+            if (player == null) return false;
+            int side = SideToward(bench.forward, player.transform.position - Top(bench));
+            return TrySpot(bench, side, along, player.gameObject, out _, out _);
         }
     }
 }

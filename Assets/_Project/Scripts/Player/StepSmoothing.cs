@@ -1,3 +1,4 @@
+// AI-assisted: Codex, 18.12.2026, let the model follow the jump arc instead of snapping back to the floor. Reviewer: pending.
 // AI-assisted: Claude Code, 19.11.2026, smooths the visible body and camera target height on stairs so the view does not bob. Reviewed by: pending.
 // AI-assisted: Claude Code, 22.11.2026, stands the character model on the real ground under her (Merve: "her feet get buried in the ground"). Reviewed by: pending.
 using UnityEngine;
@@ -27,6 +28,7 @@ namespace Ashes.Player
         private float _velocity;
         private float _groundY, _groundVelocity;
         private bool _hasGround;
+        private PlayerMovement _movement;
 
         /// <summary>The active body stood on the ground (outfit change).</summary>
         public void SetGroundedModel(Transform model) => _groundedModel = model;
@@ -36,6 +38,7 @@ namespace Ashes.Player
 
         private void Awake()
         {
+            _movement = GetComponent<PlayerMovement>();
             _baseHeights = new float[_smoothed.Length];
             for (int i = 0; i < _smoothed.Length; i++)
             {
@@ -90,6 +93,14 @@ namespace Ashes.Player
         private void StandModelOnGround(float rootY)
         {
             if (_groundedModel == null) return;
+            if (_movement != null && _movement.IsJumping)
+            {
+                var airborne = _groundedModel.localPosition;
+                airborne.y = 0f;
+                _groundedModel.localPosition = airborne;
+                _hasGround = false;
+                return;
+            }
             // Cast from inside the capsule (so it is not hit) down to just below the feet.
             bool hit = Physics.Raycast(transform.position + Vector3.up * 0.4f, Vector3.down, out RaycastHit info,
                                        0.4f + GroundingRules.SnapDistance, _groundLayers, QueryTriggerInteraction.Ignore);

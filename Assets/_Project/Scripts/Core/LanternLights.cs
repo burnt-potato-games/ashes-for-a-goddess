@@ -1,3 +1,6 @@
+// AI-assisted: Codex, 18.12.2026, limit oversized fixture ranges and fade distant lights independently of camera rotation. Reviewer: pending.
+// AI-assisted: Codex, 18.12.2026, smooth fire and lamp intensity with the sky transition, preserving authored night levels. Reviewer: pending.
+// AI-assisted: Codex, 18.12.2026, leave candles and braziers burning all day. Reviewer: pending.
 // AI-assisted: Claude Code, 07.12.2026, lantern lights are off in the day (Merve 07.12: "turn off the lantern lights in day"): every "Lantern Light" in the scene, and the glow of its glass. Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, every lamp of the palace, not only the two named "Lantern Light" (Merve 14.12: "lanterns and lamps should not be bright in the morning"). Reviewed by: pending.
 // AI-assisted: Claude Code, 15.12.2026, candle flames glow much less by day (polish list D4). Reviewed by: pending.
@@ -8,7 +11,7 @@ namespace Ashes.Core
 {
     public static class LanternLights
     {
-        private static readonly string[] Lamps = { "Lantern", "Candelabra", "Chandelier", "Sconce", "Brazier" };
+        private static readonly string[] Lamps = { "Lantern", "Lamp" };
 
         /// <summary>A lamp by its own name or its prefab's; the open fires (TFD_Fire) and the soul embers are not lamps.</summary>
         public static bool IsLamp(string lightName, string parentName)
@@ -18,74 +21,105 @@ namespace Ashes.Core
         }
 
         private static readonly int Emission = Shader.PropertyToID("_EmissionColor");
-        private static readonly List<Light> Lights = new List<Light>();
-        private static readonly List<Renderer> Glass = new List<Renderer>();
-        private static readonly List<Renderer> Flames = new List<Renderer>();
-
-        /// <summary>Merve 14.12 (polish D4): candle flames glow this much by day (their light is off; the flame stays visible).</summary>
-        public const float DayFlame = 0.18f;
-
-        /// <summary>A candle flame: the pack's light atlas, not an open fire (fires keep their glow).</summary>
-        public static bool IsFlame(string materialName, string rendererName, string parentName)
-        {
-            if (string.IsNullOrEmpty(materialName) || !materialName.Contains("Atlas_Lights")) return false;
-            return !(rendererName ?? "").Contains("Fire") && !(parentName ?? "").Contains("Fire");
-        }
+        private static readonly Dictionary<Light, (float intensity, float range, bool lamp)> Sources = new Dictionary<Light, (float, float, bool)>();
+        private static Vector3? _focus;
+        private static readonly List<(Renderer renderer, int slot, Color color, bool lamp)> Glow =
+            new List<(Renderer, int, Color, bool)>();
+        private static readonly MaterialPropertyBlock Block = new MaterialPropertyBlock();
         private static Object _owner;
-        private static bool _lit;
+        private static float _night = -1f;
 
-        /// <summary>Night: lit. Day: dark. Only does something when the answer changes.</summary>
-        public static void Set(Object owner, bool lit)
+        public static bool IsFire(string name) => name != null &&
+            (name.Contains("Candl") || name.Contains("Candel") || name.Contains("Brazier") || name.Contains("FireBowl") ||
+             name.Contains("Sconce") || name.Contains("Chandelier") || name.StartsWith("TFD_Fire"));
+
+        public static float Strength(float night, bool lamp) =>
+            Mathf.SmoothStep(lamp ? 0f : 0.32f, 1f, Mathf.Clamp01(night));
+
+        public static float DistanceWeight(float distance) =>
+            1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(25f, 43f, distance));
+
+        public static void Follow(Object owner, Vector3 position)
+        {
+            if (_owner != owner || (_focus.HasValue && (_focus.Value - position).sqrMagnitude < 0.01f)) return;
+            _focus = position;
+            ApplySources();
+        }
+
+        private static void ApplySources()
+        {
+            foreach (var entry in Sources)
+            {
+                Light light = entry.Key;
+                if (light == null) continue;
+                float distance = _focus.HasValue ? Vector3.Distance(_focus.Value, light.transform.position) : 0f;
+                float amount = Strength(_night, entry.Value.lamp) * DistanceWeight(distance);
+                float intensity = entry.Value.intensity * amount;
+                if (!Mathf.Approximately(light.intensity, intensity)) light.intensity = intensity;
+                if (light.enabled != (amount > 0f)) light.enabled = amount > 0f;
+            }
+        }
+
+        public static void Set(Object owner, float night)
         {
             if (!Application.isPlaying) return;
             if (_owner != owner) Find(owner);
-            else if (_lit == lit) return;
-            _lit = lit;
-            foreach (Light light in Lights) if (light != null) light.enabled = lit;
-            foreach (Renderer r in Glass)
+            else if (Mathf.Approximately(night, _night)) return;
+            _night = night;
+            ApplySources();
+            foreach (var glow in Glow)
             {
-                if (r == null) continue;
-                Material[] shared = r.sharedMaterials;
-                for (int i = 0; i < shared.Length; i++)
-                {
-                    if (shared[i] == null || !shared[i].name.Contains("LanternGlow")) continue;
-                    var block = new MaterialPropertyBlock();
-                    if (!lit) block.SetColor(Emission, Color.black);
-                    r.SetPropertyBlock(lit ? null : block, i);
-                }
-            }
-            foreach (Renderer r in Flames)
-            {
-                if (r == null) continue;
-                Material[] shared = r.sharedMaterials;
-                for (int i = 0; i < shared.Length; i++)
-                {
-                    if (shared[i] == null || !shared[i].HasProperty(Emission) || !IsFlame(shared[i].name, r.name, ParentName(r.transform))) continue;
-                    if (lit) { r.SetPropertyBlock(null, i); continue; }
-                    var block = new MaterialPropertyBlock();
-                    block.SetColor(Emission, shared[i].GetColor(Emission) * DayFlame);
-                    r.SetPropertyBlock(block, i);
-                }
+                if (glow.renderer == null) continue;
+                glow.renderer.GetPropertyBlock(Block, glow.slot);
+                Block.SetColor(Emission, glow.color * Strength(night, glow.lamp));
+                glow.renderer.SetPropertyBlock(Block, glow.slot);
             }
         }
-
-        private static string ParentName(Transform t) => t != null && t.parent != null ? t.parent.name : "";
 
         private static void Find(Object owner)
         {
             _owner = owner;
-            Lights.Clear();
-            Glass.Clear();
-            Flames.Clear();
-            foreach (Renderer r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                foreach (Material m in r.sharedMaterials)
-                    if (m != null && IsFlame(m.name, r.name, ParentName(r.transform))) { Flames.Add(r); break; }
+            _focus = null;
+            foreach (var entry in Sources)
+                if (entry.Key != null) { entry.Key.intensity = entry.Value.intensity; entry.Key.range = entry.Value.range; entry.Key.enabled = true; }
+            Sources.Clear();
+            Glow.Clear();
+            var seen = new HashSet<Renderer>();
             foreach (Light light in Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (light.type == LightType.Directional || !light.enabled || !IsLamp(light.name, light.transform.parent != null ? light.transform.parent.name : "")) continue;
-                Lights.Add(light);
-                Transform lantern = light.transform.parent;
-                if (lantern != null) Glass.AddRange(lantern.GetComponentsInChildren<Renderer>(true));
+                if (light.type != LightType.Point || !light.enabled) continue;
+                Transform fixture = light.transform.parent;
+                string parent = fixture != null ? fixture.name : "";
+                // Packed fire VFX include their own 24 m point light. The brazier already has a tuned light.
+                if (parent.StartsWith("TFD_Fire"))
+                {
+                    Transform root = fixture;
+                    while (root.parent != null && root.parent.name.StartsWith("TFD_Fire")) root = root.parent;
+                    Light primary = root.parent != null && IsFire(root.parent.name)
+                        ? root.parent.Find("Light")?.GetComponent<Light>() : null;
+                    if ((primary != null && primary.enabled) || (root != fixture && root.Find("Point Light") != null))
+                    {
+                        light.enabled = false;
+                        continue;
+                    }
+                }
+                bool lamp = IsLamp(light.name, parent);
+                if (!lamp && !IsFire(light.name) && !IsFire(parent)) continue;
+                Sources.Add(light, (light.intensity, light.range, lamp));
+                light.range = Mathf.Min(light.range, 18f);
+                if (fixture == null) continue;
+                foreach (Renderer renderer in fixture.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (!seen.Add(renderer)) continue;
+                    var materials = renderer.sharedMaterials;
+                    for (int i = 0; i < materials.Length; i++)
+                    {
+                        Material m = materials[i];
+                        if (m == null || !m.HasProperty(Emission)) continue;
+                        if (m.name.Contains(lamp ? "LanternGlow" : "Atlas_Lights"))
+                            Glow.Add((renderer, i, m.GetColor(Emission), lamp));
+                    }
+                }
             }
         }
     }
