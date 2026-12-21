@@ -971875,7 +971875,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashes::Ashes.Level.ChapterDressing
   _fromChapter: 1
   _toChapter: 6
-  _phases: 15
+  _phases: -1
   _objects: []
 --- !u!1001 &1209765650
 PrefabInstance:

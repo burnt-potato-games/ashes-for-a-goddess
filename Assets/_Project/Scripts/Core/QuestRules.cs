@@ -39,7 +39,7 @@ namespace Ashes.Core
         private static readonly string[] WayGoals =
         {
             "Find the palace. Ask the driver the way.",
-            "Follow the old stones to the water temple on your right. Someone on the road may know more.",
+            "Follow the old stones to the water temple on your right. Ask the pilgrim inside for directions.",
             "Go past the water temple and up to the palace. Ask where the dancers are.",
         };
 

@@ -66,6 +66,8 @@ Phases 0 to 6                      Phases 7 to 17                    Phases 18 t
 
 ## PROGRESS TRACKER
 
+21.12.2026 · Moved the quest pilgrim and marker to the Water Temple walkway. Added movement sounds and daytime rehearsal music with recovery after interrupted video. Unity passed 399 Edit Mode and 42 Play Mode tests. One optional render skipped. Listen in Palace for the gate approach, dialogue, night transition and movement across surfaces. Review pending.
+
 21.12.2026 · Chapter 1 opening. The stranger waits at the palace entrance and gives directions to the Hall of Dancers. Edit Mode passed 398 and Play Mode passed 42 with one skip. Manually check the transition from the water carrier to the gate, then follow the marker to Nura.
 
 21.12.2026 · Phase 19 follow-up. Quest distance frame matches the marker. Edit Mode passed 397 and the focused Title-to-Palace test passed. Check legibility at gameplay resolution.

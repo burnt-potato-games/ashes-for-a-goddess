@@ -2,6 +2,14 @@
 
 > Newest entry on top. Write one entry at the end of every work session.
 
+## 21.12.2026 · Water Temple, movement and rehearsal audio
+
+The Chapter 1 pilgrim and marker now share the inner west walkway by the spring. The objective directs Sahra inside. Jump, landing, crouch and stand cues use existing floor, water, silk and anklet recordings. Crouch walking is quieter.
+
+The Hall of Dancers has an original 80-second daytime loop at 96 BPM. The approach uses a low-pass filter and a crossfade with the palace music. Nearby practice steps follow the beat. Dialogue lowers the music and night performances take priority.
+
+Unity passed 399 Edit Mode and 42 Play Mode tests with one optional render skipped (Logs/RehearsalRecovery*.xml). A destroyed movie player had left music muted. MusicDirector now detects interrupted playback. Play Mode verified the pilgrim's position and route, four sound triggers on three outfits, the gate and hall mix and the dialogue dip. Manual listening remains open for the route, dialogue, night and movement on sand, stone and water. Review pending.
+
 ## 21.12.2026 · Character voice WAV conversion
 
 Converted all 68 ElevenLabs takes to 48 kHz, mono, 16-bit PCM WAV. Trimmed leading silence and verified each peak at −1 dBFS within 0.002 dB. All Unity metadata files match the originals. SoundBank resolves the lowercase names and AudioRules groups both takes by line. Updated the README and tests.

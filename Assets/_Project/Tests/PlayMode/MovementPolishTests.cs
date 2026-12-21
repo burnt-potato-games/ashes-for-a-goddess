@@ -3,6 +3,7 @@
 using System.Collections;
 using System.IO;
 using Ashes.Core;
+using Ashes.Audio;
 using Ashes.Gameplay;
 using Ashes.Player;
 using NUnit.Framework;
@@ -33,11 +34,13 @@ namespace Ashes.Tests
         private RenderTexture _target;
         private Keyboard _keys;
         private HeldTestKeys _held;
+        private bool _logSteps;
 
         [SetUp]
         public void Setup()
         {
             _stage = new GameObject("Movement stage");
+            _logSteps = Footsteps.LogSteps;
             _keys = InputSystem.AddDevice<Keyboard>();
             _held = _stage.AddComponent<HeldTestKeys>();
             _held.Device = _keys;
@@ -47,6 +50,7 @@ namespace Ashes.Tests
         public void Cleanup()
         {
             _held.enabled = false;
+            Footsteps.LogSteps = _logSteps;
             InputSystem.RemoveDevice(_keys);
             Object.Destroy(_stage);
             if (_target != null) { _target.Release(); Object.Destroy(_target); }
@@ -101,6 +105,10 @@ namespace Ashes.Tests
             sun.type = LightType.Directional;
             sun.transform.rotation = Quaternion.Euler(30f, 205f, 0f);
             var actor = Spawn("Player/P_Sahra_VRoid");
+            // AI-assisted: Codex, 21.12.2026, check movement sound triggers on Sahra's rig. Reviewer pending.
+            if (!actor.TryGetComponent<Footsteps>(out var feet)) feet = actor.AddComponent<Footsteps>();
+            feet.SetUp(Footsteps.Walker.Sahra);
+            Footsteps.LogSteps = true;
             actor.GetComponent<SahraOutfits>().Show(outfit);
             foreach (var skin in actor.GetComponentsInChildren<SkinnedMeshRenderer>())
                 if (skin.sharedMesh != null) StringAssert.DoesNotEndWith("_LegsHidden", skin.sharedMesh.name);
@@ -129,19 +137,23 @@ namespace Ashes.Tests
             Assert.IsTrue(move.IsGrounded);
             float standing = hips.position.y;
             Views("Stand");
+            LogAssert.Expect(LogType.Log, "[Ashes Audio] Crouch");
             Press(Key.LeftCtrl);
             Assert.IsTrue(actor.GetComponent<PlayerInputRouter>().CrouchHeld, "Check exploration input");
             yield return new WaitForSeconds(0.45f);
             Views("Crouch");
             Assert.IsTrue(move.IsCrouching, $"Grounded {move.IsGrounded}, Ctrl {_keys.leftCtrlKey.isPressed}, current {Keyboard.current == _keys}");
             Assert.Less(hips.position.y, standing - 0.12f);
+            LogAssert.Expect(LogType.Log, "[Ashes Audio] Stand");
             Press();
             yield return new WaitForSeconds(0.35f);
+            LogAssert.Expect(LogType.Log, "[Ashes Audio] Jump");
             Press(Key.Space);
             yield return new WaitForSeconds(0.32f);
             Views("Jump");
             Assert.IsTrue(move.IsJumping);
             Assert.Greater(hips.position.y, standing + 0.3f);
+            LogAssert.Expect(LogType.Log, "[Ashes Audio] Land");
             Press();
             yield return new WaitForSeconds(1f);
             Assert.IsTrue(move.IsGrounded);

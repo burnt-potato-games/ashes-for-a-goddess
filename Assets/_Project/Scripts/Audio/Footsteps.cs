@@ -68,6 +68,8 @@ namespace Ashes.Audio
         private void OnDisable()
         {
             StopAllCoroutines();
+            _jumping = _crouched = _hadGround = false;
+            _airTime = _resumeSteps = 0f;
             _lastWater = float.NegativeInfinity;
             _waterFrame = -1;
             if (_wind != null) _wind.Stop();
@@ -136,11 +138,59 @@ namespace Ashes.Audio
             }
         }
 
+        // AI-assisted: Codex, 21.12.2026, movement foley from actual changes of pose and ground contact. Reviewer pending.
+        private bool _jumping, _crouched, _hadGround;
+        private float _airTime, _resumeSteps;
+
+        private bool MovementSounds(Vector3 at, float dt, bool teleported)
+        {
+            bool jump = _player.IsJumping, down = _player.IsCrouching;
+            bool grounded = _player.IsGrounded;
+            if (teleported || _player.IsHidden)
+            {
+                _hadGround = false;
+                _airTime = 0f;
+            }
+            else
+            {
+                if (down != _crouched && grounded)
+                {
+                    Sfx.Play(SoundIds.ClothSilk, down ? .31f : .19f);
+                    if (LogSteps) Debug.Log(down ? "[Ashes Audio] Crouch" : "[Ashes Audio] Stand");
+                }
+                bool launch = jump && !_jumping;
+                bool land = grounded && (_jumping || (_hadGround && _airTime >= .32f));
+                if (launch || land)
+                {
+                    Surface floor = SurfaceUnder(at, out _, out _);
+                    string step = Wading ? SoundIds.ShoreWaterStep : AudioRules.SahraStep(floor, true);
+                    float volume = AudioRules.StepVolume(step) * (land ? 1.25f : .72f);
+                    if (floor == Surface.Carpet && !Wading) Sfx.Muffled(step, null, volume);
+                    else Sfx.Play(step, volume);
+                    if (land)
+                    {
+                        Sfx.Muffled(step, null, volume * .68f);
+                        Sfx.Play(SoundIds.AnkletJingle, .24f);
+                    }
+                    else Sfx.Play(SoundIds.ClothSilk, .24f);
+                    if (LogSteps) Debug.Log(land ? "[Ashes Audio] Land" : "[Ashes Audio] Jump");
+                    _resumeSteps = Time.time + .18f;
+                    _landing = null;
+                }
+                _hadGround |= grounded;
+                _airTime = grounded ? 0f : _airTime + dt;
+            }
+            _jumping = jump;
+            _crouched = down;
+            return jump || Time.time < _resumeSteps;
+        }
+
         private void LateUpdate()
         {
             float dt = Time.deltaTime;
             Vector3 now = transform.position;
             Vector3 moved = now - _lastPos;
+            bool teleported = moved.sqrMagnitude > 9f;
             _lastPos = now;
             moved.y = 0f;
             if (dt <= 0f) return;
@@ -158,6 +208,7 @@ namespace Ashes.Audio
                     _gustIn = Random.Range(19f, 36f);
                 }
                 FadeLoop(ref _ripples, SoundIds.ShoreRipples, Wading, 1.6f, dt * 1.6f);
+                if (_player != null && MovementSounds(now, dt, teleported)) { _travelled = 0f; return; }
             }
             if (moved.magnitude > 3f) { _travelled = 0f; return; } // a teleport, not a walk
             _speed = Mathf.Lerp(_speed, moved.magnitude / dt, 0.3f);
@@ -273,6 +324,7 @@ namespace Ashes.Audio
                 case Walker.Sahra:
                     id = AudioRules.SahraStep(surface, running);
                     volume = AudioRules.StepVolume(id);
+                    if (_crouched) volume *= .48f;
                     // Two feet are never equally loud; without it a run sounds like a machine.
                     _other = !_other;
                     volume *= (_other ? 0.86f : 1f) * Random.Range(0.94f, 1f);
@@ -297,7 +349,7 @@ namespace Ashes.Audio
                     }
                     else if (surface == Surface.Carpet) CarpetStep(running ? CarpetSahraRun : CarpetSahraWalk, id, null, volume, 1f);
                     else Sfx.Play(id, volume);
-                    if (extra) Sfx.Play(SoundIds.AnkletJingle, 0.5f);
+                    if (extra && !_crouched) Sfx.Play(SoundIds.AnkletJingle, 0.5f);
                     if (LogSteps) Debug.Log("[Ashes Audio] Step: " + surface + (running ? " run" : " walk") + " on '" + what + "' -> " + id + "  (foot contacts " + _contacts + ", steps played " + _played + ")");
                     break;
                 case Walker.Guard:

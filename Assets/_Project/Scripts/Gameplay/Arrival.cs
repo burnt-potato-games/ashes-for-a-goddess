@@ -79,9 +79,18 @@ namespace Ashes.Gameplay
             return true;
         }
 
-        /// <summary>Where the driver (0), the pilgrim (1) and the water carrier (2) stand: beside the road, facing who comes along it.</summary>
+        // AI-assisted: Codex, 21.12.2026, share the temple walkway stop with the quest marker. Reviewer pending.
         public static bool Spot(Vector3[] road, int person, out Vector3 at, out Quaternion facing)
         {
+            if (person == 1)
+            {
+                // West walkway beside the spring, clear of the pair at the statue.
+                Vector3 walkway = new Vector3(-8f, -75.4f, -150f);
+                at = NavMesh.SamplePosition(walkway, out var floor, 1.5f, NavMesh.AllAreas)
+                    ? floor.position : walkway;
+                facing = Quaternion.LookRotation(new Vector3(.45f, 0f, 1f));
+                return true;
+            }
             at = On(road, Along[person], out Vector3 ahead);
             facing = Quaternion.LookRotation(-ahead);
             Vector3 side = Vector3.Cross(Vector3.up, ahead) * 1.5f;

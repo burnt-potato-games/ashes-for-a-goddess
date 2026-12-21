@@ -67,14 +67,16 @@ namespace Ashes.Audio
 
         private void Locate()
         {
-            _located = true;
             var room = GameObject.Find("Room_HallOfDancers");
             if (room == null) return;
+            _located = true;
             _hall = room.transform;
             _source.transform.position = _hall.position + Vector3.up * 1.3f;
+            // Follow the same walkable destination as Zafir. The room centre can be off the mesh.
+            var practice = GameObject.Find("Zafir_Practice");
             var path = new NavMeshPath();
             if (NavMesh.SamplePosition(Arrival.Gate, out var start, 4f, NavMesh.AllAreas) &&
-                NavMesh.SamplePosition(_hall.position, out var end, 5f, NavMesh.AllAreas) &&
+                NavMesh.SamplePosition(practice != null ? practice.transform.position : _hall.position, out var end, 5f, NavMesh.AllAreas) &&
                 NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, path) &&
                 path.status == NavMeshPathStatus.PathComplete)
                 _route = path.corners;
@@ -82,7 +84,7 @@ namespace Ashes.Audio
 
         private float RouteDistance(Vector3 at)
         {
-            float best = float.PositiveInfinity;
+            float best = (at - Arrival.Gate).sqrMagnitude;
             for (int i = 1; _route != null && i < _route.Length; i++)
             {
                 Vector3 delta = at - _route[i-1], segment = _route[i] - _route[i-1];

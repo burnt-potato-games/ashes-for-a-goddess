@@ -294,6 +294,8 @@ namespace Ashes.Audio
 
         private void Tick()
         {
+            // AI-assisted: Codex, 21.12.2026, recover if the movie player was destroyed before Ended. Reviewer pending.
+            if (_video && !StoryVideo.Playing) _video = false;
             if (_journal == null) _journal = FindFirstObjectByType<RumorJournalView>();
             if (_map == null) _map = FindFirstObjectByType<PalaceMapView>();
             if (_sahra == null) { var p = FindFirstObjectByType<Ashes.Player.PlayerMovement>(); _sahra = p != null ? p.transform : null; }
