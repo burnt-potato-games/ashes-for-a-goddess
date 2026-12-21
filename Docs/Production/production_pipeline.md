@@ -66,6 +66,26 @@ Phases 0 to 6                      Phases 7 to 17                    Phases 18 t
 
 ## PROGRESS TRACKER
 
+21.12.2026 · Chapter 1 opening. The stranger waits at the palace entrance and gives directions to the Hall of Dancers. Edit Mode passed 398 and Play Mode passed 42 with one skip. Manually check the transition from the water carrier to the gate, then follow the marker to Nura.
+
+21.12.2026 · Phase 19 follow-up. Quest distance frame matches the marker. Edit Mode passed 397 and the focused Title-to-Palace test passed. Check legibility at gameplay resolution.
+
+21.12.2026 · Phase 19 voice conversion. Verified 68 normalized mono WAVs, 48 kHz and 16-bit PCM. Updated voice lookup and take grouping. Unity passed 398 Edit Mode and 42 Play Mode tests with one optional render skipped. Palace listening check pending.
+
+21.12.2026 · Phase 19 documentation. The README credits all 14 shore clips across five implemented sounds. Playback code checked. Palace listening check pending.
+
+21.12.2026 · Phase 19 follow-up. Added gusts, fading footprints, distance labels, NPC proximity fading, neighbour greetings and the celestial cursor. Corrected the renamed shore audio path. Edit Mode passed 397 and Play Mode passed 42 with one skip. Verify in Palace with the map and outdoor audio.
+
+21.12.2026 · Phase 19 follow-up. Updated quest marker and edge arrow, raised outdoor wind and added pebble steps for villagers and pilgrims on sand. Edit Mode passed 394 and Play Mode passed 41 with one skip. Check contrast and sound balance in Palace. Standalone icon slots verified in Unity. Inspect the icon on the next Windows build.
+
+20.12.2026 · Phase 19 follow-up. Shore wind, wading audio and eight-second wet sand transition integrated. Full Play Mode passed 41 with one skip. Final mix passed 394 Edit Mode tests and the focused wading Play Mode test. The Palace listening check and recording permissions remain open.
+
+20.12.2026 · Phase 19 follow-up. Chapter 1 now leads from the road to Zafir, then Nura. Check the gold marker from the carriage, around corners and in the Hall of Dancers. Confirm it hides during dialogue and moves to a clue source after Nura.
+
+20.12.2026 · Phase 19 follow-up. Brief NPC chats reduce gameplay music to 72% through the exchange. All 388 Edit Mode tests passed. Listen to a noble in Palace and confirm the music returns afterward.
+
+19–20.12.2026 · Phase 19 remains in progress. Three story soundtracks, closing title chimes and NPC music reduction integrated. All 386 Edit Mode tests passed. Play Mode passed 38 tests across separate runs, with one optional screenshot export skipped. Manual listening check pending.
+
 19.12.2026 · Centered map and rotating compass verified on both pages with a focused Play Mode render test and screenshot review. All 385 Edit Mode tests passed.
 
 19.12.2026 · Outfit and navigation follow-up passed 385 Edit Mode and 38 Play Mode tests. Check the fitted gowns on Palace furniture and walk both map routes manually. Hold further builds until requested.
@@ -447,6 +467,9 @@ Phases 0 to 6                      Phases 7 to 17                    Phases 18 t
 **Verification Gate:** Listen through every scene; volume slider works. ✋ Confirm with the user.
 
 ## PHASE 20: Tuning, Playtest 2, Red-Team Pass
+
+- [ ] 20.12.2026 — Check Sahra’s fitted dresses for swing and clipping while running, stopping and sitting in Palace. Both gowns passed the prefab run test with 15 degrees of alternating tilt. Edit Mode passed 388, Play Mode passed 39 with one skipped.
+
 **Objective:** The game feels right and leaks nothing.
 **Depends on:** Phases 18–19.
 

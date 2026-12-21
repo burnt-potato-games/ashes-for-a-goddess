@@ -6,6 +6,16 @@ namespace Ashes.Tests
 {
     public class LifeRulesTests
     {
+        // AI-assisted: Codex, 21.12.2026, neighbour greeting limits. Reviewer pending.
+        [Test]
+        public void NeighboursRespectCooldownAndDuties()
+        {
+            Assert.IsTrue(LifeRules.CanGreetNeighbour(LifeRules.Job.Villager, 75, 75));
+            Assert.IsFalse(LifeRules.CanGreetNeighbour(LifeRules.Job.Courtier, 74, 75));
+            Assert.IsFalse(LifeRules.CanGreetNeighbour(LifeRules.Job.Guard, 100, 0));
+            Assert.IsFalse(LifeRules.CanGreetNeighbour(LifeRules.Job.King, 100, 0));
+        }
+
         [Test]
         public void MarkerNamesAreRead()
         {

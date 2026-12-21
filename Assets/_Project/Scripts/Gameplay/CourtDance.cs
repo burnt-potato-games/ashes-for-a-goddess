@@ -80,6 +80,8 @@ namespace Ashes.Gameplay
         private float _weight, _until, _nextStep, _turn, _turnLeft, _stepAt = -10f;
         private int _last, _steps;
         private bool _on, _free;
+        // AI-assisted: Codex, 21.12.2026, coordinate free practice with the hall's two-beat figures. Reviewer pending.
+        private int _rehearsalFigure = -1;
 
         public bool Dancing => _on;
 
@@ -94,6 +96,7 @@ namespace Ashes.Gameplay
         {
             _on = true;
             _free = free;
+            _rehearsalFigure = -1;
             _until = Time.time + seconds;
             _nextStep = Time.time + 0.3f;
             _to = Rest;
@@ -159,10 +162,16 @@ namespace Ashes.Gameplay
         {
             if (!_on && _weight <= 0f) return;
             if (_on && Time.time > _until) End();
-            if (_on && _free && Time.time > _nextStep)
+            if (_on && _free && Time.deltaTime > 0f)
             {
-                Step(Random.Range(1, 5));
-                _nextStep = Time.time + Random.Range(1.1f, 1.7f);
+                var music = Ashes.Audio.GameAudio.Find()?.Music;
+                int figure = music != null ? music.RehearsalFigure(transform.position) : -1;
+                if (figure >= 0 ? figure != _rehearsalFigure : Time.time > _nextStep)
+                {
+                    Step(Random.Range(1, 5));
+                    _nextStep = Time.time + Random.Range(1.1f, 1.7f);
+                }
+                _rehearsalFigure = figure;
             }
             float dt = Time.deltaTime;
             _weight = Mathf.MoveTowards(_weight, _on ? 1f : 0f, dt * 2f);

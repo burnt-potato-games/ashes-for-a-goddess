@@ -1,3 +1,4 @@
+// AI-assisted: Codex, 20.12.2026, Chapter 1 Zafir greeting before Nura. Reviewed by pending.
 // AI-assisted: Claude Code, 07.12.2026, the story steps between the big scenes (Merve 06.12: "gameplay to flow better, bind all the story together"): which step comes next, its goal line, and when the night has to wait. Plain C#, Edit Mode testable. Reviewed by: pending.
 // AI-assisted: Claude Code, 15.12.2026, the Chapter 7 pyre goal and the "Rise Again" prompt (polish list C5). Reviewed by: pending.
 // AI-assisted: Claude Code, 16.12.2026, Chapter 3 night: after the audience, talk to Nura in the Throne Hall; she brings the king's summons (Merve 16.12). Reviewed by Merve Özal.
@@ -15,6 +16,25 @@ namespace Ashes.Core
         /// <summary>Sahra still has to find the palace (a new game starts at the carriage).</summary>
         public static bool OnTheRoad(int chapter, DayPhase phase, Func<string, bool> flag, bool introPending)
             => chapter == 1 && phase == DayPhase.Day && introPending && !flag(AtPalace);
+
+        public const string MetZafir = "ch1_met_zafir";
+        // AI-assisted: Codex, 21.12.2026, introduce the stranger at the gate before naming him. Reviewer pending.
+        public const string Stranger = "Mysterious Stranger";
+
+        public static bool MeetingZafir(int chapter, DayPhase phase, Func<string, bool> flag, bool introPending)
+            => chapter == 1 && phase == DayPhase.Day && introPending && !flag(MetZafir)
+               && (flag(Way[2]) || flag(AtPalace));
+
+        public static readonly string[] FirstMeeting =
+        {
+            "Sahra: Excuse me. Could you tell me how to get to the Hall of Dancers?",
+            Stranger + ": Of all the people at the gate, why ask me?",
+            "Sahra: You stand like a dancer. Even at rest, your feet are turned out.",
+            Stranger + ": And you took those stairs in counts of eight. You must be Sahra.",
+            "Sahra: That's hardly fair. I only got as far as 'dancer'.",
+            Stranger + ": I'm Zafir. Nura sent me to look for you.",
+            "Zafir: First left through the gate. Follow the music. Nura's waiting in the hall."
+        };
 
         private static readonly string[] WayGoals =
         {
@@ -63,6 +83,8 @@ namespace Ashes.Core
         /// <summary>The story step's goal line; null = the chapter's own goal.</summary>
         public static string Goal(int chapter, DayPhase phase, Func<string, bool> flag, Func<string, bool> clue, int cluesMissing, bool introPending)
         {
+            if (MeetingZafir(chapter, phase, flag, introPending))
+                return "Ask the mysterious stranger at the gate for directions to the Hall of Dancers.";
             if (OnTheRoad(chapter, phase, flag, introPending))
             {
                 for (int i = 0; i < Way.Length; i++) if (!flag(Way[i])) return WayGoals[i];

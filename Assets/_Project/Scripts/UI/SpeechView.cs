@@ -229,6 +229,8 @@ namespace Ashes.UI
 
         public static string VoiceId(string speaker) => speaker switch
         {
+            // AI-assisted: Codex, 21.12.2026, keep the same voice through the name reveal. Reviewer pending.
+            Ashes.Core.QuestRules.Stranger => "Zafir",
             "You" => "Sahra",
             "Captain Idris" => "Idris",
             "King Vashir" => "Vashir",

@@ -17,6 +17,8 @@ namespace Ashes.Audio
     /// carpet, everything else by name (AudioRules.SurfaceOf). Sahra's steps are 2D; the others are 3D and only
     /// within earshot. LateUpdate is used on purpose: a foot contact has to be caught on the frame it happens.
     /// </summary>
+    // AI-assisted: Codex, 20.12.2026, shore ambience and drying steps. Reviewer pending.
+    [DefaultExecutionOrder(610)] // after WaterDripSystem (600)
     public class Footsteps : MonoBehaviour
     {
         public enum Walker { Sahra, Guard, Woman, Man }
@@ -49,6 +51,47 @@ namespace Ashes.Audio
         private float _speed, _travelled, _lastAnyStep = -10f;
         private int _steps, _nextExtra;
         private bool _other; // the other foot
+        // AI-assisted: Codex, 21.12.2026, outdoor gusts and sand impressions on foot contact. Reviewer pending.
+        private AudioSource _wind, _ripples;
+        private SandTrail _trail;
+        private float _gustIn;
+        private int _waterFrame = -1;
+        private float _lastWater = float.NegativeInfinity;
+        private bool Wading => _waterFrame == Time.frameCount;
+
+        public void ReportWaterContact()
+        {
+            _waterFrame = Time.frameCount;
+            _lastWater = Time.time;
+        }
+
+        private void OnDisable()
+        {
+            StopAllCoroutines();
+            _lastWater = float.NegativeInfinity;
+            _waterFrame = -1;
+            if (_wind != null) _wind.Stop();
+            if (_ripples != null) _ripples.Stop();
+        }
+
+        private void FadeLoop(ref AudioSource source, string id, bool audible, float gain, float change)
+        {
+            if (source == null)
+            {
+                if (!audible) return;
+                source = gameObject.AddComponent<AudioSource>();
+                source.playOnAwake = false;
+                source.loop = true;
+                source.volume = 0f;
+                source.clip = SoundBank.Pick(id);
+                AudioMixing.Route(source, MixGroup.Ambience);
+            }
+            if (source.clip == null || (!audible && source.volume == 0f)) return;
+            float target = audible ? GameAudio.AmbienceVolume * gain : 0f;
+            source.volume = Mathf.MoveTowards(source.volume, target, change);
+            if (source.volume == 0f) source.Stop();
+            else if (!source.isPlaying && !AudioListener.pause) source.Play();
+        }
 
         public void SetUp(Walker walker)
         {
@@ -59,6 +102,7 @@ namespace Ashes.Audio
 
         private void OnEnable()
         {
+            _gustIn = 9f;
             _lastPos = transform.position;
             StartCoroutine(Watch());
         }
@@ -100,6 +144,21 @@ namespace Ashes.Audio
             _lastPos = now;
             moved.y = 0f;
             if (dt <= 0f) return;
+            if (_walker == Walker.Sahra)
+            {
+                MusicPlace place = MusicRules.PlaceOf(now);
+                // AI-assisted: Codex, 21.12.2026, raise outdoor wind by 8 dB, retain the mixer slider. Reviewer pending.
+                bool outdoors = place == MusicPlace.Outside || place == MusicPlace.WaterTemple;
+                FadeLoop(ref _wind, SoundIds.ShoreWind, outdoors, 2.5f, dt * .75f);
+                if (outdoors && _wind.isPlaying && !AudioListener.pause && (_gustIn -= dt) <= 0f)
+                {
+                    // Sharing the wind source also fades a gust already playing when entering the palace.
+                    var gust = SoundBank.Pick(SoundIds.SandGust);
+                    if (gust != null) _wind.PlayOneShot(gust, Random.Range(.29f, .41f));
+                    _gustIn = Random.Range(19f, 36f);
+                }
+                FadeLoop(ref _ripples, SoundIds.ShoreRipples, Wading, 1.6f, dt * 1.6f);
+            }
             if (moved.magnitude > 3f) { _travelled = 0f; return; } // a teleport, not a walk
             _speed = Mathf.Lerp(_speed, moved.magnitude / dt, 0.3f);
             if (!_near || !Moving()) { _travelled = 0f; Rest(_left); Rest(_right); return; }
@@ -153,7 +212,7 @@ namespace Ashes.Audio
                     {
                         foot.LastStep = _lastAnyStep = Time.time;
                         _played++;
-                        Step(foot.Bone.position);
+                        Step(foot.Bone.position, foot == _left);
                     }
                 }
             }
@@ -196,9 +255,9 @@ namespace Ashes.Audio
             return _ear != null ? _ear.transform : null;
         }
 
-        private void Step(Vector3 foot)
+        private void Step(Vector3 foot, bool? left = null)
         {
-            Surface surface = SurfaceUnder(foot, out string what);
+            Surface surface = SurfaceUnder(foot, out string what, out RaycastHit ground);
             bool running = Running();
             _steps++;
             bool extra = _steps >= _nextExtra;
@@ -218,7 +277,25 @@ namespace Ashes.Audio
                     _other = !_other;
                     volume *= (_other ? 0.86f : 1f) * Random.Range(0.94f, 1f);
                     if (running && _other) Sfx.Play(SoundIds.ClothSilk, 0.1f);
-                    if (surface == Surface.Carpet) CarpetStep(running ? CarpetSahraRun : CarpetSahraWalk, id, null, volume, 1f);
+                    if (Wading)
+                    {
+                        id = SoundIds.ShoreWaterStep;
+                        Sfx.Play(id, volume * 1.55f);
+                    }
+                    else if (surface == Surface.Sand)
+                    {
+                        float wet = AudioRules.WetSandWeight(Time.time - _lastWater);
+                        if (_trail == null) _trail = gameObject.AddComponent<SandTrail>();
+                        _trail.Stamp(ground.point, ground.normal, transform.forward, left ?? _other, !left.HasValue, wet);
+                        if (wet > 0f)
+                        {
+                            // Keep the soft grit audible over a low, slightly pitched-down impact.
+                            Sfx.Play(SoundIds.ShoreSandStep, wet * volume * 1.5f);
+                            Sfx.Muffled(id, null, wet * volume * 1.55f);
+                        }
+                        Sfx.Play(id, volume * (1f - .69f * wet));
+                    }
+                    else if (surface == Surface.Carpet) CarpetStep(running ? CarpetSahraRun : CarpetSahraWalk, id, null, volume, 1f);
                     else Sfx.Play(id, volume);
                     if (extra) Sfx.Play(SoundIds.AnkletJingle, 0.5f);
                     if (LogSteps) Debug.Log("[Ashes Audio] Step: " + surface + (running ? " run" : " walk") + " on '" + what + "' -> " + id + "  (foot contacts " + _contacts + ", steps played " + _played + ")");
@@ -232,6 +309,11 @@ namespace Ashes.Audio
                 default:
                     id = AudioRules.PersonStep(surface, _walker == Walker.Woman);
                     if (surface == Surface.Carpet) CarpetStep(CarpetSahraWalk, id, foot, AudioRules.StepVolume(id), 0.75f);
+                    else if (AudioRules.PebbleSteps(name, surface))
+                    {
+                        Sfx.At(id, foot, AudioRules.StepVolume(id) * .42f);
+                        Sfx.At(SoundIds.ShorePebbleStep, foot, .95f);
+                    }
                     else Sfx.At(id, foot, AudioRules.StepVolume(id) * 0.75f);
                     break;
             }
@@ -254,11 +336,12 @@ namespace Ashes.Audio
 
         // ------------------------------------------------------------------ the floor under a foot
 
-        private Surface SurfaceUnder(Vector3 foot, out string what)
+        private Surface SurfaceUnder(Vector3 foot, out string what, out RaycastHit hit)
         {
             what = "";
+            hit = default;
             if (OnCarpet(foot, out what)) return Surface.Carpet;
-            if (!Physics.Raycast(foot + Vector3.up * 0.4f, Vector3.down, out RaycastHit hit, 1.6f, ~0, QueryTriggerInteraction.Ignore))
+            if (!Physics.Raycast(foot + Vector3.up * 0.4f, Vector3.down, out hit, 1.6f, ~0, QueryTriggerInteraction.Ignore))
                 return Surface.Stone;
             if (hit.collider.transform.IsChildOf(transform))
             {

@@ -21,6 +21,16 @@ namespace Ashes.Audio
     /// <summary>Plain C# choices, tested in AudioTests (no Unity state).</summary>
     public static class AudioRules
     {
+        // AI-assisted: Codex, 21.12.2026, gravel under outdoor walkers. Reviewer pending.
+        public static bool PebbleSteps(string actor, Surface surface) =>
+            surface == Surface.Sand && actor != null &&
+            (actor.StartsWith("P_Villager_", System.StringComparison.Ordinal) ||
+             actor.StartsWith("P_Pilgrim_", System.StringComparison.Ordinal));
+
+        // AI-assisted: Codex, 20.12.2026, hold the first wet steps then ease back to dry. Reviewer pending.
+        public static float WetSandWeight(float secondsOut) =>
+            UnityEngine.Mathf.SmoothStep(1f, 0f, (secondsOut - 1.5f) / 6.5f);
+
         /// <summary>Night ambience for Night and the night key scene; Day and Ending use the day loop.</summary>
         public static bool IsNight(DayPhase phase) => phase == DayPhase.Night || phase == DayPhase.KeyScene;
 
@@ -235,9 +245,13 @@ namespace Ashes.Audio
             }
         }
 
-        /// <summary>"Omar_VoiceLines_1.2" -> "1": x.1 and x.2 are one line in two tones.</summary>
+        // AI-assisted: Codex, 21.12.2026, group both WAV takes by line. Reviewer pending.
+        /// <summary>Both takes of voice_omar_line_01 return the same line key, "01".</summary>
         public static string LineNumber(string clipName)
         {
+            int marker = clipName.LastIndexOf("_line_", System.StringComparison.Ordinal);
+            if (marker >= 0 && clipName.Length == marker + 11)
+                return clipName.Substring(marker + 6, 2);
             string take = clipName.Substring(clipName.LastIndexOf('_') + 1);
             int dot = take.IndexOf('.');
             return dot > 0 ? take.Substring(0, dot) : take;

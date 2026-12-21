@@ -10,7 +10,7 @@ namespace Ashes.Gameplay
     {
         // Merve's "Carriage_Stop" object wins over this.
         private static readonly Vector3 Carriage = new Vector3(-113.5f, -65.7f, -89.1f);
-        private static readonly Vector3 Gate = new Vector3(0f, -58.8f, -240f);
+        internal static readonly Vector3 Gate = new Vector3(0f, -58.8f, -240f);
 
         /// <summary>How far along the road each of the three stands.</summary>
         private static readonly float[] Along = { 0.05f, 0.5f, 0.82f };
@@ -33,9 +33,25 @@ namespace Ashes.Gameplay
             {
                 "Water carrier: The new dancer! Nura has asked after you since dawn.",
                 "Sahra: Where do I find her?",
-                "Water carrier: Up the stairs and through the gate, then take the left corridor. Ask for the Hall of Dancers, or just follow the music.",
+                "Water carrier: In the Hall of Dancers. Ask the young man at the gate for directions. He's been watching the road all morning.",
             },
         };
+
+        // AI-assisted: Codex, 21.12.2026, stand beside the entrance facing the approaching dancer. Reviewer pending.
+        public static Vector3 StrangerAtGate(out Quaternion facing)
+        {
+            Vector3 at = NavMesh.SamplePosition(Gate, out var centre, 4f, NavMesh.AllAreas) ? centre.position : Gate;
+            Vector3 towardStairs = Vector3.forward;
+            foreach (float side in new[] { 1.65f, -1.65f })
+            {
+                if (!NavMesh.SamplePosition(at + Vector3.right * side, out var edge, .75f, NavMesh.AllAreas)
+                    || NavMesh.Raycast(at, edge.position, out _, NavMesh.AllAreas)) continue;
+                facing = Quaternion.LookRotation(towardStairs * 4f - Vector3.right * side);
+                return edge.position;
+            }
+            facing = Quaternion.LookRotation(towardStairs);
+            return at;
+        }
 
         private static Vector3 CarriageStop()
         {

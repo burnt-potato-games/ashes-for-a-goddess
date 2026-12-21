@@ -1,3 +1,4 @@
+// AI-assisted: Codex, 20.12.2026, HUD marker for the current quest. Reviewed by pending.
 // AI-assisted: Claude Code, 01.12.2026, Chapter 7 The Pyre (level-design §10): six soul embers in the ghost palace; each replays a line Sahra really said in its chapter and one piece of Zafir's confession from the fire; with the last one the night ends (no guards, no fail state, any order). Reviewed by: pending.
 // AI-assisted: Claude Code, 11.12.2026, plays Tuana's sounds here (Phase 19 Audio pass, part 1). Reviewed by: pending.
 // AI-assisted: Claude Code, 15.12.2026, the embers float, breathe and shed rising sparks (polish list C5 "update ember souls"). Reviewed by: pending.
@@ -59,6 +60,7 @@ namespace Ashes.Gameplay
     public class SoulEmber : MonoBehaviour
     {
         [SerializeField, Range(1, 6)] private int _ember = 1;
+        internal int EmberNumber => _ember;
         [Tooltip("Whose memory: the chapter whose line Sahra said (1 the knife, 2 the rehearsal, 3 the dances, 4 the letters, 5 the cord, 6 the fall).")]
         [SerializeField, Range(1, 6)] private int _chapter = 1;
         [SerializeField] private string _title = "The knife";

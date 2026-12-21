@@ -1,5 +1,7 @@
 // AI-assisted: Codex, 19.12.2026, support the intact leg mesh with pose-aware skirt skinning. Reviewer: pending.
+// AI-assisted: Codex, 20.12.2026, restore stride-driven hem motion. Reviewer pending.
 using System;
+using Ashes.Player;
 using UnityEngine;
 
 namespace Ashes.Gameplay
@@ -15,6 +17,19 @@ namespace Ashes.Gameplay
         private float _length, _scale, _seat;
         private Quaternion _hipBind;
         private Characters.GownWalk _walk;
+        private PlayerMovement _movement;
+        private Vector3 _hem;
+        private const float Swing = 0.095f;
+        private const float Trail = 0.075f;
+
+        private void OnEnable() => _hem = Vector3.zero;
+
+        public static Vector3 HemOffset(float speed, float stride)
+        {
+            float run = Mathf.Clamp01(speed / MovementRules.RunSpeed);
+            float step = Mathf.Clamp(stride / 0.26f, -1f, 1f);
+            return run * new Vector3(Swing * step, 0.065f * step * step, -Trail);
+        }
 
         private void Start()
         {
@@ -24,6 +39,7 @@ namespace Ashes.Gameplay
             _left = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
             _right = animator.GetBoneTransform(HumanBodyBones.RightFoot);
             _facing = GetComponentInParent<SahraOutfits>().transform;
+            _movement = _facing.GetComponent<PlayerMovement>();
             foreach (var skin in GetComponentsInChildren<SkinnedMeshRenderer>())
                 if (skin.name.StartsWith("Body") && skin.sharedMesh != null && Fit(skin)) break;
         }
@@ -99,18 +115,31 @@ namespace Ashes.Gameplay
             Vector3 sway = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(feet - top, Vector3.up), 0.18f);
             Vector3 knees = (_walk.LeftShin.position + _walk.RightShin.position) * 0.5f;
             Vector3 reach = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(knees - top, Vector3.up), 0.32f);
+            // Opposite foot swings cancel in the midpoint. Keep their difference and let the hem lag.
+            float stride = Vector3.Dot(_right.position - _left.position, _facing.forward);
+            Vector3 target = HemOffset(_movement != null ? _movement.CurrentSpeed : 0f, stride);
+            _hem = Vector3.Lerp(_hem, target, 1f - Mathf.Exp(-19f * Time.deltaTime));
+            Vector3 motion = _facing.rotation * _hem;
+            float run = Mathf.Clamp01(-_hem.z / Trail);
             for (int i = 0; i <= Rows; i++)
             {
                 float t = (float)i / Rows;
                 float lap = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.57f));
                 float arc = Mathf.Sin(Mathf.PI * t);
                 Vector3 standing = top - Vector3.up * (drop * t) + sway * (t * t * 0.7f) + reach * (arc * 0.68f);
+                standing += motion * (t * t);
                 Vector3 seated = top + _facing.forward * (0.37f * lap) -
                     Vector3.up * (0.08f * lap + Mathf.Max(0f, t - 0.47f) * 1.19f);
                 Quaternion fold = Quaternion.AngleAxis(-24f * arc * _seat, _facing.right);
                 Quaternion turn = Quaternion.Slerp(hips, axis, Mathf.Clamp01(t * 4f));
-                _rings[i].SetPositionAndRotation(Vector3.Lerp(standing, seated, _seat), fold * turn);
+                // The upper cloth leads the hem. Lift the trailing side and turn the advancing panel forward.
+                float free = t * t * (1f - _seat);
+                float swing = Mathf.Lerp(target.x, _hem.x, t) / Swing * free;
+                Quaternion ripple = Quaternion.AngleAxis(-21f * swing, Vector3.up)
+                    * Quaternion.AngleAxis(-11f * swing, _facing.forward);
+                _rings[i].SetPositionAndRotation(Vector3.Lerp(standing, seated, _seat), ripple * fold * turn);
                 float width = 1f + (0.08f + 0.27f * _walk.PoseWeight) * arc - _seat * t * 0.43f;
+                width += (0.22f * run + 0.12f * Mathf.Abs(swing)) * free;
                 _rings[i].localScale = new Vector3(width, 1f, width);
             }
         }

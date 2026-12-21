@@ -70,6 +70,7 @@ namespace Ashes.Gameplay
             _game.Flow.ChapterStarted += OnChapterStarted;
             _game.Flow.PhaseChanged += OnPhaseChanged;
             _game.IntroCompleted += OnIntroCompleted;
+            _game.FirstMeetingCompleted += LeaveGate;
             SuspicionMeter.Caught += OnCaught;
             // Merve 25.11 "he has been standing near the fountain all this time": the day/night manager may place the
             // world after this, so wait two frames before putting him in the practice room.
@@ -91,6 +92,7 @@ namespace Ashes.Gameplay
                 _game.Flow.ChapterStarted -= OnChapterStarted;
                 _game.Flow.PhaseChanged -= OnPhaseChanged;
                 _game.IntroCompleted -= OnIntroCompleted;
+                _game.FirstMeetingCompleted -= LeaveGate;
             }
             SuspicionMeter.Caught -= OnCaught;
             StopAll();
@@ -117,10 +119,16 @@ namespace Ashes.Gameplay
             StartCoroutine(Later(() => Schedule(walk: _placedOnce, from)));
         }
 
+        // AI-assisted: Codex, 21.12.2026, gate to rehearsal to fountain without snapping back to the hall. Reviewer pending.
+        private void LeaveGate()
+        {
+            if (InChapter && _chapter == 1) Schedule(true, _zafir.transform.position);
+        }
+
         private void OnIntroCompleted(ChapterInfo info)
         {
             // The spark ("Zafir brushes past you"): he walks out of the practice room toward the fountain, in view.
-            if (InChapter) Schedule(walk: true, _practice != null ? _practice.position : _zafir.transform.position);
+            if (InChapter) Schedule(walk: true, _zafir.transform.position);
         }
 
         private IEnumerator Later(System.Action action)
@@ -136,6 +144,12 @@ namespace Ashes.Gameplay
             StopAll();
             ShowRider(false);
             _placedOnce = true;
+            if (_chapter == 1 && _game.ZafirUnknown)
+            {
+                _lastPosition = Ground(Arrival.StrangerAtGate(out Quaternion facing));
+                _zafir.transform.SetPositionAndRotation(_lastPosition, facing);
+                return;
+            }
             ChapterInfo info = _game.Flow.Info;
             ZafirSpot spot = TailRules.SpotFor(_game.Flow.Phase, !info.HasIntro || _game.HasFlag(info.IntroFlag));
             if (spot == ZafirSpot.TailEnd)

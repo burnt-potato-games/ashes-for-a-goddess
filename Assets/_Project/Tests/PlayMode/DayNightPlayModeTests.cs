@@ -141,6 +141,28 @@ namespace Ashes.Tests
             Assert.IsFalse(gm.Journal.Has("ch1_test_clue"), "Caught: back to the morning checkpoint");
         }
 
+        // AI-assisted: Codex, 20.12.2026, check the handoff to Nura across saves. Review pending.
+        [UnityTest]
+        public IEnumerator FirstMeeting_ContinueKeepsNuraPending_RestartRestoresArrival()
+        {
+            var gm = new GameObject("P_GameManager").AddComponent<GameManager>();
+            gm.Mode = StartMode.WaitForTitle;
+            gm.UseSaveFolder(_folder);
+            yield return null;
+
+            gm.NewGame();
+            gm.CompleteFirstMeeting();
+            gm.RestartChapter();
+            Assert.IsFalse(gm.HasFlag(QuestRules.MetZafir));
+            Assert.IsFalse(gm.HasFlag(QuestRules.AtPalace));
+
+            gm.CompleteFirstMeeting();
+            Assert.IsTrue(gm.Continue());
+            Assert.IsTrue(gm.HasFlag(QuestRules.AtPalace));
+            Assert.IsTrue(gm.HasFlag(QuestRules.MetZafir));
+            Assert.IsTrue(gm.IntroPending);
+        }
+
         private NPCSpawnPoint Point(string name, GameObject character, Vector3 position, int from, int to, DayPhaseMask phases)
         {
             var go = new GameObject(name);

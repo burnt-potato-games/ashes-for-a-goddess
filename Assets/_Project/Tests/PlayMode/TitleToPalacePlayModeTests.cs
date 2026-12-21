@@ -14,6 +14,47 @@ using UnityEngine.TestTools;
 
 namespace Ashes.Tests
 {
+    public class StoryPlaybackTests
+    {
+        private GameObject _listener;
+
+        [UnityTearDown]
+        public IEnumerator CleanUpPlayback()
+        {
+            var video = Object.FindFirstObjectByType<Ashes.UI.StoryVideo>();
+            if (video != null)
+            {
+                video.GetComponent<UnityEngine.Video.VideoPlayer>().Stop();
+                Object.Destroy(video.gameObject);
+            }
+            if (_listener != null) Object.Destroy(_listener);
+            yield return null;
+        }
+
+        // AI-assisted: Codex, 19.12.2026, check actual video startup and mixer routing. Review pending.
+        [UnityTest, Timeout(30000)]
+        public IEnumerator Prologue_PlaysItsEmbeddedTrackThroughVoice()
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                Assert.Ignore("VideoPlayer needs a graphics device.");
+
+            if (Object.FindFirstObjectByType<AudioListener>() == null)
+                _listener = new GameObject("Story playback test listener", typeof(AudioListener));
+            Debug.Log("[Story playback test] Starting prologue");
+            Assert.IsTrue(Ashes.UI.StoryVideo.Play(Ashes.UI.StoryVideo.Prologue, null));
+            float deadline = Time.realtimeSinceStartup + 14f;
+            while (Ashes.UI.StoryVideo.Playing && Ashes.UI.StoryVideo.Seconds < 0.25 &&
+                   Time.realtimeSinceStartup < deadline) yield return null;
+
+            Assert.GreaterOrEqual(Ashes.UI.StoryVideo.Seconds, 0.25);
+            var player = Object.FindFirstObjectByType<Ashes.UI.StoryVideo>().GetComponent<UnityEngine.Video.VideoPlayer>();
+            Assert.AreEqual(UnityEngine.Video.VideoAudioOutputMode.AudioSource, player.audioOutputMode);
+            Assert.IsTrue(player.IsAudioTrackEnabled(0));
+            Assert.AreEqual(AudioMixing.Group(MixGroup.Voice), player.GetTargetAudioSource(0).outputAudioMixerGroup);
+            Debug.Log("[Story playback test] Prologue clock advanced and audio routed");
+        }
+    }
+
     public class TitleToPalacePlayModeTests
     {
         private string _folder;
@@ -67,6 +108,61 @@ namespace Ashes.Tests
 
             int sits = Object.FindObjectsByType<StoryPoint>(FindObjectsSortMode.None).Count(p => p.GetInteractPrompt() == BenchSeat.Prompt);
             Assert.Greater(sits, 40, "every bench has its [E] Sit, also when the game comes from the title menu");
+
+            // AI-assisted: Codex, 20.12.2026, verify the opening handoff with the real Palace cast. Review pending.
+            // AI-assisted: Codex, 21.12.2026, verify the framed quest label on the live HUD. Reviewer pending.
+            var marker = Object.FindFirstObjectByType<Ashes.UI.QuestMarkerView>();
+            Assert.IsNotNull(marker);
+            var frame = marker.GetComponentsInChildren<Ashes.UI.QuestGlyph>(true).Single(g => g.DistanceFrame);
+            Assert.IsFalse(frame.raycastTarget);
+            var metres = frame.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+            Assert.IsNotNull(metres);
+            Assert.Less(metres.rectTransform.rect.width, frame.rectTransform.rect.width);
+            var player = Object.FindFirstObjectByType<PlayerMovement>().gameObject;
+            var cast = Object.FindObjectsByType<TalkableNPC>(FindObjectsSortMode.None);
+            var zafir = cast.First(n => n.CharacterId == "Zafir");
+            var nura = cast.First(n => n.CharacterId == "Nura");
+            // AI-assisted: Codex, 21.12.2026, meet the unnamed dancer at the actual palace gate. Reviewer pending.
+            Vector3 gate = Arrival.StrangerAtGate(out var facing);
+            Assert.Less(Vector3.Distance(gate, zafir.transform.position), 2f, "The stranger should wait beside the stairs");
+            Assert.AreEqual(QuestRules.Stranger, zafir.DisplayName);
+            Ashes.Level.Teleport.To(player.transform, gate + facing * Vector3.forward * 1.5f, facing * Quaternion.Euler(0,180,0));
+            yield return Wait(1f);
+            Assert.IsTrue(GameManager.Instance.HasFlag(QuestRules.AtPalace));
+            StringAssert.Contains("mysterious stranger", DayNightManager.Instance.Goal);
+            // AI-assisted: Codex, 21.12.2026, follow the actual rehearsal source from gate to hall. Reviewer pending.
+            var rehearsal = sources.Single(s => s.name == "Hall rehearsal");
+            Assert.AreEqual(AudioMixing.Group(MixGroup.Music), rehearsal.outputAudioMixerGroup);
+            Assert.IsTrue(rehearsal.loop);
+            float gateVolume = rehearsal.volume;
+            Assert.Greater(gateVolume, 0f, "Music should reach the palace entrance");
+            var filter = rehearsal.GetComponent<AudioLowPassFilter>();
+            Assert.Less(filter.cutoffFrequency, 2500f);
+            Assert.IsFalse(nura.CanInteract(player));
+            Assert.IsTrue(zafir.CanInteract(player));
+            zafir.Interact(player);
+            for (int i = 0; i < 130 && !GameManager.Instance.HasFlag(QuestRules.MetZafir); i++)
+                yield return Wait(0.5f);
+            Assert.IsTrue(GameManager.Instance.HasFlag(QuestRules.MetZafir));
+            Assert.AreEqual("Zafir", zafir.DisplayName);
+            StringAssert.Contains("Nura", DayNightManager.Instance.Goal);
+            yield return Wait(2f);
+            Assert.Greater(Vector3.Distance(gate, zafir.transform.position), .5f, "Zafir sets off for rehearsal");
+            Assert.IsTrue(nura.CanInteract(player));
+            Assert.IsFalse(zafir.CanInteract(player));
+            var hall = GameObject.Find("Room_HallOfDancers").transform;
+            Assert.Less(Vector3.Distance(hall.position, rehearsal.transform.position), 2f);
+            Ashes.Level.Teleport.To(player.transform, hall.position, Quaternion.identity);
+            yield return Wait(2f);
+            Assert.Greater(rehearsal.volume, gateVolume * 2f);
+            Assert.Greater(filter.cutoffFrequency, 15000f);
+            Assert.Greater(rehearsal.spatialBlend, 0f);
+            float full = rehearsal.volume;
+            MusicDirector.TalkingTo = "Nura";
+            yield return Wait(.8f);
+            Assert.Less(rehearsal.volume, full * .5f);
+            Assert.Greater(rehearsal.volume, 0f);
+            MusicDirector.TalkingTo = null;
         }
     }
 }

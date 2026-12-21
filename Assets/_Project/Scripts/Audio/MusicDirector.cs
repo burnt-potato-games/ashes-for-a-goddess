@@ -5,6 +5,7 @@
 // AI-assisted: Claude Code, 15.12.2026, gentler music under the Epilogues: the vow for the romance ending, the credits theme for the comrade ending (polish list C6). Reviewed by: pending.
 // AI-assisted: Claude Code, 15.12.2026, Merve's BGM outside (Sands of the Dying Sun) and in both temples (Sacred Ember); no dancers' room music. Reviewed by: pending.
 // AI-assisted: Claude Code, 15.12.2026, the spring plays the desert theme; music changes always overlap (no rests, the old track waits for the new one to sound, 4 s crossfades) (Merve 15.12 22:24). Reviewed by Merve Özal.
+// AI-assisted: Codex, 19.12.2026, embedded video audio and dialogue ducking. Review pending.
 using System.Collections;
 using System.Collections.Generic;
 using Ashes.Core;
@@ -22,7 +23,7 @@ namespace Ashes.Audio
     /// <summary>What the music depends on, read twice a second.</summary>
     public struct MusicState
     {
-        public bool Title, Video, Dancing;
+        public bool Title, Video, VideoHasSoundtrack, Dancing;
         public string VideoClip; // the story video's Resources path
         public int Chapter;
         public bool Night;
@@ -84,8 +85,7 @@ namespace Ashes.Audio
         /// </summary>
         public static string Choose(MusicState s)
         {
-            // The story videos are silent (StoryVideo): Merve's cutscene music plays under them.
-            if (s.Video) return VideoTrack(s.VideoClip);
+            if (s.Video) return s.VideoHasSoundtrack ? null : VideoTrack(s.VideoClip);
             if (s.Dancing) return null;
             if (s.Title) return Title;
             if (s.TalkingTo == "Vashir") return Vashir;
@@ -149,7 +149,13 @@ namespace Ashes.Audio
         public static float FadeSeconds(string from, string to) => to == Stealth ? 1.2f : from == Stealth ? 6f : 4f;
 
         /// <summary>How loud the music sits under what else is happening (1 = full).</summary>
-        public static float Duck(bool talking, bool mapOpen) => talking ? 0.4f : mapOpen ? 0.6f : 1f;
+        // AI-assisted: Codex, 20.12.2026, keep brief exchanges quieter across line breaks. Review pending.
+        public static float Duck(bool talking, bool mapOpen, bool chatScene = false, string speech = null)
+        {
+            if (talking) return 0.32f;
+            if (mapOpen) return 0.6f;
+            return chatScene || SpeechRules.IsSpoken(speech) ? 0.72f : 1f;
+        }
     }
 
     /// <summary>
@@ -174,11 +180,16 @@ namespace Ashes.Audio
         private RumorJournalView _journal;
         private PalaceMapView _map;
         private Transform _sahra;
+        // AI-assisted: Codex, 21.12.2026, spatial rehearsal loop shares the music mixer and dialogue ducking. Reviewer pending.
+        private HallRehearsal _rehearsal;
+        private bool _rehearsalAllowed;
+        public int RehearsalFigure(Vector3 dancer) => _rehearsal.Figure(dancer);
 
         private void Awake()
         {
             _a = NewVoice("Music A");
             _b = NewVoice("Music B");
+            _rehearsal = new HallRehearsal(NewVoice("Hall rehearsal"));
         }
 
         private AudioSource NewVoice(string label)
@@ -214,6 +225,9 @@ namespace Ashes.Audio
             StoryVideo.Started -= OnVideoStarted;
             StoryVideo.Ended -= OnVideoEnded;
             SceneManager.sceneLoaded -= OnSceneLoaded;
+            _rehearsal.Stop();
+            StopAllCoroutines();
+            _fade = null;
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -221,6 +235,8 @@ namespace Ashes.Audio
             _journal = null;
             _map = null;
             _sahra = null;
+            _rehearsalAllowed = false;
+            _rehearsal.Reset();
             _suspicion = 0f;
             _watched = _trespass = false;
             TalkingTo = null;
@@ -229,7 +245,19 @@ namespace Ashes.Audio
         private void OnSuspicion(float value) { _suspicion = value; if (value > 0.05f) _stealthUntil = Time.unscaledTime + StealthHold; }
         private void OnWatched(bool watched) { _watched = watched; if (watched) _stealthUntil = Time.unscaledTime + StealthHold; }
         private void OnTrespass(RestrictedZone zone, bool inside) { _trespass = inside; if (inside) _stealthUntil = Time.unscaledTime + StealthHold; }
-        private void OnVideoStarted(string clip) { _video = true; _videoClip = clip; }
+        private void OnVideoStarted(string clip)
+        {
+            _video = true;
+            _rehearsal.Stop();
+            _videoClip = clip;
+            if (!StoryVideo.HasSoundtrack) return;
+            // Stop both sides of any crossfade before the film's first frame.
+            if (_fade != null) StopCoroutine(_fade);
+            _fade = null;
+            _a.Stop();
+            _b.Stop();
+            _track = null;
+        }
         private void OnVideoEnded(string clip) => _video = false;
 
         /// <summary>A short musical sting (the mysterious motif) over the music, which steps back while it plays.</summary>
@@ -243,10 +271,23 @@ namespace Ashes.Audio
 
         private IEnumerator Listen()
         {
-            var wait = new WaitForSecondsRealtime(0.5f);
+            var wait = new WaitForSecondsRealtime(.05f);
+            float next = 0f, last = Time.unscaledTime;
             while (true)
             {
-                Tick();
+                float now = Time.unscaledTime;
+                if (now >= next)
+                {
+                    Tick();
+                    next = now + .5f;
+                }
+                float dt = Mathf.Min(.25f, now - last);
+                last = now;
+                _rehearsal.Mix(_sahra, _rehearsalAllowed && !_video && !DanceMinigame.Dancing,
+                    GameAudio.MusicVolume * Duck(), dt);
+                AudioSource current = Current;
+                if (_fade == null && current != null)
+                    current.volume = Mathf.MoveTowards(current.volume, Target(current), dt * .5f);
                 yield return wait;
             }
         }
@@ -262,6 +303,7 @@ namespace Ashes.Audio
             {
                 Title = SceneManager.GetActiveScene().name == "Title",
                 Video = _video,
+                VideoHasSoundtrack = _video && StoryVideo.HasSoundtrack,
                 VideoClip = _videoClip,
                 Dancing = DanceMinigame.Dancing,
                 Chapter = running ? game.Flow.Chapter : 0,
@@ -272,6 +314,7 @@ namespace Ashes.Audio
                 Place = _sahra != null ? MusicRules.PlaceOf(_sahra.position) : MusicPlace.Palace,
             };
             string want = MusicRules.Choose(state);
+            _rehearsalAllowed = running && RehearsalRules.Allowed(state, game.Flow.Phase);
 
             // Near its end a track either rests (the palace tracks, after at least 50 s) or overlaps into its next take:
             // Merve's tracks end on a fade or a hard cut, so they never just loop.
@@ -296,20 +339,21 @@ namespace Ashes.Audio
                 _track = want;
                 return;
             }
-            // Volume follows the duck (talks, the map, a sting, the pause menu) and the Music group.
-            AudioSource s = Current;
-            if (_fade == null && s != null && s.isPlaying) s.volume = Mathf.MoveTowards(s.volume, Target(s), 0.25f);
         }
 
         private AudioSource Current => _a.isPlaying && (!_b.isPlaying || _a.volume >= _b.volume) ? _a : _b.isPlaying ? _b : null;
 
-        private float Target(AudioSource of)
+        private float Duck()
         {
-            float duck = MusicRules.Duck(!string.IsNullOrEmpty(TalkingTo) && TalkingTo != "Vashir", _map != null && _map.IsOpen);
+            float duck = MusicRules.Duck(!string.IsNullOrEmpty(TalkingTo), _map != null && _map.IsOpen,
+                StoryCinema.Playing, SpeechView.Current);
             if (Time.unscaledTime < _stingUntil) duck = Mathf.Min(duck, 0.35f);
             if (PauseMenu.GamePaused) duck = Mathf.Min(duck, 0.6f);
-            return Mathf.Clamp01(GameAudio.MusicVolume * duck * MusicRules.Level(of != null && of.clip != null ? of.clip.name : null));
+            return duck;
         }
+
+        private float Target(AudioSource of) => Mathf.Clamp01(GameAudio.MusicVolume * Duck() *
+            _rehearsal.BackgroundGain * MusicRules.Level(of != null && of.clip != null ? of.clip.name : null));
 
         private void Swap(string id, float seconds)
         {

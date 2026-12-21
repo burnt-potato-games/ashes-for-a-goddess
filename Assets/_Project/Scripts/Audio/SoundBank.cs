@@ -89,7 +89,8 @@ namespace Ashes.Audio
         /// <summary>Merve's sounds: voice lines per character, steps, music and dance songs (11.12.2026).</summary>
         public const string RemakeFolder = "Sound";
         private static readonly Regex Variant = new Regex(@"_(\d{2}|Alt\d{2})$");
-        private static readonly Regex VoiceLine = new Regex(@"^(?<who>[A-Za-z]+)_Voice[Ll]ines?_[\d.]+$");
+        // AI-assisted: Codex, 21.12.2026, standardized voice WAV names. Reviewer pending.
+        private static readonly Regex VoiceLine = new Regex(@"^voice_(?<who>[a-z]+)_line_[0-9]{2}_[0-9]{2}$");
         // Longer names first: "PalaceDay_Ch4" is not a take of "PalaceDay".
         private static readonly string[] Tracks =
         {
@@ -103,7 +104,11 @@ namespace Ashes.Audio
         {
             string name = idOrFile.Substring(idOrFile.LastIndexOf('/') + 1);
             Match voice = VoiceLine.Match(name);
-            if (voice.Success) return "S_Voice_" + voice.Groups["who"].Value;
+            if (voice.Success)
+            {
+                string who = voice.Groups["who"].Value;
+                return "S_Voice_" + char.ToUpperInvariant(who[0]) + who.Substring(1);
+            }
             // Merve named her tracks: "S_Music_PalaceDay_Courtyard_of_Dunes" is a take of "S_Music_PalaceDay".
             foreach (string track in Tracks) if (name == track || name.StartsWith(track + "_")) return track;
             return Variant.Replace(name, "");

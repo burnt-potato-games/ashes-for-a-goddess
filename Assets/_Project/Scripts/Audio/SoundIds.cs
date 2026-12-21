@@ -10,6 +10,14 @@ namespace Ashes.Audio
     /// </summary>
     public static class SoundIds
     {
+        // AI-assisted: Codex, 21.12.2026, follow the renamed handmade audio folder. Reviewer pending.
+        private const string Shore = "Shore_HandmadeSFX/";
+        public const string ShoreWind = Shore + "Wind_Loop";
+        public const string ShoreRipples = Shore + "Ripples_Surf_Loop";
+        public const string ShoreWaterStep = Shore + "Water_Step";
+        public const string ShoreSandStep = Shore + "Sand_Step";
+        public const string ShorePebbleStep = Shore + "Pebble_Step";
+
         private const string Core = "UI/01_Core_Buttons_Conversation/";
         private const string Notices = "UI/02_Notices_GoalLine/";
         private const string Ambience = "UI/03_Ambience_Wind_Desert/";

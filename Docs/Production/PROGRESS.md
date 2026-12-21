@@ -1,8 +1,73 @@
 # Ashes for a Goddess · Progress Log (PROGRESS.md)
 
 > Newest entry on top. Write one entry at the end of every work session.
+
+## 21.12.2026 · Character voice WAV conversion
+
+Converted all 68 ElevenLabs takes to 48 kHz, mono, 16-bit PCM WAV. Trimmed leading silence and verified each peak at −1 dBFS within 0.002 dB. All Unity metadata files match the originals. SoundBank resolves the lowercase names and AudioRules groups both takes by line. Updated the README and tests.
+
+Unity 6000.3.27f2 passed 398 Edit Mode and 42 Play Mode tests. The optional chapter render was skipped. Reports and local MP3 backups are in `Logs/VoiceMigration/`. The temporary test scene logged missing audio listener warnings as in the previous run. Listen in Palace for voice balance and clipped syllables before closing Phase 19. LFS locks retained through review.
+
+## 21.12.2026 · The stranger at the palace gate
+
+Unity 6000.3.27f2 passed 398 Edit Mode tests and 42 Play Mode tests with one optional chapter render skipped (Logs/GateEditMode.xml and Logs/GatePlayMode.xml). The Title-to-Palace test moved Sahra to the entrance, confirmed arrival, the stranger label and Nura's lock, then checked his name, Nura's goal and his departure. The log recorded a complete 15-point path to practice. Continue and chapter restart passed.
+
+The water carrier points Sahra to the gate. The goal, marker, nearby chatter and nameplate keep the stranger anonymous. Sahra asks for directions, recognizes a fellow dancer and hears his name from him. Zafir walks toward rehearsal while the marker changes to Nura. The existing first-meeting flag keeps this introduction separate from Nura's clue unlock. Check that the nameplate, dialogue framing and path up the stairs feel natural from the player's camera.
+
+## 21.12.2026 · Quest distance frame
+
+Replaced the rectangular distance background with a tapered plum panel, gold rim and two diamond accents. Checked an enlarged mesh preview against light and dark backgrounds. All 397 Edit Mode tests and the focused Title-to-Palace HUD test passed (Logs/FrameEditMode.xml and Logs/FramePlayMode.xml). Check the downward arrow and small text at gameplay resolution in Palace.
+
+## 21.12.2026 · Shore recording credits
+
+Added the five shore sounds to the README and checked all 14 WAV files against the audio code. Tuana recorded the pebble steps and Merve recorded the rest. The Palace listening check remains open.
+
+## 21.12.2026 · Outdoor details, quest distance and greetings
+
+- Outdoor wind carries one of three gusts after nine seconds, then every 19–36 seconds. Fixed missing shore audio by pointing SoundIds at the current Shore_HandmadeSFX folder. Sahra's sand contacts leave up to 40 slope-aligned impressions, darker while wet, fading from two to nine seconds.
+- Quest destinations show straight-line metres from 20 m. NPC badges fade from 6 m to 1.6 m. Objects stay marked. The 32 px gold crescent pointer uses the existing mouse visibility and locking rules.
+- Eligible daytime neighbour chats can start with a greeting and a nod, with a 75 second cooldown per person. This uses existing animations without new dialogue or voice lines.
+- Unity 6000.3.27f2 compiled. Play Mode passed 42 with one optional chapter render skipped (Logs/ImmersionFinalPlayMode.xml). After the cursor refinement all 397 Edit Mode tests passed (Logs/CursorFinalEditMode.xml). The editor bridge was unavailable. Manual check in Palace pending. Walk across sand and back out of water, turn toward an NPC from more than 20 m, observe idle neighbours and open the map to test the cursor. Check the wind with music enabled.
+
+## 21.12.2026 · Quest marker and outdoor sound
+
+The Windows icon adapts the menu's sun and eight moons into a complete, text-free medallion. Unity verified all eight Standalone application icon slots from 16 through 1024 px in Logs/AssignIcon.log. No player build was made. Check the executable and taskbar after the next build.
+
+The HUD draws a faceted gold and plum marker with a separate arrow for off-screen destinations. Wind outside and at the water temple now reaches 0.875 instead of 0.35 before mixer settings. Walking villagers and pilgrims layer one of four pebble recordings over softer sand steps, including people spawned after audio setup. Other surfaces, Sahra and guards keep their existing sounds.
+
+Checked the marker mesh against light and dark backgrounds and compared the outdoor mix offline. All 394 Edit Mode tests passed. Play Mode passed 41 with one optional chapter render skipped (Logs/GlyphEditMode.xml and Logs/GlyphPlayMode.xml). In Palace, check marker legibility facing bright sand, turn away from the target and listen beside a walking villager with music enabled. Pebble clips use the same supplied smooth-stones recording, with redistribution rights still to confirm.
+
+## 20.12.2026 · Shore audio
+
+Sahra's steps use the existing Palace water detector. While wading she hears continuous ripples and four splash variations on foot contact. On sand the lower, muffled impacts and grit stay at full strength for 1.5 seconds after exit, then fade back to the original walk or run by 8 seconds. Re-entry resets drying. Wind plays outside and at the water temple. The ten WAVs in Audio/Resources/Shore come from the supplied beach video and walking-stones recordings. Check redistribution rights before release.
+
+Unity imported all ten clips. Full Play Mode passed 41 with one optional chapter render skipped. After the final wet impact adjustment, 394 Edit Mode tests and the focused Play Mode test for stationary wading, exit and re-entry passed (Logs/FinalShoreEditMode.xml and Logs/FinalShorePlayMode.xml). Check the final mix manually in Palace with music on, including stopping in water, wading back in mid-fade and running onto dry sand.
+
+## 20.12.2026 · Quest markers and first meeting
+
+One gold marker follows the current destination, with a small direction indicator for offscreen targets. It points straight to the target, including through walls. After the road, interact with Zafir in the Hall of Dancers. His greeting saves on completion and opens Nura's introduction without spending the later key scene. Updated Nura's opener and scene facts via the Unity CSV importer.
+
+Unity 6000.3.27f2 batch validation found zero data errors or warnings. Edit Mode passed 393/393. Play Mode passed 40 with one skipped chapter render test. The Title to Palace test sets the arrival flag and interacts with Zafir directly. Save and restart checks passed. Unity reported 12 persistent allocations at shutdown, cause unknown. No editor bridge or Test scene available. Manually walk from the carriage to both dancers in Palace and check visibility around walls, dialogue and the first clue. Live model responses unverified.
+
+## 20.12.2026 (Sahra's running dress)
+
+Follow-up after the first pass still looked stiff. Added alternating tilt, twist and stronger flare. GownMotionTests runs P_Sahra_VRoid on a flat floor (no Test scene in this checkout). The two long hems travelled 26.8 and 26.9 cm relative to the waist, up from 19.0 and 19.1 cm, with 15 degrees of tilt range. Edit Mode 388 passed, Play Mode 39 passed and one skipped. Visual review in Palace pending.
+
+The fitted gown averaged opposite steps away. SahraGown now uses the difference between the feet and movement speed for delayed hem swing, lift and flare. Unity batch compilation succeeded. Edit Mode passed 388/388 including the new stride test. Play Mode passed 38 with one skipped. Check running, stopping and sitting in Test then Palace for visible motion and leg clipping.
+
 > Entries from 10.11 to 16.11.2026 describe the Unreal Engine 5.8 version (class names with `U` / `A` / `F` prefixes, `DT_` tables, `L_Test`, VibeUE); they are history. Their design decisions and findings still hold for the Unity remake.
 > Paths in older entries (`Docs/<file>.md`, `SKILL.md`, `Screenshots/`, `Data/`, the `Test` scene) are from before the repo cleanup of 11.12.2026; see that entry for where things are now.
+
+## 20.12.2026 · Short NPC exchanges
+
+- Music now targets 72% during brief chats and named spoken lines, including nobles. StoryCinema holds the reduction through pauses between speakers. Full conversations retain their 32% target. Unnamed narration alone leaves music unchanged.
+- The shared Unity run in `Logs/GownEditMode.xml` passed 388 tests including `SmallTalk_LowersMusicUntilTheExchangeEnds`. In `Logs/GownPlayMode.xml`, 38 passed and one was skipped. Listen in Palace during a noble exchange and after walking away.
+
+## 19–20.12.2026 · Story soundtracks and dialogue music
+
+- On `feature/merve-story-audio`, replaced the three silent story clips in place. The prologue runs 52.6 s to preserve the last line. Both 48 s endings have a final title chime. Raised the effects stems by 2.5 dB before mixing with the supplied ElevenLabs tracks.
+- StoryVideo routes the combined track through Voice. MusicDirector stops both music sources and GameAudio skips the fallback cues for voiced videos. Silent clips retain the old fallback. NPC conversations now use 32% of normal music gain, including Vashir, and restore the normal target on close.
+- All 386 Edit Mode tests passed. The first full Play Mode run exhausted memory unloading Palace. After isolating the playback fixture and splitting the suite, 38 Play Mode tests passed, including prologue playback and mixer routing through the Title-to-Palace transition. The optional chapter screenshot export was skipped. Manual check pending in Title → New Game and Palace conversations. Listen for one soundtrack, skip the video, and compare the music before, during and after a conversation. Check both ending titles and the return to Title. No player build.
 
 ## 19.12.2026 · Compass visibility
 

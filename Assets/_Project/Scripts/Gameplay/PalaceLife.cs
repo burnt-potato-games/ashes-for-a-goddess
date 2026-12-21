@@ -1,3 +1,4 @@
+// AI-assisted: Codex, 20.12.2026, Chapter 1 Zafir greeting before Nura. Reviewed by pending.
 // AI-assisted: Claude Code, 07.12.2026, the palace is alive (Merve 07.12: "all npc's to move in map, behavior states, not stay in one place"): every character has a state (stand, stroll, visit, chat, greet), walks between places that change each chapter and plays acts that fit the job. Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, Chapter 4: Aisha starts the day next to Nura and both wait for Sahra; the king's chamber door. Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, nobles and pilgrims outside, in the water temple and in the Crimson Zenith (OutsideNobles); villagers carry their gender in their name (voices). Reviewed by: pending.
@@ -43,7 +44,7 @@ namespace Ashes.Gameplay
             public bool Stays; // keeps to the place and its act (OutsideNobles)
             public string Act;
             public int Stuck;
-            public float HoldUntil, GreetAt;
+            public float HoldUntil, GreetAt, NeighbourAt;
             public Person Partner;
         }
 
@@ -147,7 +148,9 @@ namespace Ashes.Gameplay
                 Named(npc);
                 if (npc.CharacterId == "Vashir") KingSeat.On(npc.gameObject);
                 bool visiting = chapter == 4 && npc.CharacterId == "Omar" && running && game.IntroPending; // at Sahra's door
-                if (phase == DayPhase.Day && !visiting && npc.gameObject.activeInHierarchy) Settle(npc.transform, LifeRules.HomeOf(npc.CharacterId, chapter));
+                // AI-assisted: Codex, 21.12.2026, the gate meeting and walk back are scheduled by ZafirTail. Reviewer pending.
+                bool gateDuty = chapter == 1 && npc.CharacterId == "Zafir" && running && game.IntroPending;
+                if (phase == DayPhase.Day && !visiting && !gateDuty && npc.gameObject.activeInHierarchy) Settle(npc.transform, LifeRules.HomeOf(npc.CharacterId, chapter));
                 Add(npc.transform, npc.CharacterId, npc, LifeRules.JobOf(npc.CharacterId), LifeRules.Walks(npc.CharacterId, chapter, phase));
                 if (npc.CharacterId == "Vashir")
                 {
@@ -226,6 +229,10 @@ namespace Ashes.Gameplay
 
         private void Add(Transform t, string id, TalkableNPC npc, LifeRules.Job job, bool walks)
         {
+            // AI-assisted: Codex, 21.12.2026, include villagers spawned after audio setup. Reviewer pending.
+            if (job == LifeRules.Job.Villager && walks && !t.TryGetComponent<Ashes.Audio.Footsteps>(out _))
+                t.gameObject.AddComponent<Ashes.Audio.Footsteps>().SetUp(Ashes.Audio.AudioRules.IsFemale(t.name)
+                    ? Ashes.Audio.Footsteps.Walker.Woman : Ashes.Audio.Footsteps.Walker.Man);
             if (npc != null && t.gameObject.activeInHierarchy) OffTheWall(t);
             _people.Add(new Person
             {
@@ -712,8 +719,12 @@ namespace Ashes.Gameplay
         private static void Named(TalkableNPC npc)
         {
             if (npc.SilentWithoutScene || !npc.UsesLLM) return;
-            Chatty(npc.transform, () => Is(DayPhase.Day) && TalkableNPC.TalkAllowed != null && !npc.InConversation && !TalkableNPC.TalkAllowed(npc) && !(npc.CharacterId == "Zafir" && Chapter >= 5) && !NpcWalk.Walking.Contains(npc.gameObject),
-                () => SmallTalk.Named(npc.CharacterId, npc.DisplayName, Chapter));
+            Chatty(npc.transform, () => Is(DayPhase.Day)
+                && !(Chapter == 1 && npc.CharacterId == "Nura" && GameManager.Instance.IntroPending)
+                && TalkableNPC.TalkAllowed != null && !npc.InConversation && !TalkableNPC.TalkAllowed(npc) && !(npc.CharacterId == "Zafir" && Chapter >= 5) && !NpcWalk.Walking.Contains(npc.gameObject),
+                () => GameManager.Instance.ZafirUnknown
+                    ? new[] { npc.DisplayName + ": Looking for the dancers? One of them is waiting by the palace gate. He'll show you the way." }
+                    : SmallTalk.Named(npc.CharacterId, npc.DisplayName, Chapter));
         }
 
         /// <summary>Talking, in a scene, or somebody else's turn to move them.</summary>
@@ -986,18 +997,35 @@ namespace Ashes.Gameplay
         // Two people next to each other talk for a while.
         private IEnumerator Chat(Person p)
         {
+            if (p.Partner != null || Busy(p)) yield break;
             Person other = _people.FirstOrDefault(o => o != p && o.T != null && o.Partner == null && !o.Moving && o.Act == null && o.Job != LifeRules.Job.King && o.T.gameObject.activeInHierarchy
                                                        && Vector3.Distance(o.T.position, p.T.position) < 3.5f && !Busy(o));
             if (other == null) yield break;
             p.Partner = other;
             other.Partner = p;
+            // AI-assisted: Codex, 21.12.2026, a wave and answering nod in the first turn of a neighbour chat. Reviewer pending.
+            bool greeting = LifeRules.CanGreetNeighbour(p.Job, Time.time, p.NeighbourAt)
+                && LifeRules.CanGreetNeighbour(other.Job, Time.time, other.NeighbourAt)
+                && !p.Acts.Seated && !other.Acts.Seated && !Is(DayPhase.Night)
+                && Mathf.Abs(p.T.position.y - other.T.position.y) < .8f
+                && Random.value < .4f && !NavMesh.Raycast(p.T.position, other.T.position, out _, NavMesh.AllAreas);
             for (int i = 0; i < 5 && !Busy(p) && !Busy(other); i++)
             {
-                for (float t = 0f; t < 0.4f; t += Time.deltaTime)
+                for (float t = 0f; t < 0.4f && !Busy(p) && !Busy(other); t += Time.deltaTime)
                 {
                     Turn(p.T, other.T.position);
                     Turn(other.T, p.T.position);
                     yield return null;
+                }
+                if (Busy(p) || Busy(other)) break;
+                if (i == 0 && greeting && p.Acts.Play("Greet", 2.3f))
+                {
+                    p.NeighbourAt = other.NeighbourAt = Time.time + 75f;
+                    for (float t = 0f; t < .7f && !Busy(p) && !Busy(other); t += Time.deltaTime) yield return null;
+                    if (Busy(p) || Busy(other)) break;
+                    other.Acts.Play("Agree", 1.7f);
+                    for (float t = 0f; t < 2f && !Busy(p) && !Busy(other); t += Time.deltaTime) yield return null;
+                    continue;
                 }
                 (i % 2 == 0 ? p : other).Acts.Play(ChatActs[Random.Range(0, ChatActs.Length)], 4f);
                 (i % 2 == 0 ? other : p).Acts.Play(Random.value < 0.5f ? "TalkListen" : "Agree", 4f);

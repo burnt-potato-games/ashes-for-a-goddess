@@ -36,7 +36,9 @@ namespace Ashes.Gameplay
         public bool SilentWithoutScene => _silentWithoutScene;
 
         /// <summary>Name shown to the player.</summary>
-        public string DisplayName => _displayName;
+        // AI-assisted: Codex, 21.12.2026, keep his identity off the nameplate until he introduces himself. Reviewer pending.
+        public string DisplayName => _characterId == "Zafir" && Core.GameManager.Instance != null &&
+            Core.GameManager.Instance.ZafirUnknown ? Core.QuestRules.Stranger : _displayName;
 
         /// <summary>Row id in SO_Characters.</summary>
         public string CharacterId => _characterId;

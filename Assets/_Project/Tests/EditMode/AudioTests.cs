@@ -13,6 +13,50 @@ namespace Ashes.Tests
 {
     public class AudioTests
     {
+        // AI-assisted: Codex, 21.12.2026, rehearsal route, priority and bar length. Reviewer pending.
+        [Test]
+        public void RehearsalCarriesAlongTheRouteAndYieldsToStoryMusic()
+        {
+            var day = new MusicState { Chapter = 1, Place = MusicPlace.Palace, TalkingTo = "Nura" };
+            Assert.IsTrue(RehearsalRules.Allowed(day, DayPhase.Day));
+            Assert.IsFalse(RehearsalRules.Allowed(day, DayPhase.Night));
+            Assert.IsFalse(RehearsalRules.Allowed(day, DayPhase.KeyScene));
+            foreach (var blocked in new[]
+            {
+                new MusicState { Chapter = 1, JournalOpen = true }, new MusicState { Chapter = 1, Video = true },
+                new MusicState { Chapter = 1, Dancing = true }, new MusicState { Chapter = 2, Stealth = true },
+                new MusicState { Chapter = 7 }, new MusicState { Chapter = 3, TalkingTo = "Vashir" }
+            }) Assert.IsFalse(RehearsalRules.Allowed(blocked, DayPhase.Day));
+            Assert.AreEqual(1f, RehearsalRules.Presence(Vector3.zero, 0));
+            float gate = RehearsalRules.Presence(Vector3.forward * 105f, 1f);
+            Assert.Greater(gate, 0f);
+            Assert.Greater(RehearsalRules.Presence(Vector3.forward * 30f, 1f), gate);
+            Assert.AreEqual(0f, RehearsalRules.Presence(Vector3.right * 40f, 20f));
+            Assert.AreEqual(0f, RehearsalRules.Presence(Vector3.up * 9f, 20f));
+            var clip = Resources.Load<AudioClip>(RehearsalRules.Track);
+            Assert.IsNotNull(clip);
+            Assert.AreEqual(128 * RehearsalRules.Beat, clip.length, .05f);
+        }
+
+        // AI-assisted: Codex, 20.12.2026, shore resources and drying curve. Reviewer pending.
+        [Test]
+        public void ShoreClipsAndDrying()
+        {
+            Assert.AreEqual(4, SoundBank.Variants(SoundIds.ShorePebbleStep).Length);
+            Assert.IsTrue(AudioRules.PebbleSteps("P_Villager_3_M", Surface.Sand));
+            Assert.IsTrue(AudioRules.PebbleSteps("P_Pilgrim_4_F", Surface.Sand));
+            Assert.IsFalse(AudioRules.PebbleSteps("P_Pilgrim_4_F", Surface.Stone));
+            Assert.IsFalse(AudioRules.PebbleSteps("P_Noble_4_F", Surface.Sand));
+            Assert.AreEqual(4, SoundBank.Variants(SoundIds.ShoreWaterStep).Length);
+            Assert.AreEqual(4, SoundBank.Variants(SoundIds.ShoreSandStep).Length);
+            Assert.IsNotNull(SoundBank.Pick(SoundIds.ShoreWind));
+            Assert.IsNotNull(SoundBank.Pick(SoundIds.ShoreRipples));
+            Assert.AreEqual(1f, AudioRules.WetSandWeight(1.5f));
+            Assert.AreEqual(.5f, AudioRules.WetSandWeight(4.75f), .001f);
+            Assert.AreEqual(0f, AudioRules.WetSandWeight(8f));
+            Assert.AreEqual(0f, AudioRules.WetSandWeight(float.PositiveInfinity));
+        }
+
         [SetUp]
         public void ClearCache() => SoundBank.Clear();
 
@@ -113,6 +157,31 @@ namespace Ashes.Tests
             Assert.IsNull(WorldLoops.LoopFor("Pillar_02"));
         }
 
+        // AI-assisted: Codex, 19.12.2026, story audio priority and dialogue levels. Review pending.
+        [Test]
+        public void EmbeddedMusicOverridesTitleAndDialogue()
+        {
+            Assert.IsNull(MusicRules.Choose(new MusicState {
+                Title = true, TalkingTo = "Vashir", Video = true, VideoHasSoundtrack = true,
+                VideoClip = Ashes.UI.StoryVideo.Prologue
+            }));
+            Assert.AreEqual(0.32f, MusicRules.Duck(true, false));
+            Assert.AreEqual(1f, MusicRules.Duck(false, false));
+            Assert.AreEqual(0.6f, MusicRules.Duck(false, true));
+        }
+
+        // AI-assisted: Codex, 20.12.2026, short NPC exchanges and overlapping music reductions. Review pending.
+        [Test]
+        public void SmallTalk_LowersMusicUntilTheExchangeEnds()
+        {
+            Assert.AreEqual(0.72f, MusicRules.Duck(false, false, speech: "Noblewoman: Good evening."));
+            Assert.AreEqual(0.72f, MusicRules.Duck(false, false, chatScene: true, speech: ""));
+            Assert.AreEqual(0.32f, MusicRules.Duck(true, false, true));
+            Assert.AreEqual(0.6f, MusicRules.Duck(false, true, true));
+            Assert.AreEqual(1f, MusicRules.Duck(false, false, speech: "The door is locked."));
+            Assert.AreEqual(1f, MusicRules.Duck(false, false, speech: ""));
+        }
+
         [Test]
         public void Music_ByMoment()
         {
@@ -167,8 +236,10 @@ namespace Ashes.Tests
         [Test]
         public void MervesSounds_AreFoundByName()
         {
-            Assert.AreEqual("S_Voice_Nura", SoundBank.BaseName("Nura_Voiceline_3.1"));
-            Assert.AreEqual("S_Voice_Omar", SoundBank.BaseName("Omar_VoiceLines_2.2"));
+            // AI-assisted: Codex, 21.12.2026, WAV key and take coverage. Reviewer pending.
+            Assert.AreEqual("S_Voice_Nura", SoundBank.BaseName("voice_nura_line_03_01"));
+            Assert.AreEqual("S_Voice_Idris", SoundBank.BaseName("voice_idris_line_02_02"));
+            Assert.AreEqual("01", AudioRules.LineNumber("voice_omar_line_01_02"));
             Assert.AreEqual("S_Music_PalaceDay_Ch4", SoundBank.BaseName("S_Music_PalaceDay_Ch4_Royal_Dunes"));
             Assert.AreEqual("S_Music_PalaceDay", SoundBank.BaseName("S_Music_PalaceDay_Courtyard_of_Dunes"));
             Assert.AreEqual("S_Step_Guard_Sand", SoundBank.BaseName("S_Step_Guard_Sand_04"));
@@ -201,7 +272,7 @@ namespace Ashes.Tests
         [Test]
         public void NextTake_NeverTheSameLineTwiceInARow_AndAllLinesGetATurn()
         {
-            var names = new[] { "Omar_VoiceLines_1.1", "Omar_VoiceLines_1.2", "Omar_VoiceLines_2.1", "Omar_VoiceLines_2.2", "Omar_VoiceLines_3.1", "Omar_VoiceLines_3.2" };
+            var names = new[] { "voice_omar_line_01_01", "voice_omar_line_01_02", "voice_omar_line_02_01", "voice_omar_line_02_02", "voice_omar_line_03_01", "voice_omar_line_03_02" };
             var lengths = new[] { 2f, 2f, 3f, 3f, 4f, 4f };
             var used = new System.Collections.Generic.List<string>();
             string last = "";

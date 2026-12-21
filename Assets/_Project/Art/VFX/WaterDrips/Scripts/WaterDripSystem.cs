@@ -104,7 +104,9 @@ namespace Ashes.VFX
         private readonly ParticleSystem.Particle[] _particles = new ParticleSystem.Particle[MaxDrops];
         private readonly RaycastHit[] _hits = new RaycastHit[8];
         private int _dropCount;
+        // AI-assisted: Codex, 20.12.2026, share wading contacts with audio. Reviewer pending.
         private Transform _player;
+        private Ashes.Audio.Footsteps _steps;
         private Animator _body;
         private float _night = -1f;   // below 0: take the current phase at once
         private float _nextScan;
@@ -728,7 +730,7 @@ namespace Ashes.VFX
         private void StepPoints(float dt)
         {
             WetPoints = 0;
-            if (_player == null || _points.Count == 0)
+            if (_player == null)
             {
                 InWater = false;
                 WaterDepth = 0f;
@@ -739,6 +741,12 @@ namespace Ashes.VFX
             float surface = 0f;
             InWater = _waters.Count > 0 && NearWater(feet) && FeetInWater(feet, out surface);
             WaterDepth = InWater ? surface - feet.y : 0f;
+            if (InWater)
+            {
+                if (_steps == null || _steps.transform != _player) _player.TryGetComponent(out _steps);
+                if (_steps != null) _steps.ReportWaterContact();
+            }
+            if (_points.Count == 0) return;
 
             // Ripples around her legs while she wades.
             Vector3 moved = feet - _lastFeet;

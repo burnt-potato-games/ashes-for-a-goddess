@@ -733,12 +733,13 @@ namespace Ashes.Audio
         {
             _ambienceDuck = 0f;
             if (_videoCues != null) StopCoroutine(_videoCues);
-            _videoCues = StartCoroutine(VideoCues(clip));
+            // AI-assisted: Codex, 19.12.2026, avoid replaying effects already in the film. Review pending.
+            _videoCues = StoryVideo.HasSoundtrack ? null : StartCoroutine(VideoCues(clip));
         }
 
         private Coroutine _videoCues;
 
-        // The videos are silent: their moments get a sound each, timed by the video's own clock (a skip ends them).
+        // Fallback cues for silent clips only.
         private IEnumerator VideoCues(string clip)
         {
             AudioRules.VideoCue[] cues = AudioRules.VideoCues(clip);
