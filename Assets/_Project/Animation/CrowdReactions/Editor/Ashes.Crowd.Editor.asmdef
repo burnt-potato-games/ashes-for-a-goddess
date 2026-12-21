@@ -1,0 +1,19 @@
+{
+    "name": "Ashes.Crowd.Editor",
+    "rootNamespace": "Ashes.Crowd.Editor",
+    "references": [
+        "Ashes",
+        "Ashes.Crowd"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

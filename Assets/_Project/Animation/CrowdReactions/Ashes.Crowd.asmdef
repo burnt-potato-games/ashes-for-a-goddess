@@ -1,0 +1,16 @@
+{
+    "name": "Ashes.Crowd",
+    "rootNamespace": "Ashes.Crowd",
+    "references": [
+        "Ashes"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
