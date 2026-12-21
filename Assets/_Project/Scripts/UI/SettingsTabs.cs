@@ -1,3 +1,5 @@
+// AI-assisted: Codex, 18.12.2026, separate Display tab for window mode. Reviewer: pending.
+// AI-assisted: Codex, 18.12.2026, toggle windowed and borderless modes with native Unity resolution persistence. Reviewer: pending.
 // AI-assisted: Claude Code, 15.12.2026, the Settings page in three tabs (Audio: master, music, sound effects, voices; Graphics: quality and brightness; AI: online or offline), built at run time from the page's own pieces (polish list B8). Reviewed by: pending.
 using System;
 using System.Collections.Generic;
@@ -10,7 +12,7 @@ using UnityEngine.UI;
 namespace Ashes.UI
 {
     /// <summary>The three tabs of the Settings page.</summary>
-    public enum SettingsTab { Audio, Graphics, AI }
+    public enum SettingsTab { Audio, Graphics, Display, AI }
 
     /// <summary>
     /// Added by PauseMenu to its Settings page (Merve 14.12: "Graphics and Audio settings tabs, separate Music / Sound
@@ -52,6 +54,32 @@ namespace Ashes.UI
         private readonly List<Level> _levels = new List<Level>();
         private readonly Dictionary<SettingsTab, GameObject> _panels = new Dictionary<SettingsTab, GameObject>();
         private readonly Dictionary<SettingsTab, Button> _tabButtons = new Dictionary<SettingsTab, Button>();
+        private Button _fullscreen;
+        private Image _fullscreenRadio;
+        private bool _lastFullscreen;
+
+        private void LateUpdate()
+        {
+            if (_fullscreen != null && _fullscreen.gameObject.activeInHierarchy && _lastFullscreen != Screen.fullScreen)
+                RefreshDisplay();
+        }
+
+        private void RefreshDisplay()
+        {
+            _lastFullscreen = Screen.fullScreen;
+            if (_fullscreenRadio != null) _fullscreenRadio.sprite = _lastFullscreen ? _radioOn : _radioOff;
+        }
+
+        private static void ToggleDisplay()
+        {
+            Resolution monitor = Screen.currentResolution;
+            bool window = Screen.fullScreen;
+            Screen.SetResolution(window ? Mathf.RoundToInt(monitor.width * 0.8f) : monitor.width,
+                window ? Mathf.RoundToInt(monitor.height * 0.8f) : monitor.height,
+                window ? FullScreenMode.Windowed : FullScreenMode.FullScreenWindow);
+            Sfx.Ui(SoundIds.UiClick);
+        }
+
         private readonly List<Button> _qualityButtons = new List<Button>();
         private readonly List<Image> _qualityRadios = new List<Image>();
         private Button _online, _offline;
@@ -66,7 +94,7 @@ namespace Ashes.UI
         public event Action TabChanged;
 
         /// <summary>The headings of the tabs, in order.</summary>
-        public static string TabLabel(SettingsTab tab) => tab == SettingsTab.Audio ? "AUDIO" : tab == SettingsTab.Graphics ? "GRAPHICS" : "AI";
+        public static string TabLabel(SettingsTab tab) => tab == SettingsTab.Audio ? "AUDIO" : tab == SettingsTab.Graphics ? "GRAPHICS" : tab == SettingsTab.Display ? "DISPLAY" : "AI";
 
         /// <summary>The fill of a track for a slider value 0..1 (the track's ends are padding).</summary>
         public static float FillFor(float value01, float trackPad) => trackPad + Mathf.Clamp01(value01) * (1f - 2f * trackPad);
@@ -86,8 +114,8 @@ namespace Ashes.UI
             Transform status = FindChild(page, "Status");
 
             // Tabs, made from the Online radio (its text button) with the radio ring hidden.
-            int i = 0;
-            foreach (SettingsTab tab in new[] { SettingsTab.Audio, SettingsTab.Graphics, SettingsTab.AI })
+            float tabX = ColumnX(online) - 186f;
+            foreach (SettingsTab tab in new[] { SettingsTab.Audio, SettingsTab.Graphics, SettingsTab.Display, SettingsTab.AI })
             {
                 Button b = Instantiate(online, page);
                 b.name = "Tab_" + tab;
@@ -101,25 +129,32 @@ namespace Ashes.UI
                     t.alignment = TextAlignmentOptions.Center;
                     t.rectTransform.offsetMin = Vector2.zero;
                     t.rectTransform.offsetMax = Vector2.zero;
-                    t.characterSpacing = 6f;
+                    t.characterSpacing = 2f;
                     t.textWrappingMode = TextWrappingModes.NoWrap;
                     if (masterLabel != null) t.font = masterLabel.font;
-                    t.fontSize = 21f;
+                    t.fontSize = 17f;
                 }
                 var r = (RectTransform)b.transform;
-                float w = r.sizeDelta.x / 3f;
+                float w = tab switch
+                {
+                    SettingsTab.Audio => 88f,
+                    SettingsTab.Graphics => 120f,
+                    SettingsTab.Display => 108f,
+                    _ => 56f
+                };
                 r.sizeDelta = new Vector2(w, 46f);
-                r.anchoredPosition = new Vector2(ColumnX(online) - w + w * i, -TabsY);
+                r.anchoredPosition = new Vector2(tabX + w * 0.5f, -TabsY);
+                tabX += w;
                 SettingsTab chosen = tab;
                 b.onClick.AddListener(() => Show(chosen, true));
                 b.gameObject.AddComponent<TabOnSelect>().Set(this, chosen);
                 _tabButtons[tab] = b;
-                i++;
             }
             if (rule != null) SetY(rule, RuleY);
 
             GameObject audioPanel = Panel(page, "AudioPanel", SettingsTab.Audio);
             GameObject graphicsPanel = Panel(page, "GraphicsPanel", SettingsTab.Graphics);
+            GameObject displayPanel = Panel(page, "DisplayPanel", SettingsTab.Display);
             GameObject aiPanel = Panel(page, "AIPanel", SettingsTab.AI);
 
             // Audio: the built master row first, then copies of it.
@@ -149,6 +184,24 @@ namespace Ashes.UI
                 _qualityRadios.Add(ring != null ? ring.GetComponent<Image>() : null);
             }
             float brightY = FirstRowY + 48f + 52f * names.Length + 22f;
+            if (online != null)
+            {
+                _fullscreen = Instantiate(online, displayPanel.transform);
+                _fullscreen.name = "BorderlessFullscreen";
+                _fullscreen.onClick = new Button.ButtonClickedEvent();
+                _fullscreen.onClick.AddListener(ToggleDisplay);
+                TMP_Text caption = _fullscreen.GetComponentInChildren<TMP_Text>(true);
+                if (caption != null) caption.text = "FULLSCREEN";
+                Transform ring = FindChild(_fullscreen.transform, "Radio");
+                _fullscreenRadio = ring != null ? ring.GetComponent<Image>() : null;
+                SetY(_fullscreen.transform, FirstRowY + 54f);
+                if (masterLabel != null)
+                {
+                    TMP_Text heading = Instantiate(masterLabel, displayPanel.transform);
+                    heading.text = "WINDOW MODE";
+                    SetY(heading.transform, FirstRowY);
+                }
+            }
             AddRow(graphicsPanel.transform, masterLabel, masterValue, master, "BRIGHTNESS", 0, () => GameSettings.Brightness, v => GameSettings.Brightness = v,
                 GameSettings.BrightnessLabel, GameSettings.MinBrightness, GameSettings.MaxBrightness, brightY);
 
@@ -202,6 +255,9 @@ namespace Ashes.UI
                     list.AddRange(_qualityButtons);
                     foreach (Level l in _levels) if (l.Slider != null && l.Slider.transform.IsChildOf(_panels[SettingsTab.Graphics].transform)) list.Add(l.Slider);
                     break;
+                case SettingsTab.Display:
+                    if (_fullscreen != null) list.Add(_fullscreen);
+                    break;
                 case SettingsTab.AI:
                     if (_online != null) list.Add(_online);
                     if (_offline != null) list.Add(_offline);
@@ -224,6 +280,7 @@ namespace Ashes.UI
                 if (l.Fill != null) l.Fill.fillAmount = FillFor(k, _trackPad);
                 if (l.Value != null) l.Value.text = l.Label(v);
             }
+            RefreshDisplay();
             int current = GameSettings.Quality;
             for (int q = 0; q < _qualityRadios.Count; q++)
                 if (_qualityRadios[q] != null) _qualityRadios[q].sprite = q == current ? _radioOn : _radioOff;

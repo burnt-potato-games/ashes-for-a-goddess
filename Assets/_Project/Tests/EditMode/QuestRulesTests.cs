@@ -1,3 +1,4 @@
+// AI-assisted: Codex, 20.12.2026, Chapter 1 Zafir greeting before Nura. Reviewed by pending.
 // AI-assisted: Claude Code, 07.12.2026, Edit Mode checks for the story steps (QuestRules): order of the goals, the night waits, who can't be talked to yet. Reviewed by: pending.
 using System.Collections.Generic;
 using Ashes.Core;
@@ -14,17 +15,39 @@ namespace Ashes.Tests
         private string Goal(int chapter, DayPhase phase, int missing = 3, bool intro = false) => QuestRules.Goal(chapter, phase, _f.Contains, _c.Contains, missing, intro);
 
         [Test]
-        public void Chapter1_OpensOnTheRoad_ThenFindsNura()
+        public void Chapter1_OpensOnTheRoad_ThenMeetsZafirBeforeNura()
         {
             StringAssert.Contains("driver", Goal(1, DayPhase.Day, 3, true));
             _f.Add(QuestRules.Way[0]);
             StringAssert.Contains("temple", Goal(1, DayPhase.Day, 3, true));
             _f.Add(QuestRules.Way[1]);
             _f.Add(QuestRules.Way[2]);
-            StringAssert.Contains("stairs", Goal(1, DayPhase.Day, 3, true));
+            StringAssert.Contains("mysterious stranger", Goal(1, DayPhase.Day, 3, true));
+            StringAssert.Contains("Hall of Dancers", Goal(1, DayPhase.Day, 3, true));
+            _f.Clear(); // Reaching the gate without talking to the water carrier also works.
             _f.Add(QuestRules.AtPalace);
+            StringAssert.Contains("gate", Goal(1, DayPhase.Day, 3, true));
+            StringAssert.DoesNotContain("Zafir", Goal(1, DayPhase.Day, 3, true));
+            Assert.IsNull(Goal(1, DayPhase.Day, 3, false), "older saves past Nura skip the greeting");
+            _f.Add(QuestRules.MetZafir);
             Assert.IsNull(Goal(1, DayPhase.Day, 3, true), "the chapter's own goal: find Nura");
             Assert.IsNull(Goal(2, DayPhase.Day, 3, true));
+        }
+
+        // AI-assisted: Codex, 21.12.2026, no speaker label gives away the introduction. Reviewer pending.
+        [Test]
+        public void AtTheGateOnlyHisOwnIntroductionRevealsHisName()
+        {
+            bool introduced = false;
+            foreach (string line in QuestRules.FirstMeeting)
+            {
+                Ashes.UI.SpeechRules.Split(line, out string speaker, out string words);
+                if (speaker == "Sahra") continue;
+                Assert.AreEqual(introduced ? "Zafir" : QuestRules.Stranger, speaker);
+                Assert.AreEqual("Zafir", Ashes.UI.SpeechRules.VoiceId(speaker));
+                if (words.Contains("I'm Zafir")) introduced = true;
+            }
+            Assert.IsTrue(introduced);
         }
 
         [Test]

@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 15.12.2026, Edit Mode tests for polish list part C: the Chapter 4 tail to the Temple of the Last Spring, the Crimson Zenith's doors, the Chapter 7 pyre and the living soul embers. Reviewed by: pending.
+// AI-assisted: Codex, 20.12.2026, check running hem motion. Reviewer pending.
 using Ashes.Core;
 using Ashes.Gameplay;
 using Ashes.UI;
@@ -9,6 +10,18 @@ namespace Ashes.Tests
 {
     public class PolishContentTests
     {
+        [Test]
+        public void Gown_HemAlternatesWithStrideAndStopsAtRest()
+        {
+            const float run = Ashes.Player.MovementRules.RunSpeed;
+            Vector3 hem = SahraGown.HemOffset(run, 0.4f);
+            Assert.Greater(hem.x, 0f);
+            Assert.Less(hem.z, 0f);
+            Assert.AreEqual(-hem.x, SahraGown.HemOffset(run, -0.4f).x);
+            Assert.AreEqual(hem, SahraGown.HemOffset(run * 2f, 2f));
+            Assert.AreEqual(Vector3.zero, SahraGown.HemOffset(0f, 0.4f));
+        }
+
         [Test]
         public void Tail_Chapter4_EndsAtTheSpringWithTheRider()
         {

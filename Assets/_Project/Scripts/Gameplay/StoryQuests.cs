@@ -1,3 +1,4 @@
+// AI-assisted: Codex, 20.12.2026, HUD marker for the current quest. Reviewed by pending.
 // AI-assisted: Claude Code, 07.12.2026, plays the story steps of QuestRules in the palace (Merve 06.12 and 07.12): Ch4 the overheard letters, hiding in Zafir's room and the ambush; Ch5 the talk before the duet; Ch6 the plan with Zafir, the report and Zafir in the trap; Ch7 the walk into the fire at the temple. Added by DayNightManager. Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, Chapter 4: Nura and Aisha stand together and talk, then both turn to Sahra and her silks. Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, a passer-by speaks with the voice of their body. Reviewed by: pending.
@@ -48,8 +49,23 @@ namespace Ashes.Gameplay
     }
 
     /// <summary>An "E: ..." point made at runtime.</summary>
+    // AI-assisted: Codex, 18.12.2026, nearby role names for everyday speakers. Reviewer: pending.
     public class StoryPoint : MonoBehaviour, IInteractable
     {
+        public string Speaker;
+        private TMPro.TextMeshPro _role;
+
+        private void LateUpdate()
+        {
+            if (string.IsNullOrEmpty(Speaker) && _role == null) return;
+            TalkableNPC.UpdateNameplate(ref _role, transform, PromptPosition, CanInteract(null) ? Speaker : null, false);
+        }
+
+        private void OnDisable()
+        {
+            if (_role != null) _role.enabled = false;
+        }
+
         public string Prompt = "Talk";
         public float Height = 2.1f;
         public Action<GameObject> Use;
@@ -85,6 +101,8 @@ namespace Ashes.Gameplay
         public Transform Sahra => _sahra != null ? _sahra.transform : null;
         private TalkableNPC _zafir;
         private StoryPoint _point;
+        internal StoryPoint ActivePoint => _point;
+        internal Vector3[] ArrivalRoad => _road;
         private Coroutine _step;
         private readonly List<GameObject> _extras = new List<GameObject>();
         private bool _changed = true;

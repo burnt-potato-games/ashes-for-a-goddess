@@ -1,3 +1,4 @@
+// AI-assisted: Codex, 18.12.2026, ignore synchronously closed talks. Reviewer: pending.
 // AI-assisted: Claude Code, 07.12.2026, plays one act (look around, laugh, dance, kneel) on a character; walking always wins, and in a conversation the talking gestures take turns. Reviewed by: pending.
 using UnityEngine;
 
@@ -49,7 +50,7 @@ namespace Ashes.Gameplay
 
         private void OnStarted(TalkableNPC npc)
         {
-            if (!Mine(npc)) return;
+            if (!Mine(npc) || !npc.InConversation) return;
             _talking = true;
             if (Current.StartsWith("Dance")) Stop();
             _until = Time.time + Random.Range(0.4f, 1.2f);

@@ -1,6 +1,8 @@
 // AI-assisted: Claude Code, 09.12.2026, full-screen story videos: the Prologue "Ash" after New Game, the Epilogue "The Long Flame" (romance or comrade route) when Chapter 7 ends, then back to the Title (Phase 14 stand-in until the visual-novel cutscene player exists). Reviewed by: pending.
 // AI-assisted: Claude Code, 15.12.2026, tells how far the video is, for its sound cues (polish list B2). Reviewed by: pending.
+// AI-assisted: Codex, 19.12.2026, play the embedded cutscene mix through Voice. Review pending.
 using System;
+using Ashes.Audio;
 using System.Collections;
 using Ashes.Core;
 using Ashes.Dialogue;
@@ -42,6 +44,9 @@ namespace Ashes.UI
         private Canvas _canvas;
         private RawImage _screen;
         private VideoPlayer _player;
+        private AudioSource _soundtrack;
+        public static bool HasSoundtrack => _instance != null && _instance._player != null &&
+            _instance._player.clip != null && _instance._player.clip.audioTrackCount > 0;
         private RenderTexture _texture;
         private Coroutine _running;
         private bool _reachedEnd;
@@ -182,7 +187,11 @@ namespace Ashes.UI
             _player.isLooping = false;
             _player.skipOnDrop = true;
             _player.waitForFirstFrame = true;
-            _player.audioOutputMode = VideoAudioOutputMode.None; // the videos have no sound; music stays with Merve's mix
+            _soundtrack = gameObject.AddComponent<AudioSource>();
+            _soundtrack.playOnAwake = false;
+            _soundtrack.spatialBlend = 0f;
+            _soundtrack.priority = 16;
+            AudioMixing.Route(_soundtrack, MixGroup.Voice);
             _player.renderMode = VideoRenderMode.RenderTexture;
             _player.loopPointReached += _ => _reachedEnd = true;
 
@@ -206,6 +215,14 @@ namespace Ashes.UI
             _canvas.enabled = true;
 
             _player.clip = clip;
+            _player.audioOutputMode = HasSoundtrack ? VideoAudioOutputMode.AudioSource : VideoAudioOutputMode.None;
+            if (HasSoundtrack)
+            {
+                _soundtrack.volume = GameAudio.VoiceVolume;
+                _player.controlledAudioTrackCount = 1;
+                _player.EnableAudioTrack(0, true);
+                _player.SetTargetAudioSource(0, _soundtrack);
+            }
             _player.targetTexture = _texture;
             _player.Prepare();
             for (float t = 0f; !_player.isPrepared && t < PrepareTimeout; t += Time.unscaledDeltaTime) yield return null;
@@ -230,6 +247,7 @@ namespace Ashes.UI
             }
 
             _player.Stop();
+            _soundtrack.Stop();
             _screen.texture = null;
             _screen.color = Color.black;
             _holdingBlack = holdBlack;

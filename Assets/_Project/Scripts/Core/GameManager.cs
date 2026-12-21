@@ -1,3 +1,4 @@
+// AI-assisted: Codex, 20.12.2026, persist Zafir greeting. Reviewed by pending.
 // AI-assisted: Claude Code, 22.11.2026, persistent game state: chapter flow, checkpoint save at chapter start, New Game / Continue / restart (Phase 8; ClueJournal kept in the save state, saved on each new clue: Phase 9, 23.11.2026; spent day conversations: Phase 9 fix, 23.11.2026; editor Start Fresh On Play, chapter intro: Phase 9 playtest fix, 23.11.2026; load progress for the loading ritual: Phase 15, 04.12.2026). Reviewed by: pending.
 using System;
 using System.Collections;
@@ -286,6 +287,20 @@ namespace Ashes.Core
         }
 
         public bool HasFlag(string flag) => State.StoryFlags.Contains(flag);
+
+        // AI-assisted: Codex, 21.12.2026, send Zafir back inside after the gate meeting. Reviewer pending.
+        public event Action FirstMeetingCompleted;
+
+        public bool ZafirUnknown => IntroPending && Flow.Chapter == 1 && !HasFlag(QuestRules.MetZafir);
+
+        public void CompleteFirstMeeting()
+        {
+            if (!ZafirUnknown) return;
+            SetFlag(QuestRules.AtPalace);
+            SetFlag(QuestRules.MetZafir);
+            if (_saveCheckpoints) TrySave();
+            FirstMeetingCompleted?.Invoke();
+        }
 
         public void SetFlag(string flag)
         {

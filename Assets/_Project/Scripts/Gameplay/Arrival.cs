@@ -10,7 +10,7 @@ namespace Ashes.Gameplay
     {
         // Merve's "Carriage_Stop" object wins over this.
         private static readonly Vector3 Carriage = new Vector3(-113.5f, -65.7f, -89.1f);
-        private static readonly Vector3 Gate = new Vector3(0f, -58.8f, -240f);
+        internal static readonly Vector3 Gate = new Vector3(0f, -58.8f, -240f);
 
         /// <summary>How far along the road each of the three stands.</summary>
         private static readonly float[] Along = { 0.05f, 0.5f, 0.82f };
@@ -33,9 +33,25 @@ namespace Ashes.Gameplay
             {
                 "Water carrier: The new dancer! Nura has asked after you since dawn.",
                 "Sahra: Where do I find her?",
-                "Water carrier: Up the stairs and through the gate, then take the left corridor. Ask for the Hall of Dancers, or just follow the music.",
+                "Water carrier: In the Hall of Dancers. Ask the young man at the gate for directions. He's been watching the road all morning.",
             },
         };
+
+        // AI-assisted: Codex, 21.12.2026, stand beside the entrance facing the approaching dancer. Reviewer pending.
+        public static Vector3 StrangerAtGate(out Quaternion facing)
+        {
+            Vector3 at = NavMesh.SamplePosition(Gate, out var centre, 4f, NavMesh.AllAreas) ? centre.position : Gate;
+            Vector3 towardStairs = Vector3.forward;
+            foreach (float side in new[] { 1.65f, -1.65f })
+            {
+                if (!NavMesh.SamplePosition(at + Vector3.right * side, out var edge, .75f, NavMesh.AllAreas)
+                    || NavMesh.Raycast(at, edge.position, out _, NavMesh.AllAreas)) continue;
+                facing = Quaternion.LookRotation(towardStairs * 4f - Vector3.right * side);
+                return edge.position;
+            }
+            facing = Quaternion.LookRotation(towardStairs);
+            return at;
+        }
 
         private static Vector3 CarriageStop()
         {
@@ -63,9 +79,18 @@ namespace Ashes.Gameplay
             return true;
         }
 
-        /// <summary>Where the driver (0), the pilgrim (1) and the water carrier (2) stand: beside the road, facing who comes along it.</summary>
+        // AI-assisted: Codex, 21.12.2026, share the temple walkway stop with the quest marker. Reviewer pending.
         public static bool Spot(Vector3[] road, int person, out Vector3 at, out Quaternion facing)
         {
+            if (person == 1)
+            {
+                // West walkway beside the spring, clear of the pair at the statue.
+                Vector3 walkway = new Vector3(-8f, -75.4f, -150f);
+                at = NavMesh.SamplePosition(walkway, out var floor, 1.5f, NavMesh.AllAreas)
+                    ? floor.position : walkway;
+                facing = Quaternion.LookRotation(new Vector3(.45f, 0f, 1f));
+                return true;
+            }
             at = On(road, Along[person], out Vector3 ahead);
             facing = Quaternion.LookRotation(-ahead);
             Vector3 side = Vector3.Cross(Vector3.up, ahead) * 1.5f;

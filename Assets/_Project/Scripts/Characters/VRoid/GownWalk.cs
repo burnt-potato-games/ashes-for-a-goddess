@@ -6,6 +6,9 @@ namespace Ashes.Characters
     [DefaultExecutionOrder(400)]
     public class GownWalk : MonoBehaviour
     {
+        // AI-assisted: Codex, 18.12.2026, allow bent knees during player IK poses. Reviewer: pending.
+        public float PoseWeight { get; set; }
+        public bool FittedSkirt { get; set; }
         public Transform LeftThigh, RightThigh, LeftShin, RightShin, LeftFoot, RightFoot;
         [Range(0f, 60f)] public float MaxThighSwing = 18f;
         [Range(0f, 90f)] public float MaxKneeBend = 30f;
@@ -22,10 +25,13 @@ namespace Ashes.Characters
 
         private void LateUpdate()
         {
-            Clamp(LeftThigh, _lt, MaxThighSwing);
-            Clamp(RightThigh, _rt, MaxThighSwing);
-            Clamp(LeftShin, _ls, MaxKneeBend);
-            Clamp(RightShin, _rs, MaxKneeBend);
+            // AI-assisted: Codex, 19.12.2026, keep the restored legs and boots inside the skirt. Reviewer: pending.
+            float swing = Mathf.Lerp(MaxThighSwing, 40f, PoseWeight);
+            float bend = Mathf.Lerp(MaxKneeBend, 75f, PoseWeight);
+            Clamp(LeftThigh, _lt, swing);
+            Clamp(RightThigh, _rt, swing);
+            Clamp(LeftShin, _ls, bend);
+            Clamp(RightShin, _rs, bend);
             Lean(LeftThigh, LeftFoot);
             Lean(RightThigh, RightFoot);
         }
@@ -37,8 +43,9 @@ namespace Ashes.Characters
             Vector3 leg = foot.position - thigh.position;
             Vector3 down = -transform.up;
             float angle = Vector3.Angle(down, leg);
-            if (angle <= MaxLegLean || angle < 0.001f) return;
-            Vector3 limited = Vector3.Slerp(down, leg.normalized, MaxLegLean / angle);
+            float lean = Mathf.Lerp(MaxLegLean, 14f, PoseWeight);
+            if (angle <= lean || angle < 0.001f) return;
+            Vector3 limited = Vector3.Slerp(down, leg.normalized, lean / angle);
             thigh.rotation = Quaternion.FromToRotation(leg, limited) * thigh.rotation;
         }
 

@@ -68,14 +68,15 @@ MonoBehaviour:
       the king''s old favorite, and Zafir, charming and strange. Size her up and
       trade a secret for a secret.'
     Facts: Sahra arrived this morning and dances tonight in the Throne Hall for the
-      first time. She has not met Zafir yet. Rehearsal is at noon.
+      first time. Zafir just introduced himself and sent her to Nura. Rehearsal is
+      at noon.
     Beats: []
     TurnLimit: 5
     Characters:
     - Nura
     Opener: So you're the new one from the Lantern House. Welcome to the Dancers'
       Quarters, little star. I'm Nura, I lead the dancers here. That's Aisha, the
-      king's old favorite, still sulking. And that's Zafir, the prettiest of us,
+      king's old favorite, still sulking. So you've met Zafir. The prettiest of us,
       and the strangest. Rehearsal at noon, and the king watches tonight.
     ClosingFull: Go and stretch. Tonight the king is watching, and so am I.
     ClosingWeaker: Enough chatter. Rehearsal doesn't wait for new girls.

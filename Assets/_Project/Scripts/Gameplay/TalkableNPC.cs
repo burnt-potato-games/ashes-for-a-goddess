@@ -1,3 +1,5 @@
+// AI-assisted: Codex, 18.12.2026, share UI typography and limit everyday role labels to close range. Reviewer: pending.
+// AI-assisted: Codex, 18.12.2026, visible LLM character names and interrupted conversation cleanup. Reviewer: pending.
 // AI-assisted: Claude Code, 17.11.2026, talkable character placeholder: "E: Talk" starts a scene event and stops Sahra (Phase 2; the real conversation comes in Phase 5; unavailable line for characters without a scene yet: 23.11.2026; talk gate before the chapter intro: 24.11.2026). Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, faces Sahra through the small scenes too (at night they turned back to the dance floor while talking). Reviewed by: pending.
 using System;
@@ -34,7 +36,9 @@ namespace Ashes.Gameplay
         public bool SilentWithoutScene => _silentWithoutScene;
 
         /// <summary>Name shown to the player.</summary>
-        public string DisplayName => _displayName;
+        // AI-assisted: Codex, 21.12.2026, keep his identity off the nameplate until he introduces himself. Reviewer pending.
+        public string DisplayName => _characterId == "Zafir" && Core.GameManager.Instance != null &&
+            Core.GameManager.Instance.ZafirUnknown ? Core.QuestRules.Stranger : _displayName;
 
         /// <summary>Row id in SO_Characters.</summary>
         public string CharacterId => _characterId;
@@ -115,8 +119,67 @@ namespace Ashes.Gameplay
         /// <summary>A story scene turns this person itself (Chapter 4: Nura talks to Aisha first).</summary>
         public bool HoldsFacing { get; set; }
 
+        private TMPro.TextMeshPro _nameplate;
+
+        private void OnDisable()
+        {
+            if (_nameplate != null) _nameplate.enabled = false;
+            if (InConversation) EndScene();
+        }
+
+        internal static void UpdateNameplate(ref TMPro.TextMeshPro labelText, Transform owner, Vector3 prompt,
+            string displayName, bool main, bool zafir = false)
+        {
+            float range = main ? 16f : 6.5f;
+            Camera cam = !ConversationController.AnyOpen && !StoryCinema.Playing && !string.IsNullOrWhiteSpace(displayName)
+                ? Camera.main : null;
+            Vector3 point = prompt + Vector3.up * 0.32f;
+            bool visible = cam != null;
+            float distance = visible ? Vector3.Distance(cam.transform.position, point) : 0f;
+            if (visible)
+            {
+                Vector3 screen = cam.WorldToViewportPoint(point);
+                visible = distance < range && screen.z > 0f && screen.x > 0f && screen.x < 1f && screen.y > 0f && screen.y < 1f;
+                if (visible && Physics.Linecast(cam.transform.position, point, out RaycastHit hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                    visible = hit.transform.IsChildOf(owner);
+            }
+            if (!visible)
+            {
+                if (labelText != null) labelText.enabled = false;
+                return;
+            }
+            if (labelText == null)
+            {
+                var label = new GameObject("NPC Name");
+                label.transform.SetParent(owner, false);
+                labelText = label.AddComponent<TMPro.TextMeshPro>();
+                labelText.alignment = TMPro.TextAlignmentOptions.Center;
+                labelText.fontSize = main ? 3f : 2.6f;
+                labelText.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+                labelText.fontStyle = TMPro.FontStyles.Bold;
+
+                labelText.richText = false;
+                labelText.color = zafir ? new Color32(255, 85, 76, 255) : main ? new Color32(255, 211, 102, 255) : new Color32(247, 231, 204, 255);
+            }
+            labelText.enabled = true;
+            var toast = Ashes.UI.ToastView.Instance;
+            if (toast != null && toast.TagFont != null && labelText.font != toast.TagFont)
+            {
+                labelText.font = toast.TagFont;
+                labelText.outlineWidth = 0.18f;
+            }
+            // AI-assisted: Codex, 19.12.2026, use the same small-cap glyph height for every letter. Reviewer: pending.
+            if (!string.Equals(labelText.text, displayName, StringComparison.OrdinalIgnoreCase) ||
+                (labelText.text.Length > 0 && char.IsUpper(labelText.text[0])))
+                labelText.text = displayName.ToLowerInvariant();
+            labelText.transform.SetPositionAndRotation(point, cam.transform.rotation);
+            labelText.transform.localScale = Vector3.one * (Mathf.Clamp(distance * 0.12f, 0.5f, 1.6f) / Mathf.Max(0.01f, owner.lossyScale.y));
+            labelText.alpha = Mathf.Clamp01((range - distance) / 3f);
+        }
+
         private void LateUpdate()
         {
+            UpdateNameplate(ref _nameplate, transform, PromptPosition, InConversation ? null : DisplayName, UsesLLM, CharacterId == "Zafir");
             if (_talkingWith != null)
             {
                 Vector3 look = _talkingWith.transform.position - transform.position;

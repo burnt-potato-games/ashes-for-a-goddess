@@ -24,7 +24,8 @@ namespace Ashes.UI
         /// <summary>The box the character's line stands in (SpeechView wears the same frame).</summary>
         public Image DialogueBox => _lineText != null ? _lineText.GetComponentInParent<Image>(true) : null;
 
-        private const float MinThinkingSeconds = 0.4f;
+        // AI-assisted: Codex, 18.12.2026, reduce artificial reply delay. Reviewer: pending.
+        private const float MinThinkingSeconds = 0.15f;
 
         [Header("Screen")]
         [SerializeField] private GameObject _root;

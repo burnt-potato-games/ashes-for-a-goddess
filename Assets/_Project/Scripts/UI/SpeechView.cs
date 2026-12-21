@@ -1,3 +1,4 @@
+// AI-assisted: Codex, 18.12.2026, route titled speakers to their recorded voice before falling back to a body. Reviewer: pending.
 // AI-assisted: Claude Code, 07.12.2026, the text box in the middle of the screen for what people say outside conversations (Merve 06.12: barks and eavesdropped talk in the middle, the top right only for announcements and clues). Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, Merve's voice lines, Sahra's too; one voice per passer-by. Reviewed by: pending.
 // AI-assisted: Claude Code, 11.12.2026, Phase 19 Audio pass: sound cues here (murmur under NPC lines, click to go on, door creak and shut, lock turning). Reviewed by: pending.
@@ -100,7 +101,7 @@ namespace Ashes.UI
                 // Phase 19 (Merve 11.12: murmurs on every NPC line, one sentence too): the speaker murmurs while the
                 // line is read; Sahra herself does not (she is the player).
                 // Merve 11.12: her voice lines, also Sahra's own; a passer-by keeps one voice of the body that speaks.
-                string person = speaker == "You" ? "Sahra" : speaker;
+                string person = SpeechRules.VoiceId(speaker);
                 if (person != "Sahra" && !string.IsNullOrEmpty(Body) && !Ashes.Audio.AudioRules.HasOwnLines(person)) person = Body;
                 if (speaker.Length > 0 && (person != "Sahra" || Ashes.Audio.AudioRules.HasOwnLines("Sahra")))
                     Ashes.Audio.Sfx.Murmur(Ashes.Audio.AudioRules.VoiceFor(person, Ashes.Audio.AudioRules.IsFemale(person)), person,
@@ -225,6 +226,16 @@ namespace Ashes.UI
 
         /// <summary>"Vashir: \"Take her.\"" is spoken; a line of narration is not.</summary>
         public static bool IsSpoken(string line) => !string.IsNullOrWhiteSpace(line) && Named.IsMatch(line.Trim());
+
+        public static string VoiceId(string speaker) => speaker switch
+        {
+            // AI-assisted: Codex, 21.12.2026, keep the same voice through the name reveal. Reviewer pending.
+            Ashes.Core.QuestRules.Stranger => "Zafir",
+            "You" => "Sahra",
+            "Captain Idris" => "Idris",
+            "King Vashir" => "Vashir",
+            _ => speaker
+        };
 
         public static void Split(string line, out string speaker, out string words)
         {

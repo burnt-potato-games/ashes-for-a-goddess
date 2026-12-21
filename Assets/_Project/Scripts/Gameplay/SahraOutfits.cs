@@ -33,6 +33,47 @@ namespace Ashes.Gameplay
 
         public int Count => _outfits.Length;
 
+        private void Awake()
+        {
+#if UNITY_EDITOR
+            RestoreBodies();
+#endif
+            foreach (GameObject outfit in _outfits)
+                if (outfit != null && outfit.GetComponent<Characters.GownWalk>() != null)
+                    outfit.AddComponent<SahraGown>();
+        }
+
+#if UNITY_EDITOR
+        // AI-assisted: Codex, 19.12.2026, restore original VRM triangles on play and build copies. Reviewer: pending.
+
+        public void RestoreBodies()
+        {
+            foreach (GameObject outfit in _outfits)
+            {
+                if (outfit == null) continue;
+                foreach (var renderer in outfit.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                {
+                    Mesh cut = renderer.sharedMesh;
+                    if (cut == null || !cut.name.EndsWith("_LegsHidden")) continue;
+                    string path = UnityEditor.AssetDatabase.GetAssetPath(cut).Replace("_LegsHidden.asset", ".vrm");
+                    var source = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                    if (source == null) throw new System.InvalidOperationException("Missing original outfit " + path);
+                    foreach (var part in source.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                    {
+                        Mesh full = part.sharedMesh;
+                        if (part.name != renderer.name || full == null || full.vertexCount != cut.vertexCount ||
+                            full.subMeshCount != cut.subMeshCount || full.bindposeCount != cut.bindposeCount) continue;
+                        renderer.sharedMesh = full;
+                        Debug.Log("[Ashes Outfit] Restored " + path + " on " + outfit.name);
+                        break;
+                    }
+                    if (renderer.sharedMesh == cut)
+                        throw new System.InvalidOperationException("No matching body mesh in " + path);
+                }
+            }
+        }
+#endif
+
         /// <summary>Outfits she owns now.</summary>
         public int OwnedNow
         {
@@ -60,7 +101,7 @@ namespace Ashes.Gameplay
             for (int i = 0; i < _outfits.Length; i++) if (_outfits[i] != null) _outfits[i].SetActive(i == index);
             GameObject body = _outfits[index];
             if (body == null) return;
-            // Shows in the Console during Play which body is worn (the long dress uses a mesh with the legs hidden).
+            // Shows in the Console during Play which body is worn.
             foreach (SkinnedMeshRenderer smr in body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 if (smr.name.StartsWith("Body") && smr.sharedMesh != null)
                     Debug.Log("[Ashes Outfit] Wearing " + NameOf(index) + " (" + body.name + "), body mesh " + smr.sharedMesh.name +
@@ -71,4 +112,18 @@ namespace Ashes.Gameplay
             if (TryGetComponent(out StepSmoothing steps)) steps.SetGroundedModel(body.transform);
         }
     }
+
+#if UNITY_EDITOR
+    // The callback modifies only Unity's temporary scene copy, so the original meshes ship in the player.
+    public sealed class SahraBodyBuildProcessor : UnityEditor.Build.IProcessSceneWithReport
+    {
+        public int callbackOrder => 0;
+        public void OnProcessScene(UnityEngine.SceneManagement.Scene scene, UnityEditor.Build.Reporting.BuildReport report)
+        {
+            foreach (var root in scene.GetRootGameObjects())
+                foreach (var outfits in root.GetComponentsInChildren<SahraOutfits>(true))
+                    outfits.RestoreBodies();
+        }
+    }
+#endif
 }

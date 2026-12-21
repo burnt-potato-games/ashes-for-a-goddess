@@ -8,6 +8,10 @@ namespace Ashes.Core
     {
         public enum Job { Dancer, Courtier, King, Guard, Servant, Villager }
 
+        // AI-assisted: Codex, 21.12.2026, ambient greeting eligibility. Reviewer pending.
+        public static bool CanGreetNeighbour(Job job, float now, float readyAt) =>
+            job != Job.Guard && job != Job.King && now >= readyAt;
+
         public struct Spot
         {
             public string Who, What;

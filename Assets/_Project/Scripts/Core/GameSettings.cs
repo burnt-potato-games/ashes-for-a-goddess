@@ -1,3 +1,4 @@
+// AI-assisted: Codex, 18.12.2026, brighter default exposure while preserving saved preferences. Reviewer: pending.
 // AI-assisted: Claude Code, 04.12.2026, player settings (volume, AI mode) kept in PlayerPrefs and applied at once (Phase 15 Settings). Reviewed by: pending.
 // AI-assisted: Claude Code, 15.12.2026, Music, Sound effects and Voice volumes, the quality level and the brightness, kept like the others (polish list B8). Reviewed by: pending.
 using System;
@@ -176,7 +177,7 @@ namespace Ashes.Core
             _music = SnapVolume(PlayerPrefs.GetFloat(MusicKey, DefaultLevel));
             _effects = SnapVolume(PlayerPrefs.GetFloat(EffectsKey, DefaultLevel));
             _voice = SnapVolume(PlayerPrefs.GetFloat(VoiceKey, DefaultLevel));
-            _brightness = SnapBrightness(PlayerPrefs.GetFloat(BrightnessKey, 0f));
+            _brightness = SnapBrightness(PlayerPrefs.GetFloat(BrightnessKey, 0.5f));
             _quality = PlayerPrefs.HasKey(QualityKey) ? Mathf.Clamp(PlayerPrefs.GetInt(QualityKey), 0, Mathf.Max(0, QualitySettings.names.Length - 1)) : QualitySettings.GetQualityLevel();
             if (_quality != QualitySettings.GetQualityLevel()) QualitySettings.SetQualityLevel(_quality, true);
             ApplyAudio();

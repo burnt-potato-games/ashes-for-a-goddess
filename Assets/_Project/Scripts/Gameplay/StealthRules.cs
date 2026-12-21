@@ -1,3 +1,4 @@
+// AI-assisted: Codex, 18.12.2026, crouching reduces guard sight distance. Reviewer: pending.
 // AI-assisted: Claude Code, 24.11.2026, plain rules for guard sight and the Suspicion meter (Phase 10; reworked after Merve's playtest 24.11: the meter fills by distance and movement, a close catch is quick). Reviewed by: pending.
 using UnityEngine;
 
@@ -14,6 +15,7 @@ namespace Ashes.Gameplay
     public static class StealthRules
     {
         public const float ViewRange = 9f;
+        public static float SightRange(bool crouching) => crouching ? ViewRange * 0.65f : ViewRange;
         public const float ViewHalfAngle = 35f;
         public const float Max = 100f;
         public const float Decay = 8f;

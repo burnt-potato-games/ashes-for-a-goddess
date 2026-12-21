@@ -1,4 +1,5 @@
 // AI-assisted: Claude Code, 09.12.2026, Edit Mode tests for the story videos: which Epilogue plays, and that the three clips are in Resources (Phase 14). Reviewed by: pending.
+// AI-assisted: Codex, 19.12.2026, verify imported story soundtracks. Review pending.
 using System.Collections.Generic;
 using Ashes.Core;
 using Ashes.UI;
@@ -49,7 +50,8 @@ namespace Ashes.Tests
         {
             VideoClip clip = Resources.Load<VideoClip>(path);
             Assert.IsNotNull(clip, "Missing video: Resources/" + path);
-            Assert.Greater(clip.length, 1.0);
+            Assert.AreEqual(1, clip.audioTrackCount, path);
+            Assert.AreEqual(path == StoryVideo.Prologue ? 52.6 : 48.0, clip.length, 0.15, path);
         }
     }
 }

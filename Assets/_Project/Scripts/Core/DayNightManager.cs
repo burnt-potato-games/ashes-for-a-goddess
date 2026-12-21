@@ -102,6 +102,17 @@ namespace Ashes.Core
             if (GetComponent<StoryQuests>() == null) gameObject.AddComponent<StoryQuests>(); // the story steps between the big scenes
             if (GetComponent<PalaceLife>() == null) gameObject.AddComponent<PalaceLife>(); // everyone walks about and does things
             if (_game.Flow.IsRunning) OnChapterStarted(_game.Flow.Info);
+            StartCoroutine(FollowPlayerLights());
+        }
+
+        // AI-assisted: Codex, 18.12.2026, keep fixture selection stable when only the camera turns. Reviewer: pending.
+        private IEnumerator FollowPlayerLights()
+        {
+            while (true)
+            {
+                if (_player != null) LanternLights.Follow(this, _player.transform.position);
+                yield return null;
+            }
         }
 
         private void OnDestroy()
@@ -438,7 +449,8 @@ namespace Ashes.Core
                 DynamicGI.UpdateEnvironment();
             }
             if (_nightVolume != null) _nightVolume.weight = preset.NightVolumeWeight;
-            LanternLights.Set(this, preset.NightVolumeWeight > 0.05f || preset.SunIntensity < 0.5f * _day.SunIntensity);
+            // AI-assisted: Codex, 18.12.2026, fade fixtures with the sky. Reviewer: pending.
+            LanternLights.Set(this, preset.NightVolumeWeight);
         }
 
         private LightingPreset CaptureScene(LightingPreset fallback)

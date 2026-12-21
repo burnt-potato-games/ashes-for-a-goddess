@@ -1,3 +1,4 @@
+// AI-assisted: Codex, 18.12.2026, lower crouched sight target and reduce range. Reviewer: pending.
 // AI-assisted: Claude Code, 24.11.2026, palace guard: waypoint patrol with timed stops on the NavMesh, a 70°/9 m view cone with a line-of-sight check at 10 Hz, Notice (stop and look) without chasing (Phase 10). Reviewed by: pending.
 // AI-assisted: Claude Code, 14.12.2026, a guard on post turns back after he has looked at somebody; two guards on post together talk to each other now and then and then see nothing (Chapter 5 had no way out). Reviewed by: pending.
 using System;
@@ -221,8 +222,8 @@ namespace Ashes.Gameplay
             if (game != null && game.Flow.IsRunning && game.Flow.Phase == DayPhase.KeyScene && DanceStage.PerformerExcused(_sahra.transform.position, transform.position)) return false;
             if (_gossiping && Gossip(Time.time) && _mate != null && Vector3.Distance(transform.position, _sahra.transform.position) > GossipEarshot) return false; // busy with each other
             Vector3 eye = transform.position + Vector3.up * _eyeHeight;
-            Vector3 chest = _sahra.transform.position + Vector3.up * 1.2f;
-            if (!StealthRules.InViewCone(eye, transform.forward, chest)) return false;
+            Vector3 chest = _sahra.transform.position + Vector3.up * (_sahra.IsCrouching ? 0.86f : 1.2f);
+            if (!StealthRules.InViewCone(eye, transform.forward, chest, StealthRules.SightRange(_sahra.IsCrouching))) return false;
             if (Physics.Linecast(eye, chest, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore))
             {
                 return hit.transform == _sahra.transform || hit.transform.IsChildOf(_sahra.transform);
