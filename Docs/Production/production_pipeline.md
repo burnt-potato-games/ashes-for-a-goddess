@@ -66,6 +66,8 @@ Phases 0 to 6                      Phases 7 to 17                    Phases 18 t
 
 ## PROGRESS TRACKER
 
+21.12.2026 · Windows hand-in candidate with the Water Temple voice fix. All 267 extracted files matched. Chapter 1 launched with bundled CPU inference. See PROGRESS.md for evidence and remaining checks.
+
 21.12.2026 · Moved the quest pilgrim and marker to the Water Temple walkway. Added movement sounds and daytime rehearsal music with recovery after interrupted video. Unity passed 399 Edit Mode and 42 Play Mode tests. One optional render skipped. Listen in Palace for the gate approach, dialogue, night transition and movement across surfaces. Review pending.
 
 21.12.2026 · Chapter 1 opening. The stranger waits at the palace entrance and gives directions to the Hall of Dancers. Edit Mode passed 398 and Play Mode passed 42 with one skip. Manually check the transition from the water carrier to the gate, then follow the marker to Nura.
@@ -130,7 +132,7 @@ Phases 0 to 6                      Phases 7 to 17                    Phases 18 t
 | 19 | Audio pass | 3 | Merve | Tue 15.12 | 🔄 IN PROGRESS | 15.12.2026 | Branch `feature/merve-audio`: Tuana's 453 SFX hooked up in code (UI, conversation, notices, map, journal, pause, reveal, dance, doors, stealth, footsteps, ambience, fire and water); 14.12: Merve's voice lines, steps, music and dance songs in the game; listening test and `AM_Main` next; 15.12 (`feature/merve-polish`, polish list B): music by place (outside, Crimson Zenith, dancers' room), sunrise and story-video cues, Settings tabs with Music, Sound effects and Voices sliders (PlayerPrefs, no mixer yet); 15.12 (polish list C): Epilogue tracks (Desert Vow, credits theme), the gift dress legs, the Chapter 4 tail to the Temple of the Last Spring, Crimson Zenith doors, the Chapter 7 ending (glowing embers, "Rise Again", dawn); 15.12 evening (polish list D and Merve's 20:45 changes): benches, gossip clues, fog, candles by day, her BGM outside and in the temples, no dancers' room music, a fuller Throne Hall and nobles inside the palace; 15.12 late evening (playtest): benches from the title menu, fire crackle, desert theme at the spring, gap-free music, Audio Mixer AM_Main, the gift dress without feet; listening test next |
 | 20 | Tuning, playtest 2, red-team pass | 3 | Both (Tuana runs playtest 2) | Wed 16.12 | ⬜ NOT STARTED | | |
 | 21 | Credits, disclosure, licenses, prompt log | 3 | Tuana (credits, licenses) + Merve (prompt log, headers) | Thu 17.12 | ⬜ NOT STARTED | | |
-| 22 | 🏁 Windows build | 3 | Merve | Sat 19.12 | ⬜ NOT STARTED | | final |
+| 22 | 🏁 Windows build | 3 | Merve | Sat 19.12 | IN PROGRESS | ZIP verified locally. Clean-PC playthrough pending. | final |
 
 ---
 

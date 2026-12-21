@@ -122,6 +122,8 @@ namespace Ashes.Tests
             // AI-assisted: Codex, 21.12.2026, verify the live pilgrim and a walkable approach inside the temple. Reviewer pending.
             var pilgrim = Object.FindObjectsByType<StoryPoint>(FindObjectsSortMode.None)
                 .Single(p => p.Speaker == "Pilgrim" && p.transform.parent.name.StartsWith("P_Villager_1_"));
+            // AI-assisted: Codex, 21.12.2026, verify the voice identity used by SpeechView. Reviewer pending.
+            Assert.AreEqual("P_Villager_1_F", pilgrim.transform.parent.name);
             var stop = pilgrim.transform.parent.position;
             Assert.Less(Vector3.Distance(stop, new Vector3(-8f, -75.4f, -150f)), 2f, stop.ToString());
             var road = Arrival.Road();

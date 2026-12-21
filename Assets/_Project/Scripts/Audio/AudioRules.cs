@@ -211,6 +211,8 @@ namespace Ashes.Audio
         public static float LinePitch(string person, bool female)
         {
             if (HasOwnLines(person)) return 1f;
+            // AI-assisted: Codex, 21.12.2026, keep the Water Temple pilgrim's borrowed voice light. Reviewer pending.
+            if (person == "P_Villager_1_F" && female) return 1.06f;
             float[] pitches = female ? WomenPitches : MenPitches;
             return pitches[StableHash(person) % pitches.Length];
         }

@@ -2,6 +2,14 @@
 
 > Newest entry on top. Write one entry at the end of every work session.
 
+## 21.12.2026 · Pilgrim voice and Windows hand-in
+
+The second Chapter 1 villager now uses Aisha's female recordings at 1.06 pitch. The previous alternating assignment selected a male voice. Unity passed 407 Edit Mode and 42 standard Play Mode tests, including the live pilgrim identity. The optional seven-chapter render passed separately. See Logs/PilgrimEditMode.xml, PilgrimPlayMode.xml and PilgrimChapters.xml.
+
+Built Title and Palace with Unity 6000.3.27f2. Builds/Ashes-for-a-Goddess-Windows.zip contains the player, README, launchers, model, server and notices. Verified the pinned model and server archive, extracted the ZIP and compared all 267 files by SHA-256. The extracted game reached Chapter 1 and started its own CPU server in 11.8 seconds with the developer model path cleared. See Logs/PilgrimBuild.log and Logs/PilgrimPlayer.log. Restored the save. Removed four older builds and the recording player while retaining footage and asset packs.
+
+Open checks include listening to both pilgrim lines in game, a clean-PC playthrough, generated dialogue latency and the alternate launchers. Palace still logs negative-scale BoxCollider warnings. Review pending.
+
 ## 21.12.2026 · Water Temple, movement and rehearsal audio
 
 The Chapter 1 pilgrim and marker now share the inner west walkway by the spring. The objective directs Sahra inside. Jump, landing, crouch and stand cues use existing floor, water, silk and anklet recordings. Crouch walking is quieter.

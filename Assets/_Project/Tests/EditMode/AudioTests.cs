@@ -147,6 +147,19 @@ namespace Ashes.Tests
             Assert.IsNull(AudioRules.EmotionVoice("neutral", true));
         }
 
+        // AI-assisted: Codex, 21.12.2026, check the temple pilgrim's voice. Reviewer pending.
+        [Test]
+        public void TemplePilgrim_UsesLightFemaleVoice()
+        {
+            const string person = "P_Villager_1_F";
+            bool female = AudioRules.IsFemale(person);
+            Assert.IsTrue(female);
+            CollectionAssert.Contains(new[] { "S_Voice_Nura", "S_Voice_Aisha",
+                "S_Voice_FemaleGeneric_A", "S_Voice_FemaleGeneric_B", SoundIds.TalkFemaleBright, SoundIds.TalkFemaleWarm },
+                AudioRules.VoiceFor(person, female));
+            Assert.AreEqual(1.06f, AudioRules.LinePitch(person, female));
+        }
+
         [Test]
         public void WorldLoops_ByObjectName()
         {

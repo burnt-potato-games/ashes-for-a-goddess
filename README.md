@@ -6,6 +6,12 @@ A third-person narrative RPG / visual novel hybrid by **Burnt Potato Games (BPG)
 
 An assassin disguised as a dancer sneaks into Sama'zar, the palace of a king who burns a village every year to save a dying sun. You explore the palace, slip past guards, dance every night to keep your cover, and talk to the characters in your own words. They remember what you said: a rival assassin who slowly falls for you, and a king who has been hunting you all along.
 
+[Build Link](https://drive.google.com/file/d/1X82DRFL27fh3ENfVT_O8nbCriTVXr7jo/view?usp=drive_link)
+[Gameplay Video](https://drive.google.com/file/d/1lXE8bu2kzWqsWkn8sWsDyKK_SicMNQCT/view?usp=drive_link)
+[Trailer Video](https://drive.google.com/file/d/10vbTD01BiMB_3MOk3ycp0lneCUXRqK_4/view)
+[Prompt Log](https://docs.google.com/spreadsheets/d/1D1uqRMgC_2E4n-PsOUjiOAxivMPjW9H0ComF00bLa40/edit?gid=959349171#gid=959349171)
+[Task Board](https://github.com/users/mrvozl9/projects/1/views/1)
+
 ---
 
 ## Project Overview
@@ -26,7 +32,7 @@ An assassin disguised as a dancer sneaks into Sama'zar, the palace of a king who
 | Full Name | Student Number | GitHub Username | Role |
 | :--- | :--- | :--- | :--- |
 | **Merve Özal** | `[240404057]` | `@[mrvozal9]` | Level Designer, Narrative Lead, Programmer, Animation Implementation, Sound Designer, Audio Implementation (level, story & data, gameplay code,ambiance music, audio integration, packaging) |
-| **Tuana Tuna** | `[230404043]` | `@[tuanatuna]` | Lead Artist, Character Designer, UI Artist, VFX Artist, Narrative Designer, Sound Designer, Sound Implementation, (art, UI, VFX, background music & SFX music, audio integration, Characters, 2D Animated Cutscenes) |
+| **Tuana Tuna** | `[230404043]` | `@[tuanatuna]` | Lead Artist, Character Designer, UI Artist, Narrative Designer, Sound Designer, Sound Implementation, (art, UI, background music & SFX music, audio integration, Characters, 2D Animated Cutscenes) |
 | **Kayra Cem Gökmen** | `[230404016]` | `@[KayraCem]` |  VFX and Animations (Water Interaction, Wind and Sand VFX, NPC Animation Additions|
 
 ---
@@ -111,8 +117,6 @@ No API key is required; the AI model is built in and launches locally on `127.0.
 ---
 
 ## Project Structure & Workflow
-
-[Prompt Log](https://docs.google.com/spreadsheets/d/1D1uqRMgC_2E4n-PsOUjiOAxivMPjW9H0ComF00bLa40/edit?gid=959349171#gid=959349171) · [Task Board](https://github.com/users/mrvozl9/projects/1/views/1)
 
 - **Folders:** `Assets/_Project/` (`Scripts/`, `Tests/`, `Data/`, `Scenes/`, `Cinematics/`, `Prefabs/`, `Art/`, `Audio/`, `Input/`, `UI/`), `Docs/` (`Design/gdd.md`, `Design/design.md`, `Tech/technical_design.md`, `Design/level-design.md`, `Production/production_pipeline.md`, `Production/PROGRESS.md`, `Production/Licenses.md`, `Production/PromptLog.md`, `Design/sound-list.md`), `Tools/GetLocalLLM.ps1`.
 - **Conventions:** `PascalCase` C# classes (namespace `Ashes.<Folder>`), event/coroutine-driven logic over `Update()`, asset prefixes (`P_`, `M_`, `T_`, `SO_`, `UI_`, `VFX_`, `TL_`, `AN_`, `AC_`, `S_`), and `// AI-assisted:` headers on AI-drafted code.
