@@ -518,7 +518,8 @@ namespace Ashes.Gameplay
                 Transform model = _servants.GetChild(i);
                 GameObject v = Instantiate(i < looks.Length ? looks[i] : model.gameObject);
                 foreach (StoryPoint point in v.GetComponentsInChildren<StoryPoint>(true)) DestroyImmediate(point.gameObject);
-                bool woman = i < looks.Length ? i % 2 == 0 : model.name.Contains("_F"); // Resources/Outside: women and men in turn
+                // AI-assisted: Codex, 21.12.2026, the second villager is the Water Temple pilgrim. Reviewer pending.
+                bool woman = i == 1 || (i < looks.Length ? i % 2 == 0 : model.name.Contains("_F"));
                 v.name = "P_Villager_" + _villagers.Count + (woman ? "_F" : "_M");
                 CharacterActs copied = v.GetComponent<CharacterActs>();
                 if (copied != null) DestroyImmediate(copied); // the copy gets its own
