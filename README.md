@@ -124,6 +124,18 @@ No API key is required; the AI model is built in and launches locally on `127.0.
 
 ---
 
+## Playtesting
+
+We held a playtest session with our Game Audio class instructor and other teams from the class. Their feedback led to these changes:
+
+| Date | Players | What was played | What we changed |
+| :--- | :--- | :--- | :--- |
+| 18.12.2026 | Deniz Hoca, Game Audio class instructor | Windows build (Ashes-1218) | Jump and crouch animations; bridges and invisible walls at water edges |
+| 18.12.2026 | Another team in the Game Audio class | Windows build (Ashes-1218) | Map opens on Sahra's current area with Desert and Palace pages; role names for everyday speakers; fire lighting corrected |
+| 18.12.2026 | Another team in the Game Audio class | Windows build (Ashes-1218) | Gold name labels on talkable characters (Zafir in red); fullscreen option; brighter default exposure; lamps switched off in daylight |
+
+---
+
 ## AI Disclosure
 
 This project uses AI tools during development and runtime (logged in `Docs/Production/Licenses.md` and `Docs/Production/PromptLog.md`):
