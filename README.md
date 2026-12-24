@@ -6,6 +6,8 @@ A third-person narrative RPG / visual novel hybrid by **Burnt Potato Games (BPG)
 
 An assassin disguised as a dancer sneaks into Sama'zar, the palace of a king who burns a village every year to save a dying sun. You explore the palace, slip past guards, dance every night to keep your cover, and talk to the characters in your own words. They remember what you said: a rival assassin who slowly falls for you, and a king who has been hunting you all along.
 
+[Game Audio Design Gameplay Video With Audio Annotations](https://drive.google.com/file/d/1jXBqBX7Au0jT9XGMuN9ThjwizRMAUaZm/view?usp=sharing)
+
 [Build Link](https://drive.google.com/file/d/1X82DRFL27fh3ENfVT_O8nbCriTVXr7jo/view?usp=drive_link)
 [Gameplay Video](https://drive.google.com/file/d/1lXE8bu2kzWqsWkn8sWsDyKK_SicMNQCT/view?usp=drive_link)
 [Trailer Video](https://drive.google.com/file/d/10vbTD01BiMB_3MOk3ycp0lneCUXRqK_4/view)
